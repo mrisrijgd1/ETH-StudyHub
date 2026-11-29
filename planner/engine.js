@@ -143,8 +143,14 @@
         var hit = struggles.some(function (x) { return c.n.toLowerCase().indexOf(String(x).split(' ')[0].toLowerCase()) >= 0; });
         var need = Math.round((40 + 35 * gap) * (0.6 + 0.4 * c.w) * PAD / 5) * 5;   // minutes, padded
         if (hit) need = Math.round(need * 1.25 / 5) * 5;
+        // main material = the official script: link the chapter's pages, and give weak chapters time to read them
+        var sc = /script/.test(String(a['M1_' + s.k] || '')) && s.script && c.script ? { href: s.script.href, title: s.script.title, from: c.script.from, to: c.script.to } : null;
+        if (sc && r <= 3) {
+          var perPage = s.k === 'ana' ? (c.proofs ? 8 : 6) : 4;   // minutes per printed page, first estimate
+          need = Math.max(need, Math.round((sc.to - sc.from + 1) * perPage * (r <= 2 ? 1 : 0.6) * PAD / 5) * 5);
+        }
         list.push({ id: s.k + ':' + i, k: s.k, i: i, name: c.n, href: c.href, w: c.w, rating: r, gap: gap,
-          proofs: !!c.proofs && s.k === 'ana', struggle: hit, need: need, done: 0, firstDay: null, reviews: [] });
+          proofs: !!c.proofs && s.k === 'ana', struggle: hit, need: need, done: 0, firstDay: null, reviews: [], script: sc });
       });
     });
     return list;
@@ -154,14 +160,15 @@
   /* ---------- what to do in one block ---------- */
   function taskFor(ch, kind, prog) {
     var s = prog.subjects.filter(function (x) { return x.k === ch.k; })[0];
-    var links = [{ t: ch.name, href: ch.href }];
+    var sc = ch.script, pp = sc ? 'script, pp. ' + sc.from + '–' + sc.to : '';
+    var links = sc ? [{ t: 'Script pp. ' + sc.from + '–' + sc.to, href: sc.href + '#p' + sc.from }, { t: 'StudyHub lesson', href: ch.href }] : [{ t: ch.name, href: ch.href }];
     var tasks;
     if (kind === 'review') {
       tasks = ['Close the script and write down the main definitions and results of "' + ch.name + '" from memory, then check.',
         s.links.flashcards ? 'Flashcards for this chapter.' : 'Solve one exercise from this chapter without notes.'];
       if (s.links.flashcards) links.push({ t: 'Flashcards', href: s.links.flashcards });
     } else if (kind === 'proof') {
-      tasks = ['Write the proof skeleton of one theorem in "' + ch.name + '": the idea, then the steps.',
+      tasks = ['Write the proof skeleton of one theorem in "' + ch.name + '"' + (sc ? ' (' + pp + ')' : '') + ': the idea, then the steps.',
         'Explain each step to yourself in one sentence (why does it hold?).',
         'Close the notes and rebuild the proof from memory; compare and mark the gaps.'];
     } else if (kind === 'exam-questions') {
@@ -169,11 +176,12 @@
       links.push({ t: 'Past exams', href: s.links.exams });
     } else if (ch.rating <= 2) {
       kind = 'worked-examples';
-      tasks = ['Work through the lesson "' + ch.name + '" and its worked examples step by step.', 'Then solve one similar exercise yourself, looking back only when stuck.',
+      tasks = [sc ? 'Read "' + ch.name + '" in the ' + pp + ' with pen and paper: rewrite each definition and work through the examples.'
+        : 'Work through the lesson "' + ch.name + '" and its worked examples step by step.', 'Then solve one similar exercise yourself, looking back only when stuck.',
         'End with recall: close everything and write down what you learned.'];
     } else {
       kind = 'theory';
-      tasks = ['Review the theory of "' + ch.name + '" in the lesson.', 'Finish with one or two single past exam questions on this chapter.',
+      tasks = [sc ? 'Review the theory of "' + ch.name + '" in the ' + pp + '.' : 'Review the theory of "' + ch.name + '" in the lesson.', 'Finish with one or two single past exam questions on this chapter.',
         'End with recall: close everything and write down the key results.'];
       links.push({ t: 'Past exams', href: s.links.exams });
     }
