@@ -153,3 +153,13 @@ test('half-days: the afternoon starts when the student says, and a chosen subjec
   }
   assert.deepEqual(p.settings.half, { am: ['08:30', '12:00'], pm: ['14:00', '18:30'] });
 });
+
+test('official script as main material: tasks link to the chapter pages', () => {
+  const p = plan({ M1_ana: 'script' });
+  assert.deepEqual(E.check(p, P, Object.assign({}, base, { M1_ana: 'script' }), cal), []);
+  const ss = [].concat(...p.days.map(d => d.sessions));
+  const ana = ss.filter(s => /^Analysis I: /.test(s.title || '') && (s.links || []).length);
+  assert.ok(ana.some(s => /^script\.html#p\d+$/.test(s.links[0].href) && /^Script pp\. \d+–\d+$/.test(s.links[0].t)), 'Analysis sessions link script pages');
+  const phy = ss.filter(s => /^Physik I: /.test(s.title || ''));
+  assert.ok(phy.every(s => !(s.links || []).some(l => /script\.html/.test(l.href))), 'Physik stays on lessons');
+});
