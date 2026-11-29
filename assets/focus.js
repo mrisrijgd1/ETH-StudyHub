@@ -500,7 +500,9 @@
     // Palm rejection: remember when a pen is on the screen, and ignore the hand around it.
     vc.addEventListener('pointerdown', function (e) { if (R && e.pointerType === 'pen') { notePen(); R.penDown = true; R.penT = Date.now(); } }, true);
     vc.addEventListener('pointerover', function (e) { if (R && e.pointerType === 'pen') notePen(); }, true);
-    ['pointerup', 'pointercancel'].forEach(function (t) { vc.addEventListener(t, function (e) { if (R && e.pointerType === 'pen') { R.penDown = false; R.penT = Date.now(); } }, true); });
+    vc.addEventListener('pointermove', function (e) { if (R && e.pointerType === 'pen' && R.penDown) R.penT = Date.now(); }, true);
+    // on window, so a lifted pen is never missed (e.g. when the page under it was re-drawn)
+    ['pointerup', 'pointercancel'].forEach(function (t) { window.addEventListener(t, function (e) { if (R && e.pointerType === 'pen') { R.penDown = false; R.penT = Date.now(); } }, true); });
     // A tablet pen selects text like a mouse while a highlighter is chosen (instead of scrolling the page).
     vc.addEventListener('touchstart', function (e) {
       if (!R || !e.target.closest || !e.target.closest('.page')) return;
@@ -559,9 +561,13 @@
   }
   function repaintAll() { if (!R) return; R.box.querySelectorAll('.page[data-page-number]').forEach(function (pd) { paintPage(+pd.getAttribute('data-page-number')); }); }
   function notePen() { if (!R.penSeen) { R.penSeen = true; R.box.classList.add('fx-penseen'); } }
-  function penBusy() { return R && R.penSeen && (R.penDown || Date.now() - (R.penT || 0) < 700); }
+  function penBusy() {   // the pen is on the screen, or was lifted a moment ago (a pen that sends nothing for 2 s counts as lifted)
+    if (!R || !R.penSeen) return false;
+    var dt = Date.now() - (R.penT || 0);
+    return R.penDown ? dt < 2000 : dt < 500;
+  }
   // a touch that is a hand, not a finger: the pen is on the screen (or was just now), or the contact is large
-  function isPalm(e) { return e.pointerType === 'touch' && R && R.penSeen && (penBusy() || e.width > 40 || e.height > 40); }
+  function isPalm(e) { return e.pointerType === 'touch' && R && R.penSeen && (penBusy() || e.width > 140 || e.height > 140); }   // fingers are well under 140 px
   function caretAt(x, y) {
     if (document.caretRangeFromPoint) { var r = document.caretRangeFromPoint(x, y); return r ? { node: r.startContainer, off: r.startOffset } : null; }
     if (document.caretPositionFromPoint) { var c = document.caretPositionFromPoint(x, y); return c ? { node: c.offsetNode, off: c.offset } : null; }
@@ -847,7 +853,8 @@
   function tapTrack(e, kind) {
     if (e.pointerType !== 'touch') return false;
     var now = Date.now(), t = taps[e.pointerId];
-    if (kind === 'down' && (penBusy() || e.width > 40 || e.height > 40)) { twoTap = null; return false; }
+    if (kind === 'down' && penBusy()) { twoTap = null; return false; }
+    if (kind === 'down') for (var k in taps) if (now - taps[k].t > 1500) delete taps[k];   // forget fingers whose lift we missed
     if (kind === 'down') {
       taps[e.pointerId] = { x: e.clientX, y: e.clientY, t: now };
       var ids = Object.keys(taps);
