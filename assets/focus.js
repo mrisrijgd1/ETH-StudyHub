@@ -496,15 +496,21 @@
     q('fr-out').onclick = function () { viewer.currentScale = Math.max(viewer.currentScale / 1.2, 0.3); };
     window.addEventListener('resize', onResize);
     vc.addEventListener('mouseup', function () { setTimeout(takeSelection, 0); });
-    vc.addEventListener('touchend', function () { setTimeout(takeSelection, 250); });
+    vc.addEventListener('touchend', function () { if (!R || !R.penSeen) setTimeout(takeSelection, 250); });   // with a pen, only the pen selects
+    // Palm rejection: remember when a pen is on the screen, and ignore the hand around it.
+    vc.addEventListener('pointerdown', function (e) { if (R && e.pointerType === 'pen') { notePen(); R.penDown = true; R.penT = Date.now(); } }, true);
+    vc.addEventListener('pointerover', function (e) { if (R && e.pointerType === 'pen') notePen(); }, true);
+    ['pointerup', 'pointercancel'].forEach(function (t) { vc.addEventListener(t, function (e) { if (R && e.pointerType === 'pen') { R.penDown = false; R.penT = Date.now(); } }, true); });
     // A tablet pen selects text like a mouse while a highlighter is chosen (instead of scrolling the page).
     vc.addEventListener('touchstart', function (e) {
-      if (R && R.pen >= 0 && !R.inking && e.touches[0] && e.touches[0].touchType === 'stylus' && e.target.closest && e.target.closest('.page')) e.preventDefault();
+      if (!R || !e.target.closest || !e.target.closest('.page')) return;
+      var stylus = e.touches[0] && e.touches[0].touchType === 'stylus';
+      if ((R.pen >= 0 && !R.inking && stylus) || (!stylus && penBusy())) e.preventDefault();   // the pen selects; a resting hand does nothing
     }, { passive: false });
     vc.addEventListener('pointerdown', penSelDown);
     vc.addEventListener('pointermove', penSelMove);
     vc.addEventListener('pointerup', penSelUp);
-    vc.addEventListener('pointercancel', function (e) { if (R && R.psel && R.psel.id === e.pointerId) R.psel = null; });
+    vc.addEventListener('pointercancel', function (e) { if (R && R.psel && R.psel.id === e.pointerId) { R.psel = null; R.box.classList.remove('fx-pensel'); } });
     vc.addEventListener('click', onPageClick);
     var p = d.url ? lib.getDocument({ url: d.url }).promise
       : d.upl ? token().then(function (t) { return lib.getDocument({ url: '/api/upload.php?f=' + encodeURIComponent(d.upl), httpHeaders: { Authorization: 'Bearer ' + t }, disableRange: true, disableStream: true }).promise; })
@@ -552,6 +558,10 @@
     }).join('');
   }
   function repaintAll() { if (!R) return; R.box.querySelectorAll('.page[data-page-number]').forEach(function (pd) { paintPage(+pd.getAttribute('data-page-number')); }); }
+  function notePen() { if (!R.penSeen) { R.penSeen = true; R.box.classList.add('fx-penseen'); } }
+  function penBusy() { return R && R.penSeen && (R.penDown || Date.now() - (R.penT || 0) < 700); }
+  // a touch that is a hand, not a finger: the pen is on the screen (or was just now), or the contact is large
+  function isPalm(e) { return e.pointerType === 'touch' && R && R.penSeen && (penBusy() || e.width > 40 || e.height > 40); }
   function caretAt(x, y) {
     if (document.caretRangeFromPoint) { var r = document.caretRangeFromPoint(x, y); return r ? { node: r.startContainer, off: r.startOffset } : null; }
     if (document.caretPositionFromPoint) { var c = document.caretPositionFromPoint(x, y); return c ? { node: c.offsetNode, off: c.offset } : null; }
@@ -563,7 +573,7 @@
     var c = caretAt(e.clientX, e.clientY); if (!inText(c)) return;
     e.preventDefault();
     try { e.target.setPointerCapture(e.pointerId); } catch (x) {}
-    R.psel = { id: e.pointerId, a: c };
+    R.psel = { id: e.pointerId, a: c }; R.box.classList.add('fx-pensel');
     var sel = window.getSelection(); sel.removeAllRanges(); sel.setBaseAndExtent(c.node, c.off, c.node, c.off);
   }
   function penSelMove(e) {
@@ -575,7 +585,7 @@
   function penSelUp(e) {
     if (!R || !R.psel || R.psel.id !== e.pointerId) return;
     R.psel = null; e.preventDefault();
-    takeSelection();
+    takeSelection(); R.box.classList.remove('fx-pensel');
   }
   function takeSelection() {
     if (!R || R.pen < 0) return;
@@ -837,6 +847,7 @@
   function tapTrack(e, kind) {
     if (e.pointerType !== 'touch') return false;
     var now = Date.now(), t = taps[e.pointerId];
+    if (kind === 'down' && (penBusy() || e.width > 40 || e.height > 40)) { twoTap = null; return false; }
     if (kind === 'down') {
       taps[e.pointerId] = { x: e.clientX, y: e.clientY, t: now };
       var ids = Object.keys(taps);
@@ -861,9 +872,10 @@
   }
   function inkDown(e) {
     if (!R || !R.inking || (e.button > 0 && e.button !== 5)) return;   // 5 = the eraser end of some pens
-    if (e.pointerType === 'pen') R.penSeen = true;
+    if (e.pointerType === 'pen') notePen();
     var cv = e.currentTarget, n = +cv.parentNode.getAttribute('data-page-number');
     e.preventDefault();
+    if (isPalm(e)) return;
     if (tapTrack(e, 'down')) return;
     try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     if (e.pointerType === 'touch' && R.penSeen) { drag = { scroll: true, id: e.pointerId, x: e.clientX, y: e.clientY }; return; }   // with a pen around, a finger scrolls
@@ -889,7 +901,7 @@
     if (tapTrack(e, 'move') && !drag) return;
     if (!drag || e.pointerId !== drag.id) return;
     e.preventDefault();
-    if (drag.scroll) { q('fr-vc').scrollBy(drag.x - e.clientX, drag.y - e.clientY); drag.x = e.clientX; drag.y = e.clientY; return; }
+    if (drag.scroll) { if (penBusy()) { drag = null; return; } q('fr-vc').scrollBy(drag.x - e.clientX, drag.y - e.clientY); drag.x = e.clientX; drag.y = e.clientY; return; }
     if (drag.erase) { inkErase(e); return; }
     if (drag.line) {
       var q2 = inkToStore(drag.cv, e), lp = drag.st.pts; lp[3] = q2[0]; lp[4] = q2[1];
@@ -917,11 +929,24 @@
     record({ ink: { p: d.n, add: [d.st] } });
     paintInk(d.n);
   }
+  function segDist(px, py, ax, ay, bx, by) {   // distance from point p to the segment a–b
+    var dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l)) : 0;
+    var x = ax + t * dx - px, y = ay + t * dy - py; return Math.sqrt(x * x + y * y);
+  }
   function inkErase(e) {
     var d = drag, list = R.ink.pages[d.n] || [], cv = d.cv, b = cv.getBoundingClientRect(), k = cv.width / b.width;
-    var x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k, r = 12 * k, hit = [];
+    var x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k, r = 14 * k, hit = [], unit = inkUnit(cv);
+    // points along the eraser's path since the last event, so a quick swipe does not jump over a line
+    var lx = d.ex == null ? x : d.ex, ly = d.ey == null ? y : d.ey, steps = Math.max(1, Math.ceil(Math.hypot(x - lx, y - ly) / (r / 2))), probe = [];
+    for (var j = 1; j <= steps; j++) probe.push([lx + (x - lx) * j / steps, ly + (y - ly) * j / steps]);
+    d.ex = x; d.ey = y;
     list.forEach(function (st) {
-      for (var i = 0; i < st.pts.length; i += 3) { var p = inkPt(cv, st.pts[i], st.pts[i + 1]); if (Math.abs(p[0] - x) < r && Math.abs(p[1] - y) < r) { hit.push(st); return; } }
+      var pts = st.pts, n = pts.length / 3, reach = r + st.w * unit, prev = inkPt(cv, pts[0], pts[1]);
+      for (var i = 0; i < n; i++) {
+        var cur = i ? inkPt(cv, pts[3 * i], pts[3 * i + 1]) : prev;
+        for (var m = 0; m < probe.length; m++) if (segDist(probe[m][0], probe[m][1], prev[0], prev[1], cur[0], cur[1]) < reach) { hit.push(st); return; }
+        prev = cur;
+      }
     });
     if (!hit.length) return;
     R.ink.pages[d.n] = list.filter(function (st) { return hit.indexOf(st) < 0; });
