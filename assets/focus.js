@@ -24,28 +24,28 @@
     { id: 'linalg', name: L('Linear Algebra I', 'Lineare Algebra I'), home: 'linalg.html' },
     { id: 'informatik', name: 'Informatik', home: 'informatik.html' }
   ];
-  function lb(n) { return { id: 'lb' + n, file: 'lernblatt/analysis-lernblatt-woche-' + n + '.pdf', title: 'Lernblatt Woche ' + Number(n), kind: 'week', off: 0 }; }
+  function lb(n) { return { id: 'lb' + n, file: 'lernblatt/analysis-lernblatt-woche-' + n + '.pdf', title: 'Lernblatt Woche ' + Number(n), kind: 'week', off: 0, tag: 'Analysis-Lernblatt-W' + Number(n) }; }
   var DOCS = {
     analysis: [
-      { id: 'script', file: 'script.pdf', title: 'Analysis I und II (Einsiedler, Wieser)', kind: 'script', off: 15 },
+      { id: 'script', file: 'script.pdf', title: 'Analysis I und II (Einsiedler, Wieser)', kind: 'script', off: 15, tag: 'Analysis-Skript' },
       lb('01'), lb('02'), lb('03'), lb('04'), lb('05'), lb('06'), lb('08'), lb('09'), lb('10'),
-      { id: 'formulas', file: 'docs/analysis-i-ii-formula-sheet-hs26-official-pages-1-3-are-analysis-i.pdf', title: 'Formelblatt HS26 (S. 1–3: Analysis I)', kind: 'sheet', off: 0 }
+      { id: 'formulas', file: 'docs/analysis-i-ii-formula-sheet-hs26-official-pages-1-3-are-analysis-i.pdf', title: 'Formelblatt HS26 (S. 1–3: Analysis I)', kind: 'sheet', off: 0, tag: 'Analysis-Formelblatt' }
     ],
     physics: [
-      { id: 'script', file: 'phys-script.pdf', title: 'Physik I Skript', kind: 'script', off: 15 },
-      { id: 'formulas', file: 'docs/physics-i-formula-sheet-hs26-official.pdf', title: 'Physik I Formelsammlung HS26', kind: 'sheet', off: 0 },
-      { id: 'sander', file: 'docs/physics-summary-by-paul-sander-2024.pdf', title: 'Physics summary (Paul Sander, 2024)', kind: 'summary', off: 0 },
-      { id: 'pvk25', file: 'docs/pvk-hs25-pvk-notes-hs25.pdf', title: 'PVK notes HS25', kind: 'summary', off: 0 },
-      { id: 'pvk24', file: 'docs/pvk-hs24-pvk-skript.pdf', title: 'PVK-Skript HS24', kind: 'summary', off: 0 }
+      { id: 'script', file: 'phys-script.pdf', title: 'Physik I Skript', kind: 'script', off: 15, tag: 'Physik-Skript' },
+      { id: 'formulas', file: 'docs/physics-i-formula-sheet-hs26-official.pdf', title: 'Physik I Formelsammlung HS26', kind: 'sheet', off: 0, tag: 'Physik-Formelsammlung' },
+      { id: 'sander', file: 'docs/physics-summary-by-paul-sander-2024.pdf', title: 'Physics summary (Paul Sander, 2024)', kind: 'summary', off: 0, tag: 'Physik-Zusammenfassung-Sander' },
+      { id: 'pvk25', file: 'docs/pvk-hs25-pvk-notes-hs25.pdf', title: 'PVK notes HS25', kind: 'summary', off: 0, tag: 'Physik-PVK-HS25' },
+      { id: 'pvk24', file: 'docs/pvk-hs24-pvk-skript.pdf', title: 'PVK-Skript HS24', kind: 'summary', off: 0, tag: 'Physik-PVK-HS24' }
     ],
     linalg: [
-      { id: 'script', file: 'linalg-script.pdf', title: 'Lineare Algebra Skript', kind: 'script', off: 4 }
+      { id: 'script', file: 'linalg-script.pdf', title: 'Lineare Algebra Skript', kind: 'script', off: 4, tag: 'LineareAlgebra-Skript' }
     ],
     informatik: []
   };
   // The test site has no official files: a made-up demo document lets everyone try the reader there.
   if (!PROD) Object.keys(DOCS).forEach(function (s) {
-    DOCS[s].unshift({ id: 'demo', url: BASE + 'assets/focus/demo.pdf', title: L('Demo document (test site only)', 'Demo-Dokument (nur Testseite)'), kind: 'demo', off: 0 });
+    DOCS[s].unshift({ id: 'demo', url: BASE + 'assets/focus/demo.pdf', title: L('Demo document (test site only)', 'Demo-Dokument (nur Testseite)'), kind: 'demo', off: 0, tag: 'Demo' });
   });
   var KIND = {
     script: L('Script', 'Skript'), week: L('Weekly summary', 'Wochen-Zusammenfassung'), sheet: L('Formula sheet', 'Formelblatt'),
@@ -240,6 +240,7 @@
         '<span class="fx-title">' + esc(d.title) + '</span>' +
         '<span class="fx-pg"><button type="button" id="fr-prev" aria-label="' + L('Previous page', 'Vorherige Seite') + '">‹</button><input id="fr-pg" type="number" inputmode="numeric" aria-label="' + L('Page', 'Seite') + '"><span id="fr-of"></span><button type="button" id="fr-next" aria-label="' + L('Next page', 'Nächste Seite') + '">›</button></span>' +
         '<span class="fx-zoom"><button type="button" id="fr-out" aria-label="' + L('Zoom out', 'Verkleinern') + '">−</button><button type="button" id="fr-in" aria-label="' + L('Zoom in', 'Vergrössern') + '">+</button></span>' +
+        '<span class="fx-undo"><button type="button" id="fr-undo" disabled title="' + L('Undo highlight (Ctrl+Z)', 'Markierung rückgängig (Strg+Z)') + '" aria-label="' + L('Undo', 'Rückgängig') + '">↶</button><button type="button" id="fr-redo" disabled title="' + L('Redo (Ctrl+Shift+Z)', 'Wiederholen (Strg+Umschalt+Z)') + '" aria-label="' + L('Redo', 'Wiederholen') + '">↷</button></span>' +
         '<span class="fx-pens-bar" role="group" aria-label="' + L('Highlighter', 'Leuchtstift') + '">' +
           '<button type="button" class="fx-penbtn" data-pen="-1" aria-pressed="true" title="' + L('Read only (no highlighter)', 'Nur lesen (kein Leuchtstift)') + '">' + L('Read', 'Lesen') + '</button>' +
           set.pens.map(function (p, i) { return '<button type="button" class="fx-penbtn" data-pen="' + i + '" aria-pressed="false" title="' + esc(p.m) + ' (' + (i + 1) + ')"><i style="background:' + esc(p.c) + '"></i><span>' + esc(p.m) + '</span></button>'; }).join('') +
@@ -251,10 +252,10 @@
       '<div class="fx-body"><div class="fx-view"><p class="fx-loading" id="fr-load">' + (d.url ? L('Opening the document…', 'Dokument wird geöffnet …') : L('Checking your ETH login and opening the document…', 'ETH-Login wird geprüft, Dokument wird geöffnet …')) + '</p><div id="fr-vc" class="fx-vc"><div class="pdfViewer"></div></div></div>' +
       '<aside class="fx-side" id="fr-side" hidden><div class="fx-side-head"><strong>' + L('Highlights in this document', 'Markierungen in diesem Dokument') + '</strong><button type="button" id="fr-side-x" aria-label="' + L('Close', 'Schliessen') + '">×</button></div>' +
         (remote ? '' : '<p class="fx-small">' + L('Saved in this browser only (not signed in).', 'Nur in diesem Browser gespeichert (nicht angemeldet).') + '</p>') +
-        '<div id="fr-list"></div><p class="fx-small">' + L('Each highlight is also a note in My StudyHub, tagged #Markierungen.', 'Jede Markierung ist auch eine Notiz in Mein StudyHub, mit dem Tag #Markierungen.') + '</p></aside></div>';
+        '<div id="fr-list"></div><p class="fx-small">' + L('Each highlight is also a note in My StudyHub, tagged #Markierungen and with its source, e.g. #' + d.tag + '. Ctrl+Z undoes the last highlight.', 'Jede Markierung ist auch eine Notiz in Mein StudyHub, mit dem Tag #Markierungen und der Quelle, z. B. #' + d.tag + '. Strg+Z macht die letzte Markierung rückgängig.') + '</p></aside></div>';
     document.body.appendChild(box);
     document.body.classList.add('fx-open');
-    R = { box: box, sid: sid, did: did, d: d, k: k, pen: -1, viewer: null, pages: 0, cur: 1, dwell: {}, timer: null };
+    R = { box: box, sid: sid, did: did, d: d, k: k, pen: -1, undo: [], redo: [], viewer: null, pages: 0, cur: 1, dwell: {}, timer: null };
     wireReader();
     loadPdf();
   }
@@ -273,6 +274,7 @@
     q('fr-close').onclick = function () { var p = params(); history.pushState(null, '', '?s=' + (p.s || R.sid)); closeReader(); };
     q('fr-full').onclick = function () { if (document.fullscreenElement) leaveFull(); else goFull(); };
     q('fr-notes').onclick = function () { toggleSide(); };
+    q('fr-undo').onclick = undo; q('fr-redo').onclick = redo;
     q('fr-side-x').onclick = function () { toggleSide(false); };
     R.box.querySelectorAll('[data-pen]').forEach(function (b) { b.onclick = function () { setPen(+b.getAttribute('data-pen')); }; });
     document.addEventListener('keydown', onKey);
@@ -283,6 +285,11 @@
     if (!R) return;
     var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
     if (e.key === 'Escape' && !typing) { if (!q('fr-side').hidden && window.innerWidth < 760) { toggleSide(false); return; } q('fr-close').click(); return; }
+    if (!typing && (e.ctrlKey || e.metaKey) && !e.altKey) {
+      var k = (e.key || '').toLowerCase();
+      if (k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+      if (k === 'y') { e.preventDefault(); redo(); return; }
+    }
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown') { if (R.viewer) { R.viewer.nextPage(); e.preventDefault(); } }
     else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (R.viewer) { R.viewer.previousPage(); e.preventDefault(); } }
@@ -395,25 +402,52 @@
     });
     var pagesHit = Object.keys(byPage); if (!pagesHit.length) return;
     sel.removeAllRanges();
-    var pen = state.settings.pens[R.pen], off = R.d.off || 0, made = [];
+    var pen = state.settings.pens[R.pen], off = R.d.off || 0, made = [], tag = R.d.tag || 'Fokus';
     pagesHit.forEach(function (n) {
       n = +n;
       var printed = n - off, id = nid(), rects = merge(byPage[n]);
       made.push({
-        id: id, created: new Date().toISOString(), tags: ['Markierungen'],
-        title: '#Markierungen · ' + R.d.title + ' · ' + L('p. ', 'S. ') + printed + ' · ' + pen.m,
+        id: id, created: new Date().toISOString(), tags: ['Markierungen', tag],
+        title: '#Markierungen #' + tag + ' · ' + L('p. ', 'S. ') + printed + ' · ' + pen.m,
         text: text.slice(0, 1000),
         page: 'focus.html?s=' + R.sid + '&d=' + R.did + '#p' + printed,
-        hl: { s: R.sid, d: R.did, p: n, pp: printed, c: pen.c, m: pen.m, q: text.slice(0, 1000), r: rects, note: '' }
+        hl: { s: R.sid, d: R.did, src: R.d.title, p: n, pp: printed, c: pen.c, m: pen.m, q: text.slice(0, 1000), r: rects, note: '' }
       });
     });
-    if (remote) made.forEach(function (m) { notes.push(m); });   // shown at once; the saved list replaces it
-    made.forEach(function (m) { paintPage(m.hl.p); });
-    drawList();
-    changeNotes(function (list) { made.forEach(function (m) { list.push(m); }); }).then(function (ok) {
-      if (ok) toast(L('Highlighted and added to your notes.', 'Markiert und in deine Notizen übernommen.'));
-      repaintAll(); drawList();
-    });
+    record({ add: made });
+    addHls(made).then(function (ok) { if (ok) toast(L('Highlighted and added to your notes.', 'Markiert und in deine Notizen übernommen.')); });
+  }
+  /* add or remove highlights (shown at once; the saved list from the server then replaces the local copy) */
+  function addHls(items) {
+    items.forEach(function (m) { if (!notes.some(function (x) { return x.id === m.id; })) notes.push(m); });
+    repaintAll(); drawList();
+    return changeNotes(function (list) { items.forEach(function (m) { if (!list.some(function (x) { return x && x.id === m.id; })) list.push(m); }); })
+      .then(function (ok) { repaintAll(); drawList(); return ok; });
+  }
+  function delHls(ids) {
+    notes = notes.filter(function (n) { return !n || ids.indexOf(n.id) < 0; });
+    repaintAll(); drawList();
+    return changeNotes(function (list) { for (var i = list.length - 1; i >= 0; i--) if (list[i] && ids.indexOf(list[i].id) >= 0) list.splice(i, 1); })
+      .then(function (ok) { repaintAll(); drawList(); return ok; });
+  }
+  /* undo / redo: Ctrl+Z (Cmd+Z), Ctrl+Shift+Z or Ctrl+Y, and the two arrow buttons */
+  function copy(x) { return JSON.parse(JSON.stringify(x)); }
+  function record(op) { R.undo.push(copy(op)); if (R.undo.length > 100) R.undo.shift(); R.redo = []; undoUi(); }
+  function undoUi() { if (!R) return; q('fr-undo').disabled = !R.undo.length; q('fr-redo').disabled = !R.redo.length; }
+  function apply(op, back) {
+    var adding = back ? op.del : op.add, removing = back ? op.add : op.del;
+    if (removing) delHls(removing.map(function (m) { return m.id; }));
+    if (adding) addHls(copy(adding));
+  }
+  function undo() {
+    if (!R || !R.undo.length) return;
+    var op = R.undo.pop(); R.redo.push(op); apply(op, true); undoUi();
+    toast(op.add ? L('Highlight undone.', 'Markierung rückgängig gemacht.') : L('Highlight restored.', 'Markierung wiederhergestellt.'));
+  }
+  function redo() {
+    if (!R || !R.redo.length) return;
+    var op = R.redo.pop(); R.undo.push(op); apply(op, false); undoUi();
+    toast(L('Done again.', 'Wiederholt.'));
   }
   // join rects of one line (pdf.js gives one rect per text span)
   function merge(rs) {
@@ -446,17 +480,18 @@
     list.forEach(function (h) {
       if (h.hl.p !== lastP) { lastP = h.hl.p; html += '<h3>' + L('Page ', 'Seite ') + (h.hl.p - off) + '</h3>'; }
       html += '<div class="fx-card" data-card="' + esc(h.id) + '" style="--c:' + esc(h.hl.c) + '"><button type="button" class="fx-quote" data-go="' + h.hl.p + '" title="' + L('Go to the passage', 'Zur Stelle springen') + '">' + esc(h.hl.q) + '</button>' +
-        '<div class="fx-meta"><span>' + esc(h.hl.m) + '</span><button type="button" class="fx-x" data-del="' + esc(h.id) + '" aria-label="' + L('Delete highlight', 'Markierung löschen') + '">' + L('Delete', 'Löschen') + '</button></div>' +
+        '<div class="fx-meta"><span>' + esc(h.hl.m) + ' · #' + esc((h.tags && h.tags[1]) || R.d.tag || '') + '</span><button type="button" class="fx-x" data-del="' + esc(h.id) + '" aria-label="' + L('Delete highlight', 'Markierung löschen') + '">' + L('Delete', 'Löschen') + '</button></div>' +
         '<textarea rows="2" maxlength="1000" data-note="' + esc(h.id) + '" placeholder="' + L('Your own thought (optional)', 'Eigener Gedanke (optional)') + '">' + esc(h.hl.note || '') + '</textarea></div>';
     });
     q('fr-list').innerHTML = html || '<p class="fx-small">' + L('No highlights yet. Pick a colour above (or press H), then select text on the page.', 'Noch keine Markierungen. Wähle oben eine Farbe (oder drücke H) und ziehe dann über den Text.') + '</p>';
     q('fr-list').querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { R.viewer.currentPageNumber = +b.getAttribute('data-go'); if (window.innerWidth < 760) toggleSide(false); }; });
     q('fr-list').querySelectorAll('[data-del]').forEach(function (b) {
       b.onclick = function () {
-        var id = b.getAttribute('data-del'), h = notes.filter(function (n) { return n.id === id; })[0];
-        notes = notes.filter(function (n) { return n.id !== id; });
-        if (h) paintPage(h.hl.p); drawList();
-        changeNotes(function (list) { var i = list.findIndex(function (n) { return n && n.id === id; }); if (i >= 0) list.splice(i, 1); }).then(function () { repaintAll(); drawList(); });
+        var id = b.getAttribute('data-del'), h = notes.filter(function (n) { return n && n.id === id; })[0];
+        if (!h) return;
+        record({ del: [h] });
+        delHls([id]);
+        toast(L('Deleted. Ctrl+Z brings it back.', 'Gelöscht. Strg+Z holt sie zurück.'));
       };
     });
     q('fr-list').querySelectorAll('[data-note]').forEach(function (t) {
