@@ -29,20 +29,40 @@
     analysis: [
       { id: 'script', file: 'script.pdf', title: 'Analysis I und II (Einsiedler, Wieser)', kind: 'script', off: 15, tag: 'Analysis-Skript' },
       lb('01'), lb('02'), lb('03'), lb('04'), lb('05'), lb('06'), lb('08'), lb('09'), lb('10'),
-      { id: 'formulas', file: 'docs/analysis-i-ii-formula-sheet-hs26-official-pages-1-3-are-analysis-i.pdf', title: 'Formelblatt HS26 (S. 1–3: Analysis I)', kind: 'sheet', off: 0, tag: 'Analysis-Formelblatt' }
+      { id: 'formulas', file: 'docs/analysis-i-ii-formula-sheet-hs26-official-pages-1-3-are-analysis-i.pdf', title: 'Formelblatt HS26 (S. 1–3: Analysis I)', kind: 'sheet', off: 0, tag: 'Analysis-Formelblatt' },
+      { id: 'pvk25', file: 'docs/pvk-hs25-pvk-notes-hs25.pdf', title: 'PVK notes HS25', kind: 'summary', off: 0, tag: 'Analysis-PVK-HS25' },
+      { id: 'pvk24', file: 'docs/pvk-hs24-pvk-skript.pdf', title: 'PVK-Skript HS24', kind: 'summary', off: 0, tag: 'Analysis-PVK-HS24' }
     ],
     physics: [
       { id: 'script', file: 'phys-script.pdf', title: 'Physik I Skript', kind: 'script', off: 15, tag: 'Physik-Skript' },
       { id: 'formulas', file: 'docs/physics-i-formula-sheet-hs26-official.pdf', title: 'Physik I Formelsammlung HS26', kind: 'sheet', off: 0, tag: 'Physik-Formelsammlung' },
-      { id: 'sander', file: 'docs/physics-summary-by-paul-sander-2024.pdf', title: 'Physics summary (Paul Sander, 2024)', kind: 'summary', off: 0, tag: 'Physik-Zusammenfassung-Sander' },
-      { id: 'pvk25', file: 'docs/pvk-hs25-pvk-notes-hs25.pdf', title: 'PVK notes HS25', kind: 'summary', off: 0, tag: 'Physik-PVK-HS25' },
-      { id: 'pvk24', file: 'docs/pvk-hs24-pvk-skript.pdf', title: 'PVK-Skript HS24', kind: 'summary', off: 0, tag: 'Physik-PVK-HS24' }
+      { id: 'sander', file: 'docs/physics-summary-by-paul-sander-2024.pdf', title: 'Physics summary (Paul Sander, 2024)', kind: 'summary', off: 0, tag: 'Physik-Zusammenfassung-Sander' }
     ],
     linalg: [
       { id: 'script', file: 'linalg-script.pdf', title: 'Lineare Algebra Skript', kind: 'script', off: 4, tag: 'LineareAlgebra-Skript' }
     ],
     informatik: []
   };
+  // documents that moved to another subject: old address -> new one (highlights and progress move with them)
+  var MOVED = { 'physics/pvk25': ['analysis', 'pvk25', 'Physik-PVK-HS25', 'Analysis-PVK-HS25'], 'physics/pvk24': ['analysis', 'pvk24', 'Physik-PVK-HS24', 'Analysis-PVK-HS24'] };
+  function movedNote(n) { return n && n.hl && MOVED[n.hl.s + '/' + n.hl.d]; }
+  function moveNote(n) {
+    var m = movedNote(n); if (!m) return;
+    n.hl.s = m[0]; n.hl.d = m[1];
+    if (Array.isArray(n.tags)) n.tags = n.tags.map(function (t) { return t === m[2] ? m[3] : t; });
+    if (n.title) n.title = n.title.split('#' + m[2]).join('#' + m[3]);
+    if (typeof n.page === 'string') n.page = n.page.replace(/([?&]s=)[a-z]+/, '$1' + m[0]);
+  }
+  function migrateMoved() {
+    Object.keys(MOVED).forEach(function (k) {
+      var m = MOVED[k], nk = m[0] + '/' + m[1];
+      if (state.progress[k] && !state.progress[nk]) { state.progress[nk] = state.progress[k]; delete state.progress[k]; saveState(); }
+    });
+    if (notes.some(movedNote)) {
+      notes.forEach(moveNote);
+      changeNotes(function (list) { list.forEach(moveNote); });
+    }
+  }
   // The test site has no official files: a made-up demo document lets everyone try the reader there.
   if (!PROD) Object.keys(DOCS).forEach(function (s) {
     DOCS[s].unshift({ id: 'demo', url: BASE + 'assets/focus/demo.pdf', title: L('Demo document (test site only)', 'Demo-Dokument (nur Testseite)'), kind: 'demo', off: 0, tag: 'Demo' });
@@ -348,7 +368,8 @@
           set.pens.map(function (p, i) { return '<button type="button" class="fx-penbtn" data-pen="' + i + '" aria-pressed="false" title="' + esc(p.m) + ' (' + (i + 1) + ')"><i style="background:' + esc(p.c) + '"></i><span>' + esc(p.m) + '</span></button>'; }).join('') +
         '</span>' +
         (set.timer.on ? '<button type="button" class="fx-timer" id="fr-timer" title="' + L('Start or pause the focus timer', 'Fokus-Timer starten oder pausieren') + '"></button>' : '') +
-        '<button type="button" id="fr-full" title="' + L('Full screen', 'Vollbild') + '">⛶</button>' +
+        '<button type="button" id="fr-rot" title="' + L('Rotate all pages by 90° (R)', 'Alle Seiten um 90° drehen (R)') + '" aria-label="' + L('Rotate pages by 90°', 'Seiten um 90° drehen') + '">⟳ 90°</button>' +
+        '<button type="button" id="fr-full" title=""' + L('Full screen', 'Vollbild') + '">⛶</button>' +
         '<button type="button" id="fr-notes" aria-expanded="false" aria-controls="fr-side">' + L('Highlights', 'Markierungen') + ' <b id="fr-n">0</b></button>' +
       '</div>' +
       '<div class="fx-body"><div class="fx-view"><p class="fx-loading" id="fr-load">' + (d.url ? L('Opening the document…', 'Dokument wird geöffnet …') : L('Checking your login and opening the document…', 'Login wird geprüft, Dokument wird geöffnet …')) + '</p><div id="fr-vc" class="fx-vc"><div class="pdfViewer"></div></div></div>' +
@@ -377,6 +398,7 @@
     q('fr-full').onclick = function () { if (document.fullscreenElement) leaveFull(); else goFull(); };
     q('fr-notes').onclick = function () { toggleSide(); };
     q('fr-undo').onclick = undo; q('fr-redo').onclick = redo;
+    q('fr-rot').onclick = rotate;
     q('fr-side-x').onclick = function () { toggleSide(false); };
     R.box.querySelectorAll('[data-pen]').forEach(function (b) { b.onclick = function () { setPen(+b.getAttribute('data-pen')); }; });
     document.addEventListener('keydown', onKey);
@@ -398,6 +420,7 @@
     else if (e.key === 'PageUp' || (arrows && (e.key === 'ArrowLeft' || e.key === 'ArrowUp'))) { if (R.viewer) { R.viewer.previousPage(); e.preventDefault(); } }
     else if (e.key === 'h' || e.key === 'H') setPen(R.pen >= 0 ? -1 : 0);
     else if (e.key === 'n' || e.key === 'N') toggleSide();
+    else if (e.key === 'r' || e.key === 'R') rotate();
     else if (/^[1-6]$/.test(e.key) && +e.key <= state.settings.pens.length) setPen(+e.key - 1);
     else if (e.key === '0') setPen(-1);
   }
@@ -427,6 +450,8 @@
     R.box.classList.add('fx-lay-' + lay);
     bus.on('pagesinit', function () {
       try { viewer.scrollMode = lay === 'h' ? SM.HORIZONTAL : lay === 'p' ? SM.PAGE : SM.VERTICAL; } catch (e) {}
+      var rot = state.progress[R.k] && state.progress[R.k].rot;
+      if (rot) viewer.pagesRotation = rot;
       viewer.currentScaleValue = R.fit;
       var p = printedFromHash(), last = state.progress[R.k] && state.progress[R.k].last;
       if (p == null && last != null) p = last;
@@ -491,7 +516,7 @@
     var layer = pd.querySelector('.fx-hl-layer');
     if (!layer) { layer = document.createElement('div'); layer.className = 'fx-hl-layer'; var tl = pd.querySelector('.textLayer'); pd.insertBefore(layer, tl || null); }
     layer.innerHTML = hls().filter(function (h) { return h.hl.p === n; }).map(function (h) {
-      return h.hl.r.map(function (r) { return '<i data-h="' + esc(h.id) + '" style="left:' + (r[0] * 100) + '%;top:' + (r[1] * 100) + '%;width:' + (r[2] * 100) + '%;height:' + (r[3] * 100) + '%;background:' + esc(h.hl.c) + '"></i>'; }).join('');
+      return h.hl.r.map(function (r) { r = toView(r); return '<i data-h="' + esc(h.id) + '" style="left:' + (r[0] * 100) + '%;top:' + (r[1] * 100) + '%;width:' + (r[2] * 100) + '%;height:' + (r[3] * 100) + '%;background:' + esc(h.hl.c) + '"></i>'; }).join('');
     }).join('');
   }
   function repaintAll() { if (!R) return; R.box.querySelectorAll('.page[data-page-number]').forEach(function (pd) { paintPage(+pd.getAttribute('data-page-number')); }); }
@@ -507,7 +532,7 @@
       R.box.querySelectorAll('.page[data-page-number]').forEach(function (pd) { var b = pd.getBoundingClientRect(); if (cx >= b.left && cx <= b.right && cy >= b.top && cy <= b.bottom) hit = { pd: pd, b: b }; });
       if (!hit) return;
       var n = +hit.pd.getAttribute('data-page-number'), b = hit.b;
-      (byPage[n] = byPage[n] || []).push([(r.left - b.left) / b.width, (r.top - b.top) / b.height, r.width / b.width, r.height / b.height].map(function (v) { return Math.round(v * 10000) / 10000; }));
+      (byPage[n] = byPage[n] || []).push(toBase([(r.left - b.left) / b.width, (r.top - b.top) / b.height, r.width / b.width, r.height / b.height]).map(function (v) { return Math.round(v * 10000) / 10000; }));
     });
     var pagesHit = Object.keys(byPage); if (!pagesHit.length) return;
     sel.removeAllRanges();
@@ -555,6 +580,7 @@
   }
   function cropCanvas(n, x0, y0, x1, y1) {
     var pd = pageDiv(n), cv = pd && pd.querySelector('canvas'); if (!cv || !cv.width) return null;
+    var v = toView([x0, y0, x1 - x0, y1 - y0]); x0 = v[0]; y0 = v[1]; x1 = v[0] + v[2]; y1 = v[1] + v[3];
     var sx = x0 * cv.width, sy = y0 * cv.height, sw = (x1 - x0) * cv.width, sh = (y1 - y0) * cv.height;
     if (sw < 4 || sh < 4) return null;
     var k = Math.min(1, 1100 / sw, 1400 / sh), out = document.createElement('canvas');
@@ -642,12 +668,32 @@
     });
     return out.slice(0, 60);
   }
+  /* ---------- rotation: highlights are kept in the page's own (unrotated) coordinates ---------- */
+  function rotOf() { return R && R.viewer ? ((R.viewer.pagesRotation || 0) % 360 + 360) % 360 : 0; }
+  function turn(r, deg) {   // rect [x, y, w, h] as page fractions, turned clockwise by deg
+    var x = r[0], y = r[1], w = r[2], h = r[3];
+    if (deg === 90) return [1 - y - h, x, h, w];
+    if (deg === 180) return [1 - x - w, 1 - y - h, w, h];
+    if (deg === 270) return [y, 1 - x - w, h, w];
+    return [x, y, w, h];
+  }
+  function toView(r) { return turn(r, rotOf()); }
+  function toBase(r) { return turn(r, (360 - rotOf()) % 360); }
+  function rotate() {
+    if (!R || !R.viewer || !R.pages) return;
+    var pg = R.viewer.currentPageNumber, rot = (rotOf() + 90) % 360;
+    R.viewer.pagesRotation = rot;
+    R.viewer.currentScaleValue = R.fit; R.viewer.currentPageNumber = pg;
+    var pr = state.progress[R.k]; if (pr) { if (rot) pr.rot = rot; else delete pr.rot; saveState(); }
+    repaintAll();
+    toast(rot ? L('Pages turned by ', 'Seiten gedreht um ') + rot + '°.' : L('Pages upright again.', 'Seiten wieder aufrecht.'));
+  }
   function onPageClick(e) {
     if (!R) return;
     var sel = window.getSelection(); if (sel && !sel.isCollapsed) return;
     var pd = e.target.closest && e.target.closest('.page[data-page-number]'); if (!pd) return;
     var b = pd.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height, n = +pd.getAttribute('data-page-number');
-    var hit = hls().filter(function (h) { return h.hl.p === n && h.hl.r.some(function (r) { return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]; }); })[0];
+    var hit = hls().filter(function (h) { return h.hl.p === n && h.hl.r.some(function (r) { r = toView(r); return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]; }); })[0];
     if (!hit) return;
     toggleSide(true);
     var card = q('fr-list').querySelector('[data-card="' + hit.id + '"]');
@@ -721,6 +767,9 @@
   window.addEventListener('pagehide', function () { flushProgress(true); });
   root.innerHTML = '<p class="fx-small">' + L('Loading…', 'Lädt …') + '</p>';
   loadAll().then(function () {
+    migrateMoved();
+    var p0 = params(), mv = MOVED[p0.s + '/' + p0.d];
+    if (mv) history.replaceState(null, '', '?s=' + mv[0] + '&d=' + mv[1] + location.hash);
     var p = params(), s = subj(p.s);
     if (!p.s) history.replaceState(null, '', '?s=' + s.id + location.hash);
     drawFolder();
