@@ -1,0 +1,507 @@
+/* Focus area (Fokusbereich): one folder per subject with its documents, and a full-screen reader with highlighters.
+   - Folder view: document tiles (icon, name, share already gone through) and the main settings on top
+     (highlighter colours and their meaning, focus timer on/off, background behind the PDF).
+   - Reader: pdf.js full screen; every highlight goes straight into the student's notes (My StudyHub, key "notes",
+     tagged #Markierungen), with document, page and position, so it can be drawn again and found from the notes.
+   - Settings and reading progress live in my_items key "focus". Signed out (or on the test site without login),
+     everything stays in this browser (localStorage) and the page says so.
+   Official PDFs come from api/doc.php behind the ETH login (assets/officialdoc.js); there is no public file URL.
+   No AI here: the "mark and ask" chat comes later. */
+(function () {
+  'use strict';
+  var root = document.getElementById('fx'); if (!root) return;
+  var DE = (document.documentElement.lang || '').slice(0, 2) === 'de' || new URLSearchParams(location.search).get('lang') === 'de';
+  function L(en, de) { return DE ? de : en; }
+  var BASE = root.getAttribute('data-base') || '';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function nid() { return Math.random().toString(36).slice(2, 10); }
+  var PROD = /(^|\.)study-hub\.ch$/.test(location.hostname) && !/^test\./.test(location.hostname);
+
+  /* ---------- documents per subject (titles in the document's own language) ---------- */
+  var SUBJECTS = [
+    { id: 'analysis', name: 'Analysis I', home: 'analysis.html' },
+    { id: 'physics', name: L('Physics I', 'Physik I'), home: 'physics.html' },
+    { id: 'linalg', name: L('Linear Algebra I', 'Lineare Algebra I'), home: 'linalg.html' },
+    { id: 'informatik', name: 'Informatik', home: 'informatik.html' }
+  ];
+  function lb(n) { return { id: 'lb' + n, file: 'lernblatt/analysis-lernblatt-woche-' + n + '.pdf', title: 'Lernblatt Woche ' + Number(n), kind: 'week', off: 0 }; }
+  var DOCS = {
+    analysis: [
+      { id: 'script', file: 'script.pdf', title: 'Analysis I und II (Einsiedler, Wieser)', kind: 'script', off: 15 },
+      lb('01'), lb('02'), lb('03'), lb('04'), lb('05'), lb('06'), lb('08'), lb('09'), lb('10'),
+      { id: 'formulas', file: 'docs/analysis-i-ii-formula-sheet-hs26-official-pages-1-3-are-analysis-i.pdf', title: 'Formelblatt HS26 (S. 1–3: Analysis I)', kind: 'sheet', off: 0 }
+    ],
+    physics: [
+      { id: 'script', file: 'phys-script.pdf', title: 'Physik I Skript', kind: 'script', off: 15 },
+      { id: 'formulas', file: 'docs/physics-i-formula-sheet-hs26-official.pdf', title: 'Physik I Formelsammlung HS26', kind: 'sheet', off: 0 },
+      { id: 'sander', file: 'docs/physics-summary-by-paul-sander-2024.pdf', title: 'Physics summary (Paul Sander, 2024)', kind: 'summary', off: 0 },
+      { id: 'pvk25', file: 'docs/pvk-hs25-pvk-notes-hs25.pdf', title: 'PVK notes HS25', kind: 'summary', off: 0 },
+      { id: 'pvk24', file: 'docs/pvk-hs24-pvk-skript.pdf', title: 'PVK-Skript HS24', kind: 'summary', off: 0 }
+    ],
+    linalg: [
+      { id: 'script', file: 'linalg-script.pdf', title: 'Lineare Algebra Skript', kind: 'script', off: 4 }
+    ],
+    informatik: []
+  };
+  // The test site has no official files: a made-up demo document lets everyone try the reader there.
+  if (!PROD) Object.keys(DOCS).forEach(function (s) {
+    DOCS[s].unshift({ id: 'demo', url: BASE + 'assets/focus/demo.pdf', title: L('Demo document (test site only)', 'Demo-Dokument (nur Testseite)'), kind: 'demo', off: 0 });
+  });
+  var KIND = {
+    script: L('Script', 'Skript'), week: L('Weekly summary', 'Wochen-Zusammenfassung'), sheet: L('Formula sheet', 'Formelblatt'),
+    summary: L('Summary by students or TAs', 'Zusammenfassung von Studierenden / Hilfsassistierenden'), demo: L('Demo, made-up text', 'Demo, erfundener Text')
+  };
+  var EMPTY = {
+    informatik: L('The weekly summaries for Informatik come here this week.', 'Die Wochen-Zusammenfassungen für Informatik kommen diese Woche hierher.')
+  };
+
+  /* ---------- settings ---------- */
+  var DEFAULT_PENS = [
+    { c: '#ffd54a', m: L('Important', 'Wichtig') },
+    { c: '#7ed99a', m: L('Definition or theorem', 'Definition oder Satz') },
+    { c: '#7cc0ff', m: L('Example', 'Beispiel') },
+    { c: '#ff8a8a', m: L('Not clear yet', 'Noch unklar') }
+  ];
+  var TIMER_MODES = { '25': [25, 5], '50': [50, 10], '90': [90, 20] };
+  var BGS = [['#000000', L('Black', 'Schwarz')], ['#2b2b2b', L('Dark grey', 'Dunkelgrau')], ['#6b6b6b', L('Grey', 'Grau')], ['#f3efe6', L('Paper', 'Papier')], ['#ffffff', L('White', 'Weiss')]];
+  function defaults() { return { pens: DEFAULT_PENS.map(function (p) { return { c: p.c, m: p.m }; }), timer: { on: false, mode: '25' }, bg: '#000000' }; }
+
+  /* ---------- storage: server (my_items) when signed in, else this browser ---------- */
+  var S = null, state = { settings: defaults(), progress: {} }, notes = [], remote = false, remoteFocus = false;
+  function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function whenAuth() {
+    return new Promise(function (resolve) {
+      var done = false, t;
+      function check() { if (!done && window.SH && !window.SH.authPending) { done = true; clearTimeout(t); document.removeEventListener('sh-auth', check); resolve(window.SH); } }
+      document.addEventListener('sh-auth', check);
+      t = setTimeout(function () { if (!done) { done = true; resolve(window.SH || null); } }, 8000);
+      check();
+    });
+  }
+  function clean(st) {
+    var d = defaults(); st = st && typeof st === 'object' ? st : {};
+    var s = st.settings || {};
+    var pens = Array.isArray(s.pens) && s.pens.length ? s.pens.filter(function (p) { return p && /^#[0-9a-f]{6}$/i.test(p.c); }).slice(0, 6) : d.pens;
+    return {
+      settings: { pens: pens.length ? pens : d.pens, timer: { on: !!(s.timer && s.timer.on), mode: s.timer && TIMER_MODES[s.timer.mode] ? s.timer.mode : '25' }, bg: /^#[0-9a-f]{6}$/i.test(s.bg || '') ? s.bg : d.bg },
+      progress: st.progress && typeof st.progress === 'object' ? st.progress : {}
+    };
+  }
+  function loadAll() {
+    return whenAuth().then(function (sh) {
+      S = sh;
+      var local = clean(lsGet('sh-focus', null));
+      if (!S || !S.user || !S.sb) { remote = false; state = local; notes = lsGet('sh-focus-notes', []); return; }
+      remote = true;
+      return S.sb.from('my_items').select('key,content').in('key', ['focus', 'notes']).then(function (r) {
+        if (r.error) throw r.error;
+        var got = {}; (r.data || []).forEach(function (x) { got[x.key] = x.content; });
+        remoteFocus = true;
+        state = got.focus ? clean(got.focus) : local;
+        notes = Array.isArray(got.notes) ? got.notes : [];
+      }).catch(function () { remote = false; state = local; notes = lsGet('sh-focus-notes', []); });
+    });
+  }
+  var saveT = null;
+  function saveState(now) {
+    lsSet('sh-focus', state);
+    if (!remote || !remoteFocus) return;
+    clearTimeout(saveT);
+    var go = function () {
+      S.sb.from('my_items').upsert({ user_id: S.user.id, key: 'focus', content: state, source: 'site', updated_at: new Date().toISOString() })
+        .then(function (r) { if (r && r.error) { remoteFocus = false; } });
+    };
+    if (now) go(); else saveT = setTimeout(go, 4000);
+  }
+  // Notes are shared with My StudyHub (and the student's AI): read the newest list before each change.
+  function changeNotes(fn) {
+    if (!remote) { fn(notes); lsSet('sh-focus-notes', notes); return Promise.resolve(true); }
+    return S.sb.from('my_items').select('key,content').eq('key', 'notes').then(function (r) {
+      var list = r.data && r.data[0] && Array.isArray(r.data[0].content) ? r.data[0].content : [];
+      fn(list); notes = list;
+      return S.sb.from('my_items').upsert({ user_id: S.user.id, key: 'notes', content: list, source: 'site', updated_at: new Date().toISOString() });
+    }).then(function (r) { if (r && r.error) { toast(L('Could not save: ', 'Speichern fehlgeschlagen: ') + r.error.message); return false; } return true; },
+      function (e) { toast(L('Could not save: ', 'Speichern fehlgeschlagen: ') + (e && e.message || '')); return false; });
+  }
+
+  /* ---------- small helpers ---------- */
+  function params() { var p = new URLSearchParams(location.search); return { s: p.get('s'), d: p.get('d') }; }
+  function subj(id) { return SUBJECTS.filter(function (x) { return x.id === id; })[0] || SUBJECTS[0]; }
+  function docOf(s, d) { return (DOCS[s] || []).filter(function (x) { return x.id === d; })[0] || null; }
+  function key(s, d) { return s + '/' + d; }
+  function pct(s, d) { var p = state.progress[key(s, d)]; return p && p.n ? Math.round(100 * (p.seen || []).length / p.n) : null; }
+  var toastEl = null;
+  function toast(t) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'fx-toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); }
+    toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(toastEl._t); toastEl._t = setTimeout(function () { toastEl.classList.remove('on'); }, 3200);
+  }
+  function icon(kind) {
+    var tint = { script: 'var(--fx-k1)', week: 'var(--fx-k2)', sheet: 'var(--fx-k3)', summary: 'var(--fx-k4)', demo: 'var(--fx-k5)' }[kind] || 'var(--fx-k1)';
+    return '<svg class="fx-ico" viewBox="0 0 64 80" aria-hidden="true"><path d="M6 4h36l16 16v52a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="var(--surface)" stroke="currentColor" stroke-width="2.5"/>' +
+      '<path d="M42 4v12a4 4 0 0 0 4 4h12" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="2" y="50" width="56" height="16" fill="' + tint + '"/>' +
+      '<path d="M12 30h30M12 37h36M12 44h24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".45"/>' +
+      '<text x="30" y="62" text-anchor="middle" font-size="10" font-weight="700" fill="#1b1b1b" font-family="system-ui,sans-serif">PDF</text></svg>';
+  }
+
+  /* ---------- folder view ---------- */
+  var editPens = false, setOpen = window.innerWidth > 760;
+  function drawFolder() {
+    var p = params(), s = subj(p.s), docs = DOCS[s.id] || [], set = state.settings;
+    document.title = L('Focus area · ', 'Fokusbereich · ') + s.name;
+    root.innerHTML =
+      '<header class="fx-head"><span class="eyebrow">' + esc(s.name) + ' · ' + L('Focus area', 'Fokusbereich') + '</span>' +
+      '<h1>' + L('Focus area', 'Fokusbereich') + '</h1>' +
+      '<p class="lead">' + L('Open a script or summary full screen. Everything you highlight lands in your notes, tagged #Markierungen.', 'Öffne ein Skript oder eine Zusammenfassung im Vollbild. Alles, was du markierst, landet in deinen Notizen, mit dem Tag #Markierungen.') + '</p>' +
+      '<p class="fx-small">' + L('Recommended start: the script, at the page your plan names. On a slow day one page with one highlight still counts.', 'Empfohlener Start: das Skript, ab der Seite aus deinem Plan. An einem schwachen Tag zählt auch eine Seite mit einer Markierung.') + '</p>' +
+      '<nav class="fx-subjects" aria-label="' + L('Subjects', 'Fächer') + '">' + SUBJECTS.map(function (x) {
+        return '<a href="?s=' + x.id + '"' + (x.id === s.id ? ' aria-current="page"' : '') + '>' + esc(x.name) + '</a>';
+      }).join('') + '</nav></header>' +
+      (remote ? '' : '<p class="fx-note">' + L('Not signed in: your highlights and settings stay in this browser only. Sign in to keep them in My StudyHub.', 'Nicht angemeldet: Markierungen und Einstellungen bleiben nur in diesem Browser. Melde dich an, damit sie in Mein StudyHub gespeichert werden.') +
+        (window.SH && window.SH.signIn ? ' <button type="button" class="fx-link" id="fx-signin">' + L('Sign in', 'Anmelden') + '</button>' : '') + '</p>') +
+      '<details class="fx-setwrap"' + (setOpen ? ' open' : '') + '><summary>' + L('Settings: highlighters, timer, background', 'Einstellungen: Leuchtstifte, Timer, Hintergrund') + '</summary>' +
+      '<section class="fx-settings" aria-label="' + L('Settings', 'Einstellungen') + '">' +
+        '<div class="fx-set"><h2>' + L('Highlighters', 'Leuchtstifte') + '</h2><div class="fx-pens">' +
+          set.pens.map(function (pn, i) {
+            return editPens
+              ? '<div class="fx-pen-edit"><input type="color" value="' + esc(pn.c) + '" data-pc="' + i + '" aria-label="' + L('Colour', 'Farbe') + ' ' + (i + 1) + '"><input type="text" maxlength="40" value="' + esc(pn.m) + '" data-pm="' + i + '" aria-label="' + L('Meaning', 'Bedeutung') + ' ' + (i + 1) + '">' +
+                (set.pens.length > 1 ? '<button type="button" class="fx-x" data-pdel="' + i + '" aria-label="' + L('Remove', 'Entfernen') + '">×</button>' : '') + '</div>'
+              : '<span class="fx-pen"><i style="background:' + esc(pn.c) + '"></i>' + esc(pn.m) + '</span>';
+          }).join('') + '</div>' +
+          '<div class="fx-row">' + (editPens
+            ? (set.pens.length < 6 ? '<button type="button" id="fx-padd">' + L('Add a colour', 'Farbe hinzufügen') + '</button>' : '') + '<button type="button" id="fx-pdef">' + L('Back to the default', 'Standard wiederherstellen') + '</button><button type="button" class="main" id="fx-pdone">' + L('Done', 'Fertig') + '</button>'
+            : '<button type="button" id="fx-pedit">' + L('Change colours and meanings', 'Farben und Bedeutung ändern') + '</button>') + '</div></div>' +
+        '<div class="fx-set"><h2>' + L('Focus timer', 'Fokus-Timer') + '</h2>' +
+          '<label class="fx-switch"><input type="checkbox" id="fx-timer"' + (set.timer.on ? ' checked' : '') + '> ' + L('Show the timer while reading', 'Timer beim Lesen zeigen') + '</label>' +
+          '<label class="fx-sel">' + L('Rhythm', 'Rhythmus') + ' <select id="fx-tmode"' + (set.timer.on ? '' : ' disabled') + '>' + Object.keys(TIMER_MODES).map(function (k) {
+            return '<option value="' + k + '"' + (set.timer.mode === k ? ' selected' : '') + '>' + TIMER_MODES[k][0] + ' / ' + TIMER_MODES[k][1] + ' min</option>';
+          }).join('') + '</select></label></div>' +
+        '<div class="fx-set"><h2>' + L('Background behind the page', 'Hintergrund hinter der Seite') + '</h2><div class="fx-bgs">' +
+          BGS.map(function (b) { return '<button type="button" class="fx-bg' + (set.bg.toLowerCase() === b[0] ? ' on' : '') + '" data-bg="' + b[0] + '" title="' + esc(b[1]) + '" aria-label="' + esc(b[1]) + '" aria-pressed="' + (set.bg.toLowerCase() === b[0]) + '" style="background:' + b[0] + '"></button>'; }).join('') +
+          '<label class="fx-bg-own" title="' + L('Own colour', 'Eigene Farbe') + '"><input type="color" id="fx-bgown" value="' + esc(set.bg) + '" aria-label="' + L('Own colour', 'Eigene Farbe') + '"></label></div>' +
+          '<p class="fx-small">' + L('Default: black.', 'Standard: schwarz.') + '</p></div>' +
+      '</section></details>' +
+      '<section aria-label="' + L('Documents', 'Dokumente') + '"><h2 class="fx-h2">' + L('Documents', 'Dokumente') + ' <span class="fx-small">(' + docs.length + ')</span></h2>' +
+      (docs.length ? '<ul class="fx-grid">' + docs.map(function (d) {
+        var v = pct(s.id, d.id), last = state.progress[key(s.id, d.id)];
+        return '<li><a class="fx-tile" href="?s=' + s.id + '&d=' + d.id + (last && last.last != null ? '#p' + last.last : '') + '" data-open="' + d.id + '">' + icon(d.kind) +
+          '<span class="fx-name">' + esc(d.title) + '</span><span class="fx-kind">' + esc(KIND[d.kind] || '') + '</span>' +
+          '<span class="fx-bar" aria-hidden="true"><i style="width:' + (v || 0) + '%"></i></span>' +
+          '<span class="fx-pct">' + (v == null ? L('not opened yet', 'noch nicht geöffnet') : v + ' % ' + L('gone through', 'durchgegangen')) + '</span></a></li>';
+      }).join('') + '</ul>' : '<p class="fx-note">' + esc(EMPTY[s.id] || L('No documents yet.', 'Noch keine Dokumente.')) + '</p>') +
+      '<p class="fx-small">' + L('A page counts as gone through after about 20 seconds on it.', 'Eine Seite zählt als durchgegangen, wenn sie etwa 20 Sekunden offen war.') +
+      ' <a href="' + BASE + (DE ? 'de/' : '') + 'account.html#my-notes">' + L('All your highlights in My StudyHub', 'Alle Markierungen in Mein StudyHub') + '</a></p></section>' +
+      '<nav class="site foot"><a href="' + BASE + (DE && s.id !== 'informatik' ? 'de/' : '') + s.home + '">' + esc(s.name) + L(' home', ' Übersicht') + '</a></nav>';
+    wireFolder(s);
+  }
+  function wireFolder(s) {
+    var set = state.settings;
+    var sw = root.querySelector('.fx-setwrap'); if (sw) sw.ontoggle = function () { setOpen = sw.open; };
+    var si = document.getElementById('fx-signin'); if (si) si.onclick = function () { window.SH.signIn(); };
+    function q(id) { return document.getElementById(id); }
+    if (q('fx-pedit')) q('fx-pedit').onclick = function () { editPens = true; drawFolder(); };
+    if (q('fx-pdone')) q('fx-pdone').onclick = function () { editPens = false; set.pens.forEach(function (p, i) { if (!p.m.trim()) p.m = L('Colour ', 'Farbe ') + (i + 1); }); saveState(true); drawFolder(); };
+    if (q('fx-pdef')) q('fx-pdef').onclick = function () { set.pens = defaults().pens; saveState(); drawFolder(); };
+    if (q('fx-padd')) q('fx-padd').onclick = function () { set.pens.push({ c: '#c9a0ff', m: '' }); drawFolder(); };
+    root.querySelectorAll('[data-pc]').forEach(function (el) { el.oninput = function () { set.pens[+el.getAttribute('data-pc')].c = el.value; saveState(); }; });
+    root.querySelectorAll('[data-pm]').forEach(function (el) { el.oninput = function () { set.pens[+el.getAttribute('data-pm')].m = el.value.slice(0, 40); saveState(); }; });
+    root.querySelectorAll('[data-pdel]').forEach(function (el) { el.onclick = function () { set.pens.splice(+el.getAttribute('data-pdel'), 1); saveState(); drawFolder(); }; });
+    q('fx-timer').onchange = function () { set.timer.on = this.checked; saveState(); drawFolder(); };
+    q('fx-tmode').onchange = function () { set.timer.mode = this.value; saveState(); };
+    root.querySelectorAll('[data-bg]').forEach(function (el) { el.onclick = function () { set.bg = el.getAttribute('data-bg'); saveState(); drawFolder(); }; });
+    q('fx-bgown').onchange = function () { set.bg = this.value; saveState(); drawFolder(); };
+    root.querySelectorAll('[data-open]').forEach(function (a) {
+      a.onclick = function (e) {
+        e.preventDefault();
+        history.pushState({ fx: 1 }, '', a.getAttribute('href'));
+        goFull();
+        openReader(s.id, a.getAttribute('data-open'));
+      };
+    });
+  }
+
+  /* ---------- full screen ---------- */
+  function goFull() { var el = document.documentElement; try { if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(function () {}); } catch (e) {} }
+  function leaveFull() { try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); } catch (e) {} }
+
+  /* ---------- reader ---------- */
+  var R = null;   // the open reader
+  function openReader(sid, did) {
+    var d = docOf(sid, did); if (!d) { drawFolder(); return; }
+    closeReader(true);
+    var set = state.settings, k = key(sid, did);
+    var box = document.createElement('div');
+    box.className = 'fx-reader'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', d.title);
+    box.style.setProperty('--fx-bg', set.bg);
+    box.innerHTML =
+      '<div class="fx-top" role="toolbar" aria-label="' + L('Reader controls', 'Leser-Steuerung') + '">' +
+        '<button type="button" id="fr-close" title="Esc">← ' + L('Focus area', 'Fokusbereich') + '</button>' +
+        '<span class="fx-title">' + esc(d.title) + '</span>' +
+        '<span class="fx-pg"><button type="button" id="fr-prev" aria-label="' + L('Previous page', 'Vorherige Seite') + '">‹</button><input id="fr-pg" type="number" inputmode="numeric" aria-label="' + L('Page', 'Seite') + '"><span id="fr-of"></span><button type="button" id="fr-next" aria-label="' + L('Next page', 'Nächste Seite') + '">›</button></span>' +
+        '<span class="fx-zoom"><button type="button" id="fr-out" aria-label="' + L('Zoom out', 'Verkleinern') + '">−</button><button type="button" id="fr-in" aria-label="' + L('Zoom in', 'Vergrössern') + '">+</button></span>' +
+        '<span class="fx-pens-bar" role="group" aria-label="' + L('Highlighter', 'Leuchtstift') + '">' +
+          '<button type="button" class="fx-penbtn" data-pen="-1" aria-pressed="true" title="' + L('Read only (no highlighter)', 'Nur lesen (kein Leuchtstift)') + '">' + L('Read', 'Lesen') + '</button>' +
+          set.pens.map(function (p, i) { return '<button type="button" class="fx-penbtn" data-pen="' + i + '" aria-pressed="false" title="' + esc(p.m) + ' (' + (i + 1) + ')"><i style="background:' + esc(p.c) + '"></i><span>' + esc(p.m) + '</span></button>'; }).join('') +
+        '</span>' +
+        (set.timer.on ? '<button type="button" class="fx-timer" id="fr-timer" title="' + L('Start or pause the focus timer', 'Fokus-Timer starten oder pausieren') + '"></button>' : '') +
+        '<button type="button" id="fr-full" title="' + L('Full screen', 'Vollbild') + '">⛶</button>' +
+        '<button type="button" id="fr-notes" aria-expanded="false" aria-controls="fr-side">' + L('Highlights', 'Markierungen') + ' <b id="fr-n">0</b></button>' +
+      '</div>' +
+      '<div class="fx-body"><div class="fx-view"><div id="fr-vc" class="fx-vc"><div class="pdfViewer"></div></div></div>' +
+      '<aside class="fx-side" id="fr-side" hidden><div class="fx-side-head"><strong>' + L('Highlights in this document', 'Markierungen in diesem Dokument') + '</strong><button type="button" id="fr-side-x" aria-label="' + L('Close', 'Schliessen') + '">×</button></div>' +
+        (remote ? '' : '<p class="fx-small">' + L('Saved in this browser only (not signed in).', 'Nur in diesem Browser gespeichert (nicht angemeldet).') + '</p>') +
+        '<div id="fr-list"></div><p class="fx-small">' + L('Each highlight is also a note in My StudyHub, tagged #Markierungen.', 'Jede Markierung ist auch eine Notiz in Mein StudyHub, mit dem Tag #Markierungen.') + '</p></aside></div>';
+    document.body.appendChild(box);
+    document.body.classList.add('fx-open');
+    R = { box: box, sid: sid, did: did, d: d, k: k, pen: -1, viewer: null, pages: 0, cur: 1, dwell: {}, timer: null };
+    wireReader();
+    loadPdf();
+  }
+  function closeReader(silent) {
+    if (!R) return;
+    flushProgress(true);
+    clearInterval(R.tick); if (R.timer) clearInterval(R.timer.iv);
+    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('resize', onResize);
+    R.box.remove(); R = null;
+    document.body.classList.remove('fx-open');
+    if (!silent) { leaveFull(); drawFolder(); }
+  }
+  function q(id) { return R && R.box.querySelector('#' + id); }
+  function wireReader() {
+    q('fr-close').onclick = function () { var p = params(); history.pushState(null, '', '?s=' + (p.s || R.sid)); closeReader(); };
+    q('fr-full').onclick = function () { if (document.fullscreenElement) leaveFull(); else goFull(); };
+    q('fr-notes').onclick = function () { toggleSide(); };
+    q('fr-side-x').onclick = function () { toggleSide(false); };
+    R.box.querySelectorAll('[data-pen]').forEach(function (b) { b.onclick = function () { setPen(+b.getAttribute('data-pen')); }; });
+    document.addEventListener('keydown', onKey);
+    if (state.settings.timer.on) startTimerUI();
+    drawList();
+  }
+  function onKey(e) {
+    if (!R) return;
+    var t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+    if (e.key === 'Escape' && !typing) { if (!q('fr-side').hidden && window.innerWidth < 760) { toggleSide(false); return; } q('fr-close').click(); return; }
+    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { if (R.viewer) { R.viewer.nextPage(); e.preventDefault(); } }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (R.viewer) { R.viewer.previousPage(); e.preventDefault(); } }
+    else if (e.key === 'h' || e.key === 'H') setPen(R.pen >= 0 ? -1 : 0);
+    else if (e.key === 'n' || e.key === 'N') toggleSide();
+    else if (/^[1-6]$/.test(e.key) && +e.key <= state.settings.pens.length) setPen(+e.key - 1);
+    else if (e.key === '0') setPen(-1);
+  }
+  function setPen(i) {
+    R.pen = i;
+    R.box.classList.toggle('fx-marking', i >= 0);
+    R.box.querySelectorAll('[data-pen]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-pen') === i)); });
+    if (i >= 0) R.box.style.setProperty('--fx-pen', state.settings.pens[i].c);
+  }
+  function toggleSide(open) {
+    var side = q('fr-side'); if (open == null) open = side.hidden;
+    side.hidden = !open; q('fr-notes').setAttribute('aria-expanded', String(open));
+    R.box.classList.toggle('fx-side-open', open);
+    if (R.viewer) setTimeout(function () { if (R && R.viewer && R.viewer.currentScaleValue === 'page-width') R.viewer.currentScaleValue = 'page-width'; }, 50);
+  }
+
+  function loadPdf() {
+    var lib = window['pdfjs-dist/build/pdf'] || window.pdfjsLib, V = window.pdfjsViewer;
+    lib.GlobalWorkerOptions.workerSrc = BASE + 'assets/pdf.worker.min.js';
+    var vc = q('fr-vc'), bus = new V.EventBus(), links = new V.PDFLinkService({ eventBus: bus });
+    var viewer = new V.PDFViewer({ container: vc, eventBus: bus, linkService: links, textLayerMode: 1 });
+    links.setViewer(viewer); R.viewer = viewer; R.bus = bus;
+    var d = R.d, off = d.off || 0, input = q('fr-pg'), of = q('fr-of');
+    function printedFromHash() { var m = /^#p(-?\d+)$/.exec(location.hash); return m ? parseInt(m[1], 10) : null; }
+    bus.on('pagesinit', function () {
+      viewer.currentScaleValue = 'page-width';
+      var p = printedFromHash(), last = state.progress[R.k] && state.progress[R.k].last;
+      if (p == null && last != null) p = last;
+      if (p != null) viewer.currentPageNumber = Math.min(Math.max(p + off, 1), viewer.pagesCount);
+      input.value = viewer.currentPageNumber - off; R.cur = viewer.currentPageNumber;
+    });
+    bus.on('pagechanging', function (e) {
+      if (!R) return;
+      R.cur = e.pageNumber; input.value = e.pageNumber - off;
+      history.replaceState(history.state, '', location.pathname + location.search + '#p' + (e.pageNumber - off));
+    });
+    bus.on('pagerendered', function (e) { paintPage(e.pageNumber); });
+    bus.on('textlayerrendered', function (e) { paintPage(e.pageNumber); });
+    q('fr-prev').onclick = function () { viewer.previousPage(); };
+    q('fr-next').onclick = function () { viewer.nextPage(); };
+    input.onchange = function () { var v = parseInt(input.value, 10); if (!isNaN(v)) viewer.currentPageNumber = Math.min(Math.max(v + off, 1), viewer.pagesCount); };
+    q('fr-in').onclick = function () { viewer.currentScale = Math.min(viewer.currentScale * 1.2, 5); };
+    q('fr-out').onclick = function () { viewer.currentScale = Math.max(viewer.currentScale / 1.2, 0.3); };
+    window.addEventListener('resize', onResize);
+    vc.addEventListener('mouseup', function () { setTimeout(takeSelection, 0); });
+    vc.addEventListener('touchend', function () { setTimeout(takeSelection, 250); });
+    vc.addEventListener('click', onPageClick);
+    var p = d.url ? lib.getDocument({ url: d.url }).promise : window.SHDoc.load(lib, d.file, q('fr-vc'));
+    p.then(function (doc) {
+      if (!R || R.viewer !== viewer) return;
+      viewer.setDocument(doc); links.setDocument(doc, null);
+      R.pages = doc.numPages; of.textContent = '/ ' + (doc.numPages - off);
+      var pr = state.progress[R.k] || (state.progress[R.k] = { seen: [], n: doc.numPages });
+      pr.n = doc.numPages;
+      R.tick = setInterval(countDwell, 5000);
+    }, function () { /* SHDoc or pdf.js already said what went wrong */ if (d.url && R) q('fr-vc').innerHTML = '<p class="fx-note" style="margin:2rem">' + L('Could not open the file.', 'Die Datei konnte nicht geöffnet werden.') + '</p>'; });
+  }
+  function onResize() { if (R && R.viewer && R.viewer.currentScaleValue === 'page-width') R.viewer.currentScaleValue = 'page-width'; }
+
+  /* ---------- reading progress ---------- */
+  function countDwell() {
+    if (!R || document.hidden || !R.pages) return;
+    var pg = R.cur; R.dwell[pg] = (R.dwell[pg] || 0) + 5;
+    var pr = state.progress[R.k];
+    if (R.dwell[pg] >= 20 && pr.seen.indexOf(pg) < 0) { pr.seen.push(pg); pr.seen.sort(function (a, b) { return a - b; }); R.changed = true; }
+    pr.last = pg - (R.d.off || 0);
+    if ((R.flushN = (R.flushN || 0) + 1) % 6 === 0) flushProgress();
+  }
+  function flushProgress(now) {
+    if (!R || !state.progress[R.k]) return;
+    state.progress[R.k].t = new Date().toISOString();
+    saveState(now);
+  }
+
+  /* ---------- highlights ---------- */
+  function hls() {
+    return notes.filter(function (n) { return n && n.hl && n.hl.s === R.sid && n.hl.d === R.did; })
+      .sort(function (a, b) { return a.hl.p - b.hl.p || (a.hl.r[0] && b.hl.r[0] ? a.hl.r[0][1] - b.hl.r[0][1] : 0); });
+  }
+  function pageDiv(n) { return R.box.querySelector('.page[data-page-number="' + n + '"]'); }
+  function paintPage(n) {
+    if (!R) return;
+    var pd = pageDiv(n); if (!pd) return;
+    var layer = pd.querySelector('.fx-hl-layer');
+    if (!layer) { layer = document.createElement('div'); layer.className = 'fx-hl-layer'; var tl = pd.querySelector('.textLayer'); pd.insertBefore(layer, tl || null); }
+    layer.innerHTML = hls().filter(function (h) { return h.hl.p === n; }).map(function (h) {
+      return h.hl.r.map(function (r) { return '<i data-h="' + esc(h.id) + '" style="left:' + (r[0] * 100) + '%;top:' + (r[1] * 100) + '%;width:' + (r[2] * 100) + '%;height:' + (r[3] * 100) + '%;background:' + esc(h.hl.c) + '"></i>'; }).join('');
+    }).join('');
+  }
+  function repaintAll() { if (!R) return; R.box.querySelectorAll('.page[data-page-number]').forEach(function (pd) { paintPage(+pd.getAttribute('data-page-number')); }); }
+  function takeSelection() {
+    if (!R || R.pen < 0) return;
+    var sel = window.getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0), text = sel.toString().replace(/\s+/g, ' ').trim();
+    if (!text || !q('fr-vc').contains(range.commonAncestorContainer)) return;
+    var byPage = {};
+    Array.prototype.forEach.call(range.getClientRects(), function (r) {
+      if (r.width < 2 || r.height < 2) return;
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2, hit = null;
+      R.box.querySelectorAll('.page[data-page-number]').forEach(function (pd) { var b = pd.getBoundingClientRect(); if (cx >= b.left && cx <= b.right && cy >= b.top && cy <= b.bottom) hit = { pd: pd, b: b }; });
+      if (!hit) return;
+      var n = +hit.pd.getAttribute('data-page-number'), b = hit.b;
+      (byPage[n] = byPage[n] || []).push([(r.left - b.left) / b.width, (r.top - b.top) / b.height, r.width / b.width, r.height / b.height].map(function (v) { return Math.round(v * 10000) / 10000; }));
+    });
+    var pagesHit = Object.keys(byPage); if (!pagesHit.length) return;
+    sel.removeAllRanges();
+    var pen = state.settings.pens[R.pen], off = R.d.off || 0, made = [];
+    pagesHit.forEach(function (n) {
+      n = +n;
+      var printed = n - off, id = nid(), rects = merge(byPage[n]);
+      made.push({
+        id: id, created: new Date().toISOString(), tags: ['Markierungen'],
+        title: '#Markierungen · ' + R.d.title + ' · ' + L('p. ', 'S. ') + printed + ' · ' + pen.m,
+        text: text.slice(0, 1000),
+        page: 'focus.html?s=' + R.sid + '&d=' + R.did + '#p' + printed,
+        hl: { s: R.sid, d: R.did, p: n, pp: printed, c: pen.c, m: pen.m, q: text.slice(0, 1000), r: rects, note: '' }
+      });
+    });
+    if (remote) made.forEach(function (m) { notes.push(m); });   // shown at once; the saved list replaces it
+    made.forEach(function (m) { paintPage(m.hl.p); });
+    drawList();
+    changeNotes(function (list) { made.forEach(function (m) { list.push(m); }); }).then(function (ok) {
+      if (ok) toast(L('Highlighted and added to your notes.', 'Markiert und in deine Notizen übernommen.'));
+      repaintAll(); drawList();
+    });
+  }
+  // join rects of one line (pdf.js gives one rect per text span)
+  function merge(rs) {
+    rs.sort(function (a, b) { return a[1] - b[1] || a[0] - b[0]; });
+    var out = [];
+    rs.forEach(function (r) {
+      var o = out[out.length - 1];
+      if (o && Math.abs(o[1] - r[1]) < 0.006 && Math.abs(o[3] - r[3]) < 0.01 && r[0] <= o[0] + o[2] + 0.02) {
+        var x2 = Math.max(o[0] + o[2], r[0] + r[2]); o[0] = Math.min(o[0], r[0]); o[2] = x2 - o[0];
+      } else out.push(r.slice());
+    });
+    return out.slice(0, 60);
+  }
+  function onPageClick(e) {
+    if (!R) return;
+    var sel = window.getSelection(); if (sel && !sel.isCollapsed) return;
+    var pd = e.target.closest && e.target.closest('.page[data-page-number]'); if (!pd) return;
+    var b = pd.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height, n = +pd.getAttribute('data-page-number');
+    var hit = hls().filter(function (h) { return h.hl.p === n && h.hl.r.some(function (r) { return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]; }); })[0];
+    if (!hit) return;
+    toggleSide(true);
+    var card = q('fr-list').querySelector('[data-card="' + hit.id + '"]');
+    if (card) { card.scrollIntoView({ block: 'nearest' }); card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); }
+  }
+  function drawList() {
+    if (!R) return;
+    var list = hls(), off = R.d.off || 0;
+    q('fr-n').textContent = list.length;
+    var html = '', lastP = null;
+    list.forEach(function (h) {
+      if (h.hl.p !== lastP) { lastP = h.hl.p; html += '<h3>' + L('Page ', 'Seite ') + (h.hl.p - off) + '</h3>'; }
+      html += '<div class="fx-card" data-card="' + esc(h.id) + '" style="--c:' + esc(h.hl.c) + '"><button type="button" class="fx-quote" data-go="' + h.hl.p + '" title="' + L('Go to the passage', 'Zur Stelle springen') + '">' + esc(h.hl.q) + '</button>' +
+        '<div class="fx-meta"><span>' + esc(h.hl.m) + '</span><button type="button" class="fx-x" data-del="' + esc(h.id) + '" aria-label="' + L('Delete highlight', 'Markierung löschen') + '">' + L('Delete', 'Löschen') + '</button></div>' +
+        '<textarea rows="2" maxlength="1000" data-note="' + esc(h.id) + '" placeholder="' + L('Your own thought (optional)', 'Eigener Gedanke (optional)') + '">' + esc(h.hl.note || '') + '</textarea></div>';
+    });
+    q('fr-list').innerHTML = html || '<p class="fx-small">' + L('No highlights yet. Pick a colour above (or press H), then select text on the page.', 'Noch keine Markierungen. Wähle oben eine Farbe (oder drücke H) und ziehe dann über den Text.') + '</p>';
+    q('fr-list').querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { R.viewer.currentPageNumber = +b.getAttribute('data-go'); if (window.innerWidth < 760) toggleSide(false); }; });
+    q('fr-list').querySelectorAll('[data-del]').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-del'), h = notes.filter(function (n) { return n.id === id; })[0];
+        notes = notes.filter(function (n) { return n.id !== id; });
+        if (h) paintPage(h.hl.p); drawList();
+        changeNotes(function (list) { var i = list.findIndex(function (n) { return n && n.id === id; }); if (i >= 0) list.splice(i, 1); }).then(function () { repaintAll(); drawList(); });
+      };
+    });
+    q('fr-list').querySelectorAll('[data-note]').forEach(function (t) {
+      t.onchange = function () {
+        var id = t.getAttribute('data-note'), v = t.value.trim().slice(0, 1000);
+        function apply(n) { if (!n || n.id !== id || !n.hl) return; n.hl.note = v; n.text = n.hl.q + (v ? '\n— ' + v : ''); }
+        notes.forEach(apply);
+        changeNotes(function (list) { list.forEach(apply); }).then(function (ok) { if (ok) toast(L('Saved.', 'Gespeichert.')); });
+      };
+    });
+  }
+
+  /* ---------- focus timer ---------- */
+  function startTimerUI() {
+    var mode = TIMER_MODES[state.settings.timer.mode], btn = q('fr-timer');
+    R.timer = { phase: 'focus', left: mode[0] * 60, run: false, iv: null };
+    function show() {
+      var t = R && R.timer; if (!t) return;
+      var m = Math.floor(t.left / 60), s = t.left % 60;
+      btn.textContent = (t.phase === 'focus' ? L('Focus ', 'Fokus ') : L('Break ', 'Pause ')) + m + ':' + (s < 10 ? '0' : '') + s + (t.run ? '' : ' ▸');
+      btn.classList.toggle('brk', t.phase !== 'focus');
+    }
+    btn.onclick = function () {
+      var t = R.timer; t.run = !t.run;
+      clearInterval(t.iv);
+      if (t.run) t.iv = setInterval(function () {
+        if (!R) return; t.left--;
+        if (t.left <= 0) {
+          t.phase = t.phase === 'focus' ? 'break' : 'focus'; t.left = (t.phase === 'focus' ? mode[0] : mode[1]) * 60;
+          toast(t.phase === 'break' ? L('Time for a break: stand up, look into the distance.', 'Zeit für eine Pause: aufstehen, in die Ferne schauen.') : L('Break over. Back to the page where you stopped.', 'Pause vorbei. Weiter dort, wo du aufgehört hast.'));
+        }
+        show();
+      }, 1000);
+      show();
+    };
+    show();
+  }
+
+  /* ---------- start ---------- */
+  window.addEventListener('popstate', function () { var p = params(); if (p.d && docOf(subj(p.s).id, p.d)) { if (!R || R.did !== p.d) openReader(subj(p.s).id, p.d); } else if (R) closeReader(); else drawFolder(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) flushProgress(true); });
+  window.addEventListener('pagehide', function () { flushProgress(true); });
+  root.innerHTML = '<p class="fx-small">' + L('Loading…', 'Lädt …') + '</p>';
+  loadAll().then(function () {
+    var p = params(), s = subj(p.s);
+    if (!p.s) history.replaceState(null, '', '?s=' + s.id + location.hash);
+    drawFolder();
+    if (p.d && docOf(s.id, p.d)) openReader(s.id, p.d);
+  });
+})();
