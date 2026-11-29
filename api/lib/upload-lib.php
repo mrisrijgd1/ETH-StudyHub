@@ -12,6 +12,10 @@ const UP_SNAP_MAX = 400 * 1024;          // one picture of a highlighted passage
 const UP_SNAP_TOTAL = 60 * 1024 * 1024;  // all pictures of one student
 const UP_SNAP_COUNT = 4000;
 
+const UP_INK_PAGE = 1536 * 1024;          // handwriting on one page
+const UP_INK_TOTAL = 100 * 1024 * 1024;   // all handwriting of one student
+const UP_INK_POINTS = 6000;               // points in one stroke
+
 final class UpError extends Exception {
     public ?array $dup = null;   // set when the same file is already there
 }
@@ -164,6 +168,55 @@ function up_snap_keep(string $dir, array $keep, int $graceSec = 86400): int {
         if (@unlink($f)) { $n++; }
     }
     return $n;
+}
+/* Handwriting (Focus area, tablet pen). One file per document page: ink-<hash of "subject/doc">-p<page>.json,
+   next to the student's uploads (so account deletion removes it). Changes come as {add:[strokes], del:[ids]}
+   and are merged on the server, so two devices writing on the same page do not overwrite each other. */
+function up_ink_key_ok(string $key): bool { return (bool)preg_match('~^[a-z]{2,20}/[a-z0-9]{1,40}$~', $key); }
+function up_ink_base(string $dir, string $key): string { return $dir . '/ink-' . substr(hash('sha256', $key), 0, 24); }
+function up_ink_clean(array $s): ?array {
+    $id = (string)($s['id'] ?? ''); $t = (string)($s['t'] ?? ''); $c = (string)($s['c'] ?? ''); $w = $s['w'] ?? null; $pts = $s['pts'] ?? null;
+    if (!preg_match('/^[a-z0-9]{6,24}$/', $id) || !in_array($t, ['f', 'b'], true) || !preg_match('/^#[0-9a-f]{6}$/i', $c)) { return null; }
+    if (!is_numeric($w) || $w < 0.2 || $w > 40 || !is_array($pts) || count($pts) < 3 || count($pts) % 3 !== 0 || count($pts) > 3 * UP_INK_POINTS) { return null; }
+    $out = [];
+    foreach ($pts as $v) { if (!is_int($v) && !(is_float($v) && floor($v) == $v)) { return null; } $v = (int)$v; if ($v < -2000 || $v > 12000) { return null; } $out[] = $v; }
+    return ['id' => $id, 't' => $t, 'c' => strtolower($c), 'w' => round((float)$w, 2), 'pts' => $out];
+}
+function up_ink_get(string $dir, string $key): array {
+    if (!up_ink_key_ok($key)) { throw new UpError('Unknown document.'); }
+    $pages = [];
+    foreach (glob(up_ink_base($dir, $key) . '-p*.json') ?: [] as $f) {
+        if (!preg_match('~-p(\d{1,5})\.json$~', $f, $m)) { continue; }
+        $v = json_decode((string)file_get_contents($f), true);
+        if (is_array($v) && $v) { $pages[(string)(int)$m[1]] = array_values($v); }
+    }
+    return $pages;
+}
+function up_ink_apply(string $dir, string $key, int $page, array $add, array $del): int {
+    if (!up_ink_key_ok($key) || $page < 1 || $page > 99999) { throw new UpError('Unknown document.'); }
+    if (count($add) > 500 || count($del) > 2000) { throw new UpError('Too many changes at once.'); }
+    $clean = [];
+    foreach ($add as $s) { $c = is_array($s) ? up_ink_clean($s) : null; if ($c === null) { throw new UpError('A stroke could not be read.'); } $clean[] = $c; }
+    $lock = fopen($dir . '/.lock', 'c');
+    flock($lock, LOCK_EX);
+    try {
+        $f = up_ink_base($dir, $key) . '-p' . $page . '.json';
+        $cur = is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: []) : [];
+        $gone = array_flip(array_map('strval', $del));
+        $byId = [];
+        foreach ($cur as $s) { if (is_array($s) && isset($s['id']) && !isset($gone[$s['id']])) { $byId[$s['id']] = $s; } }
+        foreach ($clean as $s) { if (!isset($gone[$s['id']])) { $byId[$s['id']] = $s; } }
+        if (!$byId) { if (is_file($f)) { @unlink($f); } return 0; }
+        $json = json_encode(array_values($byId));
+        if (strlen($json) > UP_INK_PAGE) { throw new UpError('This page is full of handwriting.'); }
+        $used = 0; foreach (glob($dir . '/ink-*.json') ?: [] as $g) { if ($g !== $f) { $used += (int)@filesize($g); } }
+        if ($used + strlen($json) > UP_INK_TOTAL) { throw new UpError('No space left for handwriting.'); }
+        $tmp = $f . '.tmp';
+        file_put_contents($tmp, $json, LOCK_EX); @chmod($tmp, 0600); rename($tmp, $f);
+        return count($byId);
+    } finally {
+        flock($lock, LOCK_UN); fclose($lock);
+    }
 }
 function up_delete(string $dir, string $id): bool {
     if (!up_valid_id($id)) { return false; }
