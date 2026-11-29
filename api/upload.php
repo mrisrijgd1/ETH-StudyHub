@@ -6,6 +6,12 @@
 //   GET    api/upload.php?f=<id>     -> the PDF
 //   POST   api/upload.php            multipart: file=<pdf>, subject=analysis|physics|linalg|informatik, name=<title>
 //   POST   api/upload.php?delete=<id>
+//   GET    api/upload.php?check=<sha256>  -> {"duplicate": null | {kind:"own",id,name,subject} | {kind:"official",path}}
+//   POST   api/upload.php?snap=1     raw JPEG/PNG body (picture of a highlighted passage) -> {"id"}
+//   GET    api/upload.php?snap=<id>  -> the picture
+//   POST   api/upload.php?snapkeep=1 JSON {"keep":[ids]} -> removes pictures no highlight uses (older than a day)
+// The same PDF is not stored twice: a file with the same SHA-256 as one of the student's own files or an
+// official StudyHub file is refused (409, with "duplicate"). Other students' files are never compared.
 // Every call needs "Authorization: Bearer <login token>" (any StudyHub login).
 declare(strict_types=1);
 ini_set('display_errors', '0');
@@ -20,6 +26,12 @@ function up_fail(int $code, string $msg): void {
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode(['error' => ['message' => $msg]]);
+    exit;
+}
+function up_dup_fail(array $dup, string $msg): void {
+    http_response_code(409);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['error' => ['message' => $msg], 'duplicate' => $dup]);
     exit;
 }
 function up_json($v): void {
@@ -45,6 +57,27 @@ try {
         readfile($file);
         exit;
     }
+    if ($method === 'GET' && isset($_GET['snap'])) {
+        $file = up_snap_file($dir, (string)$_GET['snap']);
+        if ($file === null) { up_fail(404, 'No such picture.'); }
+        header('Content-Type: ' . (substr($file, -4) === '.png' ? 'image/png' : 'image/jpeg'));
+        header('Content-Length: ' . filesize($file));
+        readfile($file);
+        exit;
+    }
+    if ($method === 'GET' && isset($_GET['check'])) {
+        up_json(['duplicate' => up_find_dup($dir, strtolower((string)$_GET['check']))]);
+    }
+    if ($method === 'POST' && isset($_GET['snap'])) {
+        $bytes = (string)file_get_contents('php://input', false, null, 0, UP_SNAP_MAX + 1);
+        try { up_json(['id' => up_snap_add($dir, $bytes)]); } catch (UpError $e) { up_fail(400, $e->getMessage()); }
+    }
+    if ($method === 'POST' && isset($_GET['snapkeep'])) {
+        $j = json_decode((string)file_get_contents('php://input', false, null, 0, 200000), true);
+        $keep = is_array($j) && isset($j['keep']) && is_array($j['keep']) ? $j['keep'] : null;
+        if ($keep === null) { up_fail(400, 'Missing list.'); }
+        up_json(['removed' => up_snap_keep($dir, $keep)]);
+    }
     if ($method === 'GET') {
         $idx = up_index($dir);
         up_json(['files' => array_values($idx), 'used' => up_used($idx), 'limit' => UP_TOTAL, 'max_file' => UP_MAX_FILE, 'max_count' => UP_MAX_COUNT]);
@@ -64,6 +97,7 @@ try {
         try {
             $rec = up_add($dir, (string)$f['tmp_name'], (int)$f['size'], (string)($_POST['name'] ?? ($f['name'] ?? '')), (string)($_POST['subject'] ?? ''));
         } catch (UpError $e) {
+            if ($e->dup !== null) { up_dup_fail($e->dup, $e->getMessage()); }
             up_fail(400, $e->getMessage());
         }
         up_json(['file' => $rec]);
