@@ -186,6 +186,7 @@
         var v = pct(s.id, d.id), last = state.progress[key(s.id, d.id)];
         return '<li><a class="fx-tile" href="?s=' + s.id + '&d=' + d.id + (last && last.last != null ? '#p' + last.last : '') + '" data-open="' + d.id + '">' + icon(d.kind) +
           '<span class="fx-name">' + esc(d.title) + '</span><span class="fx-kind">' + esc(KIND[d.kind] || '') + '</span>' +
+          (!PROD && !d.url ? '<span class="fx-kind">' + L('Test site: needs the ETH login and the file on this server', 'Testseite: braucht ETH-Login und die Datei auf diesem Server') + '</span>' : '') +
           '<span class="fx-bar" aria-hidden="true"><i style="width:' + (v || 0) + '%"></i></span>' +
           '<span class="fx-pct">' + (v == null ? L('not opened yet', 'noch nicht geöffnet') : v + ' % ' + L('gone through', 'durchgegangen')) + '</span></a></li>';
       }).join('') + '</ul>' : '<p class="fx-note">' + esc(EMPTY[s.id] || L('No documents yet.', 'Noch keine Dokumente.')) + '</p>') +
@@ -247,7 +248,7 @@
         '<button type="button" id="fr-full" title="' + L('Full screen', 'Vollbild') + '">⛶</button>' +
         '<button type="button" id="fr-notes" aria-expanded="false" aria-controls="fr-side">' + L('Highlights', 'Markierungen') + ' <b id="fr-n">0</b></button>' +
       '</div>' +
-      '<div class="fx-body"><div class="fx-view"><div id="fr-vc" class="fx-vc"><div class="pdfViewer"></div></div></div>' +
+      '<div class="fx-body"><div class="fx-view"><p class="fx-loading" id="fr-load">' + (d.url ? L('Opening the document…', 'Dokument wird geöffnet …') : L('Checking your ETH login and opening the document…', 'ETH-Login wird geprüft, Dokument wird geöffnet …')) + '</p><div id="fr-vc" class="fx-vc"><div class="pdfViewer"></div></div></div>' +
       '<aside class="fx-side" id="fr-side" hidden><div class="fx-side-head"><strong>' + L('Highlights in this document', 'Markierungen in diesem Dokument') + '</strong><button type="button" id="fr-side-x" aria-label="' + L('Close', 'Schliessen') + '">×</button></div>' +
         (remote ? '' : '<p class="fx-small">' + L('Saved in this browser only (not signed in).', 'Nur in diesem Browser gespeichert (nicht angemeldet).') + '</p>') +
         '<div id="fr-list"></div><p class="fx-small">' + L('Each highlight is also a note in My StudyHub, tagged #Markierungen.', 'Jede Markierung ist auch eine Notiz in Mein StudyHub, mit dem Tag #Markierungen.') + '</p></aside></div>';
@@ -338,11 +339,12 @@
     p.then(function (doc) {
       if (!R || R.viewer !== viewer) return;
       viewer.setDocument(doc); links.setDocument(doc, null);
+      var ld = q('fr-load'); if (ld) ld.remove();
       R.pages = doc.numPages; of.textContent = '/ ' + (doc.numPages - off);
       var pr = state.progress[R.k] || (state.progress[R.k] = { seen: [], n: doc.numPages });
       pr.n = doc.numPages;
       R.tick = setInterval(countDwell, 5000);
-    }, function () { /* SHDoc or pdf.js already said what went wrong */ if (d.url && R) q('fr-vc').innerHTML = '<p class="fx-note" style="margin:2rem">' + L('Could not open the file.', 'Die Datei konnte nicht geöffnet werden.') + '</p>'; });
+    }, function () { /* SHDoc or pdf.js already said what went wrong */ var ld = q('fr-load'); if (ld) ld.remove(); if (d.url && R) q('fr-vc').innerHTML = '<p class="fx-note" style="margin:2rem">' + L('Could not open the file.', 'Die Datei konnte nicht geöffnet werden.') + '</p>'; });
   }
   function onResize() { if (R && R.viewer && R.viewer.currentScaleValue === 'page-width') R.viewer.currentScaleValue = 'page-width'; }
 
