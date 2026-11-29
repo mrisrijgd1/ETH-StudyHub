@@ -497,6 +497,14 @@
     window.addEventListener('resize', onResize);
     vc.addEventListener('mouseup', function () { setTimeout(takeSelection, 0); });
     vc.addEventListener('touchend', function () { setTimeout(takeSelection, 250); });
+    // A tablet pen selects text like a mouse while a highlighter is chosen (instead of scrolling the page).
+    vc.addEventListener('touchstart', function (e) {
+      if (R && R.pen >= 0 && !R.inking && e.touches[0] && e.touches[0].touchType === 'stylus' && e.target.closest && e.target.closest('.page')) e.preventDefault();
+    }, { passive: false });
+    vc.addEventListener('pointerdown', penSelDown);
+    vc.addEventListener('pointermove', penSelMove);
+    vc.addEventListener('pointerup', penSelUp);
+    vc.addEventListener('pointercancel', function (e) { if (R && R.psel && R.psel.id === e.pointerId) R.psel = null; });
     vc.addEventListener('click', onPageClick);
     var p = d.url ? lib.getDocument({ url: d.url }).promise
       : d.upl ? token().then(function (t) { return lib.getDocument({ url: '/api/upload.php?f=' + encodeURIComponent(d.upl), httpHeaders: { Authorization: 'Bearer ' + t }, disableRange: true, disableStream: true }).promise; })
@@ -544,6 +552,31 @@
     }).join('');
   }
   function repaintAll() { if (!R) return; R.box.querySelectorAll('.page[data-page-number]').forEach(function (pd) { paintPage(+pd.getAttribute('data-page-number')); }); }
+  function caretAt(x, y) {
+    if (document.caretRangeFromPoint) { var r = document.caretRangeFromPoint(x, y); return r ? { node: r.startContainer, off: r.startOffset } : null; }
+    if (document.caretPositionFromPoint) { var c = document.caretPositionFromPoint(x, y); return c ? { node: c.offsetNode, off: c.offset } : null; }
+    return null;
+  }
+  function inText(c) { return c && c.node && c.node.parentNode && c.node.parentNode.closest && c.node.parentNode.closest('.textLayer'); }
+  function penSelDown(e) {
+    if (!R || R.pen < 0 || R.inking || e.pointerType !== 'pen' || e.button > 0) return;
+    var c = caretAt(e.clientX, e.clientY); if (!inText(c)) return;
+    e.preventDefault();
+    try { e.target.setPointerCapture(e.pointerId); } catch (x) {}
+    R.psel = { id: e.pointerId, a: c };
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.setBaseAndExtent(c.node, c.off, c.node, c.off);
+  }
+  function penSelMove(e) {
+    if (!R || !R.psel || R.psel.id !== e.pointerId) return;
+    e.preventDefault();
+    var c = caretAt(e.clientX, e.clientY); if (!inText(c)) return;
+    try { window.getSelection().setBaseAndExtent(R.psel.a.node, R.psel.a.off, c.node, c.off); } catch (x) {}
+  }
+  function penSelUp(e) {
+    if (!R || !R.psel || R.psel.id !== e.pointerId) return;
+    R.psel = null; e.preventDefault();
+    takeSelection();
+  }
   function takeSelection() {
     if (!R || R.pen < 0) return;
     var sel = window.getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return;
@@ -799,25 +832,70 @@
     var p = e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.5;
     return [Math.round(u * 10000), Math.round(v * 10000), Math.round(Math.min(1, Math.max(0, p)) * 100)];
   }
-  var drag = null;
+  var drag = null, taps = {}, twoTap = null;
+  // Tapping with two fingers switches between pen and eraser (the web cannot see the Apple Pencil's double tap).
+  function tapTrack(e, kind) {
+    if (e.pointerType !== 'touch') return false;
+    var now = Date.now(), t = taps[e.pointerId];
+    if (kind === 'down') {
+      taps[e.pointerId] = { x: e.clientX, y: e.clientY, t: now };
+      var ids = Object.keys(taps);
+      if (ids.length === 2 && Math.abs(taps[ids[0]].t - taps[ids[1]].t) < 300) {
+        twoTap = now;
+        if (drag && drag.st) { var n = drag.n; drag = null; paintInk(n); } else drag = null;   // the first finger did not mean to draw
+        return true;
+      }
+      if (ids.length > 2) twoTap = null;
+      return !!twoTap;
+    }
+    if (kind === 'move') { if (t && Math.abs(e.clientX - t.x) + Math.abs(e.clientY - t.y) > 24) twoTap = null; return !!twoTap; }
+    delete taps[e.pointerId];
+    if (twoTap && !Object.keys(taps).length) { if (now - twoTap < 500) toggleEraser(); twoTap = null; return true; }
+    return !!twoTap;
+  }
+  function toggleEraser() {
+    var set = state.settings.ink;
+    if (set.t === 'e') set.t = R.lastInkT || 'f'; else { R.lastInkT = set.t; set.t = 'e'; }
+    saveState(); inkUi();
+    toast(set.t === 'e' ? L('Eraser', 'Radierer') : INK_TOOLS[set.t]);
+  }
   function inkDown(e) {
-    if (!R || !R.inking || e.button > 0) return;
+    if (!R || !R.inking || (e.button > 0 && e.button !== 5)) return;   // 5 = the eraser end of some pens
     if (e.pointerType === 'pen') R.penSeen = true;
     var cv = e.currentTarget, n = +cv.parentNode.getAttribute('data-page-number');
     e.preventDefault();
+    if (tapTrack(e, 'down')) return;
     try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     if (e.pointerType === 'touch' && R.penSeen) { drag = { scroll: true, id: e.pointerId, x: e.clientX, y: e.clientY }; return; }   // with a pen around, a finger scrolls
     var set = state.settings.ink;
-    if (set.t === 'e') { drag = { erase: true, id: e.pointerId, cv: cv, n: n, gone: [] }; inkErase(e); return; }
+    if (set.t === 'e' || (e.pointerType === 'pen' && (e.buttons & 32))) { drag = { erase: true, id: e.pointerId, cv: cv, n: n, gone: [] }; inkErase(e); return; }
     var st = { id: nid() + Math.random().toString(36).slice(2, 6), t: set.t, c: set.c, w: INK_W[set.t][set.w], pts: inkToStore(cv, e) };
-    drag = { id: e.pointerId, cv: cv, n: n, st: st };
+    drag = { id: e.pointerId, cv: cv, n: n, st: st, hx: e.clientX, hy: e.clientY, x0: e.clientX, y0: e.clientY };
     drawStroke(cv.getContext('2d'), st, cv, 0);
+    holdTimer();
+  }
+  // Holding the pen still at the end of a stroke turns it into a straight line; moving on then moves its end.
+  function holdTimer() {
+    var d = drag; clearTimeout(R.holdT);
+    R.holdT = setTimeout(function () {
+      if (drag !== d || !d.st || d.line) return;
+      if (Math.abs(d.hx - d.x0) + Math.abs(d.hy - d.y0) < 20) return;   // too short to be a line
+      var p = d.st.pts, a = p.slice(0, 3), z = p.slice(p.length - 3), pr = Math.round((a[2] + z[2]) / 2);
+      d.line = true; d.st.pts = [a[0], a[1], pr, z[0], z[1], pr];
+      paintInk(d.n); drawStroke(d.cv.getContext('2d'), d.st, d.cv, 0);
+    }, 550);
   }
   function inkMove(e) {
+    if (tapTrack(e, 'move') && !drag) return;
     if (!drag || e.pointerId !== drag.id) return;
     e.preventDefault();
     if (drag.scroll) { q('fr-vc').scrollBy(drag.x - e.clientX, drag.y - e.clientY); drag.x = e.clientX; drag.y = e.clientY; return; }
     if (drag.erase) { inkErase(e); return; }
+    if (drag.line) {
+      var q2 = inkToStore(drag.cv, e), lp = drag.st.pts; lp[3] = q2[0]; lp[4] = q2[1];
+      paintInk(drag.n); drawStroke(drag.cv.getContext('2d'), drag.st, drag.cv, 0); return;
+    }
+    if (Math.abs(e.clientX - drag.hx) + Math.abs(e.clientY - drag.hy) > 6) { drag.hx = e.clientX; drag.hy = e.clientY; holdTimer(); }
     var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
     var st = drag.st, from = st.pts.length / 3;
     evs.forEach(function (ev) {
@@ -828,8 +906,9 @@
     drawStroke(drag.cv.getContext('2d'), st, drag.cv, Math.max(1, from - 1));
   }
   function inkUp(e) {
+    if (tapTrack(e, 'up') && !drag) return;
     if (!drag || e.pointerId !== drag.id) return;
-    var d = drag; drag = null;
+    var d = drag; drag = null; clearTimeout(R.holdT);
     if (d.scroll) return;
     if (d.erase) { if (d.gone.length) record({ ink: { p: d.n, del: d.gone } }); return; }
     var list = R.ink.pages[d.n] || (R.ink.pages[d.n] = []);
