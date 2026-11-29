@@ -64,7 +64,8 @@
   ];
   var TIMER_MODES = { '25': [25, 5], '50': [50, 10], '90': [90, 20] };
   var BGS = [['#000000', L('Black', 'Schwarz')], ['#2b2b2b', L('Dark grey', 'Dunkelgrau')], ['#6b6b6b', L('Grey', 'Grau')], ['#f3efe6', L('Paper', 'Papier')], ['#ffffff', L('White', 'Weiss')]];
-  function defaults() { return { pens: DEFAULT_PENS.map(function (p) { return { c: p.c, m: p.m }; }), timer: { on: false, mode: '25' }, bg: '#000000' }; }
+  function defaults() { return { pens: DEFAULT_PENS.map(function (p) { return { c: p.c, m: p.m }; }), timer: { on: false, mode: '25' }, bg: '#000000', layout: 'v', arrows: true, snap: true }; }
+  var LAYOUTS = { v: L('Top to bottom', 'Von oben nach unten'), h: L('Left to right', 'Von links nach rechts'), p: L('One page at a time', 'Seite für Seite') };
 
   /* ---------- storage: server (my_items) when signed in, else this browser ---------- */
   var S = null, state = { settings: defaults(), progress: {} }, notes = [], remote = false, remoteFocus = false;
@@ -84,7 +85,8 @@
     var s = st.settings || {};
     var pens = Array.isArray(s.pens) && s.pens.length ? s.pens.filter(function (p) { return p && /^#[0-9a-f]{6}$/i.test(p.c); }).slice(0, 6) : d.pens;
     return {
-      settings: { pens: pens.length ? pens : d.pens, timer: { on: !!(s.timer && s.timer.on), mode: s.timer && TIMER_MODES[s.timer.mode] ? s.timer.mode : '25' }, bg: /^#[0-9a-f]{6}$/i.test(s.bg || '') ? s.bg : d.bg },
+      settings: { pens: pens.length ? pens : d.pens, timer: { on: !!(s.timer && s.timer.on), mode: s.timer && TIMER_MODES[s.timer.mode] ? s.timer.mode : '25' }, bg: /^#[0-9a-f]{6}$/i.test(s.bg || '') ? s.bg : d.bg,
+        layout: LAYOUTS[s.layout] ? s.layout : d.layout, arrows: s.arrows !== false, snap: s.snap !== false },
       progress: st.progress && typeof st.progress === 'object' ? st.progress : {}
     };
   }
@@ -111,7 +113,7 @@
       if (!t) throw new Error(L('Please sign in again.', 'Bitte melde dich erneut an.'));
       return fetch('/api/upload.php' + (qs || ''), { method: method, headers: { Authorization: 'Bearer ' + t }, body: body || null, credentials: 'omit' });
     }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (j) { if (!res.ok) throw new Error((j.error && j.error.message) || ('Server error (' + res.status + ')')); return j; });
+      return res.json().catch(function () { return {}; }).then(function (j) { if (!res.ok) { var er = new Error((j.error && j.error.message) || ('Server error (' + res.status + ')')); er.data = j; er.status = res.status; throw er; } return j; });
     });
   }
   function loadUploads() {
@@ -130,10 +132,39 @@
     if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { upMsg = L('Only PDF files can be uploaded.', 'Nur PDF-Dateien können hochgeladen werden.'); drawFolder(); return; }
     var max = (upInfo && upInfo.max_file) || 20 * 1048576;
     if (file.size > max) { upMsg = L('The file is larger than ', 'Die Datei ist grösser als ') + Math.round(max / 1048576) + ' MB.'; drawFolder(); return; }
-    var fd = new FormData(); fd.append('file', file); fd.append('subject', sid); fd.append('name', file.name.replace(/\.pdf$/i, ''));
-    upMsg = L('Uploading ', 'Wird hochgeladen: ') + file.name + ' …'; drawFolder();
-    upCall('POST', '', fd).then(function () { upMsg = L('Uploaded.', 'Hochgeladen.'); return loadUploads(); }, function (e) { upMsg = e.message; })
+    upMsg = L('Checking whether StudyHub already has this file …', 'Prüfe, ob StudyHub die Datei schon hat …'); upLink = null; drawFolder();
+    // same bytes = same SHA-256: checked first, so a 20 MB file is not sent for nothing (the server checks again)
+    sha256(file).then(function (h) { return h ? upCall('GET', '?check=' + h).then(function (j) { return j.duplicate; }, function () { return null; }) : null; })
+      .then(function (dup) {
+        if (dup) { showDup(dup); return; }
+        var fd = new FormData(); fd.append('file', file); fd.append('subject', sid); fd.append('name', file.name.replace(/\.pdf$/i, ''));
+        upMsg = L('Uploading ', 'Wird hochgeladen: ') + file.name + ' …'; drawFolder();
+        return upCall('POST', '', fd).then(function () { upMsg = L('Uploaded.', 'Hochgeladen.'); return loadUploads(); },
+          function (e) { if (e.data && e.data.duplicate) showDup(e.data.duplicate); else upMsg = e.message; });
+      })
       .then(function () { drawFolder(); });
+  }
+  var upLink = null;   // {href, label} shown after upMsg, e.g. "Open it" for a file StudyHub already has
+  function sha256(file) {
+    if (!window.crypto || !crypto.subtle || !file.arrayBuffer) return Promise.resolve(null);
+    return file.arrayBuffer().then(function (b) { return crypto.subtle.digest('SHA-256', b); })
+      .then(function (d) { return Array.prototype.map.call(new Uint8Array(d), function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join(''); }, function () { return null; });
+  }
+  function showDup(dup) {
+    upLink = null;
+    if (dup.kind === 'own') {
+      upMsg = L('You already uploaded this file: “', 'Diese Datei hast du schon hochgeladen: „') + dup.name + L('” (', '“ (') + subj(dup.subject).name + L('). It was not stored again.', '). Sie wurde nicht noch einmal gespeichert.');
+      upLink = { href: '?s=' + dup.subject + '&d=u' + dup.id, label: L('Open it', 'Öffnen') };
+      return;
+    }
+    var hit = null;
+    Object.keys(DOCS).forEach(function (sid) { (DOCS[sid] || []).forEach(function (d) { if (!hit && d.file === dup.path) hit = { s: sid, d: d }; }); });
+    if (hit) {
+      upMsg = L('StudyHub already has this file: “', 'StudyHub hat diese Datei schon: „') + hit.d.title + L('” in ', '“ in ') + subj(hit.s).name + L('. It was not stored again.', '. Sie wurde nicht noch einmal gespeichert.');
+      upLink = { href: '?s=' + hit.s + '&d=' + hit.d.id, label: L('Open it', 'Öffnen') };
+    } else {
+      upMsg = L('StudyHub already has this file in its library (opens with the ETH login). It was not stored again.', 'StudyHub hat diese Datei schon in der Bibliothek (öffnet mit dem ETH-Login). Sie wurde nicht noch einmal gespeichert.');
+    }
   }
   function delUpload(id) {
     upCall('POST', '?delete=' + encodeURIComponent(id)).then(function () {
@@ -199,7 +230,7 @@
       }).join('') + '</nav></header>' +
       (remote ? '' : '<p class="fx-note">' + L('Not signed in: your highlights and settings stay in this browser only. Sign in to keep them in My StudyHub.', 'Nicht angemeldet: Markierungen und Einstellungen bleiben nur in diesem Browser. Melde dich an, damit sie in Mein StudyHub gespeichert werden.') +
         (window.SH && window.SH.signIn ? ' <button type="button" class="fx-link" id="fx-signin">' + L('Sign in', 'Anmelden') + '</button>' : '') + '</p>') +
-      '<details class="fx-setwrap"' + (setOpen ? ' open' : '') + '><summary>' + L('Settings: highlighters, timer, background', 'Einstellungen: Leuchtstifte, Timer, Hintergrund') + '</summary>' +
+      '<details class="fx-setwrap"' + (setOpen ? ' open' : '') + '><summary>' + L('Settings: highlighters, pages, timer, background', 'Einstellungen: Leuchtstifte, Seitenansicht, Timer, Hintergrund') + '</summary>' +
       '<section class="fx-settings" aria-label="' + L('Settings', 'Einstellungen') + '">' +
         '<div class="fx-set"><h2>' + L('Highlighters', 'Leuchtstifte') + '</h2><div class="fx-pens">' +
           set.pens.map(function (pn, i) {
@@ -210,7 +241,12 @@
           }).join('') + '</div>' +
           '<div class="fx-row">' + (editPens
             ? (set.pens.length < 6 ? '<button type="button" id="fx-padd">' + L('Add a colour', 'Farbe hinzufügen') + '</button>' : '') + '<button type="button" id="fx-pdef">' + L('Back to the default', 'Standard wiederherstellen') + '</button><button type="button" class="main" id="fx-pdone">' + L('Done', 'Fertig') + '</button>'
-            : '<button type="button" id="fx-pedit">' + L('Change colours and meanings', 'Farben und Bedeutung ändern') + '</button>') + '</div></div>' +
+            : '<button type="button" id="fx-pedit">' + L('Change colours and meanings', 'Farben und Bedeutung ändern') + '</button>') + '</div>' +
+          '<label class="fx-switch"><input type="checkbox" id="fx-snap"' + (set.snap ? ' checked' : '') + '> ' + L('Also keep a picture of the passage, so formulas look as in the PDF', 'Auch ein Bild der Stelle speichern, damit Formeln wie im PDF aussehen') + '</label></div>' +
+        '<div class="fx-set"><h2>' + L('Pages', 'Seitenansicht') + '</h2><div class="fx-radios" role="radiogroup" aria-label="' + L('How the pages run', 'Wie die Seiten verlaufen') + '">' +
+          Object.keys(LAYOUTS).map(function (k) { return '<label><input type="radio" name="fx-layout" value="' + k + '"' + (set.layout === k ? ' checked' : '') + '> ' + esc(LAYOUTS[k]) + '</label>'; }).join('') + '</div>' +
+          '<label class="fx-switch"><input type="checkbox" id="fx-arrows"' + (set.arrows ? ' checked' : '') + '> ' + L('Arrow keys turn the page', 'Pfeiltasten blättern um') + '</label>' +
+          '<p class="fx-small">' + (set.arrows ? L('← ↑ previous page, → ↓ next page.', '← ↑ vorherige Seite, → ↓ nächste Seite.') : L('Arrow keys scroll; Page Up / Page Down turn the page.', 'Pfeiltasten scrollen; Bild ↑ / Bild ↓ blättern um.')) + '</p></div>' +
         '<div class="fx-set"><h2>' + L('Focus timer', 'Fokus-Timer') + '</h2>' +
           '<label class="fx-switch"><input type="checkbox" id="fx-timer"' + (set.timer.on ? ' checked' : '') + '> ' + L('Show the timer while reading', 'Timer beim Lesen zeigen') + '</label>' +
           '<label class="fx-sel">' + L('Rhythm', 'Rhythmus') + ' <select id="fx-tmode"' + (set.timer.on ? '' : ' disabled') + '>' + Object.keys(TIMER_MODES).map(function (k) {
@@ -233,7 +269,7 @@
             ? '<span class="fx-confirm">' + L('Delete this file?', 'Datei löschen?') + ' <button type="button" class="fx-x" data-updel="' + d.upl + '">' + L('Yes', 'Ja') + '</button><button type="button" class="fx-x" data-upno="1">' + L('No', 'Nein') + '</button></span>'
             : '<button type="button" class="fx-x fx-tile-del" data-upask="' + d.upl + '">' + L('Delete', 'Löschen') + '</button>') : '') + '</li>';
       }).join('') + upTile(s) + '</ul>' : (EMPTY[s.id] ? '<p class="fx-note">' + esc(EMPTY[s.id]) + '</p>' : '') + '<ul class="fx-grid">' + upTile(s) + '</ul>') +
-      (upMsg ? '<p class="fx-note" role="status">' + esc(upMsg) + '</p>' : '') +
+      (upMsg ? '<p class="fx-note" role="status">' + esc(upMsg) + (upLink ? ' <a href="' + esc(upLink.href) + '" data-open="' + esc(/[?&]d=([^&#]+)/.exec(upLink.href)[1]) + '" data-s="' + esc(/[?&]s=([^&#]+)/.exec(upLink.href)[1]) + '">' + esc(upLink.label) + '</a>' : '') + '</p>' : '') +
       '<p class="fx-small">' + L('A page counts as gone through after about 20 seconds on it.', 'Eine Seite zählt als durchgegangen, wenn sie etwa 20 Sekunden offen war.') +
       ' <a href="' + BASE + (DE ? 'de/' : '') + 'account.html#my-notes">' + L('All your highlights in My StudyHub', 'Alle Markierungen in Mein StudyHub') + '</a></p></section>' +
       '<nav class="site foot"><a href="' + BASE + (DE && s.id !== 'informatik' ? 'de/' : '') + s.home + '">' + esc(s.name) + L(' home', ' Übersicht') + '</a></nav>';
@@ -273,12 +309,16 @@
     q('fx-tmode').onchange = function () { set.timer.mode = this.value; saveState(); };
     root.querySelectorAll('[data-bg]').forEach(function (el) { el.onclick = function () { set.bg = el.getAttribute('data-bg'); saveState(); drawFolder(); }; });
     q('fx-bgown').onchange = function () { set.bg = this.value; saveState(); drawFolder(); };
+    q('fx-snap').onchange = function () { set.snap = this.checked; saveState(); };
+    q('fx-arrows').onchange = function () { set.arrows = this.checked; saveState(); drawFolder(); };
+    root.querySelectorAll('input[name="fx-layout"]').forEach(function (el) { el.onchange = function () { set.layout = el.value; saveState(); }; });
     root.querySelectorAll('[data-open]').forEach(function (a) {
       a.onclick = function (e) {
         e.preventDefault();
         history.pushState({ fx: 1 }, '', a.getAttribute('href'));
         goFull();
-        openReader(s.id, a.getAttribute('data-open'));
+        var os = a.getAttribute('data-s') || s.id; upMsg = ''; upLink = null;
+        openReader(os, a.getAttribute('data-open'));
       };
     });
   }
@@ -353,8 +393,9 @@
       if (k === 'y') { e.preventDefault(); redo(); return; }
     }
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'ArrowRight' || e.key === 'PageDown') { if (R.viewer) { R.viewer.nextPage(); e.preventDefault(); } }
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { if (R.viewer) { R.viewer.previousPage(); e.preventDefault(); } }
+    var arrows = state.settings.arrows;
+    if (e.key === 'PageDown' || (arrows && (e.key === 'ArrowRight' || e.key === 'ArrowDown'))) { if (R.viewer) { R.viewer.nextPage(); e.preventDefault(); } }
+    else if (e.key === 'PageUp' || (arrows && (e.key === 'ArrowLeft' || e.key === 'ArrowUp'))) { if (R.viewer) { R.viewer.previousPage(); e.preventDefault(); } }
     else if (e.key === 'h' || e.key === 'H') setPen(R.pen >= 0 ? -1 : 0);
     else if (e.key === 'n' || e.key === 'N') toggleSide();
     else if (/^[1-6]$/.test(e.key) && +e.key <= state.settings.pens.length) setPen(+e.key - 1);
@@ -370,7 +411,7 @@
     var side = q('fr-side'); if (open == null) open = side.hidden;
     side.hidden = !open; q('fr-notes').setAttribute('aria-expanded', String(open));
     R.box.classList.toggle('fx-side-open', open);
-    if (R.viewer) setTimeout(function () { if (R && R.viewer && R.viewer.currentScaleValue === 'page-width') R.viewer.currentScaleValue = 'page-width'; }, 50);
+    if (R.viewer) setTimeout(onResize, 50);
   }
 
   function loadPdf() {
@@ -381,8 +422,12 @@
     links.setViewer(viewer); R.viewer = viewer; R.bus = bus;
     var d = R.d, off = d.off || 0, input = q('fr-pg'), of = q('fr-of');
     function printedFromHash() { var m = /^#p(-?\d+)$/.exec(location.hash); return m ? parseInt(m[1], 10) : null; }
+    var lay = state.settings.layout, SM = V.ScrollMode || { VERTICAL: 0, HORIZONTAL: 1, PAGE: 3 };
+    R.fit = lay === 'v' ? 'page-width' : 'page-fit';
+    R.box.classList.add('fx-lay-' + lay);
     bus.on('pagesinit', function () {
-      viewer.currentScaleValue = 'page-width';
+      try { viewer.scrollMode = lay === 'h' ? SM.HORIZONTAL : lay === 'p' ? SM.PAGE : SM.VERTICAL; } catch (e) {}
+      viewer.currentScaleValue = R.fit;
       var p = printedFromHash(), last = state.progress[R.k] && state.progress[R.k].last;
       if (p == null && last != null) p = last;
       if (p != null) viewer.currentPageNumber = Math.min(Math.max(p + off, 1), viewer.pagesCount);
@@ -409,7 +454,7 @@
       : window.SHDoc.load(lib, d.file, q('fr-vc'));
     p.then(function (doc) {
       if (!R || R.viewer !== viewer) return;
-      viewer.setDocument(doc); links.setDocument(doc, null);
+      viewer.setDocument(doc); links.setDocument(doc, null); R.doc = doc;
       var ld = q('fr-load'); if (ld) ld.remove();
       R.pages = doc.numPages; of.textContent = '/ ' + (doc.numPages - off);
       var pr = state.progress[R.k] || (state.progress[R.k] = { seen: [], n: doc.numPages });
@@ -417,7 +462,7 @@
       R.tick = setInterval(countDwell, 5000);
     }, function () { /* SHDoc or pdf.js already said what went wrong */ var ld = q('fr-load'); if (ld) ld.remove(); if (d.url && R) q('fr-vc').innerHTML = '<p class="fx-note" style="margin:2rem">' + L('Could not open the file.', 'Die Datei konnte nicht geöffnet werden.') + '</p>'; });
   }
-  function onResize() { if (R && R.viewer && R.viewer.currentScaleValue === 'page-width') R.viewer.currentScaleValue = 'page-width'; }
+  function onResize() { if (R && R.viewer && R.viewer.currentScaleValue === R.fit) R.viewer.currentScaleValue = R.fit; }
 
   /* ---------- reading progress ---------- */
   function countDwell() {
@@ -478,8 +523,80 @@
         hl: { s: R.sid, d: R.did, src: R.d.title, p: n, pp: printed, c: pen.c, m: pen.m, q: text.slice(0, 1000), r: rects, note: '' }
       });
     });
-    record({ add: made });
-    addHls(made).then(function (ok) { if (ok) toast(L('Highlighted and added to your notes.', 'Markiert und in deine Notizen übernommen.')); });
+    // show at once, save once the pictures are stored (they keep formulas as they look in the PDF)
+    made.forEach(function (m) { if (!notes.some(function (x) { return x.id === m.id; })) notes.push(m); });
+    repaintAll(); drawList();
+    Promise.all(made.map(function (m) { return state.settings.snap ? keepPicture(m) : null; })).then(function () {
+      if (!R) return;
+      record({ add: made });
+      addHls(made).then(function (ok) { if (ok) toast(L('Highlighted and added to your notes.', 'Markiert und in deine Notizen übernommen.')); });
+    });
+  }
+  /* ---------- pictures of highlighted passages ---------- */
+  var snapUrls = {};
+  // The passage is drawn again from the PDF at a higher resolution (sharp formulas), white background.
+  function cropPage(n, rects) {
+    if (!rects.length) return Promise.resolve(null);
+    var x0 = 1, y0 = 1, x1 = 0, y1 = 0, lh = 0;
+    rects.forEach(function (r) { x0 = Math.min(x0, r[0]); y0 = Math.min(y0, r[1]); x1 = Math.max(x1, r[0] + r[2]); y1 = Math.max(y1, r[1] + r[3]); lh = Math.max(lh, r[3]); });
+    // a little room for exponents, indices and fraction bars that are not part of the text layer
+    var px = 0.012, py = Math.max(lh * 0.3, 0.004);
+    x0 = Math.max(0, x0 - px); x1 = Math.min(1, x1 + px); y0 = Math.max(0, y0 - py); y1 = Math.min(1, y1 + py);
+    if (!R || !R.doc) return Promise.resolve(cropCanvas(n, x0, y0, x1, y1));
+    return R.doc.getPage(n).then(function (page) {
+      var base = page.getViewport({ scale: 1, rotation: page.rotate }), wPt = (x1 - x0) * base.width, hPt = (y1 - y0) * base.height;
+      var scale = Math.min(4, 1400 / wPt, 1600 / hPt), w = Math.round(wPt * scale), h = Math.round(hPt * scale);
+      if (w < 4 || h < 4) return null;
+      var vp = page.getViewport({ scale: scale, rotation: page.rotate, offsetX: -x0 * base.width * scale, offsetY: -y0 * base.height * scale });
+      var out = document.createElement('canvas'); out.width = w; out.height = h;
+      var ctx = out.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+      return page.render({ canvasContext: ctx, viewport: vp, background: '#ffffff' }).promise.then(function () { return out; });
+    }).catch(function () { return cropCanvas(n, x0, y0, x1, y1); });
+  }
+  function cropCanvas(n, x0, y0, x1, y1) {
+    var pd = pageDiv(n), cv = pd && pd.querySelector('canvas'); if (!cv || !cv.width) return null;
+    var sx = x0 * cv.width, sy = y0 * cv.height, sw = (x1 - x0) * cv.width, sh = (y1 - y0) * cv.height;
+    if (sw < 4 || sh < 4) return null;
+    var k = Math.min(1, 1100 / sw, 1400 / sh), out = document.createElement('canvas');
+    out.width = Math.round(sw * k); out.height = Math.round(sh * k);
+    var ctx = out.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, out.width, out.height);
+    try { ctx.drawImage(cv, sx, sy, sw, sh, 0, 0, out.width, out.height); } catch (e) { return null; }
+    return out;
+  }
+  function keepPicture(m) {
+    return cropPage(m.hl.p, m.hl.r).then(function (c) { return c ? storePicture(m, c) : null; }, function () { return null; });
+  }
+  function storePicture(m, c) {
+    if (!remote) {
+      var url = c.toDataURL('image/jpeg', 0.82), all = lsGet('sh-focus-snaps', {});
+      all[m.id] = url;
+      try { localStorage.setItem('sh-focus-snaps', JSON.stringify(all)); m.hl.limg = 1; snapUrls['l' + m.id] = url; } catch (e) { /* browser storage full: keep the text only */ }
+      return null;
+    }
+    return new Promise(function (res) { c.toBlob(res, 'image/jpeg', 0.82); }).then(function (blob) {
+      if (!blob) return null;
+      return upCall('POST', '?snap=1', blob).then(function (j) { m.hl.snap = j.id; snapUrls[j.id] = URL.createObjectURL(blob); }, function () { /* text only */ });
+    });
+  }
+  function snapSrc(h, img) {
+    var k = h.hl.snap || (h.hl.limg ? 'l' + h.id : null); if (!k) return;
+    if (snapUrls[k]) { img.src = snapUrls[k]; img.hidden = false; return; }
+    if (h.hl.limg) { var u = lsGet('sh-focus-snaps', {})[h.id]; if (u) { snapUrls[k] = u; img.src = u; img.hidden = false; } return; }
+    token().then(function (t) { return t ? fetch('/api/upload.php?snap=' + encodeURIComponent(k), { headers: { Authorization: 'Bearer ' + t }, credentials: 'omit' }) : null; })
+      .then(function (r) { return r && r.ok ? r.blob() : null; })
+      .then(function (b) { if (b) { snapUrls[k] = URL.createObjectURL(b); img.src = snapUrls[k]; img.hidden = false; } }, function () {});
+  }
+  // pictures no highlight uses any more are removed (the server keeps them a day, so undo still works)
+  function tidyPictures() {
+    if (remote && S && S.user) {
+      var keep = notes.filter(function (n) { return n && n.hl && n.hl.snap; }).map(function (n) { return n.hl.snap; });
+      upCall('POST', '?snapkeep=1', JSON.stringify({ keep: keep })).catch(function () {});
+    } else {
+      var all = lsGet('sh-focus-snaps', null); if (!all) return;
+      var ids = {}; notes.forEach(function (n) { if (n && n.hl && n.hl.limg) ids[n.id] = 1; });
+      var ch = false; Object.keys(all).forEach(function (k) { if (!ids[k]) { delete all[k]; ch = true; } });
+      if (ch) lsSet('sh-focus-snaps', all);
+    }
   }
   /* add or remove highlights (shown at once; the saved list from the server then replaces the local copy) */
   function addHls(items) {
@@ -543,11 +660,15 @@
     var html = '', lastP = null;
     list.forEach(function (h) {
       if (h.hl.p !== lastP) { lastP = h.hl.p; html += '<h3>' + L('Page ', 'Seite ') + (h.hl.p - off) + '</h3>'; }
-      html += '<div class="fx-card" data-card="' + esc(h.id) + '" style="--c:' + esc(h.hl.c) + '"><button type="button" class="fx-quote" data-go="' + h.hl.p + '" title="' + L('Go to the passage', 'Zur Stelle springen') + '">' + esc(h.hl.q) + '</button>' +
+      html += '<div class="fx-card" data-card="' + esc(h.id) + '" style="--c:' + esc(h.hl.c) + '"><button type="button" class="fx-quote" data-go="' + h.hl.p + '" title="' + L('Go to the passage', 'Zur Stelle springen') + '">' + ((h.hl.snap || h.hl.limg) ? '<img class="fx-snap" data-snapfor="' + esc(h.id) + '" alt="" hidden>' : '') + '<span>' + esc(h.hl.q) + '</span></button>' +
         '<div class="fx-meta"><span>' + esc(h.hl.m) + ' · #' + esc((h.tags && h.tags[1]) || R.d.tag || '') + '</span><button type="button" class="fx-x" data-del="' + esc(h.id) + '" aria-label="' + L('Delete highlight', 'Markierung löschen') + '">' + L('Delete', 'Löschen') + '</button></div>' +
         '<textarea rows="2" maxlength="1000" data-note="' + esc(h.id) + '" placeholder="' + L('Your own thought (optional)', 'Eigener Gedanke (optional)') + '">' + esc(h.hl.note || '') + '</textarea></div>';
     });
     q('fr-list').innerHTML = html || '<p class="fx-small">' + L('No highlights yet. Pick a colour above (or press H), then select text on the page.', 'Noch keine Markierungen. Wähle oben eine Farbe (oder drücke H) und ziehe dann über den Text.') + '</p>';
+    q('fr-list').querySelectorAll('img[data-snapfor]').forEach(function (img) {
+      var h = list.filter(function (x) { return x.id === img.getAttribute('data-snapfor'); })[0];
+      if (h) { img.onload = function () { var sp = img.nextSibling; if (sp) sp.classList.add('fx-sr'); }; snapSrc(h, img); }
+    });
     q('fr-list').querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { R.viewer.currentPageNumber = +b.getAttribute('data-go'); if (window.innerWidth < 760) toggleSide(false); }; });
     q('fr-list').querySelectorAll('[data-del]').forEach(function (b) {
       b.onclick = function () {
@@ -604,5 +725,6 @@
     if (!p.s) history.replaceState(null, '', '?s=' + s.id + location.hash);
     drawFolder();
     if (p.d && docOf(s.id, p.d)) openReader(s.id, p.d);
+    setTimeout(tidyPictures, 3000);
   });
 })();
