@@ -29,20 +29,40 @@
     analysis: [
       { id: 'script', file: 'script.pdf', title: 'Analysis I und II (Einsiedler, Wieser)', kind: 'script', off: 15, tag: 'Analysis-Skript' },
       lb('01'), lb('02'), lb('03'), lb('04'), lb('05'), lb('06'), lb('08'), lb('09'), lb('10'),
-      { id: 'formulas', file: 'docs/analysis-i-ii-formula-sheet-hs26-official-pages-1-3-are-analysis-i.pdf', title: 'Formelblatt HS26 (S. 1–3: Analysis I)', kind: 'sheet', off: 0, tag: 'Analysis-Formelblatt' }
+      { id: 'formulas', file: 'docs/analysis-i-ii-formula-sheet-hs26-official-pages-1-3-are-analysis-i.pdf', title: 'Formelblatt HS26 (S. 1–3: Analysis I)', kind: 'sheet', off: 0, tag: 'Analysis-Formelblatt' },
+      { id: 'pvk25', file: 'docs/pvk-hs25-pvk-notes-hs25.pdf', title: 'PVK notes HS25', kind: 'summary', off: 0, tag: 'Analysis-PVK-HS25' },
+      { id: 'pvk24', file: 'docs/pvk-hs24-pvk-skript.pdf', title: 'PVK-Skript HS24', kind: 'summary', off: 0, tag: 'Analysis-PVK-HS24' }
     ],
     physics: [
       { id: 'script', file: 'phys-script.pdf', title: 'Physik I Skript', kind: 'script', off: 15, tag: 'Physik-Skript' },
       { id: 'formulas', file: 'docs/physics-i-formula-sheet-hs26-official.pdf', title: 'Physik I Formelsammlung HS26', kind: 'sheet', off: 0, tag: 'Physik-Formelsammlung' },
-      { id: 'sander', file: 'docs/physics-summary-by-paul-sander-2024.pdf', title: 'Physics summary (Paul Sander, 2024)', kind: 'summary', off: 0, tag: 'Physik-Zusammenfassung-Sander' },
-      { id: 'pvk25', file: 'docs/pvk-hs25-pvk-notes-hs25.pdf', title: 'PVK notes HS25', kind: 'summary', off: 0, tag: 'Physik-PVK-HS25' },
-      { id: 'pvk24', file: 'docs/pvk-hs24-pvk-skript.pdf', title: 'PVK-Skript HS24', kind: 'summary', off: 0, tag: 'Physik-PVK-HS24' }
+      { id: 'sander', file: 'docs/physics-summary-by-paul-sander-2024.pdf', title: 'Physics summary (Paul Sander, 2024)', kind: 'summary', off: 0, tag: 'Physik-Zusammenfassung-Sander' }
     ],
     linalg: [
       { id: 'script', file: 'linalg-script.pdf', title: 'Lineare Algebra Skript', kind: 'script', off: 4, tag: 'LineareAlgebra-Skript' }
     ],
     informatik: []
   };
+  // documents that moved to another subject: old address -> new one (highlights and progress move with them)
+  var MOVED = { 'physics/pvk25': ['analysis', 'pvk25', 'Physik-PVK-HS25', 'Analysis-PVK-HS25'], 'physics/pvk24': ['analysis', 'pvk24', 'Physik-PVK-HS24', 'Analysis-PVK-HS24'] };
+  function movedNote(n) { return n && n.hl && MOVED[n.hl.s + '/' + n.hl.d]; }
+  function moveNote(n) {
+    var m = movedNote(n); if (!m) return;
+    n.hl.s = m[0]; n.hl.d = m[1];
+    if (Array.isArray(n.tags)) n.tags = n.tags.map(function (t) { return t === m[2] ? m[3] : t; });
+    if (n.title) n.title = n.title.split('#' + m[2]).join('#' + m[3]);
+    if (typeof n.page === 'string') n.page = n.page.replace(/([?&]s=)[a-z]+/, '$1' + m[0]);
+  }
+  function migrateMoved() {
+    Object.keys(MOVED).forEach(function (k) {
+      var m = MOVED[k], nk = m[0] + '/' + m[1];
+      if (state.progress[k] && !state.progress[nk]) { state.progress[nk] = state.progress[k]; delete state.progress[k]; saveState(); }
+    });
+    if (notes.some(movedNote)) {
+      notes.forEach(moveNote);
+      changeNotes(function (list) { list.forEach(moveNote); });
+    }
+  }
   // The test site has no official files: a made-up demo document lets everyone try the reader there.
   if (!PROD) Object.keys(DOCS).forEach(function (s) {
     DOCS[s].unshift({ id: 'demo', url: BASE + 'assets/focus/demo.pdf', title: L('Demo document (test site only)', 'Demo-Dokument (nur Testseite)'), kind: 'demo', off: 0, tag: 'Demo' });
@@ -747,6 +767,9 @@
   window.addEventListener('pagehide', function () { flushProgress(true); });
   root.innerHTML = '<p class="fx-small">' + L('Loading…', 'Lädt …') + '</p>';
   loadAll().then(function () {
+    migrateMoved();
+    var p0 = params(), mv = MOVED[p0.s + '/' + p0.d];
+    if (mv) history.replaceState(null, '', '?s=' + mv[0] + '&d=' + mv[1] + location.hash);
     var p = params(), s = subj(p.s);
     if (!p.s) history.replaceState(null, '', '?s=' + s.id + location.hash);
     drawFolder();
