@@ -351,6 +351,8 @@ function sh_rpc(PDO $pdo, ?array $u, string $name, array $a) {
 
 // Removes everything a person has (used by "Delete my account" and the 2-year clean-up).
 function sh_delete_user(PDO $pdo, string $uid): void {
+    require_once __DIR__ . '/upload-lib.php';
+    up_delete_all($uid);   // the student's own PDFs (Focus area)
     $pdo->prepare('DELETE FROM forum_posts WHERE thread_id IN (SELECT id FROM forum_threads WHERE user_id = ?)')->execute([$uid]);
     foreach (SH_TABLES as $name => $t) {
         if ($name === 'admins') { continue; }
