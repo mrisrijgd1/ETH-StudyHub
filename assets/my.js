@@ -45,7 +45,19 @@
         secPlan() + secList('notes', L('Notes', 'Notizen'), L('Anything you want to keep: a trick, a summary, a reminder.', 'Alles, was du behalten willst: ein Trick, eine Zusammenfassung, eine Erinnerung.')) +
         secList('questions', L('Questions', 'Fragen'), L('Questions to ask in the exercise class, the forum or your AI. Tick them off when answered.', 'Fragen für die Übungsstunde, das Forum oder deine KI. Abhaken, wenn beantwortet.')) +
         secCards() + secList('memory', L('What your AI remembers', 'Was deine KI sich merkt'), L('Preferences and decisions your AI keeps across chats when you use the ', 'Vorlieben und Entscheidungen, die sich deine KI über Chats hinweg merkt, wenn du den ') + '<a href="connect.html">' + L('connector', 'Connector') + '</a>' + L('. Add your own or remove any entry; your AI follows what is here.', ' nutzt. Füge eigene hinzu oder entferne Einträge; deine KI hält sich daran.')) + '<section id="my-suggestions"><h2>' + L('Your suggestions', 'Deine Vorschläge') + '</h2><div id="my-sug">' + L('Loading…', 'Wird geladen …') + '</div></section><section id="my-feedback" hidden></section>' + secDesign() + secHistory();
-      wire(); sug();
+      wire(); sug(); snaps();
+    });
+  }
+  // Highlights from the Focus area can carry a picture of the passage (formulas as in the PDF), kept on our server.
+  function snaps() {
+    var imgs = root.querySelectorAll('img[data-snap]'); if (!imgs.length) return;
+    S.sb.auth.getSession().then(function (r) {
+      var t = r && r.data && r.data.session && r.data.session.access_token; if (!t) return;
+      imgs.forEach(function (img) {
+        fetch('/api/upload.php?snap=' + img.getAttribute('data-snap'), { headers: { Authorization: 'Bearer ' + t }, credentials: 'omit' })
+          .then(function (res) { return res.ok ? res.blob() : null; })
+          .then(function (b) { if (b) { img.src = URL.createObjectURL(b); img.hidden = false; } }, function () {});
+      });
     });
   }
   function drawGuest() {
@@ -67,6 +79,7 @@
     return '<section id="my-' + key + '"><h2>' + title + '</h2><p>' + intro + '</p><ul class="it">' +
       list.map(function (x) {
         return '<li><div>' + (key === 'questions' ? '<label><input type="checkbox" data-q="' + esc(x.id) + '"' + (x.status === 'answered' ? ' checked' : '') + '> </label>' : '') + (x.title ? '<strong>' + esc(x.title) + '</strong><br>' : '') + esc(x.text).replace(/\n/g, '<br>') +
+          (x.hl && x.hl.snap && /^[a-f0-9]{16}$/.test(x.hl.snap) ? '<img class="my-snap" data-snap="' + x.hl.snap + '" alt="' + L('Picture of the highlighted passage', 'Bild der markierten Stelle') + '" hidden style="display:block;max-width:100%;margin:.4rem 0;background:#fff;border-radius:4px">' : '') +
           (x.answer ? '<br><em>' + esc(x.answer) + '</em>' : '') + '</div><div class="meta">' + (x.page ? esc(x.page) + ' · ' : '') + (x.created ? new Date(x.created).toLocaleDateString() : '') + ' · <button data-del="' + key + ':' + esc(x.id) + '">' + L('Remove', 'Entfernen') + '</button></div></li>';
       }).join('') + '</ul>' + (list.length ? '' : '<p class="meta">' + L('Nothing yet.', 'Noch nichts.') + '</p>') +
       '<div class="row"><input type="text" id="my-' + key + '-in" placeholder="' + (key === 'notes' ? L('New note', 'Neue Notiz') : key === 'memory' ? L('Something your AI should remember, e.g. “hints before formulas”', 'Etwas, das sich deine KI merken soll, z. B. „Hinweise vor Formeln“') : L('New question', 'Neue Frage')) + '">' + (key === 'memory' ? '' : '<input type="text" id="my-' + key + '-pg" placeholder="' + L('Lesson (optional), e.g. lesson-08', 'Lektion (optional), z. B. lesson-08') + '" style="flex:0 1 14rem">') + '</div>' +
