@@ -51,6 +51,17 @@ ok(throws(fn() => up_snap_add($a, "\x89PNG\r\n\x1a\n" . str_repeat('x', UP_SNAP_
 $old = up_snap_add($a, $png); touch(up_snap_file($a, $old), time() - 2 * 86400);
 touch(up_snap_file($a, $sid), time() - 2 * 86400);
 ok(up_snap_keep($a, [$sid]) === 1 && up_snap_file($a, $old) === null && up_snap_file($a, $sid) !== null, 'unused old pictures removed');
+// handwriting
+$st = fn($id, $n = 3) => ['id' => $id, 't' => 'f', 'c' => '#1A1A1A', 'w' => 2.5, 'pts' => array_merge(...array_fill(0, $n, [100, 200, 50]))];
+ok(up_ink_apply($a, 'analysis/script', 3, [$st('aaaaaa1'), $st('aaaaaa2')], []) === 2, 'ink stored');
+ok(up_ink_apply($a, 'analysis/script', 3, [$st('aaaaaa3')], ['aaaaaa1']) === 2, 'ink merged: add and delete');
+$g = up_ink_get($a, 'analysis/script');
+ok(isset($g['3']) && count($g['3']) === 2 && $g['3'][0]['c'] === '#1a1a1a', 'ink read back');
+ok(up_ink_get($b, 'analysis/script') === [], 'other students see no ink');
+ok(throws(fn() => up_ink_apply($a, '../x', 1, [], [])) !== null && throws(fn() => up_ink_apply($a, 'analysis/script', 1, [['id' => 'zz']], [])) !== null, 'bad key or stroke refused');
+ok(throws(fn() => up_ink_apply($a, 'analysis/script', 2, [$st('bbbbbb1', UP_INK_POINTS + 1)], [])) !== null, 'too long stroke refused');
+ok(up_ink_apply($a, 'analysis/script', 3, [], ['aaaaaa2', 'aaaaaa3']) === 0 && up_ink_get($a, 'analysis/script') === [], 'empty page removed');
+up_ink_apply($a, 'analysis/script', 4, [$st('cccccc1')], []);
 up_delete_all('user-a');
 ok(!is_dir($a), 'account deletion removes the folder');
 echo "$n checks, $fail failed\n";

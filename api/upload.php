@@ -10,6 +10,8 @@
 //   POST   api/upload.php?snap=1     raw JPEG/PNG body (picture of a highlighted passage) -> {"id"}
 //   GET    api/upload.php?snap=<id>  -> the picture
 //   POST   api/upload.php?snapkeep=1 JSON {"keep":[ids]} -> removes pictures no highlight uses (older than a day)
+//   GET    api/upload.php?ink=<subject>/<doc>         -> {"pages":{"<page>":[strokes]}} handwriting of one document
+//   POST   api/upload.php?ink=<subject>/<doc>&p=<page> JSON {"add":[strokes],"del":[ids]} -> {"n": strokes on that page}
 // The same PDF is not stored twice: a file with the same SHA-256 as one of the student's own files or an
 // official StudyHub file is refused (409, with "duplicate"). Other students' files are never compared.
 // Every call needs "Authorization: Bearer <login token>" (any StudyHub login).
@@ -64,6 +66,19 @@ try {
         header('Content-Length: ' . filesize($file));
         readfile($file);
         exit;
+    }
+    if (isset($_GET['ink'])) {
+        $key = (string)$_GET['ink'];
+        try {
+            if ($method === 'GET') { up_json(['pages' => (object)up_ink_get($dir, $key)]); }
+            if ($method === 'POST') {
+                $j = json_decode((string)file_get_contents('php://input', false, null, 0, 4 * 1024 * 1024), true);
+                if (!is_array($j)) { up_fail(400, 'Missing changes.'); }
+                $add = isset($j['add']) && is_array($j['add']) ? $j['add'] : [];
+                $del = isset($j['del']) && is_array($j['del']) ? $j['del'] : [];
+                up_json(['n' => up_ink_apply($dir, $key, (int)($_GET['p'] ?? 0), $add, $del)]);
+            }
+        } catch (UpError $e) { up_fail(400, $e->getMessage()); }
     }
     if ($method === 'GET' && isset($_GET['check'])) {
         up_json(['duplicate' => up_find_dup($dir, strtolower((string)$_GET['check']))]);
