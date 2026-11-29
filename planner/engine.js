@@ -159,7 +159,7 @@
       if (!m || !items.length || !prog.subjects.some(function (s) { return s.k === m.k; })) return;
       var per = Math.max(2, Math.min(240, num(m.per, DEF_PER[m.kind] || 15)));
       list.push({ id: m.k + ':m' + j, k: m.k, i: 100 + j, name: String(m.name || 'Own material').slice(0, 80), href: safeUrl(m.url), w: 2, rating: 3, gap: 2,
-        proofs: false, struggle: false, need: Math.round(items.length * per * MAT_PAD / 5) * 5, done: 0, firstDay: null, reviews: [],
+        proofs: false, struggle: false, need: Math.round(items.reduce(function (t, it) { return t + (it.min || per); }, 0) * MAT_PAD / 5) * 5, done: 0, firstDay: null, reviews: [],
         mat: { kind: m.kind || 'exercises', items: items, per: per, next: 0 } });
     });
     return list;
@@ -172,7 +172,13 @@
     if (!m) return [];
     var lines = String(m.list || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 500);
     if (lines.length === 1 && /^\d{1,3}$/.test(lines[0])) { var n = Math.min(500, +lines[0]), out = []; for (var i = 1; i <= n; i++) out.push({ t: 'Item ' + i }); return out; }
-    return lines.map(function (x) { var u = (x.match(/https?:\/\/[^\s"<>]+/i) || [''])[0]; return { t: x.replace(u, '').replace(/[\s:–-]+$/, '').trim() || u, href: safeUrl(u) }; });
+    // a line may end with its own length, e.g. "Lecture 11 https://... (49 min)"
+    return lines.map(function (x) {
+      var mm = x.match(/[([]?\s*(\d{1,3})\s*min\s*[)\]]?\s*$/i), min = mm ? Math.max(1, Math.min(240, +mm[1])) : null;
+      if (mm) x = x.slice(0, mm.index);
+      var u = (x.match(/https?:\/\/[^\s"<>]+/i) || [''])[0];
+      return { t: x.replace(u, '').replace(/[\s:–-]+$/, '').trim() || u, href: safeUrl(u), min: min };
+    });
   }
   function priority(ch) { return ch.w * ch.gap * (ch.struggle ? 1.25 : 1) * (1 - ch.done / Math.max(1, ch.need)); }
 
@@ -180,7 +186,9 @@
   function taskFor(ch, kind, prog, len) {
     var s = prog.subjects.filter(function (x) { return x.k === ch.k; })[0];
     if (ch.mat) {
-      var m = ch.mat, n = Math.max(1, Math.floor((len || 60) / (m.per * MAT_PAD))), from = m.next, to = Math.min(m.items.length, from + n);
+      // as many items as fit into the block (each with its own length if known), at least one
+      var m = ch.mat, from = m.next, to = from, room = (len || 60) / MAT_PAD;
+      while (to < m.items.length && (to === from || room >= (m.items[to].min || m.per))) { room -= m.items[to].min || m.per; to++; }
       var part = m.items.slice(from, to);
       m.next = to;
       var mt = part.length > 8 ? [(m.kind === 'videos' ? 'Videos ' : 'Items ') + (from + 1) + ' to ' + to + ' of your list.'] : part.map(function (it) { return it.t; });
