@@ -143,25 +143,69 @@
         var hit = struggles.some(function (x) { return c.n.toLowerCase().indexOf(String(x).split(' ')[0].toLowerCase()) >= 0; });
         var need = Math.round((40 + 35 * gap) * (0.6 + 0.4 * c.w) * PAD / 5) * 5;   // minutes, padded
         if (hit) need = Math.round(need * 1.25 / 5) * 5;
+        // main material = the official script: link the chapter's pages, and give weak chapters time to read them
+        var sc = /script/.test(String(a['M1_' + s.k] || '')) && s.script && c.script ? { href: s.script.href, title: s.script.title, from: c.script.from, to: c.script.to } : null;
+        if (sc && r <= 3) {
+          var perPage = s.k === 'ana' ? (c.proofs ? 8 : 6) : 4;   // minutes per printed page, first estimate
+          need = Math.max(need, Math.round((sc.to - sc.from + 1) * perPage * (r <= 2 ? 1 : 0.6) * PAD / 5) * 5);
+        }
         list.push({ id: s.k + ':' + i, k: s.k, i: i, name: c.n, href: c.href, w: c.w, rating: r, gap: gap,
-          proofs: !!c.proofs && s.k === 'ana', struggle: hit, need: need, done: 0, firstDay: null, reviews: [] });
+          proofs: !!c.proofs && s.k === 'ana', struggle: hit, need: need, done: 0, firstDay: null, reviews: [], script: sc });
       });
     });
+    // the student's own materials (question G11): each one is a work item of its own, worked through item by item
+    (Array.isArray(a.MAT) ? a.MAT : []).forEach(function (m, j) {
+      var items = materialItems(m);
+      if (!m || !items.length || !prog.subjects.some(function (s) { return s.k === m.k; })) return;
+      var per = Math.max(2, Math.min(240, num(m.per, DEF_PER[m.kind] || 15)));
+      list.push({ id: m.k + ':m' + j, k: m.k, i: 100 + j, name: String(m.name || 'Own material').slice(0, 80), href: safeUrl(m.url), w: 2, rating: 3, gap: 2,
+        proofs: false, struggle: false, need: Math.round(items.reduce(function (t, it) { return t + (it.min || per); }, 0) * MAT_PAD / 5) * 5, done: 0, firstDay: null, reviews: [],
+        mat: { kind: m.kind || 'exercises', items: items, per: per, next: 0 } });
+    });
     return list;
+  }
+  var DEF_PER = { exercises: 12, videos: 60, reading: 30 };   // minutes per item when the student gives none
+  var MAT_PAD = 1.2;                                          // the student's own estimate, padded a little
+  function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\/[^\s"<>]+$/i.test(u) ? u : ''; }
+  // one item per line ("Lecture 11: Work https://..."), or just a number ("40" = 40 items)
+  function materialItems(m) {
+    if (!m) return [];
+    var lines = String(m.list || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 500);
+    if (lines.length === 1 && /^\d{1,3}$/.test(lines[0])) { var n = Math.min(500, +lines[0]), out = []; for (var i = 1; i <= n; i++) out.push({ t: 'Item ' + i }); return out; }
+    // a line may end with its own length, e.g. "Lecture 11 https://... (49 min)"
+    return lines.map(function (x) {
+      var mm = x.match(/[([]?\s*(\d{1,3})\s*min\s*[)\]]?\s*$/i), min = mm ? Math.max(1, Math.min(240, +mm[1])) : null;
+      if (mm) x = x.slice(0, mm.index);
+      var u = (x.match(/https?:\/\/[^\s"<>]+/i) || [''])[0];
+      return { t: x.replace(u, '').replace(/[\s:–-]+$/, '').trim() || u, href: safeUrl(u), min: min };
+    });
   }
   function priority(ch) { return ch.w * ch.gap * (ch.struggle ? 1.25 : 1) * (1 - ch.done / Math.max(1, ch.need)); }
 
   /* ---------- what to do in one block ---------- */
-  function taskFor(ch, kind, prog) {
+  function taskFor(ch, kind, prog, len) {
     var s = prog.subjects.filter(function (x) { return x.k === ch.k; })[0];
-    var links = [{ t: ch.name, href: ch.href }];
+    if (ch.mat) {
+      // as many items as fit into the block (each with its own length if known), at least one
+      var m = ch.mat, from = m.next, to = from, room = (len || 60) / MAT_PAD;
+      while (to < m.items.length && (to === from || room >= (m.items[to].min || m.per))) { room -= m.items[to].min || m.per; to++; }
+      var part = m.items.slice(from, to);
+      m.next = to;
+      var mt = part.length > 8 ? [(m.kind === 'videos' ? 'Videos ' : 'Items ') + (from + 1) + ' to ' + to + ' of your list.'] : part.map(function (it) { return it.t; });
+      mt.push(m.kind === 'videos' ? 'Pause to take notes, then write down the main idea of each video from memory.'
+        : m.kind === 'reading' ? 'End with recall: close the text and write down the key results.' : 'Mark the ones you could not solve, for the evening check-in.');
+      var ml = (ch.href ? [{ t: ch.name, href: ch.href }] : []).concat(part.filter(function (it) { return it.href; }).slice(0, 6).map(function (it) { return { t: it.t.slice(0, 40), href: it.href }; }));
+      return { kind: 'material', title: s.name + ': ' + ch.name + ' (' + (from + 1) + (to > from + 1 ? '–' + to : '') + ' of ' + m.items.length + ')', tasks: mt, links: ml, finished: to >= m.items.length };
+    }
+    var sc = ch.script, pp = sc ? 'script, pp. ' + sc.from + '–' + sc.to : '';
+    var links = sc ? [{ t: 'Script pp. ' + sc.from + '–' + sc.to, href: sc.href + '#p' + sc.from }, { t: 'StudyHub lesson', href: ch.href }] : [{ t: ch.name, href: ch.href }];
     var tasks;
     if (kind === 'review') {
       tasks = ['Close the script and write down the main definitions and results of "' + ch.name + '" from memory, then check.',
         s.links.flashcards ? 'Flashcards for this chapter.' : 'Solve one exercise from this chapter without notes.'];
       if (s.links.flashcards) links.push({ t: 'Flashcards', href: s.links.flashcards });
     } else if (kind === 'proof') {
-      tasks = ['Write the proof skeleton of one theorem in "' + ch.name + '": the idea, then the steps.',
+      tasks = ['Write the proof skeleton of one theorem in "' + ch.name + '"' + (sc ? ' (' + pp + ')' : '') + ': the idea, then the steps.',
         'Explain each step to yourself in one sentence (why does it hold?).',
         'Close the notes and rebuild the proof from memory; compare and mark the gaps.'];
     } else if (kind === 'exam-questions') {
@@ -169,11 +213,12 @@
       links.push({ t: 'Past exams', href: s.links.exams });
     } else if (ch.rating <= 2) {
       kind = 'worked-examples';
-      tasks = ['Work through the lesson "' + ch.name + '" and its worked examples step by step.', 'Then solve one similar exercise yourself, looking back only when stuck.',
+      tasks = [sc ? 'Read "' + ch.name + '" in the ' + pp + ' with pen and paper: rewrite each definition and work through the examples.'
+        : 'Work through the lesson "' + ch.name + '" and its worked examples step by step.', 'Then solve one similar exercise yourself, looking back only when stuck.',
         'End with recall: close everything and write down what you learned.'];
     } else {
       kind = 'theory';
-      tasks = ['Review the theory of "' + ch.name + '" in the lesson.', 'Finish with one or two single past exam questions on this chapter.',
+      tasks = [sc ? 'Review the theory of "' + ch.name + '" in the ' + pp + '.' : 'Review the theory of "' + ch.name + '" in the lesson.', 'Finish with one or two single past exam questions on this chapter.',
         'End with recall: close everything and write down the key results.'];
       links.push({ t: 'Past exams', href: s.links.exams });
     }
@@ -286,12 +331,14 @@
         }
         var pick = pickWork(day, chs, here, minutesBy, st, light, hard, exams, prog);
         if (!pick) return;
-        var t = taskFor(pick.ch, pick.kind, prog);
+        var t = taskFor(pick.ch, pick.kind, prog, bl.len);
         day.sessions.push({ from: hm(bl.from), to: hm(bl.from + bl.len), min: bl.len, k: pick.ch.k, ch: pick.ch.id, half: bl.from < st.pmStart ? 'am' : 'pm',
           kind: t.kind, title: t.title, tasks: t.tasks, links: t.links });
         used += bl.len;
         minutesBy[pick.ch.k] += bl.len;
         pick.ch.done += bl.len;
+        if (t.finished) pick.ch.done = Math.max(pick.ch.done, pick.ch.need);
+        if (pick.ch.mat) return;
         if (!pick.ch.firstDay) { pick.ch.firstDay = day.date; pick.ch.reviews = REVIEW_GAPS.map(function (g) { return addDays(day.date, g); }); }
         if (pick.kind === 'review') pick.ch.reviews.shift();
       });
@@ -395,8 +442,17 @@
     for (var i = 0; i < ks.length; i++) {
       var pool = chs.filter(function (c) { return c.k === ks[i] && c.done < c.need; });
       if (!pool.length) continue;
+      // own materials are a goal the student set: keep them on pace, spread evenly up to 3 days before the exam
+      var behind = pool.filter(function (c) {
+        if (!c.mat) return false;
+        if (!c.mat.start) c.mat.start = day.date;
+        var span = Math.max(1, diffDays(c.mat.start, addDays(exams[c.k], -3)));
+        return c.done / c.need < Math.min(1, (diffDays(c.mat.start, day.date) + 1) / span);
+      });
+      if (behind.length) return { ch: behind[0], kind: 'material' };
       pool.sort(function (x, y) { return priority(y) - priority(x); });
       var ch = pool[0];
+      if (ch.mat) return { ch: ch, kind: 'material' };
       if (light) return { ch: ch, kind: ch.done ? 'review' : 'theory' };
       var kind = 'theory';
       if (ch.done > 0) kind = ch.proofs && (hard || ch.done < ch.need / 2) ? 'proof' : 'exam-questions';
@@ -405,7 +461,7 @@
     }
     if (due.length) return { ch: due[0], kind: 'review' };
     // everything planned: extra spaced reviews of the weakest chapters
-    var weak = chs.filter(function (c) { return subjects.indexOf(c.k) >= 0; }).sort(function (x, y) { return y.gap * y.w - x.gap * x.w; });
+    var weak = chs.filter(function (c) { return subjects.indexOf(c.k) >= 0 && !c.mat; }).sort(function (x, y) { return y.gap * y.w - x.gap * x.w; });
     return weak.length ? { ch: weak[0], kind: 'review' } : null;
   }
 
