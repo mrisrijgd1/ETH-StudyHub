@@ -22,7 +22,7 @@ if (location.protocol === 'https:' && location.hostname !== 'study-hub.ch') wind
 <script defer src="assets/account.js?v=eid1127d"></script>
 </body>
 </html>
-<script src="planner/engine.js?v=yt1129"></script>
+<script src="planner/engine.js?v=mat1129"></script>
 </body>
 </html>
 <style>
@@ -445,22 +445,6 @@ SC.F=()=>{const sleep=opt("sleep");const tp=(id,def)=>{const i=el("input",{type:
  nav("E","G")];bar();return out;};
 function toMin(t){const [h,m]=(t||"0:0").split(":").map(Number);return h*60+(m||0);}
 
-// YouTube link -> list of videos with their length (api/youtube.php; only the link goes to Google)
-function ytBox(m,i,list,draw){const isYT=u=>/^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i.test(String(u||"").trim());
- const msg=el("p",{class:"note",style:"margin:0","aria-live":"polite"});const pls=el("div",{class:"chips"});
- const fill=(r,url)=>{const a=list().slice();const lines=r.items.map(v=>v.t.replace(/\s+/g," ")+" "+v.href+(v.min?" ("+v.min+" min)":""));
-  a[i]=Object.assign({},a[i],{kind:"videos",name:a[i].name||r.title,url:url,list:lines.join("\n"),per:""});set("MAT",a);draw();};
- const look=async url=>{msg.textContent="Asking YouTube…";pls.textContent="";
-  try{const res=await fetch("api/youtube.php?url="+encodeURIComponent(url));const r=await res.json().catch(()=>({}));
-   if(!res.ok||r.error){msg.textContent=r.error||"YouTube could not be reached. Paste the list instead.";return;}
-   if(r.kind==="channel"){if(!r.playlists.length){msg.textContent="This channel has no public playlists. Paste the links of the videos you want instead.";return;}
-    msg.textContent=r.title+": which series do you want?";r.playlists.forEach(pl=>pls.append(el("button",{type:"button",class:"chip",onclick:()=>look(pl.href)},pl.title+" ("+pl.count+")")));return;}
-   const tot=r.items.reduce((t,v)=>t+(v.min||0),0);fill(r,url);
-   const nm=document.querySelectorAll(".mat")[i];const n2=nm&&nm.querySelector(".yt-msg");if(n2)n2.textContent=r.items.length+" videos, together about "+Math.round(tot/60)+" h. Delete the lines you don't need.";
-  }catch(e){msg.textContent="YouTube could not be reached. Paste the list instead.";}};
- msg.className="note yt-msg";
- const btn=el("button",{type:"button",class:"btn small ghost",onclick:()=>{const u=String(list()[i].url||"").trim();if(!isYT(u)){msg.textContent="Put a YouTube playlist, channel or video link in the field above first.";return;}look(u);}},"Get the videos from YouTube");
- return el("div",{style:"display:grid;gap:6px"},el("div",{class:"row"},btn),msg,pls);}
 function matEditor(){const box=el("div");const KINDS=[["exercises","Exercises"],["videos","Videos"],["reading","Reading"]];const DEF={exercises:12,videos:60,reading:30};
  const list=()=>Array.isArray(get("MAT"))?get("MAT"):[];
  const draw=()=>{box.textContent="";list().forEach((m,i)=>{const upd=(k,v)=>{const a=list().slice();a[i]=Object.assign({},a[i],{[k]:v});set("MAT",a);};
@@ -475,7 +459,6 @@ function matEditor(){const box=el("div");const KINDS=[["exercises","Exercises"],
    el("div",{class:"row"},subj,kinds),
    inp("name","Name, e.g. Moodle: all integrals","Name"),
    inp("url","Link (optional), e.g. https://www.youtube.com/@lecturesbywalterlewin…","Link","url"),
-   ytBox(m,i,list,draw),
    ta,
    el("div",{class:"row"},el("span",{class:"note"},"Minutes per item"),per,cs,
     el("button",{type:"button",class:"btn small ghost",style:"margin-left:auto",onclick:()=>{const a=list().slice();a.splice(i,1);set("MAT",a);draw();}},"Remove"))));});

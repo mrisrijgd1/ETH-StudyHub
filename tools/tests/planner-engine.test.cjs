@@ -186,13 +186,3 @@ test('own materials: bad input is ignored', () => {
   assert.ok(ss.length >= 1);
   assert.ok(ss.every(s => s.links.every(l => /^https?:/.test(l.href))));
 });
-
-test('own materials: per-item minutes from a YouTube list are used', () => {
-  const list = ['Lecture 1 https://www.youtube.com/watch?v=aaaaaaaaaaa (20 min)', 'Lecture 2 https://www.youtube.com/watch?v=bbbbbbbbbbb (20 min)', 'Lecture 3 https://www.youtube.com/watch?v=ccccccccccc (90 min)'].join('\n');
-  const a = { MAT: [{ k: 'phy', kind: 'videos', name: 'Lewin', list, per: 60 }] };
-  const p = plan(a);
-  const ss = [].concat(...p.days.map(d => d.sessions)).filter(s => s.kind === 'material');
-  assert.equal(p.coverage.find(c => c.id === 'phy:m0').need, 155);   // (20+20+90) * 1.2, rounded to 5
-  assert.ok(ss[0].tasks[0] === 'Lecture 1' && ss[0].links[0].href.endsWith('aaaaaaaaaaa'));
-  assert.ok(ss.some(s => s.tasks.includes('Lecture 3')));
-});
