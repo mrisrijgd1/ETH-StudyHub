@@ -49,7 +49,7 @@
   });
   var KIND = {
     script: L('Script', 'Skript'), week: L('Weekly summary', 'Wochen-Zusammenfassung'), sheet: L('Formula sheet', 'Formelblatt'),
-    summary: L('Summary by students or TAs', 'Zusammenfassung von Studierenden / Hilfsassistierenden'), demo: L('Demo, made-up text', 'Demo, erfundener Text')
+    summary: L('Summary by students or TAs', 'Zusammenfassung von Studierenden / Hilfsassistierenden'), demo: L('Demo, made-up text', 'Demo, erfundener Text'), own: L('Your own document', 'Eigenes Dokument')
   };
   var EMPTY = {
     informatik: L('The weekly summaries for Informatik come here this week.', 'Die Wochen-Zusammenfassungen für Informatik kommen diese Woche hierher.')
@@ -100,9 +100,49 @@
         remoteFocus = true;
         state = got.focus ? clean(got.focus) : local;
         notes = Array.isArray(got.notes) ? got.notes : [];
-      }).catch(function () { remote = false; state = local; notes = lsGet('sh-focus-notes', []); });
+      }).catch(function () { remote = false; state = local; notes = lsGet('sh-focus-notes', []); }).then(loadUploads);
     });
   }
+  /* ---------- the student's own PDFs (api/upload.php, private, on our Swiss server) ---------- */
+  var uploads = [], upInfo = null, upMsg = '';
+  function token() { return S && S.sb ? S.sb.auth.getSession().then(function (r) { return r && r.data && r.data.session ? r.data.session.access_token : null; }) : Promise.resolve(null); }
+  function upCall(method, qs, body) {
+    return token().then(function (t) {
+      if (!t) throw new Error(L('Please sign in again.', 'Bitte melde dich erneut an.'));
+      return fetch('/api/upload.php' + (qs || ''), { method: method, headers: { Authorization: 'Bearer ' + t }, body: body || null, credentials: 'omit' });
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (j) { if (!res.ok) throw new Error((j.error && j.error.message) || ('Server error (' + res.status + ')')); return j; });
+    });
+  }
+  function loadUploads() {
+    if (!S || !S.user) { uploads = []; return Promise.resolve(); }
+    return upCall('GET').then(function (j) { uploads = j.files || []; upInfo = j; }, function () { uploads = []; upInfo = null; });
+  }
+  function slug(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'Dokument'; }
+  function ownDocs(sid) {
+    return uploads.filter(function (u) { return u.subject === sid; }).map(function (u) {
+      return { id: 'u' + u.id, upl: u.id, title: u.name, kind: 'own', off: 0, tag: 'Eigen-' + slug(u.name), size: u.size };
+    });
+  }
+  function allDocs(sid) { return (DOCS[sid] || []).concat(ownDocs(sid)); }
+  function doUpload(sid, file) {
+    if (!file) return;
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { upMsg = L('Only PDF files can be uploaded.', 'Nur PDF-Dateien können hochgeladen werden.'); drawFolder(); return; }
+    var max = (upInfo && upInfo.max_file) || 20 * 1048576;
+    if (file.size > max) { upMsg = L('The file is larger than ', 'Die Datei ist grösser als ') + Math.round(max / 1048576) + ' MB.'; drawFolder(); return; }
+    var fd = new FormData(); fd.append('file', file); fd.append('subject', sid); fd.append('name', file.name.replace(/\.pdf$/i, ''));
+    upMsg = L('Uploading ', 'Wird hochgeladen: ') + file.name + ' …'; drawFolder();
+    upCall('POST', '', fd).then(function () { upMsg = L('Uploaded.', 'Hochgeladen.'); return loadUploads(); }, function (e) { upMsg = e.message; })
+      .then(function () { drawFolder(); });
+  }
+  function delUpload(id) {
+    upCall('POST', '?delete=' + encodeURIComponent(id)).then(function () {
+      delete state.progress[key(params().s || 'analysis', 'u' + id)]; saveState();
+      upMsg = L('Deleted. Your highlights from it stay in your notes.', 'Gelöscht. Deine Markierungen daraus bleiben in deinen Notizen.'); return loadUploads();
+    }, function (e) { upMsg = e.message; }).then(function () { drawFolder(); });
+  }
+  function mb(n) { return (n / 1048576).toFixed(n < 10485760 ? 1 : 0).replace('.', DE ? ',' : '.'); }
+
   var saveT = null;
   function saveState(now) {
     lsSet('sh-focus', state);
@@ -128,7 +168,7 @@
   /* ---------- small helpers ---------- */
   function params() { var p = new URLSearchParams(location.search); return { s: p.get('s'), d: p.get('d') }; }
   function subj(id) { return SUBJECTS.filter(function (x) { return x.id === id; })[0] || SUBJECTS[0]; }
-  function docOf(s, d) { return (DOCS[s] || []).filter(function (x) { return x.id === d; })[0] || null; }
+  function docOf(s, d) { return allDocs(s).filter(function (x) { return x.id === d; })[0] || null; }
   function key(s, d) { return s + '/' + d; }
   function pct(s, d) { var p = state.progress[key(s, d)]; return p && p.n ? Math.round(100 * (p.seen || []).length / p.n) : null; }
   var toastEl = null;
@@ -137,7 +177,7 @@
     toastEl.textContent = t; toastEl.classList.add('on'); clearTimeout(toastEl._t); toastEl._t = setTimeout(function () { toastEl.classList.remove('on'); }, 3200);
   }
   function icon(kind) {
-    var tint = { script: 'var(--fx-k1)', week: 'var(--fx-k2)', sheet: 'var(--fx-k3)', summary: 'var(--fx-k4)', demo: 'var(--fx-k5)' }[kind] || 'var(--fx-k1)';
+    var tint = { own: 'var(--fx-k4)', script: 'var(--fx-k1)', week: 'var(--fx-k2)', sheet: 'var(--fx-k3)', summary: 'var(--fx-k4)', demo: 'var(--fx-k5)' }[kind] || 'var(--fx-k1)';
     return '<svg class="fx-ico" viewBox="0 0 64 80" aria-hidden="true"><path d="M6 4h36l16 16v52a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="var(--surface)" stroke="currentColor" stroke-width="2.5"/>' +
       '<path d="M42 4v12a4 4 0 0 0 4 4h12" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="2" y="50" width="56" height="16" fill="' + tint + '"/>' +
       '<path d="M12 30h30M12 37h36M12 44h24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".45"/>' +
@@ -147,7 +187,7 @@
   /* ---------- folder view ---------- */
   var editPens = false, setOpen = window.innerWidth > 760;
   function drawFolder() {
-    var p = params(), s = subj(p.s), docs = DOCS[s.id] || [], set = state.settings;
+    var p = params(), s = subj(p.s), docs = allDocs(s.id), set = state.settings;
     document.title = L('Focus area · ', 'Fokusbereich · ') + s.name;
     root.innerHTML =
       '<header class="fx-head"><span class="eyebrow">' + esc(s.name) + ' · ' + L('Focus area', 'Fokusbereich') + '</span>' +
@@ -186,16 +226,38 @@
         var v = pct(s.id, d.id), last = state.progress[key(s.id, d.id)];
         return '<li><a class="fx-tile" href="?s=' + s.id + '&d=' + d.id + (last && last.last != null ? '#p' + last.last : '') + '" data-open="' + d.id + '">' + icon(d.kind) +
           '<span class="fx-name">' + esc(d.title) + '</span><span class="fx-kind">' + esc(KIND[d.kind] || '') + '</span>' +
-          (!PROD && !d.url ? '<span class="fx-kind">' + L('Test site: needs the ETH login and the file on this server', 'Testseite: braucht ETH-Login und die Datei auf diesem Server') + '</span>' : '') +
+          (!PROD && d.file ? '<span class="fx-kind">' + L('Test site: needs the ETH login and the file on this server', 'Testseite: braucht ETH-Login und die Datei auf diesem Server') + '</span>' : '') +
           '<span class="fx-bar" aria-hidden="true"><i style="width:' + (v || 0) + '%"></i></span>' +
-          '<span class="fx-pct">' + (v == null ? L('not opened yet', 'noch nicht geöffnet') : v + ' % ' + L('gone through', 'durchgegangen')) + '</span></a></li>';
-      }).join('') + '</ul>' : '<p class="fx-note">' + esc(EMPTY[s.id] || L('No documents yet.', 'Noch keine Dokumente.')) + '</p>') +
+          '<span class="fx-pct">' + (v == null ? L('not opened yet', 'noch nicht geöffnet') : v + ' % ' + L('gone through', 'durchgegangen')) + '</span></a>' +
+          (d.upl ? (confirmDel === d.upl
+            ? '<span class="fx-confirm">' + L('Delete this file?', 'Datei löschen?') + ' <button type="button" class="fx-x" data-updel="' + d.upl + '">' + L('Yes', 'Ja') + '</button><button type="button" class="fx-x" data-upno="1">' + L('No', 'Nein') + '</button></span>'
+            : '<button type="button" class="fx-x fx-tile-del" data-upask="' + d.upl + '">' + L('Delete', 'Löschen') + '</button>') : '') + '</li>';
+      }).join('') + upTile(s) + '</ul>' : (EMPTY[s.id] ? '<p class="fx-note">' + esc(EMPTY[s.id]) + '</p>' : '') + '<ul class="fx-grid">' + upTile(s) + '</ul>') +
+      (upMsg ? '<p class="fx-note" role="status">' + esc(upMsg) + '</p>' : '') +
       '<p class="fx-small">' + L('A page counts as gone through after about 20 seconds on it.', 'Eine Seite zählt als durchgegangen, wenn sie etwa 20 Sekunden offen war.') +
       ' <a href="' + BASE + (DE ? 'de/' : '') + 'account.html#my-notes">' + L('All your highlights in My StudyHub', 'Alle Markierungen in Mein StudyHub') + '</a></p></section>' +
       '<nav class="site foot"><a href="' + BASE + (DE && s.id !== 'informatik' ? 'de/' : '') + s.home + '">' + esc(s.name) + L(' home', ' Übersicht') + '</a></nav>';
     wireFolder(s);
   }
+  var confirmDel = null;
+  function upTile(s) {
+    if (!S || !S.user) return '<li><div class="fx-tile fx-up off"><span class="fx-plus" aria-hidden="true">+</span><span class="fx-name">' + L('Your own PDF', 'Eigenes PDF') + '</span><span class="fx-kind">' + L('Sign in to upload your own documents.', 'Melde dich an, um eigene Dokumente hochzuladen.') + '</span></div></li>';
+    var used = upInfo ? mb(upInfo.used) + ' / ' + mb(upInfo.limit) + ' MB' : '';
+    return '<li><label class="fx-tile fx-up" id="fx-updrop"><input type="file" accept="application/pdf,.pdf" id="fx-upin" hidden><span class="fx-plus" aria-hidden="true">+</span>' +
+      '<span class="fx-name">' + L('Upload your own PDF', 'Eigenes PDF hochladen') + '</span><span class="fx-kind">' + L('Only you can see it. PDF, up to 20 MB.', 'Nur du siehst es. PDF, bis 20 MB.') + '</span>' +
+      (used ? '<span class="fx-pct">' + used + '</span>' : '') + '</label></li>';
+  }
   function wireFolder(s) {
+    var upin = document.getElementById('fx-upin'); if (upin) upin.onchange = function () { doUpload(s.id, upin.files[0]); };
+    var drop = document.getElementById('fx-updrop');
+    if (drop) {
+      drop.ondragover = function (e) { e.preventDefault(); drop.classList.add('over'); };
+      drop.ondragleave = function () { drop.classList.remove('over'); };
+      drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove('over'); doUpload(s.id, e.dataTransfer.files[0]); };
+    }
+    root.querySelectorAll('[data-upask]').forEach(function (b) { b.onclick = function () { confirmDel = b.getAttribute('data-upask'); drawFolder(); }; });
+    root.querySelectorAll('[data-upno]').forEach(function (b) { b.onclick = function () { confirmDel = null; drawFolder(); }; });
+    root.querySelectorAll('[data-updel]').forEach(function (b) { b.onclick = function () { var id = b.getAttribute('data-updel'); confirmDel = null; delUpload(id); }; });
     var set = state.settings;
     var sw = root.querySelector('.fx-setwrap'); if (sw) sw.ontoggle = function () { setOpen = sw.open; };
     var si = document.getElementById('fx-signin'); if (si) si.onclick = function () { window.SH.signIn(); };
@@ -249,7 +311,7 @@
         '<button type="button" id="fr-full" title="' + L('Full screen', 'Vollbild') + '">⛶</button>' +
         '<button type="button" id="fr-notes" aria-expanded="false" aria-controls="fr-side">' + L('Highlights', 'Markierungen') + ' <b id="fr-n">0</b></button>' +
       '</div>' +
-      '<div class="fx-body"><div class="fx-view"><p class="fx-loading" id="fr-load">' + (d.url ? L('Opening the document…', 'Dokument wird geöffnet …') : L('Checking your ETH login and opening the document…', 'ETH-Login wird geprüft, Dokument wird geöffnet …')) + '</p><div id="fr-vc" class="fx-vc"><div class="pdfViewer"></div></div></div>' +
+      '<div class="fx-body"><div class="fx-view"><p class="fx-loading" id="fr-load">' + (d.url ? L('Opening the document…', 'Dokument wird geöffnet …') : L('Checking your login and opening the document…', 'Login wird geprüft, Dokument wird geöffnet …')) + '</p><div id="fr-vc" class="fx-vc"><div class="pdfViewer"></div></div></div>' +
       '<aside class="fx-side" id="fr-side" hidden><div class="fx-side-head"><strong>' + L('Highlights in this document', 'Markierungen in diesem Dokument') + '</strong><button type="button" id="fr-side-x" aria-label="' + L('Close', 'Schliessen') + '">×</button></div>' +
         (remote ? '' : '<p class="fx-small">' + L('Saved in this browser only (not signed in).', 'Nur in diesem Browser gespeichert (nicht angemeldet).') + '</p>') +
         '<div id="fr-list"></div><p class="fx-small">' + L('Each highlight is also a note in My StudyHub, tagged #Markierungen and with its source, e.g. #' + d.tag + '. Ctrl+Z undoes the last highlight.', 'Jede Markierung ist auch eine Notiz in Mein StudyHub, mit dem Tag #Markierungen und der Quelle, z. B. #' + d.tag + '. Strg+Z macht die letzte Markierung rückgängig.') + '</p></aside></div>';
@@ -342,7 +404,9 @@
     vc.addEventListener('mouseup', function () { setTimeout(takeSelection, 0); });
     vc.addEventListener('touchend', function () { setTimeout(takeSelection, 250); });
     vc.addEventListener('click', onPageClick);
-    var p = d.url ? lib.getDocument({ url: d.url }).promise : window.SHDoc.load(lib, d.file, q('fr-vc'));
+    var p = d.url ? lib.getDocument({ url: d.url }).promise
+      : d.upl ? token().then(function (t) { return lib.getDocument({ url: '/api/upload.php?f=' + encodeURIComponent(d.upl), httpHeaders: { Authorization: 'Bearer ' + t }, disableRange: true, disableStream: true }).promise; })
+      : window.SHDoc.load(lib, d.file, q('fr-vc'));
     p.then(function (doc) {
       if (!R || R.viewer !== viewer) return;
       viewer.setDocument(doc); links.setDocument(doc, null);
