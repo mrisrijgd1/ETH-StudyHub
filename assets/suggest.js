@@ -70,7 +70,6 @@
           box.querySelector('.sg-body').value = ''; box.querySelector('.sg-quote').value = ''; box.querySelector('.sg-reason').value = '';
           try { sessionStorage.removeItem('sh-sug-draft'); } catch (x) {}
           say(L('Thank you! Your suggestion was sent. It will be checked against the script; you can follow it on My StudyHub.', 'Danke! Dein Vorschlag wurde gesendet. Er wird mit dem Skript geprüft; den Stand siehst du auf Mein StudyHub.'));
-          try { window.umami && umami.track('suggest', { p: page }); } catch (x) {}
         });
     }).catch(function () { btn.disabled = false; say(L('Could not reach the server. Your text stays here; try again later.', 'Server nicht erreichbar. Dein Text bleibt hier; versuch es später nochmal.')); });
   };

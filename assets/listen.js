@@ -9,7 +9,6 @@
   if (!heads.length) return;
   var T = de ? { play: '▶ Anhören', stop: '■ Stopp', formula: 'eine Formel', sq: ' Quadrat', over: ' durch ', root: 'Wurzel aus ', inn: ' in ', sub: ' Teilmenge von ', le: ' kleiner gleich ', ge: ' grösser gleich ', ne: ' ungleich ', to: ' gegen ', inf: 'unendlich', eq: ' gleich ', plus: ' plus ', minus: ' minus ' }
               : { play: '▶ Listen', stop: '■ Stop', formula: 'a formula', sq: ' squared', over: ' over ', root: 'root ', inn: ' in ', sub: ' subset of ', le: ' at most ', ge: ' at least ', ne: ' not equal to ', to: ' to ', inf: 'infinity', eq: ' equals ', plus: ' plus ', minus: ' minus ' };
-  function track(name, data) { try { if (window.umami && window.umami.track) window.umami.track(name, data); } catch (e) {} }
   function say(tex) {
     var t = tex.replace(/\\(mathbb|mathrm|mathcal|text|textbf|operatorname)\s*\{([^{}]*)\}/g, '$2')
       .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1' + T.over + '$2')
@@ -85,7 +84,6 @@
       var list = chunks(sectionText(h));
       if (!list.length) return;
       playing = b; b.textContent = T.stop; b.setAttribute('aria-pressed', 'true');
-      track('listen', { sec: /for-wonder/.test(h.id) ? 'wonder' : 'story', page: location.pathname.split('/').pop(), lang: de ? 'de' : 'en' });
       list.forEach(function (txt, k) {
         var u = new SpeechSynthesisUtterance(txt);
         u.lang = de ? 'de-DE' : 'en-GB'; if (voice) u.voice = voice; u.rate = 1;

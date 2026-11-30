@@ -104,7 +104,6 @@
   }
   var answered = {};
   try { answered = JSON.parse(get('sh-polls') || '{}') || {}; } catch (e) { answered = {}; }
-  function track(name, data) { try { if (window.umami && window.umami.track) window.umami.track(name, data); } catch (e) {} }
   var newsBox = document.getElementById('sh-news');
   if (newsBox) {
     var nh = '';
@@ -134,11 +133,10 @@
           '</button><button data-n="' + n + '" data-a="no"' + (a === 'no' ? ' class="on"' : '') + '>' + (de ? 'Eher nicht' : 'Not really') + '</button></div></div>';
       });
       page.innerHTML = h;
-      document.getElementById('sh-tg').onclick = function () { set('sh-tips-off', off ? '0' : '1'); track(off ? 'tips-on' : 'tips-off', { from: 'page' }); draw(); };
+      document.getElementById('sh-tg').onclick = function () { set('sh-tips-off', off ? '0' : '1'); draw(); };
       var bs = page.querySelectorAll('.b button');
       for (var j = 0; j < bs.length; j++) bs[j].onclick = function () {
         var c = L[+this.getAttribute('data-n')], a = this.getAttribute('data-a');
-        if (answered[c.id] !== a) track('poll', { q: c.id, a: a, lang: de ? 'de' : 'en' });
         answered[c.id] = a; set('sh-polls', JSON.stringify(answered)); draw();
       };
     }
@@ -196,16 +194,13 @@
         '<div class="f"><span><button class="nx">' + (de ? 'Nächster Tipp ›' : 'Next tip ›') + '</button> · <a class="all" href="tips.html">' + (de ? 'Alle Tipps' : 'All tips') + '</a></span><button class="off">' + (de ? 'Keine Tipps mehr' : 'Don’t show tips') + '</button></div>';
       box.innerHTML = html;
       function next() { var t = tipsOff ? null : (freshNews() || pick()); if (t) { tip = t; render(); } else close(); }
-      box.querySelector('.x').onclick = function () { track('tip-close', { i: i, news: tip.news || '' }); if (tip.pin) { unpin(tip); next(); } else close(); };
-      box.querySelector('.off').onclick = function () { unpin(tip); set('sh-tips-off', '1'); track('tips-off', { i: i }); close(); };
-      box.querySelector('.nx').onclick = function () { track('tip-next', { i: i }); unpin(tip); next(); };
-      var links = box.querySelectorAll('.t a');
-      for (var k = 0; k < links.length; k++) links[k].addEventListener('click', function () { track('tip-click', { i: i, href: this.getAttribute('href') }); });
+      box.querySelector('.x').onclick = function () { if (tip.pin) { unpin(tip); next(); } else close(); };
+      box.querySelector('.off').onclick = function () { unpin(tip); set('sh-tips-off', '1'); close(); };
+      box.querySelector('.nx').onclick = function () { unpin(tip); next(); };
       if (tip.q) {
         var bs = box.querySelectorAll('.b button');
         for (var j = 0; j < bs.length; j++) bs[j].onclick = function () {
           var a = this.getAttribute('data-a');
-          track('poll', { q: tip.id, a: a, lang: de ? 'de' : 'en' });
           answered[tip.id] = a; set('sh-polls', JSON.stringify(answered));
           box.querySelector('.b').outerHTML = '<div class="b sh-tip-thanks">' + (de ? 'Danke! ' : 'Thanks! ') +
             '<a href="' + FORM + '">' + (de ? 'Mehr sagen?' : 'Tell me more?') + '</a></div>';
