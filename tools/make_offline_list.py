@@ -2,7 +2,7 @@
 """Writes offline-list.json: what "Save for offline" on My StudyHub downloads (run from the site root after content changes).
 Lessons, hubs, flashcards, Exam Dive, Chemie and every script/style the pages use. Not PDFs, not docs/."""
 import os, re, json, glob
-SKIP_PAGES = {'pdf.html', 'script.html', 'phys-script.html', 'linalg-script.html', 'home-new.html', 'my.html', 'offline.html'}
+SKIP_PAGES = {'pdf.html', 'script.html', 'phys-script.html', 'linalg-script.html', 'my.html', 'offline.html'}
 REF = re.compile(r'(?:src|href)="([^"#]+)"')
 def refs(page):
     base = os.path.dirname(page); out = set()
