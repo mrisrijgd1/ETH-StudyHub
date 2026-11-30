@@ -127,6 +127,7 @@
         (admin ? '<h3>' + L('Review (only you see this)', 'Prüfen (nur du siehst das)') + '</h3><div class="row"><select id="my-sugf"><option value="new">' + L('Waiting', 'Wartend') + '</option><option value="accepted">' + L('Accepted', 'Angenommen') + '</option><option value="">' + L('All', 'Alle') + '</option></select></div><div id="my-sugadm"></div><p class="st" id="my-sug-st"></p>' : '');
       el.querySelectorAll('[data-sdel]').forEach(function (b) { b.onclick = function () { S.sb.from('suggestions').delete().eq('id', Number(b.getAttribute('data-sdel'))).then(sug); }; });
       if (admin) { document.getElementById('my-sugf').onchange = sugAdmin; sugAdmin(); fbInbox(); }
+      else if (location.hash === '#my-feedback') fbNoAccess();
     });
   }
   function sugAdmin() {
@@ -146,11 +147,23 @@
     sec.hidden = false;
     sec.innerHTML = '<h2>Feedback inbox (team only)</h2><p>Messages from the <a href="feedback.html">feedback form</a>. Senders are anonymous; your reply appears on their private link' +
       ' (and they get an e-mail if they left an address). Newest unanswered first.</p><div class="row"><select id="fb-f"><option value="open">Open</option><option value="done">Done</option><option value="">All</option></select></div><div id="fb-list"></div><p class="st" id="fb-st"></p>';
-    document.getElementById('fb-f').onchange = fbList;
-    fbList();
-    if (location.hash === '#my-feedback') setTimeout(function () { sec.scrollIntoView(); }, 300);
+    document.getElementById('fb-f').onchange = function () { fbList(); };
+    // Links in the team e-mails carry the conversation: account.html?fb=<id>#my-feedback opens it directly.
+    var want = Number(new URLSearchParams(location.search).get('fb')) || 0;
+    if (want) document.getElementById('fb-f').value = '';   // "All", so a conversation marked done is found too
+    fbList(want);
+    if (location.hash === '#my-feedback' && !want) setTimeout(function () { sec.scrollIntoView(); }, 300);
   }
-  function fbList() {
+  // Someone opened the inbox link from a team e-mail with an account that is not on the team list.
+  function fbNoAccess() {
+    var sec = document.getElementById('my-feedback'); if (!sec) return;
+    sec.hidden = false;
+    sec.innerHTML = '<h2>' + L('Feedback inbox', 'Feedback-Eingang') + '</h2><p class="meta">' +
+      L('The inbox is only shown to team accounts, and the account you are signed in with is not one. Ask the site owner to add this account to the team, then open the link from the e-mail again.',
+        'Der Eingang wird nur Team-Konten angezeigt, und das Konto, mit dem du angemeldet bist, gehört nicht dazu. Bitte den Seiteninhaber, dieses Konto ins Team aufzunehmen, und öffne dann den Link aus der E-Mail noch einmal.') + '</p>';
+    setTimeout(function () { sec.scrollIntoView(); }, 300);
+  }
+  function fbList(want) {
     var el = document.getElementById('fb-list'), f = document.getElementById('fb-f').value || null;
     S.sb.rpc('feedback_admin_list', { p_status: f }).then(function (r) {
       var v = r.data || [];
@@ -161,6 +174,11 @@
           '<div class="fbt" data-fbt="' + x.id + '"></div><div class="btns"><button data-fbo="' + x.id + '">Open</button></div></li>';
       }).join('') + '</ul>' : '<p class="meta">Nothing here.</p>';
       el.querySelectorAll('[data-fbo]').forEach(function (b) { b.onclick = function () { fbOpen(Number(b.getAttribute('data-fbo'))); }; });
+      if (want) {
+        var box = el.querySelector('[data-fbt="' + want + '"]');
+        if (box) { fbOpen(want); setTimeout(function () { box.parentNode.scrollIntoView(); }, 300); }
+        else { status('fb-st', 'This conversation is no longer here (it may have been deleted).'); document.getElementById('my-feedback').scrollIntoView(); }
+      }
     });
   }
   function fbOpen(id) {
