@@ -234,7 +234,7 @@
       [L('Kursmaterial', 'Course material'), [[L('Plan und Prüfungslandkarte', 'Plan and exam map'), 'linalg-plan.html'], [L('Prüfungen', 'Exams'), 'linalg-exams.html'], [L('Tafel & Skript', 'Board & script'), 'linalg-board.html'], [L('Skript', 'Script'), 'linalg-script.html'], [L('Ausgelassene Themen', 'Skipped topics'), 'skipped.html#linalg']]]
     ] },
     informatik: { overview: 'informatik.html', lessons: 'informatik.html#lessons', practice: 'inf-method.html', resources: [
-      [L('Mehr üben', 'Practise more'), [[L('Aufgabenmethode', 'Task method'), 'inf-method.html']]],
+      [L('Mehr üben', 'Practise more'), [[L('Aufgabenmethode', 'Task method'), 'inf-method.html'], [L('Probeprüfungen', 'Timed mocks'), prefix + 'mock.html?s=informatik']]],
       [L('Kursmaterial', 'Course material'), [[L('Ausgelassene Themen', 'Skipped topics'), 'skipped.html#informatik']]]
     ] },
     chemie: { lessons: 'chemie/#home', practice: 'chemie/#exams', resources: [
