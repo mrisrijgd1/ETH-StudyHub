@@ -1,0 +1,20 @@
+# Runs the automatic feature tests (STANDARD.md "Every feature", point 6) on every pull request.
+name: tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: JavaScript tests
+        run: node --test tools/tests/*.cjs
+      - name: PHP tests
+        run: for t in tools/tests/*.php; do echo "== $t"; php "$t" || exit 1; done
