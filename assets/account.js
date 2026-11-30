@@ -439,12 +439,10 @@
     if (!user) {
       box.innerHTML = '<p>' + L('You are using StudyHub as a guest. Your progress is saved in this browser.', 'Du nutzt StudyHub als Gast. Dein Fortschritt wird in diesem Browser gespeichert.') + '</p>' +
         '<p><button type="button" class="start-btn sh-google">' + loginLabel() + '</button></p>' +
-        (ethLogin ? '<p><button type="button" class="sh-plain sh-google-old">' + L('Made your account with Google before? Sign in with Google', 'Konto früher mit Google erstellt? Mit Google anmelden') + '</button></p>' : '') +
+        (ethLogin ? '<p>' + L('Used StudyHub with Google before? Sign in with SWITCH edu-ID first; this page then offers to bring your Google data over.', 'StudyHub früher mit Google genutzt? Melde dich zuerst mit SWITCH edu-ID an; diese Seite bietet dir dann an, deine Google-Daten zu übernehmen.') + '</p>' : '') +
         '<p>' + L('Signing in stores account and progress information so StudyHub can sync it across your devices. See the privacy information below.', 'Bei der Anmeldung werden Konto- und Fortschrittsdaten gespeichert, damit StudyHub sie zwischen deinen Geräten synchronisieren kann. Details stehen unten im Datenschutzabschnitt.') + '</p><p class="sh-msg" role="status">' + (loginError ? esc(L('Sign-in did not finish: ', 'Anmeldung nicht abgeschlossen: ') + loginError) : '') + '</p>';
       var loginFail = function () { box.querySelector('.sh-msg').textContent = L('Could not log in. Please try again.', 'Anmeldung fehlgeschlagen. Bitte versuche es erneut.'); };
       box.querySelector('.sh-google').onclick = function () { signIn().catch(loginFail); };
-      var oldBtn = box.querySelector('.sh-google-old');
-      if (oldBtn) oldBtn.onclick = function () { signIn('google').catch(loginFail); };
     } else {
       var nick = profile && profile.nickname || '', lb = !!(profile && profile.leaderboard);
       box.innerHTML = '<p>' + (user.email ? L('Signed in as', 'Angemeldet als') + ' <strong>' + esc(user.email) + '</strong>.' : (isEduId(user) ? L('Signed in with SWITCH edu-ID.', 'Angemeldet mit SWITCH edu-ID.') : L('Signed in.', 'Angemeldet.'))) + '</p>' +
