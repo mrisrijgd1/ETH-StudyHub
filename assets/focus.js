@@ -31,7 +31,8 @@
       lb('01'), lb('02'), lb('03'), lb('04'), lb('05'), lb('06'), lb('08'), lb('09'), lb('10'),
       { id: 'formulas', file: 'docs/analysis-i-ii-formula-sheet-hs26-official-pages-1-3-are-analysis-i.pdf', title: 'Formelblatt HS26 (S. 1–3: Analysis I)', kind: 'sheet', off: 0, tag: 'Analysis-Formelblatt' },
       { id: 'pvk25', file: 'docs/pvk-hs25-pvk-notes-hs25.pdf', title: 'PVK notes HS25', kind: 'summary', off: 0, tag: 'Analysis-PVK-HS25' },
-      { id: 'pvk24', file: 'docs/pvk-hs24-pvk-skript.pdf', title: 'PVK-Skript HS24', kind: 'summary', off: 0, tag: 'Analysis-PVK-HS24' }
+      { id: 'pvk24', file: 'docs/pvk-hs24-pvk-skript.pdf', title: 'PVK-Skript HS24', kind: 'summary', off: 0, tag: 'Analysis-PVK-HS24' },
+      { id: 'michaels', file: 'docs/analysis-michaels-analysis-1.pdf', title: 'Analysis 1 (Thomas C. T. Michaels, 2. Auflage)', kind: 'script', off: 2, tag: 'Analysis-Michaels' }
     ],
     physics: [
       { id: 'script', file: 'phys-script.pdf', title: 'Physik I Skript', kind: 'script', off: 15, tag: 'Physik-Skript' },
