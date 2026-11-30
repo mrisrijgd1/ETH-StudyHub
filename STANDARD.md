@@ -96,6 +96,31 @@ In Informatik, every coding task also walks through the six questions (what goes
 
 **Refreshers.** After the first pass of a course, short units that train writing, not rereading: a can't-fail warm-up, a recap card, flashcards, two or three exam proofs written from the frame alone, one spot-the-mistake, only the three or four most exam-like exercises, and ticking skip-list rows. Calculation topics get a recipe and many short calculations on paper. Every unit has a bad-day floor.
 
+## Exam level and rigour (raised 27 Nov 2026)
+
+Set after an independent review of Analysis lesson 11 (7/10: mathematics correct, but padded, story felt childish to a strong student, exercises below exam level) and a 1-star student rating calling the lessons "diluted with easy exercises and childish analogies". Every line is a yes before merging. Where an older rule in this doc says otherwise, this section wins.
+
+- **Exam level.** Most exercises in a lesson are at the level of the real exam, not easier. Each lesson has at least one exercise that a student must solve without scaffolding.
+- **Exam format.** Practice questions copy the format of this professor's exam. For Einsiedler's Analysis that means multiple choice where four statements are each judged true or false and 0 to 4 can be true, not single choice. Each subject writes down its professor's format on its plan page.
+- **A proof that counts.** Each lesson has at least one exam-level proof exercise (the size of a 6 to 7 point exam question), and it counts in the self-score. "You're done" cannot be reached from multiple choice and computation alone.
+- **No hidden gaps.** A result the lesson relies on, in a proof, a rule or a scored exercise, is proved in the lesson or in an earlier one, unless the exam itself does not ask for it. "We use it without proof" is allowed only for results outside exam scope, and then it says so.
+- **Precise wording.** Every hypothesis is stated (bounded above, not just bounded; conventions such as 1/0 = ∞ written out). No overstated claims ("almost every test" when it is some). Script statements are not weakened.
+- **No padding.** Each proof at most twice in full (see Proofs). Repeated summaries are cut before content is.
+- **Outside check.** A new or changed lesson is checked once by a reviewer with no project context, given only the lesson, the script section and a real exam, asking: is anything wrong, missing, too easy, or in the way?
+
+## Every feature (set 30 Nov 2026)
+
+Everything that is not a lesson page counts as a feature: sign-in and account, My StudyHub, the Focus area, the study planner, the AI connector, Exam Dive, flashcards, practice and mocks, the official PDF viewer, feedback, header, search and design picker, the Informatik code runner, the map pages, offline use, downloads and audio, and the server jobs. A feature counts as done, and a change to it may be merged, only when it passes all six:
+
+1. It works end to end for a signed-in student on phone (390 px) and laptop (1280 px), in English and German. A guest either can use it or is told clearly what signing in gives.
+2. What a student saves comes back after reload, after signing out and in, and on a second device.
+3. No console errors, no overflow, readable in light and dark and in every design.
+4. One house voice and one obvious way to use it, with no choice left without guidance. Nothing new on a lesson page pushes the lesson down.
+5. What it stores matches the privacy page, and only the student can read their own data, checked on the server.
+6. It has an automatic test, or a short written manual test in its PR, so the next change can be checked the same way.
+
+New features pass this before they go live, not after.
+
 ## The story and the voice
 
 The story is Mridul's own flavour of StudyHub, and it is the house voice for everyone, with no off switch.
