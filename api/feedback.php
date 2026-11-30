@@ -50,8 +50,11 @@ if (!fb_rate_ok()) { back($lang, 'limit'); }
 
 $time  = gmdate('c');
 $token = null;
+$threadId = 0;
 try {
-    $token = fb_create(sh_pdo(), $kind, $page, $lang, $email, $message);
+    $pdo = sh_pdo();
+    $token = fb_create($pdo, $kind, $page, $lang, $email, $message);
+    $threadId = (int)(fb_thread_by_token($pdo, $token)['id'] ?? 0);
 } catch (Throwable $e) {
     error_log('studyhub feedback: ' . $e->getMessage());
 }
@@ -67,7 +70,7 @@ if (!$saved) {   // fallback: private file outside the website folder
 $subject = 'StudyHub feedback: ' . $kind . ($page !== '' ? ' (' . one_line($page, 60) . ')' : '');
 $body = "Kind: $kind\nPage: " . ($page ?: '-') . "\nLanguage: $lang\nE-mail: " . ($email ?: '(none, anonymous)') .
         "\nTime (UTC): $time\n\n$message\n\n" .
-        ($token !== null ? "Reply on the site (the student sees it on their private link):\n" . FB_SITE . "/account.html#my-feedback\n" .
+        ($token !== null ? "Reply on the site (the student sees it on their private link):\n" . fb_inbox_link($threadId) . "\n" .
                            ($email !== '' ? '' : "Please do not reply by e-mail: there is no address. Use the link above.\n") : '');
 $mailed = fb_mail(FB_TEAM, $subject, $body, '');
 

@@ -660,7 +660,7 @@
   const gateText = gate.querySelector('p');
   const gateButton = gate.querySelector('button');
   const gateStatus = gate.querySelector('[role="status"]');
-  gateButton.textContent = L('Mit Google anmelden', 'Log in with Google');
+  gateButton.textContent = L('Mit SWITCH edu-ID anmelden', 'Sign in with SWITCH edu-ID');
   if (main && (publicLearningPage || chemistry)) main.before(gate);
 
   const gateDismiss = gate.querySelector('.study-sync-dismiss');
