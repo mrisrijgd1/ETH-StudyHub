@@ -33,7 +33,7 @@ try {
         if (!fb_rate_ok()) { out(null, 'limit', 429); }
         fb_add($pdo, (int)$t['id'], 'student', $msg);
         fb_mail(FB_TEAM, 'StudyHub feedback: new answer from a student',
-            "A student answered in a feedback conversation.\n\n$msg\n\nReply on the site:\n" . FB_SITE . "/account.html#my-feedback\n");
+            "A student answered in a feedback conversation.\n\n$msg\n\nReply on the site:\n" . fb_inbox_link((int)$t['id']) . "\n");
     } elseif ($action === 'delete') {
         $pdo->prepare('DELETE FROM fb_messages WHERE thread_id = ?')->execute([(int)$t['id']]);
         $pdo->prepare('DELETE FROM fb_threads WHERE id = ?')->execute([(int)$t['id']]);

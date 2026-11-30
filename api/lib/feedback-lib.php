@@ -99,6 +99,12 @@ function fb_mail(string $to, string $subject, string $body, string $replyTo = ''
     return smtp_send($cfg, $to, $subject, $body, $replyTo, $fromName);
 }
 
+// The team inbox link for the e-mails to contact@: opens that one conversation in the inbox on account.html
+// (only for accounts in the admins table; other accounts see a short note there instead).
+function fb_inbox_link(int $threadId): string {
+    return FB_SITE . '/account.html' . ($threadId > 0 ? '?fb=' . $threadId : '') . '#my-feedback';
+}
+
 // Tells a student who left an address that the team answered. The mail holds their private link, nothing else.
 function fb_notify_student(array $thread): bool {
     if (empty($thread['email'])) { return false; }
