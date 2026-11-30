@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Serie 7, explained: strings and recursion I">
+<script defer src="assets/tips.js?v=fx1130"></script>
+<script defer src="assets/listen.js?v=427792c7"></script>
+<script src="assets/move.js"></script><script defer src="assets/account.js?v=eid1130a"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Serie 7, explained: strings and recursion I</title>
+<link rel="canonical" href="https://study-hub.ch/linalg-01.html">
+<meta name="description" content="Linear Algebra lesson 1: The Guilds of the Free City. Free study help for ETH Zurich first-year students, following the official course script.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Output"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="assets/studyhub.css?v=lng1130g">
+<script defer src="assets/studyhub.js?v=lng1130g"></script>
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="en"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Main"><span class="study-nav-item">Subjects</span><a class="study-nav-item" href="FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=en">Flashcards</a><a class="study-nav-item" href="practice.html">Practice</a><span class="study-nav-item">About</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Subject modes"><a href="informatik.html#lessons" data-mode="lessons">Lessons</a><a href="inf-method.html" data-mode="practice">Task method</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">StudyHub · Informatik · Serien explained</span>
+<h1>Serie 7, explained: strings and recursion I</h1>
+<p class="lead">Analyse two recursive functions, list all bit strings recursively, print trapezoids, diamonds and hourglasses by recursion, and two exam tasks at the computer: Pascal's triangle and palindromes.</p>
+</header>
+<details class="toc" open><summary>Contents</summary><ol>
+<li><a href="#t1">Task 1 · Analysing two recursive functions</a>
+</li>
+<li><a href="#t2">Task 2 · All bit strings up to length n</a>
+</li>
+<li><a href="#t3">Task 3 · Trapezoids, diamonds and hourglasses</a>
+</li>
+<li><a href="#t4">Task 4 · Pascal's triangle (exam August 2023)</a>
+</li>
+<li><a href="#t5">Task 5 · Palindrome (exam August 2020)</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Bad day?</strong> Do Task 1 for <code>f</code> only: trace f(3) by hand and count the calls. That counts. Next time, simply carry on from here: a missed or light day is not a restart.</div></aside>
+<dl class="meta">
+  <div><dt>You're done when</dt><dd>you can (1) give PRE, POST, a termination argument and the number of calls for a short recursive function; (2) build the answer for n from the answer for n − 1 (bit strings); (3) decide whether the recursive call comes before or after the printing, and what that does to the order of the lines; (4) write Pascal's triangle and the palindrome test recursively, with the right base cases.</dd></div>
+  <div><dt>Time</dt><dd>About 2 hours: 20 minutes for Task 1, 30 for Task 2, 35 for Task 3, 15 each for Tasks 4 and 5.</dd></div>
+  <div><dt>Lessons</dt><dd><a href="inf-07.html#s2-recursion">Lesson 7, section 2</a> (recursive functions), <a href="inf-07.html#s3-call-stack">section 3</a> (the call stack), <a href="inf-07.html#s5-bit-strings">section 5</a> (bit strings), <a href="inf-07.html#s6-strategies">section 6</a> (decrease and conquer); <a href="inf-06.html#s6-strings">lesson 6, section 6</a> (std::string).</dd></div>
+</dl>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<div class="box"><p><strong>How to use this page.</strong></p>
+<ol>
+  <li>Read the task and try it yourself for 10 minutes: on paper for the theory tasks, in the editor (or on Code Expert) for the coding tasks. <em>Check</em> runs our tests, like Code Expert does.</li>
+  <li>Stuck on where to start? Read <em>The idea</em> and open <em>You need</em>: it links the lesson section with the theory.</li>
+  <li>Hard tasks have hints. Open Hint 1, try again, then Hint 2; each gives away a little more. Easy tasks go straight to the solution.</li>
+  <li>Only then open the solution. The left column says why each step is there, the right column is what you write.</li>
+</ol>
+<p class="small"><strong>Source.</strong> The tasks are Code Expert Exercise 7 of Informatik HS26 (for Mathematics and Physics), summarised in StudyHub's words. The solutions are written by StudyHub, compiled and tested; they take the same approach as the official master solution, whose code stays on Code Expert. Here the programs print no input prompts, so that the tests compare only the result. On Code Expert, keep the prompts and the exact output the task text asks for.</p></div>
+<p class="small">Other Serien: <a href="serie-i01.html">1</a> · <a href="serie-i02.html">2</a> · <a href="serie-i03.html">3</a> · <a href="serie-i04.html">4</a> · <a href="serie-i05.html">5</a> · <a href="serie-i06.html">6</a> · <a href="serie-i07.html">7</a> · <a href="serie-i08.html">8</a> · <a href="serie-i09.html">9</a> · <a href="serie-i10.html">10</a> · <a href="serie-ic1.html">Challenge 1</a></p>
+
+
+<h2 id="t1">Task 1 · Analysing two recursive functions</h2>
+<div class="task">
+<pre class="code"><code><span class="tk-k">bool</span> f(<span class="tk-k">const</span> <span class="tk-k">int</span> n) {
+  <span class="tk-k">if</span> (n == 0) <span class="tk-k">return</span> <span class="tk-k">false</span>;
+  <span class="tk-k">return</span> !f(n - 1);
+}
+<span class="tk-k">void</span> g(<span class="tk-k">const</span> <span class="tk-k">int</span> n) {
+  <span class="tk-k">if</span> (n == 0) { <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"*"</span>; <span class="tk-k">return</span>; }
+  g(n - 1);
+  g(n - 1);
+}</code></pre>
+<p>For f and g: give a PRE and a POST, argue that the function terminates, and count the calls (including the first one) as a function of n.</p>
+<p><strong>In short:</strong> f says whether n is odd and makes n + 1 calls; g prints 2<sup>n</sup> stars and makes 2<sup>n+1</sup> − 1 calls.</p>
+<div class="box"><p><strong>The idea.</strong> Trace small n. f(0) is false, f(1) = !f(0) = true, f(2) = false: it flips n times, so it is "n is odd". g(0) prints one star; g(n) does g(n − 1) twice, so the stars double at each level. For the calls, draw the call tree: f is a chain of n + 1 calls; g is a full binary tree with 1, 2, 4, …, 2<sup>n</sup> calls on its levels.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-07.html#s2-recursion">Lesson 7, section 2</a> (base case and progress), <a href="inf-07.html#s3-call-stack">section 3</a> (call trees), and the geometric sum 1 + 2 + … + 2<sup>n</sup> = 2<sup>n+1</sup> − 1.</p></div></details>
+<details class="hint"><summary>Hint 1</summary><div><p>What happens for a negative n? That decides the PRE.</p></div></details>
+<details><summary>Solution</summary><div>
+<p><em>Frame:</em> for each function: PRE (inputs where it terminates), POST (what it returns or prints), termination (base case reached by strict decrease), calls (count the call tree).</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>For n &lt; 0 the argument never reaches 0: endless recursion.</p></div><div class="sp-formal"><p>PRE for both: n ≥ 0.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>Each level negates once, starting from false.</p></div><div class="sp-formal"><p>POST f: returns true if n is odd, false if n is even. (Induction: f(0) = false; f(n) = !f(n − 1) flips the parity answer.)</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>Stars double per level.</p></div><div class="sp-formal"><p>POST g: prints 2<sup>n</sup> stars. (Induction: g(0) prints 1 = 2<sup>0</sup>; g(n) prints 2·2<sup>n−1</sup> = 2<sup>n</sup>.)</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>Every recursive call has a strictly smaller non-negative argument.</p></div><div class="sp-formal"><p>Termination: for n = 0 both return at once. For n ≥ 1 every recursive call is made with n − 1 ≥ 0, so after n steps of descent each branch reaches the base case.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>f: one call per value n, n − 1, …, 0. g: level k of the call tree has 2<sup>k</sup> calls.</p></div><div class="sp-formal"><p>Calls of f: n + 1. Calls of g: $\sum_{k=0}^{n}2^k=2^{n+1}-1$.</p></div></div>
+</div>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Counting only the stars for g. The calls with n ≥ 1 print nothing but still count: there are 2<sup>n</sup> − 1 of them on top of the 2<sup>n</sup> leaf calls.</p></div>
+</div>
+
+<h2 id="t2">Task 2 · All bit strings up to length n</h2>
+<div class="task">
+<p>Write a <strong>recursive</strong> function <code>std::vector&lt;std::string&gt; all_bitstrings_up_to_n(int n)</code> that returns all bit strings of length 0 to n, shortest first, and among equal length in lexicographic order. For n = 2: "", "0", "1", "00", "01", "10", "11".</p>
+<p><strong>In short:</strong> get the list for n − 1; its strings of length n − 1 are the last ones; put "0" in front of each, then "1" in front of each, and append.</p>
+<div class="box"><p><strong>The idea.</strong> Suppose you already have every bit string up to length n − 1, in the right order. Only the strings of length n are missing. Each of them is a 0 or a 1 followed by a string of length n − 1. Putting "0" in front of all strings of length n − 1 (in order) gives the first half in lexicographic order, putting "1" in front gives the second half. The base case is n = 0: just the empty string.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-07.html#s5-bit-strings">Lesson 7, section 5</a> (all bit strings of length n, recursively); <a href="inf-06.html#s6-strings">lesson 6, section 6</a> (<code>"0" + s</code> joins strings).</p></div></details>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;\&quot;\&quot;&quot;},{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;\&quot;\&quot; \&quot;0\&quot; \&quot;1\&quot;&quot;},{&quot;in&quot;:&quot;2&quot;,&quot;out&quot;:&quot;\&quot;\&quot; \&quot;0\&quot; \&quot;1\&quot; \&quot;00\&quot; \&quot;01\&quot; \&quot;10\&quot; \&quot;11\&quot;&quot;},{&quot;in&quot;:&quot;3&quot;,&quot;out&quot;:&quot;\&quot;\&quot; \&quot;0\&quot; \&quot;1\&quot; \&quot;00\&quot; \&quot;01\&quot; \&quot;10\&quot; \&quot;11\&quot; \&quot;000\&quot; \&quot;001\&quot; \&quot;010\&quot; \&quot;011\&quot; \&quot;100\&quot; \&quot;101\&quot; \&quot;110\&quot; \&quot;111\&quot;&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-c">// PRE: n &gt;= 0</span>
+<span class="tk-c">// POST: returns all bit strings of length 0..n, by length, then lexicographic</span>
+<span class="tk-k">std</span>::vector&lt;<span class="tk-k">std</span>::string&gt; all_bitstrings_up_to_n(<span class="tk-k">int</span> n) {
+  <span class="tk-k">return</span> {};   <span class="tk-c">// your code</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">std</span>::string&gt; all = all_bitstrings_up_to_n(n);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(all); ++i) {
+    <span class="tk-k">if</span> (i &gt; 0) <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">" "</span>;
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">'"'</span> &lt;&lt; all[i] &lt;&lt; <span class="tk-s">'"'</span>;   <span class="tk-c">// quotes, so that "" is visible</span>
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details class="hint"><summary>Hint 1</summary><div><p>Base case: <code>if (n == 0) return {""};</code>.</p></div></details>
+<details class="hint"><summary>Hint 2</summary><div><p>After <code>std::vector&lt;std::string&gt; all = all_bitstrings_up_to_n(n - 1);</code>, remember <code>const int old = std::ssize(all);</code>. Loop over the indices i &lt; old with <code>all[i].size() == n - 1</code>, once for "0" and once for "1". Why must you not loop to <code>all.size()</code> while pushing?</p></div></details>
+<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
+<p><em>Frame:</em> PRE n ≥ 0; POST the vector holds every bit string of length 0 to n exactly once, sorted by length, then lexicographically; recursive in n.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>Length 0 has exactly one string, the empty one.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (n == 0) {
+  <span class="tk-k">return</span> {<span class="tk-s">""</span>};
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Everything up to length n − 1, already in the right order.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">std</span>::vector&lt;<span class="tk-k">std</span>::string&gt; all = all_bitstrings_up_to_n(n - 1);
+<span class="tk-k">const</span> <span class="tk-k">int</span> old = <span class="tk-k">std</span>::ssize(all);   <span class="tk-c">// fixed before we append</span></code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>The strings of length n − 1, first with "0" in front, then with "1": that is lexicographic order for length n.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">std</span>::string bit : {<span class="tk-s">"0"</span>, <span class="tk-s">"1"</span>}) {
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; old; ++i) {
+    <span class="tk-k">if</span> (<span class="tk-k">std</span>::ssize(all[i]) == n - 1) {
+      all.push_back(bit + all[i]);
+    }
+  }
+}
+<span class="tk-k">return</span> all;</code></pre>
+</div></div>
+</div>
+<details><summary>The program in one piece</summary><div>
+<pre class="code" data-run="1" data-stdin="2"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-c">// PRE: n &gt;= 0</span>
+<span class="tk-c">// POST: returns all bit strings of length 0..n, by length, then lexicographic</span>
+<span class="tk-k">std</span>::vector&lt;<span class="tk-k">std</span>::string&gt; all_bitstrings_up_to_n(<span class="tk-k">int</span> n) {
+  <span class="tk-k">if</span> (n == 0) {
+    <span class="tk-k">return</span> {<span class="tk-s">""</span>};
+  }
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">std</span>::string&gt; all = all_bitstrings_up_to_n(n - 1);
+  <span class="tk-k">const</span> <span class="tk-k">int</span> old = <span class="tk-k">std</span>::ssize(all);   <span class="tk-c">// only look at the strings we had before</span>
+  <span class="tk-k">for</span> (<span class="tk-k">std</span>::string bit : {<span class="tk-s">"0"</span>, <span class="tk-s">"1"</span>}) {
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; old; ++i) {
+      <span class="tk-k">if</span> (<span class="tk-k">std</span>::ssize(all[i]) == n - 1) {   <span class="tk-c">// the longest ones so far</span>
+        all.push_back(bit + all[i]);
+      }
+    }
+  }
+  <span class="tk-k">return</span> all;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">std</span>::string&gt; all = all_bitstrings_up_to_n(n);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(all); ++i) {
+    <span class="tk-k">if</span> (i &gt; 0) <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">" "</span>;
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">'"'</span> &lt;&lt; all[i] &lt;&lt; <span class="tk-s">'"'</span>;   <span class="tk-c">// quotes, so that "" is visible</span>
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></details>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Looping <code>for (int i = 0; i &lt; std::ssize(all); ++i)</code> while pushing into <code>all</code>: the vector keeps growing, so the loop also prefixes the new strings, and with the "1" round it picks up the "0" strings of length n. Fix the bound before you append.</p></div>
+</div>
+
+<h2 id="t3">Task 3 · Trapezoids, diamonds and hourglasses</h2>
+<div class="task">
+<p>Print shapes made of <code>0</code>s separated by single spaces, <strong>recursively</strong>. <code>print_trapezoid(base_width, height, offset_left, upsidedown)</code> prints a trapezoid whose widest row (the base) has base_width bricks and starts after offset_left spaces; each row going away from the base has one brick less and is shifted one space further right. Upright means the base is at the bottom. Then build <code>print_diamond(w)</code> and <code>print_hourglass(w)</code> from two trapezoids each.</p>
+<p class="small">Here: input <code>t w h u</code> (u = 0 upright, 1 upside down), <code>d w</code> or <code>h w</code>.</p>
+<pre class="out"><code>d 3          h 3
+  0          0 0 0
+ 0 0          0 0
+0 0 0          0
+ 0 0          0 0
+  0          0 0 0</code></pre>
+<p><strong>In short:</strong> a trapezoid is its base row plus a smaller trapezoid (one narrower, one lower, one further right). Upright: smaller trapezoid first, base after. Upside down: base first.</p>
+<div class="box"><p><strong>The idea.</strong> Remove the base row of a trapezoid and what is left is again a trapezoid: one brick narrower, one row lower, shifted one space right. That is the recursion, and height 0 (nothing to print) is the base case. The only decision is the order: the recursive call prints the rows <em>above</em> the base if it comes first, the rows <em>below</em> if it comes after. A diamond is an upright trapezoid with its full centre row, then an upside-down one without it; an hourglass is the same in the other order.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-07.html#s6-strategies">Lesson 7, section 6</a> (decrease and conquer: solve the smaller case, add one step); <a href="inf-07.html#s3-call-stack">section 3</a> (statements after a recursive call run on the way back up).</p></div></details>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;t 3 3 0&quot;,&quot;out&quot;:&quot;  0\n 0 0\n0 0 0&quot;},{&quot;in&quot;:&quot;t 4 2 1&quot;,&quot;out&quot;:&quot;0 0 0 0\n 0 0 0&quot;},{&quot;in&quot;:&quot;t 5 2 0&quot;,&quot;out&quot;:&quot; 0 0 0 0\n0 0 0 0 0&quot;},{&quot;in&quot;:&quot;d 3&quot;,&quot;out&quot;:&quot;  0\n 0 0\n0 0 0\n 0 0\n  0&quot;},{&quot;in&quot;:&quot;h 3&quot;,&quot;out&quot;:&quot;0 0 0\n 0 0\n  0\n 0 0\n0 0 0&quot;},{&quot;in&quot;:&quot;d 1&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;h 0&quot;,&quot;out&quot;:&quot;&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: prints offset spaces, then n bricks "0" separated by spaces, then a newline</span>
+<span class="tk-k">void</span> print_row(<span class="tk-k">int</span> n, <span class="tk-k">int</span> offset) {
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; offset; ++i) <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">" "</span>;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) <span class="tk-k">std</span>::cout &lt;&lt; (i &gt; 0 ? <span class="tk-s">" 0"</span> : <span class="tk-s">"0"</span>);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+}
+
+<span class="tk-c">// PRE: base_width &gt;= height &gt;= 0, offset_left &gt;= 0</span>
+<span class="tk-k">void</span> print_trapezoid(<span class="tk-k">int</span> base_width, <span class="tk-k">int</span> height, <span class="tk-k">int</span> offset_left, <span class="tk-k">bool</span> upsidedown) {
+  <span class="tk-c">// your code</span>
+}
+
+<span class="tk-k">void</span> print_diamond(<span class="tk-k">int</span> w) {
+  <span class="tk-c">// your code</span>
+}
+
+<span class="tk-k">void</span> print_hourglass(<span class="tk-k">int</span> w) {
+  <span class="tk-c">// your code</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">char</span> kind;
+  <span class="tk-k">std</span>::cin &gt;&gt; kind;
+  <span class="tk-k">if</span> (kind == <span class="tk-s">'t'</span>) {
+    <span class="tk-k">int</span> w, h, u;
+    <span class="tk-k">std</span>::cin &gt;&gt; w &gt;&gt; h &gt;&gt; u;
+    print_trapezoid(w, h, 0, u == 1);
+  } <span class="tk-k">else</span> {
+    <span class="tk-k">int</span> w;
+    <span class="tk-k">std</span>::cin &gt;&gt; w;
+    <span class="tk-k">if</span> (kind == <span class="tk-s">'d'</span>) print_diamond(w);
+    <span class="tk-k">else</span> print_hourglass(w);
+  }
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details class="hint"><summary>Hint 1</summary><div><p>Base case: <code>if (height == 0) return;</code>. The smaller trapezoid is <code>print_trapezoid(base_width - 1, height - 1, offset_left + 1, upsidedown)</code>.</p></div></details>
+<details class="hint"><summary>Hint 2</summary><div><p>Diamond with centre width w: upright trapezoid (w, w, 0), then upside-down trapezoid (w − 1, w − 1, 1). Which row would be printed twice if you used (w, w, 0) both times?</p></div></details>
+<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
+<p><em>Frame:</em> PRE base_width ≥ height ≥ 0; POST the trapezoid's rows are printed, the base last (upright) or first (upside down); diamond and hourglass are two trapezoids sharing no row.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>Height 0: nothing to print. Otherwise: the base row plus a smaller trapezoid, in the right order.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (height == 0) <span class="tk-k">return</span>;
+<span class="tk-k">if</span> (upsidedown) {
+  print_row(base_width, offset_left);
+  print_trapezoid(base_width - 1, height - 1, offset_left + 1, <span class="tk-k">true</span>);
+} <span class="tk-k">else</span> {
+  print_trapezoid(base_width - 1, height - 1, offset_left + 1, <span class="tk-k">false</span>);
+  print_row(base_width, offset_left);
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Diamond: the top half includes the centre row; the bottom half starts one row below, one narrower and one further right.</p></div><div class="sp-formal">
+<pre class="code"><code>print_trapezoid(w, w, 0, <span class="tk-k">false</span>);
+print_trapezoid(w - 1, w - 1, 1, <span class="tk-k">true</span>);</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Hourglass: the top half ends at the single brick; the bottom half has the same base but one row less, so the tip is not repeated.</p></div><div class="sp-formal">
+<pre class="code"><code>print_trapezoid(w, w, 0, <span class="tk-k">true</span>);
+print_trapezoid(w, w - 1, 0, <span class="tk-k">false</span>);</code></pre>
+</div></div>
+</div>
+<details><summary>The program in one piece</summary><div>
+<pre class="code" data-run="1" data-stdin="d 3"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: prints offset spaces, then n bricks "0" separated by spaces, then a newline</span>
+<span class="tk-k">void</span> print_row(<span class="tk-k">int</span> n, <span class="tk-k">int</span> offset) {
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; offset; ++i) <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">" "</span>;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) <span class="tk-k">std</span>::cout &lt;&lt; (i &gt; 0 ? <span class="tk-s">" 0"</span> : <span class="tk-s">"0"</span>);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+}
+
+<span class="tk-c">// PRE: base_width &gt;= height &gt;= 0, offset_left &gt;= 0</span>
+<span class="tk-c">// POST: prints the trapezoid; its base (base_width bricks, offset_left spaces)</span>
+<span class="tk-c">//       is the last row if upright, the first row if upside down</span>
+<span class="tk-k">void</span> print_trapezoid(<span class="tk-k">int</span> base_width, <span class="tk-k">int</span> height, <span class="tk-k">int</span> offset_left, <span class="tk-k">bool</span> upsidedown) {
+  <span class="tk-k">if</span> (height == 0) {
+    <span class="tk-k">return</span>;
+  }
+  <span class="tk-k">if</span> (upsidedown) {
+    print_row(base_width, offset_left);                                  <span class="tk-c">// base first</span>
+    print_trapezoid(base_width - 1, height - 1, offset_left + 1, <span class="tk-k">true</span>);
+  } <span class="tk-k">else</span> {
+    print_trapezoid(base_width - 1, height - 1, offset_left + 1, <span class="tk-k">false</span>); <span class="tk-c">// rows above</span>
+    print_row(base_width, offset_left);                                  <span class="tk-c">// base last</span>
+  }
+}
+
+<span class="tk-c">// PRE: w &gt;= 0</span>
+<span class="tk-c">// POST: prints a diamond whose middle row has w bricks</span>
+<span class="tk-k">void</span> print_diamond(<span class="tk-k">int</span> w) {
+  <span class="tk-k">if</span> (w == 0) <span class="tk-k">return</span>;
+  print_trapezoid(w, w, 0, <span class="tk-k">false</span>);        <span class="tk-c">// top half with the middle row</span>
+  print_trapezoid(w - 1, w - 1, 1, <span class="tk-k">true</span>); <span class="tk-c">// bottom half without it</span>
+}
+
+<span class="tk-c">// PRE: w &gt;= 0</span>
+<span class="tk-c">// POST: prints an hourglass whose top and bottom rows have w bricks</span>
+<span class="tk-k">void</span> print_hourglass(<span class="tk-k">int</span> w) {
+  <span class="tk-k">if</span> (w == 0) <span class="tk-k">return</span>;
+  print_trapezoid(w, w, 0, <span class="tk-k">true</span>);         <span class="tk-c">// top half down to the single brick</span>
+  print_trapezoid(w, w - 1, 0, <span class="tk-k">false</span>);    <span class="tk-c">// bottom half without that brick</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">char</span> kind;
+  <span class="tk-k">std</span>::cin &gt;&gt; kind;
+  <span class="tk-k">if</span> (kind == <span class="tk-s">'t'</span>) {
+    <span class="tk-k">int</span> w, h, u;
+    <span class="tk-k">std</span>::cin &gt;&gt; w &gt;&gt; h &gt;&gt; u;
+    print_trapezoid(w, h, 0, u == 1);
+  } <span class="tk-k">else</span> {
+    <span class="tk-k">int</span> w;
+    <span class="tk-k">std</span>::cin &gt;&gt; w;
+    <span class="tk-k">if</span> (kind == <span class="tk-s">'d'</span>) print_diamond(w);
+    <span class="tk-k">else</span> print_hourglass(w);
+  }
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></details>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Building the diamond from two copies of the same trapezoid: the centre row (or, for the hourglass, the single brick) then appears twice. Check the middle of your shape with w = 2.</p></div>
+</div>
+
+<h2 id="t4">Task 4 · Pascal's triangle (exam August 2023)</h2>
+<div class="task">
+<p>Write a function (recursive if you can) <code>int get_value(int row, int col)</code> that returns the entry in row <code>row</code>, position <code>col</code> of Pascal's triangle, counting both from 0.</p>
+<p><strong>In short:</strong> the edges are 1; every inner entry is the sum of the two entries above it.</p>
+<div class="box"><p><strong>The idea.</strong> The rule that builds the triangle is already a recursion: entry (r, c) = entry (r − 1, c − 1) + entry (r − 1, c). The base cases are the edges: c = 0 or c = r gives 1.</p></div>
+<details><summary>You need · and the full worked solution</summary><div><p>This exact exam task is worked step by step, with a Check editor and tests, in <a href="inf-07.html#task-2">lesson 7, coding task 2</a>.</p></div></details>
+<details><summary>Solution (StudyHub, compiled)</summary><div>
+<p><em>Frame:</em> PRE 0 ≤ col ≤ row; POST returns the binomial coefficient "row choose col".</p>
+<pre class="code"><code><span class="tk-c">// PRE: 0 &lt;= col &lt;= row</span>
+<span class="tk-c">// POST: returns the entry at (row, col) of Pascal's triangle</span>
+<span class="tk-k">int</span> get_value(<span class="tk-k">int</span> row, <span class="tk-k">int</span> col) {
+  <span class="tk-k">if</span> (col == 0 || col == row) {
+    <span class="tk-k">return</span> 1;                                     <span class="tk-c">// the edges</span>
+  }
+  <span class="tk-k">return</span> get_value(row - 1, col - 1) + get_value(row - 1, col);
+}</code></pre>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Forgetting the base case <code>col == row</code>. Then get_value(1, 1) calls get_value(0, 1), which lies outside the triangle, and the recursion never ends.</p></div>
+</div>
+
+<h2 id="t5">Task 5 · Palindrome (exam August 2020)</h2>
+<div class="task">
+<p>Decide whether a string reads the same forwards and backwards, once with a loop and once recursively without any loop. The empty string and one-character strings are palindromes.</p>
+<p><strong>In short:</strong> compare the outermost pair of characters; if they match, the answer is the answer for the inside.</p>
+<div class="box"><p><strong>The idea.</strong> A string is a palindrome when its first and last characters agree and the part between them is a palindrome. With two indices left and right that move towards each other, the loop and the recursion are the same idea; the recursion stops when the indices meet or cross.</p></div>
+<details><summary>You need · and the full worked solutions</summary><div><p>The loop version is <a href="inf-06.html#task-2">lesson 6, coding task 2</a>; the recursive version is <a href="inf-07.html#task-1">lesson 7, coding task 1</a>. Both have Check editors with tests.</p></div></details>
+<details><summary>Solution (StudyHub, compiled)</summary><div>
+<p><em>Frame:</em> POST returns true iff str equals its reverse; the recursive version uses no loop.</p>
+<pre class="code"><code><span class="tk-c">// POST: returns whether str is a palindrome</span>
+<span class="tk-k">bool</span> is_palindrome_iterative(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; str) {
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> l = 0, r = <span class="tk-k">std</span>::ssize(str) - 1; l &lt; r; ++l, --r) {
+    <span class="tk-k">if</span> (str[l] != str[r]) <span class="tk-k">return</span> <span class="tk-k">false</span>;
+  }
+  <span class="tk-k">return</span> <span class="tk-k">true</span>;
+}
+
+<span class="tk-c">// PRE: 0 &lt;= left, right &lt; str.size() (or left &gt; right)</span>
+<span class="tk-c">// POST: returns whether str[left..right] is a palindrome</span>
+<span class="tk-k">bool</span> is_palindrome_recursive(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; str, <span class="tk-k">int</span> left, <span class="tk-k">int</span> right) {
+  <span class="tk-k">if</span> (left &gt;= right) <span class="tk-k">return</span> <span class="tk-k">true</span>;              <span class="tk-c">// empty or one character</span>
+  <span class="tk-k">if</span> (str[left] != str[right]) <span class="tk-k">return</span> <span class="tk-k">false</span>;
+  <span class="tk-k">return</span> is_palindrome_recursive(str, left + 1, right - 1);
+}</code></pre>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> The first call for the empty string is (0, −1). Using <code>str.size() - 1</code> instead of <code>std::ssize(str) - 1</code> turns −1 into a huge unsigned number: use the signed size.</p></div>
+</div>
+
+<link rel="stylesheet" href="assets/inf-ide.css?v=inf1123f">
+<script src="assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lesson navigation">
+<a href="informatik.html">Informatik home</a>
+<span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="https://docs.google.com/forms/d/e/1FAIpQLSe39md3GC3hyHaj6P2GtBLJB2W8UnFEi3NOHiRQUEPzbyUqag/viewform" target="_blank" rel="noopener">Give feedback</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>
