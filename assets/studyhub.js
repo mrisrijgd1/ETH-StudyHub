@@ -176,9 +176,14 @@
   const prefix = de ? 'de/' : '';
   const file = path.split('/').pop() || 'index.html';
   const L = (german, english) => de ? german : english;
-  const sharedPages = new Set(['linalg-moves.html', 'linalg-plan.html', 'linalg-script.html', 'linalg-01.html', 'linalg-02.html', 'linalg-03.html', 'linalg-04.html', 'linalg-05.html', 'linalg-06.html', 'linalg-07.html', 'linalg-08.html', 'linalg-09.html', 'linalg-10.html', 'linalg-11.html', 'linalg-12.html', 'script.html', 'phys-script.html', 'pdf.html']);
-  // Informatik is English only: its pages stay the same page, only the header switches language.
-  ['informatik.html', 'inf-method.html'].concat(Array.from({ length: 14 }, (_, i) => 'inf-' + String(i + 1).padStart(2, '0') + '.html')).forEach(f => sharedPages.add(f));
+  // Pages that have a German version in de/ (keep in sync with the folder; tools/tests/language-pages.test.cjs checks it).
+  // Every other top-level page is English only: in German mode it stays the same page with ?lang=de, so the header and the
+  // links stay German and the EN / DE switch never lands on a missing de/ page (Rachel, 30 Nov).
+  const range = (stem, n) => Array.from({ length: n }, (_, i) => stem + String(i + 1).padStart(2, '0') + '.html');
+  const dePages = new Set('about account analysis chemie community connect docs download exam-map feedback flashcards focus help index linalg mock more moves my path phys-board phys-docs phys-moves phys-plan physics practice realm skipped tips toolbox tree'
+    .split(' ').map(f => f + '.html').concat(range('lesson-', 22), range('phys-', 16), range('serie-a', 6), range('serie-p', 7), range('refresher-', 4)));
+  const topLevel = !path.includes('/') || /^de\/[^/]+$/.test(path);
+  const sharedPages = { has: f => /^[\w.-]+\.html$/.test(f) && !dePages.has(f) };
   const url = value => { const target = new URL(value, base); if (de && sharedPages.has(value)) target.searchParams.set('lang', 'de'); return target.href; };
   // The header follows the path picked on the home page (sh-path): Chemie only on the Interdisciplinary path.
   let studyPath = null; try { studyPath = localStorage.getItem('sh-path'); } catch (_) {}
@@ -359,7 +364,7 @@
   const activityHash = /access_token=|error_description=/.test(location.hash) ? returnHash : location.hash;
   const language = de ? 'en' : 'de';
   const currentApp = file + '?lang=' + language + activityHash;
-  const languageTarget = chemistry ? 'chemie/?lang=' + language + activityHash : physCards ? 'de/index.html' : fcApp ? fcAppPath + fcRel.replace(/[^/]*$/, '') + currentApp : sharedPages.has(file) ? currentApp : (de ? file : 'de/' + file);
+  const languageTarget = chemistry ? 'chemie/?lang=' + language + activityHash : physCards ? 'de/index.html' : fcApp ? fcAppPath + fcRel.replace(/[^/]*$/, '') + currentApp : topLevel && sharedPages.has(file) ? currentApp : (de ? file : 'de/' + file);
   // EN / DE switch next to the profile icon, shown to everyone (Rachel, 30 Nov): the current language is highlighted, a click opens the same page in the other one.
   const languageLink = link('', languageTarget, 'study-guest-language');
   languageLink.innerHTML = '<span' + (de ? '' : ' class="is-current"') + '>EN</span><span aria-hidden="true">/</span><span' + (de ? ' class="is-current"' : '') + '>DE</span>';
@@ -937,6 +942,28 @@
   }
   document.addEventListener('sh-auth', showChemistryProgress);
   showChemistryProgress();
+
+  // German mode: links in page text and in other scripts that point at an English top-level page go to its German version,
+  // or keep ?lang=de when there is none (e.g. "Team" from a German page used to open the English page; Rachel, 30 Nov).
+  // The link to the page's own other-language version (on pages not translated yet) and the EN / DE switch stay as they are.
+  if (de && !chemistry && !fcApp) {
+    const fixLink = event => {
+      const a = event.target.closest?.('a[href]');
+      if (!a || a.hasAttribute('hreflang') || a.classList.contains('study-guest-language')) return;
+      let target; try { target = new URL(a.getAttribute('href'), document.baseURI); } catch (_) { return; }
+      if (target.origin !== location.origin || !target.pathname.startsWith(base.pathname) || target.searchParams.has('lang')) return;
+      let rel = target.pathname.slice(base.pathname.length) || 'index.html';
+      const inDe = rel.startsWith('de/'); if (inDe) rel = rel.slice(3);
+      if (rel.includes('/') || !rel.endsWith('.html')) return;
+      if (dePages.has(rel) && rel !== file) { if (inDe) return; target.pathname = base.pathname + 'de/' + rel; }
+      else if (dePages.has(rel) && inDe) return;
+      else {   // English only, or the English original of a page whose German version is not written yet (it keeps the German header)
+        target.pathname = base.pathname + rel; target.searchParams.set('lang', 'de');   // also fixes de/ links to pages that do not exist
+      }
+      a.setAttribute('href', target.href);
+    };
+    ['pointerdown', 'click', 'focusin'].forEach(type => document.addEventListener(type, fixLink, true));
+  }
 })();
 
 /* Links that can point at something not there yet: the other language's page (not every page is translated) and the
