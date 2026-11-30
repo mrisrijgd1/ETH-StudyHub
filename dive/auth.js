@@ -67,10 +67,14 @@ export function account() {
   return ready;
 }
 
-/** Google sign-in, back to this page (the same flow as the rest of StudyHub). */
+/** Sign-in provider: SWITCH edu-ID, the same login as the rest of StudyHub (assets/account.js ETH_PROVIDER).
+ *  Google logins are being retired (notice on 4 Dec 2026). */
+export const SIGNIN_PROVIDER = 'custom:eduid';
+
+/** SWITCH edu-ID sign-in, back to this page (the same flow as the rest of StudyHub). */
 export async function signIn() {
   const c = await client();
-  await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href.split('#')[0] } });
+  await c.auth.signInWithOAuth({ provider: SIGNIN_PROVIDER, options: { redirectTo: location.href.split('#')[0] } });
 }
 
 /** Private bank for signed-in users, from our own Swiss server (study-hub.ch/api/dive-bank.php).

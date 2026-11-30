@@ -49,3 +49,13 @@ test('leaderboard calls dive_leaderboard with subject and timer', async () => {
   assert.deepEqual(rows, [{ fn: 'dive_leaderboard', p_subject: 'analysis', p_timer: 60 }]);
   await assert.rejects(leaderboard(fakeAcc({}, { failRpc: true }), 'analysis', 60));
 });
+
+test('sign-in uses SWITCH edu-ID, the same provider as the rest of StudyHub', async () => {
+  const { SIGNIN_PROVIDER } = await import('../auth.js');
+  assert.equal(SIGNIN_PROVIDER, 'custom:eduid');
+  const { readFileSync } = await import('node:fs');
+  const account = readFileSync(new URL('../../assets/account.js', import.meta.url), 'utf8');
+  assert.match(account, /ETH_PROVIDER = 'custom:eduid'/);
+  const src = readFileSync(new URL('../auth.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /provider: 'google'/);
+});
