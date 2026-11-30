@@ -39,9 +39,12 @@
       { id: 'sander', file: 'docs/physics-summary-by-paul-sander-2024.pdf', title: 'Physics summary (Paul Sander, 2024)', kind: 'summary', off: 0, tag: 'Physik-Zusammenfassung-Sander' }
     ],
     linalg: [
-      { id: 'script', file: 'linalg-script.pdf', title: 'Lineare Algebra Skript', kind: 'script', off: 4, tag: 'LineareAlgebra-Skript' }
+      { id: 'script', file: 'linalg-script.pdf', title: 'Lineare Algebra Skript', kind: 'script', off: 4, tag: 'LineareAlgebra-Skript' },
+      { id: 'stammbach', file: 'docs/linalg-stammbach-skript.pdf', title: 'Stammbach Skript', kind: 'script', off: 0, tag: 'LineareAlgebra-Stammbach' }
     ],
-    informatik: []
+    informatik: [
+      { id: 'weekly', file: 'docs/informatik-weekly-summaries.pdf', title: 'Wochen-Zusammenfassungen Woche 1–11 (Programmier-Befehle)', kind: 'week', off: 0, tag: 'Informatik-Wochen' }
+    ]
   };
   // documents that moved to another subject: old address -> new one (highlights and progress move with them)
   var MOVED = { 'physics/pvk25': ['analysis', 'pvk25', 'Physik-PVK-HS25', 'Analysis-PVK-HS25'], 'physics/pvk24': ['analysis', 'pvk24', 'Physik-PVK-HS24', 'Analysis-PVK-HS24'] };
@@ -71,9 +74,7 @@
     script: L('Script', 'Skript'), week: L('Weekly summary', 'Wochen-Zusammenfassung'), sheet: L('Formula sheet', 'Formelblatt'),
     summary: L('Summary by students or TAs', 'Zusammenfassung von Studierenden / Hilfsassistierenden'), demo: L('Demo, made-up text', 'Demo, erfundener Text'), own: L('Your own document', 'Eigenes Dokument')
   };
-  var EMPTY = {
-    informatik: L('The weekly summaries for Informatik come here this week.', 'Die Wochen-Zusammenfassungen für Informatik kommen diese Woche hierher.')
-  };
+  var EMPTY = {};   // subject id -> a note shown while it has no documents
 
   /* ---------- settings ---------- */
   var DEFAULT_PENS = [
