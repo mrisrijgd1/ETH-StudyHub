@@ -3,7 +3,12 @@
    Usage (same shape as supabase-js):  db.from('progress').select('page,done').eq('page', p).maybeSingle().then(r => r.data / r.error)
    Create with SHDB.client(sb) where sb is the Supabase client (only used to read the current login token). */
 (function (root) {
-  var API = (root.SH_DB_URL || 'https://study-hub.ch/api/db.php');
+  // A test copy of the site (e.g. test.study-hub.ch) must never write to the production database:
+  // on a study-hub.ch subdomain other than www (test.study-hub.ch) the data goes to that host's own api/.
+  var host = (root.location && root.location.hostname) || '';
+  var PROD = 'https://study-hub.ch/api/db.php';
+  var own = root.location && root.location.protocol === 'https:' && host !== 'study-hub.ch' && host !== 'www.study-hub.ch' && /\.study-hub\.ch$/.test(host);
+  var API = root.SH_DB_URL || (own ? root.location.origin + '/api/db.php' : PROD);
 
   function call(getToken, body) {
     return Promise.resolve(getToken ? getToken() : null).then(function (token) {
