@@ -51,7 +51,7 @@ test('guest menu offers language and sign-in while hiding design controls', () =
     editStudySetup: element(), setupDialog: { open: false }, L: (de, en) => en, updateGate() {}, renderContinue() {}, lessonKind: '', main: {}, lessonOwner: null };
   vm.runInNewContext(body + '\nupdateAccountUI();', context);
   assert.equal(design.hidden, false);
-  assert.equal(languageLink.hidden, true);
+  assert.equal(languageLink.hidden, false);   // EN / DE switch in the header (30 Nov)
   assert.equal(profileSummary.hidden, true);
   assert.equal(profileActions.hidden, true);
   assert.equal(choices.hidden, false);

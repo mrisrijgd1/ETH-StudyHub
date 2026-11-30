@@ -360,9 +360,12 @@
   const language = de ? 'en' : 'de';
   const currentApp = file + '?lang=' + language + activityHash;
   const languageTarget = chemistry ? 'chemie/?lang=' + language + activityHash : physCards ? 'de/index.html' : fcApp ? fcAppPath + fcRel.replace(/[^/]*$/, '') + currentApp : sharedPages.has(file) ? currentApp : (de ? file : 'de/' + file);
-  const languageLink = link(de ? 'EN' : 'DE', languageTarget, 'study-guest-language');
-  languageLink.lang = de ? 'en' : 'de';
-  languageLink.setAttribute('aria-label', de ? 'English' : 'Deutsch');
+  // EN / DE switch next to the profile icon, shown to everyone (Rachel, 30 Nov): the current language is highlighted, a click opens the same page in the other one.
+  const languageLink = link('', languageTarget, 'study-guest-language');
+  languageLink.innerHTML = '<span' + (de ? '' : ' class="is-current"') + '>EN</span><span aria-hidden="true">/</span><span' + (de ? ' class="is-current"' : '') + '>DE</span>';
+  languageLink.hreflang = de ? 'en' : 'de';
+  languageLink.setAttribute('aria-label', de ? 'Switch to English' : 'Auf Deutsch wechseln');
+  languageLink.title = de ? 'English' : 'Deutsch';
   utilities.append(languageLink);
   const login = link('', prefix + 'account.html', 'study-login');
   login.innerHTML = icon('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>') + '<span class="study-login-word"></span>';
@@ -797,7 +800,8 @@
     toggle.setAttribute('aria-label', signedIn ? L('Nutzerprofil öffnen', 'Open user profile') : L('Anmelden und Sprache', 'Sign in and language'));
     toggle.innerHTML = signedIn ? '<span class="study-profile-icon" aria-hidden="true"></span>' : '<span>' + L('Anmelden', 'Sign in') + '</span>';
     login.hidden = true;
-    languageLink.hidden = true;
+    languageLink.hidden = false;   // EN / DE switch stays in the header for everyone (Rachel, 30 Nov)
+    languageLink.classList.toggle('study-language-signed-out', !signedIn);   // on very narrow phones guests switch language in the sign-in panel
     if (signedIn) profileSummary.textContent = account?.profile?.nickname || account?.user?.email || L('Angemeldet', 'Signed in');
 
     if (signedIn && new URLSearchParams(location.search).get('settings') === '1') {
