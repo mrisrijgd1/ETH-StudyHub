@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Serie 5, explained: functions">
+<script defer src="assets/tips.js?v=fx1130"></script>
+<script defer src="assets/listen.js?v=427792c7"></script>
+<script src="assets/move.js"></script><script defer src="assets/account.js?v=eid1127d"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Serie 5, explained: functions</title>
+<link rel="canonical" href="https://study-hub.ch/linalg-01.html">
+<meta name="description" content="Linear Algebra lesson 1: The Guilds of the Free City. Free study help for ETH Zurich first-year students, following the official course script.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Output"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="assets/studyhub.css?v=lng1130g">
+<script defer src="assets/studyhub.js?v=lng1130g"></script>
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="en"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Main"><span class="study-nav-item">Subjects</span><a class="study-nav-item" href="FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=en">Flashcards</a><a class="study-nav-item" href="practice.html">Practice</a><span class="study-nav-item">About</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Subject modes"><a href="informatik.html#lessons" data-mode="lessons">Lessons</a><a href="inf-method.html" data-mode="practice">Task method</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">StudyHub · Informatik · Serien explained</span>
+<h1>Serie 5, explained: functions</h1>
+<p class="lead">A perpetual calendar built from small functions, pre- and postconditions for four functions, two broken functions to repair, and run-length encoding of a byte stream.</p>
+</header>
+<details class="toc" open><summary>Contents</summary><ol>
+<li><a href="#t1">Task 1 · Perpetual calendar</a>
+</li>
+<li><a href="#t2">Task 2 · Pre- and postconditions</a>
+</li>
+<li><a href="#t3">Task 3 · Fixing functions</a>
+</li>
+<li><a href="#t4">Task 4 · Run-length encoding</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Bad day?</strong> Do Task 3 only: find what is wrong with <code>is_even</code> and fix it in one line. That counts. Next time, simply carry on from here: a missed or light day is not a restart.</div></aside>
+<dl class="meta">
+  <div><dt>You're done when</dt><dd>you can (1) split a task into small functions, each with a PRE and a POST, and build the answer from them (stepwise refinement); (2) write the weakest precondition that makes a function correct and terminate; (3) spot a missing <code>return</code> and an uninitialised variable, and fix each in two ways; (4) process an input stream that ends with a sentinel value, with an error case.</dd></div>
+  <div><dt>Time</dt><dd>About 2 hours: 45 minutes for Task 1, 20 for Task 2, 10 for Task 3, 45 for Task 4.</dd></div>
+  <div><dt>Lessons</dt><dd><a href="inf-04.html#s2-defining">Lesson 4, section 2</a> (functions), <a href="inf-04.html#s5-void-and-return">section 5</a> (void and return), <a href="inf-04.html#s6-pre-post">section 6</a> (pre- and postconditions, assert), <a href="inf-04.html#s7-stepwise-refinement">section 7</a> (stepwise refinement); <a href="inf-03.html#s8-switch">lesson 3, section 8</a> (switch).</dd></div>
+</dl>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<div class="box"><p><strong>How to use this page.</strong></p>
+<ol>
+  <li>Read the task and try it yourself for 10 minutes: on paper for the theory tasks, in the editor (or on Code Expert) for the coding tasks. <em>Check</em> runs our tests, like Code Expert does.</li>
+  <li>Stuck on where to start? Read <em>The idea</em> and open <em>You need</em>: it links the lesson section with the theory.</li>
+  <li>Hard tasks have hints. Open Hint 1, try again, then Hint 2; each gives away a little more. Easy tasks go straight to the solution.</li>
+  <li>Only then open the solution. The left column says why each step is there, the right column is what you write.</li>
+</ol>
+<p class="small"><strong>Source.</strong> The tasks are Code Expert Exercise 5 of Informatik HS26 (for Mathematics and Physics), summarised in StudyHub's words. The solutions are written by StudyHub, compiled and tested; they take the same approach as the official master solution, whose code stays on Code Expert. Here the programs print no input prompts, so that the tests compare only the result. On Code Expert, keep the prompts and the exact output the task text asks for.</p></div>
+<p class="small">Other Serien: <a href="serie-i01.html">1</a> · <a href="serie-i02.html">2</a> · <a href="serie-i03.html">3</a> · <a href="serie-i04.html">4</a> · <a href="serie-i05.html">5</a> · 6 · 7 · 8 · 9 · 10 · Challenge 1</p>
+
+
+<h2 id="t1">Task 1 · Perpetual calendar</h2>
+<div class="task">
+<p>Read a date as day, month, year. Print <code>invalid date</code> if it does not exist, otherwise its weekday in lowercase (<code>monday</code>, …). Reference: 1 January 1900 was a Monday. Dates before 1900 count as invalid. Code Expert gives the function skeletons: <code>is_leap_year</code>, <code>count_days_in_year</code>, <code>count_days_in_month</code>, <code>is_valid_date</code>, <code>count_days</code> (days from 1 January 1900 to the date), <code>print_weekday</code>.</p>
+<p><strong>In short:</strong> count the days from 1 January 1900 to the date; that number modulo 7 is the weekday (0 = Monday).</p>
+<div class="box"><p><strong>The idea.</strong> A weekday repeats every 7 days. So if you know how many days lie between the reference Monday and your date, the remainder mod 7 tells you how many weekdays past Monday you are. Count in three pieces: the full years since 1900 (365 or 366 each), the full months of this year (28 to 31 each), and the days of this month. Each piece is one small function, and each needs the leap-year rule: divisible by 4, except centuries, except multiples of 400.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-04.html#s7-stepwise-refinement">Lesson 4, section 7</a> (stepwise refinement, with a calendar example); <a href="inf-04.html#task-4">lesson 4, coding task 4</a> (day of the year, a warm-up for this task); <a href="inf-03.html#s8-switch">lesson 3, section 8</a> (switch with fall-through for the months).</p></div></details>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;1 1 1900&quot;,&quot;out&quot;:&quot;monday&quot;},{&quot;in&quot;:&quot;30 11 2026&quot;,&quot;out&quot;:&quot;monday&quot;},{&quot;in&quot;:&quot;29 2 2000&quot;,&quot;out&quot;:&quot;tuesday&quot;},{&quot;in&quot;:&quot;27 1 2027&quot;,&quot;out&quot;:&quot;wednesday&quot;},{&quot;in&quot;:&quot;1 3 1900&quot;,&quot;out&quot;:&quot;thursday&quot;},{&quot;in&quot;:&quot;29 2 1900&quot;,&quot;out&quot;:&quot;invalid date&quot;},{&quot;in&quot;:&quot;31 4 2020&quot;,&quot;out&quot;:&quot;invalid date&quot;},{&quot;in&quot;:&quot;31 12 1899&quot;,&quot;out&quot;:&quot;invalid date&quot;},{&quot;in&quot;:&quot;0 5 2000&quot;,&quot;out&quot;:&quot;invalid date&quot;},{&quot;in&quot;:&quot;1 13 2000&quot;,&quot;out&quot;:&quot;invalid date&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE: year &gt;= 1900</span>
+<span class="tk-c">// POST: returns whether year is a leap year</span>
+<span class="tk-k">bool</span> is_leap_year(<span class="tk-k">int</span> year) {
+  <span class="tk-k">return</span> <span class="tk-k">false</span>;   <span class="tk-c">// your code</span>
+}
+
+<span class="tk-c">// PRE: 1 &lt;= month &lt;= 12, year &gt;= 1900</span>
+<span class="tk-c">// POST: returns the number of days of that month</span>
+<span class="tk-k">int</span> count_days_in_month(<span class="tk-k">int</span> month, <span class="tk-k">int</span> year) {
+  <span class="tk-k">return</span> 31;   <span class="tk-c">// your code</span>
+}
+
+<span class="tk-c">// POST: returns whether day.month.year is a date from 1.1.1900 on</span>
+<span class="tk-k">bool</span> is_valid_date(<span class="tk-k">int</span> day, <span class="tk-k">int</span> month, <span class="tk-k">int</span> year) {
+  <span class="tk-k">return</span> <span class="tk-k">true</span>;   <span class="tk-c">// your code</span>
+}
+
+<span class="tk-c">// PRE: is_valid_date(day, month, year)</span>
+<span class="tk-c">// POST: returns the number of days from 1.1.1900 up to (not including) this date</span>
+<span class="tk-k">int</span> count_days(<span class="tk-k">int</span> day, <span class="tk-k">int</span> month, <span class="tk-k">int</span> year) {
+  <span class="tk-k">return</span> 0;   <span class="tk-c">// your code</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> day, month, year;
+  <span class="tk-k">std</span>::cin &gt;&gt; day &gt;&gt; month &gt;&gt; year;
+  <span class="tk-c">// print "invalid date" or the weekday</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details class="hint"><summary>Hint 1</summary><div><p>Leap year: <code>year % 4 == 0 &amp;&amp; (year % 100 != 0 || year % 400 == 0)</code>. Months with 30 days: 4, 6, 9, 11. February: 28, or 29 in a leap year.</p></div></details>
+<details class="hint"><summary>Hint 2</summary><div><p><code>is_valid_date</code> must check year and month <em>before</em> it calls <code>count_days_in_month</code>, whose PRE needs a month from 1 to 12. <code>&amp;&amp;</code> stops at the first false, so put the checks in that order.</p></div></details>
+<details class="hint"><summary>Hint 3</summary><div><p><code>count_days</code>: start with day − 1; add the days of the months 1 to month − 1; add the days of the years 1900 to year − 1. Then weekday = count_days(…) % 7, with 0 = Monday.</p></div></details>
+<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
+<p><em>Frame:</em> input day, month, year; output "invalid date" if the date does not exist or lies before 1.1.1900, else the weekday; built from small functions, each with PRE and POST.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>Gregorian rule: every 4th year, except centuries, except every 400th.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">bool</span> is_leap_year(<span class="tk-k">int</span> year) {
+  <span class="tk-k">return</span> year % 4 == 0 &amp;&amp; (year % 100 != 0 || year % 400 == 0);
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Three kinds of month. An <code>if</code> chain works as well as a <code>switch</code>.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> count_days_in_month(<span class="tk-k">int</span> month, <span class="tk-k">int</span> year) {
+  <span class="tk-k">if</span> (month == 2) {
+    <span class="tk-k">return</span> is_leap_year(year) ? 29 : 28;
+  }
+  <span class="tk-k">if</span> (month == 4 || month == 6 || month == 9 || month == 11) {
+    <span class="tk-k">return</span> 30;
+  }
+  <span class="tk-k">return</span> 31;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Order matters: the month is checked before it is used, thanks to short circuit.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">bool</span> is_valid_date(<span class="tk-k">int</span> day, <span class="tk-k">int</span> month, <span class="tk-k">int</span> year) {
+  <span class="tk-k">return</span> year &gt;= 1900 &amp;&amp; month &gt;= 1 &amp;&amp; month &lt;= 12
+      &amp;&amp; day &gt;= 1 &amp;&amp; day &lt;= count_days_in_month(month, year);
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Days in this month before the date, then full months, then full years.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> count_days(<span class="tk-k">int</span> day, <span class="tk-k">int</span> month, <span class="tk-k">int</span> year) {
+  <span class="tk-k">int</span> days = day - 1;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> m = 1; m &lt; month; ++m) {
+    days += count_days_in_month(m, year);
+  }
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> y = 1900; y &lt; year; ++y) {
+    days += is_leap_year(y) ? 366 : 365;
+  }
+  <span class="tk-k">return</span> days;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Remainder 0 is the reference Monday. A <code>switch</code> maps the seven remainders to names.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">switch</span> (count_days(day, month, year) % 7) {
+  <span class="tk-k">case</span> 0: <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"monday\n"</span>; <span class="tk-k">break</span>;
+  <span class="tk-k">case</span> 1: <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"tuesday\n"</span>; <span class="tk-k">break</span>;
+  <span class="tk-c">// ... up to case 6: sunday</span>
+}</code></pre>
+</div></div>
+</div>
+<details><summary>The program in one piece</summary><div>
+<pre class="code" data-run="1" data-stdin="27 1 2027"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;cassert&gt;</span>
+
+<span class="tk-c">// PRE: year &gt;= 1900</span>
+<span class="tk-c">// POST: returns whether year is a leap year</span>
+<span class="tk-k">bool</span> is_leap_year(<span class="tk-k">int</span> year) {
+  assert(year &gt;= 1900);
+  <span class="tk-k">return</span> year % 4 == 0 &amp;&amp; (year % 100 != 0 || year % 400 == 0);
+}
+
+<span class="tk-c">// PRE: 1 &lt;= month &lt;= 12, year &gt;= 1900</span>
+<span class="tk-c">// POST: returns the number of days of that month</span>
+<span class="tk-k">int</span> count_days_in_month(<span class="tk-k">int</span> month, <span class="tk-k">int</span> year) {
+  assert(1 &lt;= month &amp;&amp; month &lt;= 12);
+  <span class="tk-k">if</span> (month == 2) {
+    <span class="tk-k">return</span> is_leap_year(year) ? 29 : 28;
+  }
+  <span class="tk-k">if</span> (month == 4 || month == 6 || month == 9 || month == 11) {
+    <span class="tk-k">return</span> 30;
+  }
+  <span class="tk-k">return</span> 31;
+}
+
+<span class="tk-c">// POST: returns whether day.month.year is a date from 1.1.1900 on</span>
+<span class="tk-k">bool</span> is_valid_date(<span class="tk-k">int</span> day, <span class="tk-k">int</span> month, <span class="tk-k">int</span> year) {
+  <span class="tk-k">return</span> year &gt;= 1900 &amp;&amp; month &gt;= 1 &amp;&amp; month &lt;= 12
+      &amp;&amp; day &gt;= 1 &amp;&amp; day &lt;= count_days_in_month(month, year);
+}
+
+<span class="tk-c">// PRE: is_valid_date(day, month, year)</span>
+<span class="tk-c">// POST: returns the number of days from 1.1.1900 up to (not including) this date</span>
+<span class="tk-k">int</span> count_days(<span class="tk-k">int</span> day, <span class="tk-k">int</span> month, <span class="tk-k">int</span> year) {
+  assert(is_valid_date(day, month, year));
+  <span class="tk-k">int</span> days = day - 1;                       <span class="tk-c">// this month</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> m = 1; m &lt; month; ++m) {         <span class="tk-c">// earlier months of this year</span>
+    days += count_days_in_month(m, year);
+  }
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> y = 1900; y &lt; year; ++y) {       <span class="tk-c">// earlier years</span>
+    days += is_leap_year(y) ? 366 : 365;
+  }
+  <span class="tk-k">return</span> days;
+}
+
+<span class="tk-c">// POST: prints the weekday of the date, or "invalid date"</span>
+<span class="tk-k">void</span> print_weekday(<span class="tk-k">int</span> day, <span class="tk-k">int</span> month, <span class="tk-k">int</span> year) {
+  <span class="tk-k">if</span> (!is_valid_date(day, month, year)) {
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"invalid date\n"</span>;
+    <span class="tk-k">return</span>;
+  }
+  <span class="tk-k">switch</span> (count_days(day, month, year) % 7) {   <span class="tk-c">// 0 = Monday, 1.1.1900</span>
+    <span class="tk-k">case</span> 0: <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"monday\n"</span>; <span class="tk-k">break</span>;
+    <span class="tk-k">case</span> 1: <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"tuesday\n"</span>; <span class="tk-k">break</span>;
+    <span class="tk-k">case</span> 2: <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"wednesday\n"</span>; <span class="tk-k">break</span>;
+    <span class="tk-k">case</span> 3: <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"thursday\n"</span>; <span class="tk-k">break</span>;
+    <span class="tk-k">case</span> 4: <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"friday\n"</span>; <span class="tk-k">break</span>;
+    <span class="tk-k">case</span> 5: <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"saturday\n"</span>; <span class="tk-k">break</span>;
+    <span class="tk-k">case</span> 6: <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"sunday\n"</span>; <span class="tk-k">break</span>;
+  }
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> day, month, year;
+  <span class="tk-k">std</span>::cin &gt;&gt; day &gt;&gt; month &gt;&gt; year;
+  print_weekday(day, month, year);
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></details>
+<p>Check: 27 January 2027, the day of the Informatik exam, is a Wednesday ✓.</p>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Calling <code>count_days_in_month(13, …)</code> from <code>is_valid_date</code> before checking the month. With the official skeleton this runs into <code>assert(false)</code>, and Code Expert reports exit code −6 instead of "invalid date".</p></div>
+</div>
+
+<h2 id="t2">Task 2 · Pre- and postconditions</h2>
+<div class="task">
+<p>Write a PRE and a POST for each function (ignore overflow). The PRE should be as weak as possible: it rules out exactly the inputs where the function would be wrong or never stop.</p>
+<pre class="code"><code><span class="tk-k">int</span> f1(<span class="tk-k">int</span> n, <span class="tk-k">int</span> x) {
+  <span class="tk-k">int</span> res = 1;
+  <span class="tk-k">for</span> (; x &gt; 0; x--) res *= n;
+  <span class="tk-k">return</span> res;
+}
+<span class="tk-k">int</span> f2(<span class="tk-k">int</span> n) {
+  <span class="tk-k">int</span> i = 0;
+  <span class="tk-k">while</span> (n &gt; 0) { n = n / 10; ++i; }
+  <span class="tk-k">return</span> i;
+}
+<span class="tk-k">bool</span> f3(<span class="tk-k">int</span> n) {
+  <span class="tk-k">int</span> i = 2;
+  <span class="tk-k">for</span> (; n % i != 0; ++i);
+  <span class="tk-k">return</span> n == i;
+}
+<span class="tk-k">int</span> f4(<span class="tk-k">int</span> n) {
+  <span class="tk-k">int</span> i = 0;
+  <span class="tk-k">while</span> (i * i != n) ++i;
+  <span class="tk-k">return</span> i;
+}</code></pre>
+<p><strong>In short:</strong> f1 computes n<sup>x</sup>, f2 counts digits, f3 tests primality, f4 takes an integer square root. For each, ask: for which inputs is the result wrong, and for which does the loop never stop?</p>
+<div class="box"><p><strong>The idea.</strong> First find the POST by tracing a small input. Then hunt for bad inputs: try 0, 1, −1 and a negative number. An input where the loop runs forever, or where the result does not match the POST, must be excluded by the PRE.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-04.html#s6-pre-post">Lesson 4, section 6</a>: what PRE and POST promise, and the weakest precondition. The same kind of task is <a href="inf-04.html#ex-2">lesson 4, exercise 2</a>.</p></div></details>
+<details class="hint"><summary>Hint 1</summary><div><p>f1 with x &lt; 0: what does it return? f3 with n = 1: does any i ≥ 2 divide 1? f4 with n = 2?</p></div></details>
+<details><summary>Solution</summary><div>
+<p><em>Frame:</em> for each function, the POST says what is returned; the PRE excludes exactly the inputs where that fails or the loop does not end.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>f1 multiplies n into res, x times. For x &lt; 0 it returns 1, which is not n<sup>x</sup>. 0<sup>0</sup> is not defined in every context.</p></div><div class="sp-formal"><p>f1: PRE x ≥ 0 and (n ≠ 0 or x ≠ 0). POST returns n<sup>x</sup>. (If you define 0<sup>0</sup> = 1, then x ≥ 0 alone is enough; both are accepted.)</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>f2 cuts off a digit per round. For n = 0 it returns 0, but 0 has one digit.</p></div><div class="sp-formal"><p>f2: PRE n &gt; 0. POST returns the number of decimal digits of n.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>f3 searches the smallest divisor ≥ 2. For n = 1 and n = −1 no i ≥ 2 divides n, so the loop runs forever. (For n = 0 it stops at i = 2 and says false, which is right.)</p></div><div class="sp-formal"><p>f3: PRE n ≠ 1 and n ≠ −1. POST returns true iff n is prime. (The stricter PRE n ≥ 2 is also correct, only not the weakest.)</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>f4 tries i = 0, 1, 2, … until i·i = n. It stops only if n is a square.</p></div><div class="sp-formal"><p>f4: PRE n ≥ 0 and n is a perfect square (n = k·k for an integer k). POST returns the non-negative square root of n.</p></div></div>
+</div>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Writing a PRE that the function checks itself, or one that is too strong without saying why. The PRE is a promise from the caller; it should exclude only the inputs that really break the function.</p></div>
+</div>
+
+<h2 id="t3">Task 3 · Fixing functions</h2>
+<div class="task">
+<pre class="code"><code><span class="tk-k">bool</span> is_even(<span class="tk-k">int</span> i) {
+  <span class="tk-k">if</span> (i % 2 == 0) <span class="tk-k">return</span> <span class="tk-k">true</span>;
+}
+<span class="tk-k">double</span> invert(<span class="tk-k">int</span> x) {
+  <span class="tk-k">double</span> result;
+  <span class="tk-k">if</span> (x != 0) result = 1.0 / x;
+  <span class="tk-k">return</span> result;
+}</code></pre>
+<p>Say what is wrong with each function and fix it. Add a PRE and POST.</p>
+<p><strong>In short:</strong> <code>is_even</code> reaches its end without a <code>return</code> for odd i; <code>invert</code> returns an uninitialised value for x = 0. Both are undefined behaviour.</p>
+<div class="box"><p><strong>The idea.</strong> Walk through each function with an input from the "other" branch. For odd i nothing is returned. For x = 0, <code>result</code> is never given a value. You can repair the second one in two ways: forbid x = 0 in the PRE, or define what the function returns for 0.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-04.html#s5-void-and-return">Lesson 4, section 5</a> (a non-void function must return on every path); <a href="inf-01.html#s6-variables">lesson 1, section 6</a> (reading an uninitialised variable). Same kind of task: <a href="inf-04.html#ex-3">lesson 4, exercise 3</a>.</p></div></details>
+<details><summary>Solution</summary><div>
+<p><em>Frame:</em> name the input where each function misbehaves, then fix it so every path returns a defined value.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>The comparison already is the answer: return it directly. Now every i works, so no PRE is needed.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-c">// POST: returns true iff i is even</span>
+<span class="tk-k">bool</span> is_even(<span class="tk-k">int</span> i) {
+  <span class="tk-k">return</span> i % 2 == 0;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Fix 1: make x ≠ 0 the caller's promise, and check it with <code>assert</code>.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-c">// PRE: x != 0</span>
+<span class="tk-c">// POST: returns 1/x</span>
+<span class="tk-k">double</span> invert(<span class="tk-k">int</span> x) {
+  assert(x != 0);
+  <span class="tk-k">return</span> 1.0 / x;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Fix 2: give the result a value for x = 0 and say so in the POST.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-c">// POST: returns 1/x if x != 0, and 0 if x == 0</span>
+<span class="tk-k">double</span> invert(<span class="tk-k">int</span> x) {
+  <span class="tk-k">double</span> result = 0.0;
+  <span class="tk-k">if</span> (x != 0) result = 1.0 / x;
+  <span class="tk-k">return</span> result;
+}</code></pre>
+</div></div>
+</div>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> "It compiles and returns false for 3 on my machine, so it is fine." A missing return is undefined behaviour: it may give false, true or crash, and it can change with the compiler settings.</p></div>
+</div>
+
+<h2 id="t4">Task 4 · Run-length encoding</h2>
+<div class="task">
+<p>The input starts with a mode: 0 = encode, 1 = decode. Then comes a sequence of bytes (integers 0 to 255), ended by −1.</p>
+<ul>
+<li><strong>Encode</strong> (mode 0): replace each run of equal bytes by two numbers, the run length and the byte. A run longer than 255 is split. Print <code>1</code>, the pairs, and <code>-1</code>, separated by spaces. Example: <code>0 4 4 4 9 -1</code> gives <code>1 3 4 1 9 -1</code>.</li>
+<li><strong>Decode</strong> (mode 1): read pairs (length, byte) and print each byte that many times, after a leading <code>0</code> and before <code>-1</code>.</li>
+<li>Errors: a value outside 0 to 255 that is not the final −1, or a pair cut in half by the −1: print what you have so far, then <code>error</code>, and stop. No vectors or arrays.</li>
+</ul>
+<p><strong>In short:</strong> encoding: remember the current byte and its count; when a different byte comes or the count reaches 255, print the pair and start a new run. Decoding: read two numbers at a time.</p>
+<div class="box"><p><strong>The idea.</strong> You cannot store the input (no vectors), so decide as you read. For encoding, you only need two boxes: the byte of the current run and how long it is so far. Every new number either extends the run or closes it. The −1 closes the last run. For decoding the input already comes in pairs: read a length, then a byte, and print. The only subtle cases are the errors, so write one function that decides how a sequence ended: −1 means a proper end, anything else means <code>error</code>.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-03.html#s7-jumps">Lesson 3, section 7</a> (loop-and-a-half with <code>break</code>); <a href="inf-04.html#s7-stepwise-refinement">lesson 4, section 7</a> (small helper functions); <a href="inf-03.html#s9-writing-loops">lesson 3, section 9</a> (the input loop with a sentinel).</p></div></details>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;0 4 4 4 9 -1&quot;,&quot;out&quot;:&quot;1 3 4 1 9 -1&quot;},{&quot;in&quot;:&quot;1 3 4 1 9 -1&quot;,&quot;out&quot;:&quot;0 4 4 4 9 -1&quot;},{&quot;in&quot;:&quot;0 -1&quot;,&quot;out&quot;:&quot;1 -1&quot;},{&quot;in&quot;:&quot;1 -1&quot;,&quot;out&quot;:&quot;0 -1&quot;},{&quot;in&quot;:&quot;0 1 300 -1&quot;,&quot;out&quot;:&quot;1 1 1 error&quot;},{&quot;in&quot;:&quot;1 2 5 3 -1&quot;,&quot;out&quot;:&quot;0 5 5 error&quot;},{&quot;in&quot;:&quot;1 2 999 -1&quot;,&quot;out&quot;:&quot;0 error&quot;},{&quot;in&quot;:&quot;0 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 -1&quot;,&quot;out&quot;:&quot;1 255 7 45 7 -1&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: returns whether value is a byte (0..255)</span>
+<span class="tk-k">bool</span> is_byte(<span class="tk-k">int</span> value) {
+  <span class="tk-k">return</span> 0 &lt;= value &amp;&amp; value &lt;= 255;
+}
+
+<span class="tk-k">void</span> encode() {
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"1 "</span>;
+  <span class="tk-c">// your code</span>
+}
+
+<span class="tk-k">void</span> decode() {
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"0 "</span>;
+  <span class="tk-c">// your code</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> mode;
+  <span class="tk-k">std</span>::cin &gt;&gt; mode;
+  <span class="tk-k">if</span> (mode == 0) {
+    encode();
+  } <span class="tk-k">else</span> {
+    decode();
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details class="hint"><summary>Hint 1</summary><div><p>Write <code>void finish(int last)</code>: it prints <code>-1</code> if last == −1, else <code>error</code>. Both encode and decode end by calling it with the value that stopped their loop.</p></div></details>
+<details class="hint"><summary>Hint 2</summary><div><p>Encode: read the first value. If it is a byte, set <code>run_value</code> to it and <code>run_length = 1</code>; then loop: read the next value, <code>break</code> if it is not a byte; if it equals <code>run_value</code> and the run is shorter than 255, count it, else print the pair and start a new run. After the loop, print the last pair.</p></div></details>
+<details class="hint"><summary>Hint 3</summary><div><p>Decode: loop: read the length, <code>break</code> if it is not a byte. Read the byte; if <em>that</em> is not a byte (even −1), the pair is cut: print <code>error</code>. Make sure −1 in this place does not count as a proper end.</p></div></details>
+<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
+<p><em>Frame:</em> input mode, then bytes ending in −1; output the encoded or decoded stream between its marker and −1, or the part so far and <code>error</code>; no vectors.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>One place decides how a stream ended.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">void</span> finish(<span class="tk-k">int</span> last) {
+  <span class="tk-k">if</span> (last == -1) <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"-1"</span>;
+  <span class="tk-k">else</span> <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"error"</span>;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Encode: the run so far is (run_value, run_length). A new byte extends it, unless it differs or the run is full at 255.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> value;
+<span class="tk-k">std</span>::cin &gt;&gt; value;
+<span class="tk-k">if</span> (is_byte(value)) {
+  <span class="tk-k">int</span> run_value = value;
+  <span class="tk-k">int</span> run_length = 1;
+  <span class="tk-k">while</span> (<span class="tk-k">true</span>) {
+    <span class="tk-k">std</span>::cin &gt;&gt; value;
+    <span class="tk-k">if</span> (!is_byte(value)) <span class="tk-k">break</span>;
+    <span class="tk-k">if</span> (value == run_value &amp;&amp; run_length &lt; 255) {
+      ++run_length;
+    } <span class="tk-k">else</span> {
+      <span class="tk-k">std</span>::cout &lt;&lt; run_length &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; run_value &lt;&lt; <span class="tk-s">" "</span>;
+      run_value = value;
+      run_length = 1;
+    }
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; run_length &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; run_value &lt;&lt; <span class="tk-s">" "</span>;
+}
+finish(value);</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Decode: a pair is a length and a byte. If the byte is missing or wrong, even if it is −1, the stream is broken.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> length;
+<span class="tk-k">while</span> (<span class="tk-k">true</span>) {
+  <span class="tk-k">std</span>::cin &gt;&gt; length;
+  <span class="tk-k">if</span> (!is_byte(length)) <span class="tk-k">break</span>;
+  <span class="tk-k">int</span> value;
+  <span class="tk-k">std</span>::cin &gt;&gt; value;
+  <span class="tk-k">if</span> (!is_byte(value)) { length = 0; <span class="tk-k">break</span>; }   <span class="tk-c">// cut pair: not a proper end</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; length; ++i) <span class="tk-k">std</span>::cout &lt;&lt; value &lt;&lt; <span class="tk-s">" "</span>;
+}
+finish(length);</code></pre>
+</div></div>
+</div>
+<details><summary>The program in one piece</summary><div>
+<pre class="code" data-run="1" data-stdin="0 4 4 4 9 -1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: returns whether value is a byte (0..255)</span>
+<span class="tk-k">bool</span> is_byte(<span class="tk-k">int</span> value) {
+  <span class="tk-k">return</span> 0 &lt;= value &amp;&amp; value &lt;= 255;
+}
+
+<span class="tk-c">// POST: prints "-1" if the stream ended properly with last == -1, else "error"</span>
+<span class="tk-k">void</span> finish(<span class="tk-k">int</span> last) {
+  <span class="tk-k">if</span> (last == -1) {
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"-1"</span>;
+  } <span class="tk-k">else</span> {
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"error"</span>;
+  }
+}
+
+<span class="tk-c">// PRE: the input continues with bytes, ending in -1</span>
+<span class="tk-c">// POST: prints "1", the (length, byte) pairs, and "-1" or "error"</span>
+<span class="tk-k">void</span> encode() {
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"1 "</span>;
+  <span class="tk-k">int</span> value;
+  <span class="tk-k">std</span>::cin &gt;&gt; value;
+  <span class="tk-k">if</span> (is_byte(value)) {
+    <span class="tk-k">int</span> run_value = value;   <span class="tk-c">// the byte of the current run</span>
+    <span class="tk-k">int</span> run_length = 1;      <span class="tk-c">// how long the run is so far</span>
+    <span class="tk-k">while</span> (<span class="tk-k">true</span>) {
+      <span class="tk-k">std</span>::cin &gt;&gt; value;
+      <span class="tk-k">if</span> (!is_byte(value)) {
+        <span class="tk-k">break</span>;               <span class="tk-c">// -1 or an invalid value ends the stream</span>
+      }
+      <span class="tk-k">if</span> (value == run_value &amp;&amp; run_length &lt; 255) {
+        ++run_length;
+      } <span class="tk-k">else</span> {               <span class="tk-c">// the run is over: print it, start a new one</span>
+        <span class="tk-k">std</span>::cout &lt;&lt; run_length &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; run_value &lt;&lt; <span class="tk-s">" "</span>;
+        run_value = value;
+        run_length = 1;
+      }
+    }
+    <span class="tk-k">std</span>::cout &lt;&lt; run_length &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; run_value &lt;&lt; <span class="tk-s">" "</span>;
+  }
+  finish(value);
+}
+
+<span class="tk-c">// PRE: the input continues with (length, byte) pairs, ending in -1</span>
+<span class="tk-c">// POST: prints "0", the decoded bytes, and "-1" or "error"</span>
+<span class="tk-k">void</span> decode() {
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"0 "</span>;
+  <span class="tk-k">int</span> length;
+  <span class="tk-k">while</span> (<span class="tk-k">true</span>) {
+    <span class="tk-k">std</span>::cin &gt;&gt; length;
+    <span class="tk-k">if</span> (!is_byte(length)) {
+      <span class="tk-k">break</span>;
+    }
+    <span class="tk-k">int</span> value;
+    <span class="tk-k">std</span>::cin &gt;&gt; value;
+    <span class="tk-k">if</span> (!is_byte(value)) {
+      length = 0;            <span class="tk-c">// a cut pair is an error, even if value is -1</span>
+      <span class="tk-k">break</span>;
+    }
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; length; ++i) {
+      <span class="tk-k">std</span>::cout &lt;&lt; value &lt;&lt; <span class="tk-s">" "</span>;
+    }
+  }
+  finish(length);
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> mode;
+  <span class="tk-k">std</span>::cin &gt;&gt; mode;
+  <span class="tk-k">if</span> (mode == 0) {
+    encode();
+  } <span class="tk-k">else</span> {
+    decode();
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></details>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> In decoding, treating <code>2 5 3 -1</code> as a proper end because the last number is −1. The 3 opened a pair whose byte never came, so the stream is broken. Test your program on exactly this case.</p></div>
+</div>
+
+<link rel="stylesheet" href="assets/inf-ide.css?v=inf1123f">
+<script src="assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lesson navigation">
+<a href="informatik.html">Informatik home</a>
+<span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="https://docs.google.com/forms/d/e/1FAIpQLSe39md3GC3hyHaj6P2GtBLJB2W8UnFEi3NOHiRQUEPzbyUqag/viewform" target="_blank" rel="noopener">Give feedback</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>
