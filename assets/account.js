@@ -20,7 +20,6 @@
     if (!/^(lesson|phys|refresher|serie|linalg)-[a-z]?\d+$|^(toolbox|moves|tree|flashcards)$/.test(pg)) return;
     var s = document.createElement('script'); s.src = BASE + 'suggest.js?v=a07c4919'; document.head.appendChild(s);
   })();
-  function track(n, d) { try { window.umami && umami.track(n, d || {}); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- local progress ---------- */
@@ -225,7 +224,7 @@
           var d = e.data || {};
           msg.textContent = d.done < d.total ? L('Saving… ', 'Wird gespeichert … ') + d.done + ' / ' + d.total
             : (d.failed ? L('Saved, except ', 'Gespeichert, außer ') + d.failed + L(' files (try again online).', ' Dateien (online erneut versuchen).') : L('Done: everything works offline on this device.', 'Fertig: alles funktioniert auf diesem Gerät offline.'));
-          if (d.done >= d.total) { btn.disabled = false; try { localStorage.setItem('sh-offline-' + lang, String(Date.now())); } catch (er) {} track('offline-save', { lang: lang, failed: d.failed }); }
+          if (d.done >= d.total) { btn.disabled = false; try { localStorage.setItem('sh-offline-' + lang, String(Date.now())); } catch (er) {} }
         };
         (reg.active || navigator.serviceWorker.controller).postMessage({ type: 'save', urls: urls.map(function (u) { return /^https?:/.test(u) ? u : ROOT + u; }) }, [ch.port2]);
       }).catch(function () { btn.disabled = false; msg.textContent = L('Could not start. Are you online?', 'Konnte nicht starten. Bist du online?'); });
@@ -320,7 +319,6 @@
   }
   function signIn(provider) {
     if (typeof provider !== 'string') provider = ethLogin ? ETH_PROVIDER : 'google';
-    track('login');
     var hash = /access_token=|error_description=/.test(location.hash) ? '' : location.hash;
     try { sessionStorage.setItem(returnKey, JSON.stringify({ path: location.pathname, hash: hash })); } catch (e) {}
     return sdk().then(function () {
@@ -406,8 +404,8 @@
     if ('IntersectionObserver' in window) { var io2 = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io2.disconnect(); sdk().catch(function () {}); } }, { rootMargin: '400px' }); io2.observe(cm); } else sdk();
     var cb = panel.querySelector('input'), ta = panel.querySelector('textarea');
     cb.checked = !!e.done; ta.value = e.note || ''; paintRate(e.rating || 0);
-    cb.onchange = function () { save(page, { done: cb.checked }); track('progress', { p: page, done: cb.checked }); };
-    panel.querySelectorAll('.shp-stars button').forEach(function (b) { b.onclick = function () { var r = +b.dataset.r; if ((load()[page] || {}).rating === r) r = 0; save(page, { rating: r }); paintRate(r); track('rating', { p: page, r: r }); }; });
+    cb.onchange = function () { save(page, { done: cb.checked }); };
+    panel.querySelectorAll('.shp-stars button').forEach(function (b) { b.onclick = function () { var r = +b.dataset.r; if ((load()[page] || {}).rating === r) r = 0; save(page, { rating: r }); paintRate(r); }; });
     var nt; ta.oninput = function () { clearTimeout(nt); nt = setTimeout(function () { save(page, { note: ta.value }); }, 500); };
     status();
     document.dispatchEvent(new CustomEvent('sh-progress'));
@@ -595,7 +593,7 @@
       if (inLesson) t = (b.split('\n')[0] || '').slice(0, 140) + ((b.split('\n')[0] || '').length > 140 ? '…' : ''); if (inLesson && t.length < 3) t = (t + '   ').slice(0, 3);
       if (t.length < 3 || !b) { msg.textContent = L('Please write a title (3+ characters) and a message.', 'Bitte Titel (mind. 3 Zeichen) und Nachricht schreiben.'); return; }
       sb.from('forum_threads').insert({ topic: topic || 'general', title: t, body: b, anonymous: box.querySelector('.f-anon').checked }).then(function (r) {
-        if (r.error) { msg.textContent = r.error.message; return; } track('forum', { a: 'thread' }); forumPage();
+        if (r.error) { msg.textContent = r.error.message; return; } forumPage();
       });
     };
     sb.rpc('forum_threads_list', { p_topic: topic }).then(function (r) {
@@ -641,7 +639,7 @@
       '<p class="yt-note">' + L('Shared by the English and German version of this lesson. Also in the ', 'Gemeinsam für die englische und deutsche Version. Auch im ') + '<a href="community.html?topic=' + esc(topic) + '">' + L('forum', 'Forum') + '</a>.</p>';
     wireComposer(box.querySelector('.yt-new'), function (b, anon, done) {
       var t = (b.split('\n')[0] || '').slice(0, 140); if (t.length < 3) t = (t + '   ').slice(0, 3);
-      sb.from('forum_threads').insert({ topic: topic, title: t, body: b, anonymous: anon }).then(function (r) { if (r.error) return done(r.error.message); track('forum', { a: 'thread' }); ytComments(box, topic); });
+      sb.from('forum_threads').insert({ topic: topic, title: t, body: b, anonymous: anon }).then(function (r) { if (r.error) return done(r.error.message); ytComments(box, topic); });
     });
     sb.rpc('forum_threads_list', { p_topic: topic }).then(function (r) {
       var cnt = box.querySelector('.yt-count'), list = box.querySelector('.yt-list');
@@ -664,7 +662,7 @@
           if (el.querySelector('.yt-new')) return el.querySelector('.yt-ta') && el.querySelector('.yt-ta').focus();
           var w = document.createElement('div'); w.innerHTML = composer(L('Add a reply…', 'Antwort hinzufügen …'), L('Reply', 'Antworten'), true);
           var n = w.firstChild; n.dataset.temp = 1; rep.parentNode.insertBefore(n, rep);
-          wireComposer(n, function (b, anon, done) { sb.from('forum_posts').insert({ thread_id: id, body: b, anonymous: anon }).then(function (q) { if (q.error) return done(q.error.message); track('forum', { a: 'reply' }); n.remove(); loadReplies(); }); });
+          wireComposer(n, function (b, anon, done) { sb.from('forum_posts').insert({ thread_id: id, body: b, anonymous: anon }).then(function (q) { if (q.error) return done(q.error.message); n.remove(); loadReplies(); }); });
           var ta = n.querySelector('.yt-ta'); if (ta) ta.focus();
         };
       });
@@ -686,7 +684,7 @@
     if (send) send.onclick = function () {
       var b = box.querySelector('.f-body').value.trim(), msg = box.querySelector('.sh-msg'); if (!b) return;
       sb.from('forum_posts').insert({ thread_id: t.id, body: b, anonymous: box.querySelector('.f-anon').checked }).then(function (r) {
-        if (r.error) { msg.textContent = r.error.message; return; } track('forum', { a: 'reply' }); threadView(box, t);
+        if (r.error) { msg.textContent = r.error.message; return; } threadView(box, t);
       });
     };
     sb.rpc('forum_posts_list', { p_thread: t.id }).then(function (r) {
