@@ -168,11 +168,12 @@
     '#sh-tip .x:hover{opacity:1}#sh-tip .b{display:flex;gap:.5rem;margin-top:.55rem;flex-wrap:wrap}' +
     '#sh-tip .b button{font:inherit;font-size:.85rem;font-weight:600;min-height:44px;padding:.35rem .95rem;border-radius:8px;border:1px solid var(--accent,#5b5bd6);background:none;color:var(--accent,#5b5bd6);cursor:pointer}' +
     '#sh-tip .b button.y{background:var(--accent,#5b5bd6);color:#fff}#sh-tip .f{display:flex;justify-content:space-between;align-items:center;margin-top:.55rem}#sh-tip .nx{font:inherit;font-size:.8rem;font-weight:600;color:var(--accent,#5b5bd6);background:none;border:0;padding:0;cursor:pointer}#sh-tip .all{font-size:.8rem;font-weight:600;color:var(--accent,#5b5bd6)}#sh-tip .off{font:inherit;font-size:.72rem;color:var(--muted,#777);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}' +
+    'main #sh-tip{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:100%;max-width:48rem;margin:1rem 0;z-index:auto;box-shadow:none}' +
     '@media(max-width:640px){#sh-tip{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:100%;max-width:none;margin:1rem 0;padding:.75rem 3rem .75rem .9rem;font-size:.85rem;z-index:auto;box-shadow:none}#sh-tip .t{display:block;overflow:visible}#sh-tip .nx,#sh-tip .all,#sh-tip .off{min-height:44px;display:inline-flex;align-items:center}}' +
     '@media print{#sh-tip{display:none}}';
   function placeTip(box) {
     var main = document.querySelector('main');
-    if (matchMedia('(max-width:640px)').matches && main) {
+    if (main) { // in the reading flow at every width: a corner card covered lesson text on laptops
       var intro = main.querySelector(':scope > header, :scope > .page-head, :scope > .hero, :scope > .app-heading');
       if (intro) intro.after(box); else main.prepend(box);
     } else document.body.appendChild(box);
