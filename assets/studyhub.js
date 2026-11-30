@@ -408,15 +408,24 @@
   chooser.append(themeTitle, themeOptions);
   const colourOptions = document.createElement('div'); colourOptions.className = 'design-colours';
   const groups = { story: L('Märchenbuch', 'Storybook'), fun: L('Bunt', 'Bright'), classic: L('Klassisch', 'Classic'), calm: L('Ruhig', 'Calm'), picked: L('Deine Auswahl', 'Your picks'), access: L('Barrierearm', 'Accessible') };
+  // Five designs up front, the rest folded (Mridul 30 Nov: never too much choice).
+  const featured = ['skymint', 'storybook', 'stone', 'sage', 'clear'];
+  const more = document.createElement('details'); more.className = 'design-more';
+  const moreSummary = document.createElement('summary'); moreSummary.textContent = L('Mehr Designs', 'More designs') + ' (' + (Object.keys(palettes).length - featured.length) + ')';
+  const moreGrid = document.createElement('div'); moreGrid.className = 'design-colours';
+  more.append(moreSummary, moreGrid);
+  more.open = !featured.includes(appearance.palette);
   let lastGroup = '';
-  Object.entries(palettes).forEach(([id, value]) => {
-    if (value.group !== lastGroup) { lastGroup = value.group; const h = document.createElement('p'); h.className = 'design-group'; h.textContent = groups[value.group] || ''; colourOptions.append(h); }
+  featured.concat(Object.keys(palettes).filter(id => !featured.includes(id))).forEach(id => {
+    const value = palettes[id], target = featured.includes(id) ? colourOptions : moreGrid;
+    if (target === moreGrid && value.group !== lastGroup) { lastGroup = value.group; const h = document.createElement('p'); h.className = 'design-group'; h.textContent = groups[value.group] || ''; moreGrid.append(h); }
     const button = document.createElement('button'); button.type = 'button'; button.className = 'design-tile'; button.dataset.palette = id;
     const swatch = document.createElement('span'); swatch.className = 'design-swatch'; swatch.setAttribute('aria-hidden', 'true');
     swatch.style.setProperty('--sw-bg', value.light.bg); swatch.style.setProperty('--sw-a', value.swatches[0]); swatch.style.setProperty('--sw-b', value.swatches[1]);
     const name = document.createElement('span'); name.className = 'design-tile-name'; name.textContent = value.label[de ? 0 : 1];
-    button.append(swatch, name); button.addEventListener('click', () => window.SHAppearance.setPalette(id)); colourOptions.append(button);
+    button.append(swatch, name); button.addEventListener('click', () => window.SHAppearance.setPalette(id)); target.append(button);
   });
+  colourOptions.append(more);
   chooser.append(colourOptions);
   const hint = document.createElement('p'); hint.className = 'design-save-hint'; hint.textContent = L('Wird für alle Fächer in diesem Browser gespeichert.', 'Saved for all subjects in this browser.'); chooser.append(hint);
   const appearanceDetails = document.createElement('details'); appearanceDetails.className = 'study-profile-appearance';
@@ -705,7 +714,7 @@
     const locked = protectedActivity && !signedIn;
     main.classList.toggle('study-locked', locked);
     gate.classList.toggle('study-sync-hint', !protectedActivity);
-    gate.hidden = protectedActivity ? !locked : pending || signedIn || syncHintDismissed;
+    gate.hidden = protectedActivity ? !locked : pending || signedIn || syncHintDismissed || lessonMatch; // lessons start with the lesson; sign-in stays in the header (Mridul 30 Nov)
     gateTitle.textContent = protectedActivity
       ? pending ? L('Anmeldung wird geprüft', 'Checking sign-in') : L('Bitte melde dich an', 'Please log in')
       : L('Deinen Lernstand synchronisieren', 'Sync your progress');
@@ -922,8 +931,10 @@
       const finished = a => progress[new URL(a.href).pathname.split('/').pop()]?.done;
       const next = lessons.find(a => !finished(a));
       const resume = record && lessons.some(a => new URL(a.href).pathname === new URL(record.href, base).pathname && !finished(a));
-      primary.href = resume ? record.href : (next || lessons[0]).href;
-      primary.textContent = resume ? L('Lektion fortsetzen', 'Resume lesson') : L('Lektion öffnen', 'Open lesson');
+      const target = resume ? lessons.find(a => new URL(a.href).pathname === new URL(record.href, base).pathname) : (next || lessons[0]);
+      const n = lessons.indexOf(target) + 1;
+      primary.href = resume ? record.href : target.href;
+      primary.textContent = resume || n > 1 ? L('Weiter: Lektion ' + n, 'Continue: Lesson ' + n) : L('Start: Lektion 1', 'Start: Lesson 1');
       const count = lessons.filter(finished).length;
       stat.textContent = signedIn ? L(count + ' / ' + lessons.length + ' Lektionen abgeschlossen', count + ' / ' + lessons.length + ' lessons completed') : L(lessons.length + ' Lektionen', lessons.length + ' lessons');
     }

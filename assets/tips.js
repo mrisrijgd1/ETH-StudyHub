@@ -2,6 +2,7 @@
 // Polls are answered with one tap and recorded as Umami events ("poll").
 (function () {
   if (/(^|\/)(pdf|script|phys-script)\.html$/.test(location.pathname)) return;
+  if (/(^|\/)(lesson|phys|refresher|linalg|serie|inf)-[ap]?\d+\.html$/.test(location.pathname)) return; // lessons start with the lesson: tips live on hubs (Mridul 30 Nov)
   var FORM = 'feedback.html';
   var de = (document.documentElement.lang || '').slice(0, 2) === 'de';
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }

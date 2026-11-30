@@ -9,13 +9,13 @@ const start = source.indexOf('  function updateGate() {');
 const end = source.indexOf('\n  const lessonKind', start);
 assert.ok(start >= 0 && end > start);
 const functionSource = source.slice(start, end);
-function render({ chemistry = false, hash = '', user = null, pending = false, unavailable = false, dismissed = false } = {}) {
+function render({ chemistry = false, hash = '', user = null, pending = false, unavailable = false, dismissed = false, lessonMatch = false } = {}) {
   const classes = new Set();
   const main = { classList: { toggle(name, enabled) { if (enabled) classes.add(name); else classes.delete(name); } } };
   const gate = { classList: { toggle() {} }, hidden: false };
   const state = { chemistry, location: { hash }, main, publicLearningPage: !chemistry,
     window: { SH: unavailable ? undefined : { user, authPending: pending } },
-    syncHintDismissed: dismissed, gate, gateTitle: {}, gateText: {}, gateButton: {}, gateDismiss: {}, L: (de, en) => en };
+    syncHintDismissed: dismissed, lessonMatch, gate, gateTitle: {}, gateText: {}, gateButton: {}, gateDismiss: {}, L: (de, en) => en };
   vm.runInNewContext(functionSource + '\nupdateGate();', state);
   return { ...state, locked: classes.has('study-locked') };
 }
@@ -27,6 +27,9 @@ test('sync hint is optional and can be dismissed', () => {
   assert.equal(render({ dismissed: true }).gate.hidden, true);
   assert.equal(render({ user: { id: 'student' } }).gate.hidden, true);
   assert.equal(render().gateDismiss.hidden, false);
+});
+test('lesson pages start with the lesson: no sync hint there', () => {
+  assert.equal(render({ lessonMatch: true }).gate.hidden, true);
 });
 test('protected Chemie activities still require sign-in and cannot be dismissed', () => {
   for (const hash of ['#lesson/1', '#review', '#training/1', '#exams']) {
