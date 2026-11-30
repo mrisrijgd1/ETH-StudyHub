@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Serie 8, explained: number representations and recursion II">
+<script defer src="assets/tips.js?v=fx1130"></script>
+<script defer src="assets/listen.js?v=427792c7"></script>
+<script src="assets/move.js"></script><script defer src="assets/account.js?v=eid1130a"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Serie 8, explained: number representations and recursion II</title>
+<link rel="canonical" href="https://study-hub.ch/linalg-01.html">
+<meta name="description" content="Linear Algebra lesson 1: The Guilds of the Free City. Free study help for ETH Zurich first-year students, following the official course script.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Output"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="assets/studyhub.css?v=lng1130g">
+<script defer src="assets/studyhub.js?v=lng1130g"></script>
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="en"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Main"><span class="study-nav-item">Subjects</span><a class="study-nav-item" href="FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=en">Flashcards</a><a class="study-nav-item" href="practice.html">Practice</a><span class="study-nav-item">About</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Subject modes"><a href="informatik.html#lessons" data-mode="lessons">Lessons</a><a href="inf-method.html" data-mode="practice">Task method</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">StudyHub · Informatik · Serien explained</span>
+<h1>Serie 8, explained: number representations and recursion II</h1>
+<p class="lead">Binary by hand, any base from 2 to 9 as an exam task, a small floating point system with rounding, your own round function, the binary expansion of a fraction, and printing digits backwards by recursion.</p>
+</header>
+<details class="toc" open><summary>Contents</summary><ol>
+<li><a href="#t1">Task 1 · Integers in binary</a>
+</li>
+<li><a href="#t2">Task 2 · From decimal to another base (exam February 2022)</a>
+</li>
+<li><a href="#t3">Task 3 · A small floating point system</a>
+</li>
+<li><a href="#t4">Task 4 · Rounding without a library</a>
+</li>
+<li><a href="#t5">Task 5 · Binary expansion</a>
+</li>
+<li><a href="#t6">Task 6 · Digits in reverse, recursively</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Bad day?</strong> Do Task 1 only: 0b101010 to decimal and 28 to binary. That counts. Next time, simply carry on from here: a missed or light day is not a restart.</div></aside>
+<dl class="meta">
+  <div><dt>You're done when</dt><dd>you can (1) convert between binary and decimal by hand; (2) peel off base-b digits with <code>% b</code> and <code>/ b</code>; (3) write a number as 1.xxx·2<sup>e</sup> with 3 fraction bits, round to nearest (ties to even) and give the error; (4) explain why a tiny summand can vanish in a floating point addition; (5) round a <code>double</code> to the nearest <code>int</code> without a library; (6) print a number's binary expansion with the lecture's algorithm.</dd></div>
+  <div><dt>Time</dt><dd>About 2 hours: 10 minutes for Task 1, 20 for Task 2, 30 for Task 3, 20 for Task 4, 20 for Task 5, 15 for Task 6.</dd></div>
+  <div><dt>Lessons</dt><dd><a href="inf-08.html#s2-binary">Lesson 8, section 2</a> (binary and other bases), <a href="inf-08.html#s5-fp-systems">section 5</a> (floating point systems), <a href="inf-08.html#s7-dec-to-bin">section 7</a> (decimal fractions in binary), <a href="inf-08.html#s8-rules">section 8</a> (the floating point rules); <a href="inf-07.html#s2-recursion">lesson 7, section 2</a> (recursion).</dd></div>
+</dl>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<div class="box"><p><strong>How to use this page.</strong></p>
+<ol>
+  <li>Read the task and try it yourself for 10 minutes: on paper for the theory tasks, in the editor (or on Code Expert) for the coding tasks. <em>Check</em> runs our tests, like Code Expert does.</li>
+  <li>Stuck on where to start? Read <em>The idea</em> and open <em>You need</em>: it links the lesson section with the theory.</li>
+  <li>Hard tasks have hints. Open Hint 1, try again, then Hint 2; each gives away a little more. Easy tasks go straight to the solution.</li>
+  <li>Only then open the solution. The left column says why each step is there, the right column is what you write.</li>
+</ol>
+<p class="small"><strong>Source.</strong> The tasks are Code Expert Exercise 8 of Informatik HS26 (for Mathematics and Physics), summarised in StudyHub's words. The solutions are written by StudyHub, compiled and tested; they take the same approach as the official master solution, whose code stays on Code Expert. Here the programs print no input prompts, so that the tests compare only the result. On Code Expert, keep the prompts and the exact output the task text asks for.</p></div>
+<p class="small">Other Serien: <a href="serie-i01.html">1</a> · <a href="serie-i02.html">2</a> · <a href="serie-i03.html">3</a> · <a href="serie-i04.html">4</a> · <a href="serie-i05.html">5</a> · <a href="serie-i06.html">6</a> · <a href="serie-i07.html">7</a> · <a href="serie-i08.html">8</a> · <a href="serie-i09.html">9</a> · <a href="serie-i10.html">10</a> · <a href="serie-ic1.html">Challenge 1</a></p>
+
+
+<h2 id="t1">Task 1 · Integers in binary</h2>
+<div class="task">
+<p>Convert to decimal: 0b1, 0b10, 0b000001, 0b101010. Convert to binary: 7, 11, 28, 1024.</p>
+<p><strong>In short:</strong> binary to decimal: add the powers of two where a 1 stands. Decimal to binary: divide by 2 again and again; the remainders, read from the last to the first, are the bits.</p>
+<div class="box"><p><strong>The idea.</strong> The bit at position k (counting from 0 on the right) is worth 2<sup>k</sup>. Leading zeros change nothing. For the other direction, n % 2 is the last bit and n / 2 removes it, exactly like n % 10 and n / 10 for decimal digits.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-08.html#s2-binary">Lesson 8, section 2</a>.</p></div></details>
+<details><summary>Solution</summary><div>
+<p><em>Frame:</em> each answer with its powers of two or its division chain.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>Add the place values of the 1-bits.</p></div><div class="sp-formal"><p>0b1 = 1; 0b10 = 2; 0b000001 = 1; 0b101010 = 32 + 8 + 2 = 42.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>Write n as a sum of distinct powers of two (or divide by 2 repeatedly).</p></div><div class="sp-formal"><p>7 = 4 + 2 + 1 = 0b111; 11 = 8 + 2 + 1 = 0b1011; 28 = 16 + 8 + 4 = 0b11100; 1024 = 2<sup>10</sup> = 0b10000000000 (a 1 and ten 0s).</p></div></div>
+</div>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Reading the remainders of the division chain from first to last: that gives the bits backwards (28 would become 0b00111).</p></div>
+</div>
+
+<h2 id="t2">Task 2 · From decimal to another base (exam February 2022)</h2>
+<div class="task">
+<p>Write <code>int convert_base(int n, int b)</code> for n ≥ 0 and a base 1 &lt; b &lt; 10. It returns the number whose <em>decimal</em> digits are the base-b digits of n. Examples: convert_base(10, 2) = 1010, convert_base(14, 9) = 15.</p>
+<p><strong>In short:</strong> take base-b digits from the right with <code>n % b</code> and <code>n / b</code>, and put each one at the next decimal place: 1, 10, 100, …</p>
+<div class="box"><p><strong>The idea.</strong> The last base-b digit of n is n % b, and n / b removes it. You get the digits from right to left. To build the answer, place the first digit at the ones, the next at the tens, and so on: keep a factor <code>place</code> that is multiplied by 10 each round.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-08.html#s2-binary">Lesson 8, section 2</a>; <a href="inf-08.html#task-2">lesson 8, coding task 2</a> prints the digits in any base from 2 to 16, a close relative of this task.</p></div></details>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;10 2&quot;,&quot;out&quot;:&quot;1010&quot;},{&quot;in&quot;:&quot;14 9&quot;,&quot;out&quot;:&quot;15&quot;},{&quot;in&quot;:&quot;0 2&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;255 8&quot;,&quot;out&quot;:&quot;377&quot;},{&quot;in&quot;:&quot;7 7&quot;,&quot;out&quot;:&quot;10&quot;},{&quot;in&quot;:&quot;100 3&quot;,&quot;out&quot;:&quot;10201&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE: n &gt;= 0, 1 &lt; b &lt; 10</span>
+<span class="tk-c">// POST: returns the number whose decimal digits are the base-b digits of n</span>
+<span class="tk-k">int</span> convert_base(<span class="tk-k">int</span> n, <span class="tk-k">int</span> b) {
+  <span class="tk-k">return</span> 0;   <span class="tk-c">// your code</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n, b;
+  <span class="tk-k">std</span>::cin &gt;&gt; n &gt;&gt; b;
+  <span class="tk-k">std</span>::cout &lt;&lt; convert_base(n, b) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details class="hint"><summary>Hint 1</summary><div><p>Trace 10 in base 2: digits from the right are 0, 1, 0, 1. Which decimal places do they go to?</p></div></details>
+<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
+<p><em>Frame:</em> PRE n ≥ 0, 1 &lt; b &lt; 10; POST the result's decimal digits are n's base-b digits.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>Peel off the last base-b digit and put it at the current decimal place; move both one step.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> result = 0;
+<span class="tk-k">int</span> place = 1;          <span class="tk-c">// 1, 10, 100, ...</span>
+<span class="tk-k">while</span> (n &gt; 0) {
+  result += (n % b) * place;
+  n /= b;
+  place *= 10;
+}
+<span class="tk-k">return</span> result;</code></pre>
+</div></div>
+</div>
+<details><summary>The program in one piece</summary><div>
+<pre class="code" data-run="1" data-stdin="10 2"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE: n &gt;= 0, 1 &lt; b &lt; 10</span>
+<span class="tk-c">// POST: returns the number whose decimal digits are the base-b digits of n</span>
+<span class="tk-k">int</span> convert_base(<span class="tk-k">int</span> n, <span class="tk-k">int</span> b) {
+  <span class="tk-k">int</span> result = 0;
+  <span class="tk-k">int</span> place = 1;               <span class="tk-c">// decimal place of the next digit: 1, 10, 100, ...</span>
+  <span class="tk-k">while</span> (n &gt; 0) {
+    result += (n % b) * place; <span class="tk-c">// last base-b digit of n</span>
+    n /= b;                    <span class="tk-c">// remove it</span>
+    place *= 10;
+  }
+  <span class="tk-k">return</span> result;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n, b;
+  <span class="tk-k">std</span>::cin &gt;&gt; n &gt;&gt; b;
+  <span class="tk-k">std</span>::cout &lt;&lt; convert_base(n, b) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></details>
+<p>n = 0 gives 0 without entering the loop ✓. The result overflows for large n in small bases (the decimal number has many digits); the exam ignores that.</p>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Building the result with <code>result = result * 10 + n % b</code>. That works for decimal digits read from the left, but here the digits arrive from the right, so it writes them in reverse (10 in base 2 would give 101).</p></div>
+</div>
+
+<h2 id="t3">Task 3 · A small floating point system</h2>
+<div class="task">
+<p>Work in a normalised binary floating point system with 3 bits after the point: numbers 1.xxx·2<sup>e</sup>. In this task the smallest exponent is e = −3 (StudyHub read this off the official answer for 0.11). (1) Write 0.75, 3.1416, 2.718, 7 and 0.11 in this system, rounding to nearest, ties to even. (2) Convert back and give the absolute rounding error. (3) Compute 6 + 0.11 in the system and explain the result.</p>
+<p><strong>In short:</strong> divide by a power of two until the number is in [1, 2), round the part after the point to 3 bits (multiply it by 8 and round), and compare.</p>
+<div class="box"><p><strong>The idea.</strong> With 3 fraction bits, the numbers between 2<sup>e</sup> and 2<sup>e+1</sup> are spaced 2<sup>e</sup>/8 apart. So: find e with 1 ≤ x/2<sup>e</sup> &lt; 2, take the fraction part f = x/2<sup>e</sup> − 1, compute 8f and round it to an integer k from 0 to 8; the bits of k are xxx (k = 8 means the next power of two). The error is the distance between x and the rounded value. In an addition the smaller number must be written with the larger exponent first; if it is smaller than half the spacing there, it disappears.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-08.html#s5-fp-systems">Lesson 8, section 5</a> (floating point systems F*(β, p, e<sub>min</sub>, e<sub>max</sub>), adding with rounding), <a href="inf-08.html#s8-rules">section 8</a> (rule: do not add numbers of very different size).</p></div></details>
+<details class="hint"><summary>Hint 1</summary><div><p>3.1416 = 1.5708·2<sup>1</sup>; 0.5708·8 = 4.57, which rounds to 5 = 0b101.</p></div></details>
+<details class="hint"><summary>Hint 2</summary><div><p>For 6 + 0.11: 6 = 1.100·2<sup>2</sup>, so neighbouring numbers near 6 are 4/8 = 0.5 apart. Is 0.11 more than half of that?</p></div></details>
+<details><summary>Solution</summary><div>
+<p><em>Frame:</em> for each x: exponent e, 3 rounded fraction bits, value, |error|; then the addition rounded to the system.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>Exact cases: the fraction part is a multiple of 1/8.</p></div><div class="sp-formal"><p>0.75 = 1.5·2<sup>−1</sup> = <strong>1.100·2<sup>−1</sup></strong>, error 0. &nbsp; 7 = 1.75·2<sup>2</sup> = <strong>1.110·2<sup>2</sup></strong>, error 0.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>Scale into [1, 2), multiply the fraction by 8, round.</p></div><div class="sp-formal"><p>3.1416 = 1.5708·2<sup>1</sup>; 0.5708·8 ≈ 4.57 → 5 = 101: <strong>1.101·2<sup>1</sup></strong> = 3.25, error 0.1084.</p><p>2.718 = 1.359·2<sup>1</sup>; 0.359·8 ≈ 2.87 → 3 = 011: <strong>1.011·2<sup>1</sup></strong> = 2.75, error 0.032.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>0.11 would need e = −4 (0.11 = 1.76·2<sup>−4</sup>), below the smallest exponent. The nearest numbers of the system are 0 and the smallest one, 1.000·2<sup>−3</sup> = 0.125; 0.11 is closer to 0.125.</p></div><div class="sp-formal"><p>0.11 → <strong>1.000·2<sup>−3</sup></strong> = 0.125, error 0.015.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>At exponent 2 the spacing is 2<sup>2</sup>/8 = 0.5. 6.11 lies between 6 and 6.5 and is closer to 6.</p></div><div class="sp-formal"><p>6 + 0.11 = 6.11, rounded: <strong>1.100·2<sup>2</sup></strong> = 6. The 0.11 has no effect at all: a summand smaller than half the spacing of the larger number is absorbed.</p></div></div>
+</div>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Rounding by cutting off the extra bits. 3.1416 would become 1.100·2<sup>1</sup> = 3 (error 0.14) instead of 3.25 (error 0.11). The task asks for round to nearest.</p></div>
+</div>
+
+<h2 id="t4">Task 4 · Rounding without a library</h2>
+<div class="task">
+<p>Write <code>int round_number(double x)</code> that returns the nearest integer to x; exactly halfway (like 2.5 or −2.5) it rounds away from zero. No library rounding functions.</p>
+<p><strong>In short:</strong> converting to <code>int</code> cuts towards zero; the difference x − cut is computed exactly; compare it with ±0.5.</p>
+<div class="box"><p><strong>The idea.</strong> <code>int t = x;</code> cuts off the fraction, towards zero: 2.7 → 2, −2.7 → −2. What was cut off is d = x − t, a number in (−1, 1) with the sign of x. If d ≥ 0.5, the next integer up is at least as close; if d ≤ −0.5, the next one down. Otherwise t is the closest. Because x and t are close, x − t has no rounding error in IEEE arithmetic, so the comparison with 0.5 is safe.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-02.html#s5-floating-point">Lesson 2, section 5</a> (conversion from double to int cuts towards zero); <a href="inf-08.html#s6-ieee">lesson 8, section 6</a> (IEEE 754).</p></div></details>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;2.4&quot;,&quot;out&quot;:&quot;2&quot;},{&quot;in&quot;:&quot;2.5&quot;,&quot;out&quot;:&quot;3&quot;},{&quot;in&quot;:&quot;-2.5&quot;,&quot;out&quot;:&quot;-3&quot;},{&quot;in&quot;:&quot;-2.4&quot;,&quot;out&quot;:&quot;-2&quot;},{&quot;in&quot;:&quot;0.49999&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;-0.7&quot;,&quot;out&quot;:&quot;-1&quot;},{&quot;in&quot;:&quot;7&quot;,&quot;out&quot;:&quot;7&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE: x rounds to a number in the range of int</span>
+<span class="tk-c">// POST: returns the integer nearest to x; halfway cases away from 0</span>
+<span class="tk-k">int</span> round_number(<span class="tk-k">double</span> x) {
+  <span class="tk-k">return</span> 0;   <span class="tk-c">// your code</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">double</span> x;
+  <span class="tk-k">std</span>::cin &gt;&gt; x;
+  <span class="tk-k">std</span>::cout &lt;&lt; round_number(x) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details class="hint"><summary>Hint 1</summary><div><p>Try x = 2.7 and x = −2.7: what are <code>int t = x;</code> and <code>x - t</code>?</p></div></details>
+<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
+<p><em>Frame:</em> PRE the result fits in int; POST the nearest integer, ties away from zero; no library rounding.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>Cut towards zero; the remainder has the sign of x and is exact.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">const</span> <span class="tk-k">int</span> t = x;
+<span class="tk-k">const</span> <span class="tk-k">double</span> d = x - t;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Half or more away from t: go one step further from zero; ties included, as the task asks.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (d &gt;= 0.5) <span class="tk-k">return</span> t + 1;
+<span class="tk-k">if</span> (d &lt;= -0.5) <span class="tk-k">return</span> t - 1;
+<span class="tk-k">return</span> t;</code></pre>
+</div></div>
+</div>
+<details><summary>The program in one piece</summary><div>
+<pre class="code" data-run="1" data-stdin="-2.5"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE: x rounds to a number in the range of int</span>
+<span class="tk-c">// POST: returns the integer nearest to x; halfway cases away from 0</span>
+<span class="tk-k">int</span> round_number(<span class="tk-k">double</span> x) {
+  <span class="tk-k">const</span> <span class="tk-k">int</span> t = x;          <span class="tk-c">// cuts towards 0</span>
+  <span class="tk-k">const</span> <span class="tk-k">double</span> d = x - t;   <span class="tk-c">// what was cut off; exact, sign of x</span>
+  <span class="tk-k">if</span> (d &gt;= 0.5) {
+    <span class="tk-k">return</span> t + 1;           <span class="tk-c">// x &gt; 0 and t + 1 is at least as close</span>
+  }
+  <span class="tk-k">if</span> (d &lt;= -0.5) {
+    <span class="tk-k">return</span> t - 1;           <span class="tk-c">// x &lt; 0 and t - 1 is at least as close</span>
+  }
+  <span class="tk-k">return</span> t;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">double</span> x;
+  <span class="tk-k">std</span>::cin &gt;&gt; x;
+  <span class="tk-k">std</span>::cout &lt;&lt; round_number(x) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></details>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> <code>return int(x + 0.5);</code>. For −2.4 that gives int(−1.9) = −1, because conversion cuts towards zero, not down. Negative numbers need their own case.</p></div>
+</div>
+
+<h2 id="t5">Task 5 · Binary expansion</h2>
+<div class="task">
+<p>Read a <code>double</code> x with 0 ≤ x &lt; 2 and print its binary expansion with 16 digits, as <code>b.bbbbbbbbbbbbbbb</code> (1 digit, the point, 15 digits, trailing zeros included). Use the lecture's algorithm. If x is outside the range, print <code>Input out of bounds</code>.</p>
+<p><strong>In short:</strong> the digit before the point is 1 if x ≥ 1; subtract it, double the rest, and repeat for the next digit.</p>
+<div class="box"><p><strong>The idea.</strong> If x = b<sub>0</sub>.b<sub>1</sub>b<sub>2</sub>… in binary, then b<sub>0</sub> is 1 exactly when x ≥ 1. Subtracting b<sub>0</sub> leaves 0.b<sub>1</sub>b<sub>2</sub>…, and doubling shifts the point one place: b<sub>1</sub>.b<sub>2</sub>…. So the same test gives the next digit. Doubling and subtracting 0 or 1 are exact in <code>double</code>, so the digits are exactly those of the stored x.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-08.html#s7-dec-to-bin">Lesson 8, section 7</a> (decimal fractions in binary); the same algorithm is worked in <a href="inf-08.html#task-4">lesson 8, coding task 4</a>.</p></div></details>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;0.5&quot;,&quot;out&quot;:&quot;0.100000000000000&quot;},{&quot;in&quot;:&quot;1.75&quot;,&quot;out&quot;:&quot;1.110000000000000&quot;},{&quot;in&quot;:&quot;0.1&quot;,&quot;out&quot;:&quot;0.000110011001100&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;0.000000000000000&quot;},{&quot;in&quot;:&quot;2&quot;,&quot;out&quot;:&quot;Input out of bounds&quot;},{&quot;in&quot;:&quot;-0.5&quot;,&quot;out&quot;:&quot;Input out of bounds&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">double</span> x;
+  <span class="tk-k">std</span>::cin &gt;&gt; x;
+  <span class="tk-c">// check the range, then print 16 binary digits</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
+<p><em>Frame:</em> input x; output "Input out of bounds" unless 0 ≤ x &lt; 2, else the first 16 binary digits of x as b.bbb…b.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>Guard the precondition of the algorithm.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (x &lt; 0.0 || x &gt;= 2.0) {
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"Input out of bounds\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>16 digits: the one before the point, then 15 more. Each round: digit, subtract, double.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; 16; ++i) {
+  <span class="tk-k">const</span> <span class="tk-k">int</span> b = x &gt;= 1.0 ? 1 : 0;
+  <span class="tk-k">std</span>::cout &lt;&lt; b;
+  <span class="tk-k">if</span> (i == 0) <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"."</span>;
+  x = 2 * (x - b);
+}</code></pre>
+</div></div>
+</div>
+<details><summary>The program in one piece</summary><div>
+<pre class="code" data-run="1" data-stdin="0.1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">double</span> x;
+  <span class="tk-k">std</span>::cin &gt;&gt; x;
+  <span class="tk-k">if</span> (x &lt; 0.0 || x &gt;= 2.0) {
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"Input out of bounds\n"</span>;
+    <span class="tk-k">return</span> 0;
+  }
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; 16; ++i) {
+    <span class="tk-k">const</span> <span class="tk-k">int</span> b = x &gt;= 1.0 ? 1 : 0;   <span class="tk-c">// the digit before the point</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; b;
+    <span class="tk-k">if</span> (i == 0) {
+      <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"."</span>;
+    }
+    x = 2 * (x - b);                  <span class="tk-c">// shift the next digit before the point</span>
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></details>
+<p>0.1 gives 0.000110011001100: the period 0011 repeats forever, so 0.1 has no exact binary representation, which is why <code>0.1 + 0.2 == 0.3</code> is false.</p>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Printing 15 or 17 digits. The format is one digit, a point, and 15 digits: count the loop rounds against the example 0.5 → 0.100000000000000.</p></div>
+</div>
+
+<h2 id="t6">Task 6 · Digits in reverse, recursively</h2>
+<div class="task">
+<p>Write <code>void reverse(int n)</code> for n ≥ 0 that prints the decimal digits of n in reverse order. Use recursion: no loops, no strings. Example: 1234 prints 4321.</p>
+<p><strong>In short:</strong> print the last digit, then the reverse of the rest. A one-digit number is printed as it is.</p>
+<div class="box"><p><strong>The idea.</strong> The reverse of 1234 is "4" followed by the reverse of 123. n % 10 is the last digit and n / 10 is the rest. The recursion stops at a single digit (n &lt; 10), which also covers n = 0.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-07.html#s2-recursion">Lesson 7, section 2</a> (base case and progress); <a href="inf-03.html#s9-writing-loops">lesson 3, section 9</a> (peel off the last digit).</p></div></details>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;1234&quot;,&quot;out&quot;:&quot;4321&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;7&quot;,&quot;out&quot;:&quot;7&quot;},{&quot;in&quot;:&quot;1200&quot;,&quot;out&quot;:&quot;0021&quot;},{&quot;in&quot;:&quot;2147483647&quot;,&quot;out&quot;:&quot;7463847412&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE: n &gt;= 0</span>
+<span class="tk-c">// POST: prints the decimal digits of n in reverse order</span>
+<span class="tk-k">void</span> reverse(<span class="tk-k">int</span> n) {
+  <span class="tk-c">// your code: no loops</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  reverse(n);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
+<p><em>Frame:</em> PRE n ≥ 0; POST n's digits are printed last to first; recursive, no loops.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>One digit: its reverse is itself (also for 0).</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (n &lt; 10) {
+  <span class="tk-k">std</span>::cout &lt;&lt; n;
+  <span class="tk-k">return</span>;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Last digit first, then the rest, which is strictly smaller.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">std</span>::cout &lt;&lt; n % 10;
+reverse(n / 10);</code></pre>
+</div></div>
+</div>
+<details><summary>The program in one piece</summary><div>
+<pre class="code" data-run="1" data-stdin="1234"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE: n &gt;= 0</span>
+<span class="tk-c">// POST: prints the decimal digits of n in reverse order</span>
+<span class="tk-k">void</span> reverse(<span class="tk-k">int</span> n) {
+  <span class="tk-k">if</span> (n &lt; 10) {             <span class="tk-c">// a single digit</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; n;
+    <span class="tk-k">return</span>;
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; n % 10;      <span class="tk-c">// the last digit first</span>
+  reverse(n / 10);          <span class="tk-c">// then the rest, reversed</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  reverse(n);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></details>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Swapping the two lines in the recursive case. Then the rest is printed first and the last digit after it: the digits come out in the normal order.</p></div>
+</div>
+
+<link rel="stylesheet" href="assets/inf-ide.css?v=inf1123f">
+<script src="assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lesson navigation">
+<a href="informatik.html">Informatik home</a>
+<span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="https://docs.google.com/forms/d/e/1FAIpQLSe39md3GC3hyHaj6P2GtBLJB2W8UnFEi3NOHiRQUEPzbyUqag/viewform" target="_blank" rel="noopener">Give feedback</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>
