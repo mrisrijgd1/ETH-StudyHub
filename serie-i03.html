@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Serie 3, explained: control flow I">
+<script defer src="assets/tips.js?v=fx1130"></script>
+<script defer src="assets/listen.js?v=427792c7"></script>
+<script src="assets/move.js"></script><script defer src="assets/account.js?v=eid1127d"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Serie 3, explained: control flow I</title>
+<link rel="canonical" href="https://study-hub.ch/linalg-01.html">
+<meta name="description" content="Linear Algebra lesson 1: The Guilds of the Free City. Free study help for ETH Zurich first-year students, following the official course script.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Output"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="assets/studyhub.css?v=lng1130g">
+<script defer src="assets/studyhub.js?v=lng1130g"></script>
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="en"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Main"><span class="study-nav-item">Subjects</span><a class="study-nav-item" href="FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=en">Flashcards</a><a class="study-nav-item" href="practice.html">Practice</a><span class="study-nav-item">About</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Subject modes"><a href="informatik.html#lessons" data-mode="lessons">Lessons</a><a href="inf-method.html" data-mode="practice">Task method</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">StudyHub · Informatik · Serien explained</span>
+<h1>Serie 3, explained: control flow I</h1>
+<p class="lead">Turn sentences into boolean expressions, find the Fibonacci numbers that are prime, stop just before an int overflows, and approximate π with two series.</p>
+</header>
+<details class="toc" open><summary>Contents</summary><ol>
+<li><a href="#t1">Task 1 · From sentences to C++</a>
+</li>
+<li><a href="#t2a">Task 2a · Fibonacci primes</a>
+</li>
+<li><a href="#t2b">Task 2b · Fibonacci numbers until int overflows</a>
+</li>
+<li><a href="#t3">Task 3 · Approximating π with two series</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Bad day?</strong> Do Task 1 (a) and (d) only: two sentences into C++. That counts. Next time, simply carry on from here: a missed or light day is not a restart.</div></aside>
+<dl class="meta">
+  <div><dt>You're done when</dt><dd>you can (1) translate a sentence with "and", "or", "either … or, but not both" into a boolean expression; (2) write a loop that walks the Fibonacci numbers with two variables; (3) test whether <code>a + b</code> would overflow <em>without</em> computing it; (4) sum a series in <code>double</code> with an alternating sign and a running term.</dd></div>
+  <div><dt>Time</dt><dd>About 90 minutes: 15 for Task 1, 25 for Task 2a, 20 for Task 2b, 30 for Task 3.</dd></div>
+  <div><dt>Lessons</dt><dd><a href="inf-02.html#s6-bool">Lesson 2, section 6</a> (bool, De Morgan); <a href="inf-02.html#s4-integers">section 4</a> (the range of int); <a href="inf-02.html#s5-floating-point">section 5</a> (double); <a href="inf-03.html#s3-for">lesson 3, section 3</a> (for), <a href="inf-03.html#s5-while-and-do">section 5</a> (while), <a href="inf-03.html#s9-writing-loops">section 9</a> (writing loops).</dd></div>
+</dl>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<div class="box"><p><strong>How to use this page.</strong></p>
+<ol>
+  <li>Read the task and try it yourself for 10 minutes: on paper for the theory tasks, in the editor (or on Code Expert) for the coding tasks. <em>Check</em> runs our tests, like Code Expert does.</li>
+  <li>Stuck on where to start? Read <em>The idea</em> and open <em>You need</em>: it links the lesson section with the theory.</li>
+  <li>Hard tasks have hints. Open Hint 1, try again, then Hint 2; each gives away a little more. Easy tasks go straight to the solution.</li>
+  <li>Only then open the solution. The left column says why each step is there, the right column is what you write.</li>
+</ol>
+<p class="small"><strong>Source.</strong> The tasks are Code Expert Exercise 3 of Informatik HS26 (for Mathematics and Physics), summarised in StudyHub's words. The solutions are written by StudyHub, compiled and tested; they take the same approach as the official master solution, whose code stays on Code Expert. Here the programs print no input prompts, so that the tests compare only the result. On Code Expert, keep the prompts and the exact output the task text asks for.</p></div>
+<p class="small">Other Serien: <a href="serie-i01.html">1</a> · <a href="serie-i02.html">2</a> · <a href="serie-i03.html">3</a> · <a href="serie-i04.html">4</a> · <a href="serie-i05.html">5</a> · 6 · 7 · 8 · 9 · 10 · Challenge 1</p>
+
+
+<h2 id="t1">Task 1 · From sentences to C++</h2>
+<div class="task">
+<p>Complete five functions that return a <code>bool</code>. Each one must be <code>true</code> exactly when the sentence holds.</p>
+<ol type="a">
+<li><code>bool task1(int a, int b)</code>: a is greater than b, and the difference between a and b is smaller than 15.</li>
+<li><code>bool task2(int a)</code>: a is an even natural number greater than 3.</li>
+<li><code>bool task3(int a, int b, int c)</code>: a is at most 5 times b (it may also be smaller than b), and at least 5 times c.</li>
+<li><code>bool task4(bool a, bool b, bool c)</code>: either a and b are both false, or c is true, but not both.</li>
+<li><code>bool task5(bool a, int b)</code>: a is false and b is zero.</li>
+</ol>
+<p><strong>In short:</strong> one comparison per piece of the sentence, joined with <code>&amp;&amp;</code>. "Either … or …, but not both" is exclusive or: for two bools that is <code>!=</code>.</p>
+<div class="box"><p><strong>The idea.</strong> Cut the sentence at its "and"s. Each piece becomes one comparison. Then join the pieces with <code>&amp;&amp;</code>. For "either X or Y, but not both", ask when that is true: exactly when X and Y differ. Two bools differ exactly when <code>X != Y</code>.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-02.html#s6-bool">Lesson 2, section 6</a>: <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>, and that comparisons return bool. <a href="inf-02.html#s3-arithmetic-operators">Section 3</a>: <code>a % 2 == 0</code> tests "even".</p></div></details>
+<details><summary>Solution</summary><div>
+<p><em>Frame:</em> each function returns one boolean expression that is true exactly in the situation the sentence describes.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>Two pieces joined by "and". Since a &gt; b, the difference is a − b (positive).</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> a &gt; b &amp;&amp; a - b &lt; 15;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>"Even" is remainder 0 mod 2. "Natural and greater than 3" is simply a &gt; 3.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> a % 2 == 0 &amp;&amp; a &gt; 3;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>"At most 5 times b" is a ≤ 5b; "at least 5 times c" is a ≥ 5c.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> a &lt;= 5 * b &amp;&amp; a &gt;= 5 * c;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>X = "a and b both false" is <code>!a &amp;&amp; !b</code>; Y = c. Either one, but not both: X and Y differ.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> (!a &amp;&amp; !b) != c;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Two pieces joined by "and".</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> !a &amp;&amp; b == 0;</code></pre>
+</div></div>
+</div>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Writing (d) as <code>(!a &amp;&amp; !b) || c</code>. That is also true when both hold, which "but not both" forbids. Check your expression on the case where both parts are true.</p></div>
+</div>
+
+<h2 id="t2a">Task 2a · Fibonacci primes</h2>
+<div class="task">
+<p>Read an <code>int</code> m. Print every Fibonacci number in the range [2, m] that is prime, one per line, then the line <code>Found N Fibonacci primes</code>. Use only <code>int</code>.</p>
+<p><strong>In short:</strong> walk the Fibonacci numbers with two variables; for each, find its smallest divisor d ≥ 2; it is prime exactly when d is the number itself.</p>
+<div class="box"><p><strong>The idea.</strong> Two jobs in one loop. Job 1: produce the Fibonacci numbers 2, 3, 5, 8, 13, … by keeping the last two and adding them. Job 2: for each one, test primality. A number n ≥ 2 is prime exactly when its smallest divisor ≥ 2 is n itself. So search upwards from d = 2 until d divides n; the search must stop, because n divides n.</p></div>
+<details><summary>You need</summary><div><p>This task is worked with the six questions, trace table and tests in <a href="inf-03.html#task-3">lesson 3, coding task 3</a>. The loop patterns ("search until found", "keep the last two"): <a href="inf-03.html#s9-writing-loops">lesson 3, section 9</a>.</p></div></details>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;20&quot;,&quot;out&quot;:&quot;2\n3\n5\n13\nFound 4 Fibonacci primes&quot;},{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;Found 0 Fibonacci primes&quot;},{&quot;in&quot;:&quot;2&quot;,&quot;out&quot;:&quot;2\nFound 1 Fibonacci primes&quot;},{&quot;in&quot;:&quot;1000&quot;,&quot;out&quot;:&quot;2\n3\n5\n13\n89\n233\nFound 6 Fibonacci primes&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> m;
+  <span class="tk-k">std</span>::cin &gt;&gt; m;
+
+  <span class="tk-k">int</span> count = 0;
+  <span class="tk-c">// walk the Fibonacci numbers in [2, m], test each one</span>
+
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"Found "</span> &lt;&lt; count &lt;&lt; <span class="tk-s">" Fibonacci primes\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details class="hint"><summary>Hint 1</summary><div><p>Keep <code>prev</code> and <code>cur</code>. Start with prev = 1, cur = 2. The next one is prev + cur.</p></div></details>
+<details class="hint"><summary>Hint 2</summary><div><p>Smallest divisor: <code>int d = 2; while (cur % d != 0) ++d;</code>. Then cur is prime iff <code>d == cur</code>.</p></div></details>
+<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
+<p><em>Frame:</em> input m; output the prime Fibonacci numbers in [2, m], one per line, then the count line; <code>int</code> only.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>The first Fibonacci number ≥ 2 is 2, and the one before it is 1.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> prev = 1;
+<span class="tk-k">int</span> cur = 2;
+<span class="tk-k">int</span> count = 0;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Stay in the range. Find the smallest divisor; it exists because cur divides cur.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">while</span> (cur &lt;= m) {
+  <span class="tk-k">int</span> d = 2;
+  <span class="tk-k">while</span> (cur % d != 0) {
+    ++d;
+  }</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Prime iff the smallest divisor is the number. Then step on: the new pair is (cur, prev + cur).</p></div><div class="sp-formal">
+<pre class="code"><code>  <span class="tk-k">if</span> (d == cur) {
+    <span class="tk-k">std</span>::cout &lt;&lt; cur &lt;&lt; <span class="tk-s">"\n"</span>;
+    ++count;
+  }
+  <span class="tk-k">const</span> <span class="tk-k">int</span> next = prev + cur;
+  prev = cur;
+  cur = next;
+}</code></pre>
+</div></div>
+</div>
+<details><summary>The program in one piece</summary><div>
+<pre class="code" data-run="1" data-stdin="20"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> m;
+  <span class="tk-k">std</span>::cin &gt;&gt; m;
+
+  <span class="tk-k">int</span> prev = 1;   <span class="tk-c">// the Fibonacci number before cur</span>
+  <span class="tk-k">int</span> cur = 2;    <span class="tk-c">// the first Fibonacci number &gt;= 2</span>
+  <span class="tk-k">int</span> count = 0;
+
+  <span class="tk-k">while</span> (cur &lt;= m) {
+    <span class="tk-c">// smallest divisor d &gt;= 2 of cur; stops at the latest at d == cur</span>
+    <span class="tk-k">int</span> d = 2;
+    <span class="tk-k">while</span> (cur % d != 0) {
+      ++d;
+    }
+    <span class="tk-k">if</span> (d == cur) {   <span class="tk-c">// cur is prime</span>
+      <span class="tk-k">std</span>::cout &lt;&lt; cur &lt;&lt; <span class="tk-s">"\n"</span>;
+      ++count;
+    }
+    <span class="tk-k">const</span> <span class="tk-k">int</span> next = prev + cur;
+    prev = cur;
+    cur = next;
+  }
+
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"Found "</span> &lt;&lt; count &lt;&lt; <span class="tk-s">" Fibonacci primes\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></details>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> For m close to the largest int, <code>prev + cur</code> overflows before the loop test <code>cur &lt;= m</code> can stop it. The tests here stay small; Task 2b shows how to guard against it.</p></div>
+</div>
+
+<h2 id="t2b">Task 2b · Fibonacci numbers until int overflows</h2>
+<div class="task">
+<p>Read n. Print the first n Fibonacci numbers 0, 1, 1, 2, 3, … one per line, using 32-bit <code>int</code>. If the next addition would overflow, stop before doing it. Finish with <code>Printed c of n Fibonacci numbers</code>. Do not hard-code where the overflow happens.</p>
+<p><strong>In short:</strong> <code>x + y</code> overflows (for x, y ≥ 0) exactly when <code>x &gt; INT_MAX − y</code>, and <code>INT_MAX − y</code> can never overflow.</p>
+<div class="box"><p><strong>The idea.</strong> Signed overflow is undefined behaviour, so you may not compute <code>x + y</code> and look at the result afterwards. Move the test to the other side: <code>x + y &gt; INT_MAX</code> is the same as <code>x &gt; INT_MAX − y</code>, and for y ≥ 0 the right side is a safe subtraction. Check this <em>before</em> each addition, and stop the loop as soon as it would fail.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-02.html#s4-integers">Lesson 2, section 4</a>: the range of <code>int</code> is −2<sup>31</sup> to 2<sup>31</sup> − 1 = 2147483647, and overflow is undefined. Loop with two stopping reasons: <a href="inf-03.html#s5-while-and-do">lesson 3, section 5</a>.</p></div></details>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;5&quot;,&quot;out&quot;:&quot;0\n1\n1\n2\n3\nPrinted 5 of 5 Fibonacci numbers&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;Printed 0 of 0 Fibonacci numbers&quot;},{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;0\nPrinted 1 of 1 Fibonacci numbers&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">const</span> <span class="tk-k">int</span> max_int = 2147483647;   <span class="tk-c">// 2^31 - 1</span>
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+
+  <span class="tk-k">int</span> count = 0;
+  <span class="tk-c">// print up to n Fibonacci numbers, stop before an overflow</span>
+
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"Printed "</span> &lt;&lt; count &lt;&lt; <span class="tk-s">" of "</span> &lt;&lt; n &lt;&lt; <span class="tk-s">" Fibonacci numbers\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<p class="small">Try n = 50 with <em>Run</em>: the right answer stops after 47 numbers, at 1836311903.</p>
+<details class="hint"><summary>Hint 1</summary><div><p>Keep <code>cur</code> (to print) and <code>prev</code>. Start with cur = 0, prev = 1: then the first sum prev + cur gives 1, the next Fibonacci number.</p></div></details>
+<details class="hint"><summary>Hint 2</summary><div><p>Loop while <code>count &lt; n &amp;&amp; !overflow</code>. In the body: print, count, then <code>overflow = cur &gt; max_int - prev;</code>, and only if that is false, step on.</p></div></details>
+<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
+<p><em>Frame:</em> input n; output F(0), F(1), … one per line, at most n of them, stopping before any addition that would leave the int range; then the summary line.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>cur is the number to print next; prev is chosen so that prev + cur is the following one (0 + 1 = 1).</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> cur = 0;
+<span class="tk-k">int</span> prev = 1;
+<span class="tk-k">int</span> count = 0;
+<span class="tk-k">bool</span> overflow = <span class="tk-k">false</span>;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Two reasons to stop: n numbers printed, or the next one does not fit.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">while</span> (count &lt; n &amp;&amp; !overflow) {
+  <span class="tk-k">std</span>::cout &lt;&lt; cur &lt;&lt; <span class="tk-s">"\n"</span>;
+  ++count;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Test the addition before doing it. All Fibonacci numbers are ≥ 0, so <code>max_int - prev</code> is safe.</p></div><div class="sp-formal">
+<pre class="code"><code>  overflow = cur &gt; max_int - prev;
+  <span class="tk-k">if</span> (!overflow) {
+    <span class="tk-k">const</span> <span class="tk-k">int</span> next = cur + prev;
+    prev = cur;
+    cur = next;
+  }
+}</code></pre>
+</div></div>
+</div>
+<details><summary>The program in one piece</summary><div>
+<pre class="code" data-run="1" data-stdin="50"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">const</span> <span class="tk-k">int</span> max_int = 2147483647;   <span class="tk-c">// 2^31 - 1</span>
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+
+  <span class="tk-k">int</span> cur = 0;    <span class="tk-c">// the Fibonacci number to print next</span>
+  <span class="tk-k">int</span> prev = 1;   <span class="tk-c">// so that prev + cur is the one after it</span>
+  <span class="tk-k">int</span> count = 0;
+  <span class="tk-k">bool</span> overflow = <span class="tk-k">false</span>;
+
+  <span class="tk-k">while</span> (count &lt; n &amp;&amp; !overflow) {
+    <span class="tk-k">std</span>::cout &lt;&lt; cur &lt;&lt; <span class="tk-s">"\n"</span>;
+    ++count;
+    <span class="tk-c">// cur + prev &gt; max_int  &lt;=&gt;  cur &gt; max_int - prev (safe: prev &gt;= 0)</span>
+    overflow = cur &gt; max_int - prev;
+    <span class="tk-k">if</span> (!overflow) {
+      <span class="tk-k">const</span> <span class="tk-k">int</span> next = cur + prev;
+      prev = cur;
+      cur = next;
+    }
+  }
+
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"Printed "</span> &lt;&lt; count &lt;&lt; <span class="tk-s">" of "</span> &lt;&lt; n &lt;&lt; <span class="tk-s">" Fibonacci numbers\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></details>
+<p>With n = 50 it prints F(0) to F(46) = 1836311903, that is 47 numbers, and stops: F(47) = 2971215073 is larger than 2147483647.</p>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Testing <code>cur + prev &lt; 0</code> after the addition. On many machines the sum wraps around to a negative number, so this seems to work, but overflow of signed int is undefined behaviour: the compiler may assume it never happens and remove your test.</p></div>
+</div>
+
+<h2 id="t3">Task 3 · Approximating π with two series</h2>
+<div class="task">
+<p>Read m and approximate π with the first m terms of each series, in <code>double</code>, without <code>&lt;cmath&gt;</code>. Print with the default precision (6 significant digits).</p>
+<p>(a) Sum 1: $\pi = 4\sum_{j=0}^{m-1}\frac{(-1)^j}{2j+1} = 4\left(1-\frac13+\frac15-\dots\right)$. Print <code>sum 1: </code> and the value.</p>
+<p>(b) Sum 2: $\pi = 2\sum_{j=0}^{m-1}\frac{j!}{1\cdot3\cdot5\cdots(2j+1)} = 2\left(1+\frac13+\frac{1\cdot2}{3\cdot5}+\dots\right)$. Print <code>sum 2: </code> and the value.</p>
+<p><strong>In short:</strong> (a) flip a sign each round. (b) Get each term from the previous one: term<sub>j</sub> = term<sub>j−1</sub> · j / (2j + 1).</p>
+<div class="box"><p><strong>The idea.</strong> Never compute a power or a factorial from scratch inside the loop. In (a) the sign alternates, so keep a variable <code>sign</code> and multiply it by −1 each round. In (b), two neighbouring terms differ by one factor: going from j − 1 to j multiplies the numerator by j and the denominator by 2j + 1. So keep the current term and update it. This also keeps the numbers small: j! alone is too large for <code>double</code> from j = 171 on.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-02.html#s5-floating-point">Lesson 2, section 5</a>: <code>double</code>, and that <code>1 / 3</code> is 0 but <code>1.0 / 3</code> is 0.333…; <a href="inf-03.html#s3-for">lesson 3, section 3</a>: the accumulator loop.</p></div></details>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;sum 1: 4\nsum 2: 2&quot;},{&quot;in&quot;:&quot;2&quot;,&quot;out&quot;:&quot;sum 1: 2.66667\nsum 2: 2.66667&quot;},{&quot;in&quot;:&quot;10&quot;,&quot;out&quot;:&quot;sum 1: 3.04184\nsum 2: 3.14058&quot;},{&quot;in&quot;:&quot;1000&quot;,&quot;out&quot;:&quot;sum 1: 3.14059\nsum 2: 3.14159&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> m;
+  <span class="tk-k">std</span>::cin &gt;&gt; m;
+
+  <span class="tk-k">double</span> sum1 = 0.0;
+  <span class="tk-k">double</span> sum2 = 0.0;
+  <span class="tk-c">// the two series, m terms each</span>
+
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"sum 1: "</span> &lt;&lt; 4 * sum1 &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"sum 2: "</span> &lt;&lt; 2 * sum2 &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details class="hint"><summary>Hint 1</summary><div><p>(a) <code>for (int j = 0; j &lt; m; ++j) { sum1 += sign / (2 * j + 1); sign = -sign; }</code> with <code>double sign = 1.0;</code>.</p></div></details>
+<details class="hint"><summary>Hint 2</summary><div><p>(b) Start with <code>double term = 1.0;</code> (the term for j = 0). In the loop: add the term, then make the next one with <code>term = term * (j + 1) / (2 * j + 3);</code>.</p></div></details>
+<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
+<p><em>Frame:</em> input m ≥ 1; output the two partial sums with m terms each, times 4 and times 2, in default precision.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>(a) The term is ±1/(2j + 1). <code>sign</code> is a double, so the division is a double division.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">double</span> sign = 1.0;
+<span class="tk-k">for</span> (<span class="tk-k">int</span> j = 0; j &lt; m; ++j) {
+  sum1 += sign / (2 * j + 1);
+  sign = -sign;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>(b) Term j + 1 is term j times (j + 1)/(2j + 3). No factorial is ever formed, so nothing overflows.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">double</span> term = 1.0;   <span class="tk-c">// j = 0</span>
+<span class="tk-k">for</span> (<span class="tk-k">int</span> j = 0; j &lt; m; ++j) {
+  sum2 += term;
+  term = term * (j + 1) / (2 * j + 3);
+}</code></pre>
+</div></div>
+</div>
+<details><summary>The program in one piece</summary><div>
+<pre class="code" data-run="1" data-stdin="10"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> m;
+  <span class="tk-k">std</span>::cin &gt;&gt; m;
+
+  <span class="tk-c">// sum 1: 1 - 1/3 + 1/5 - ...</span>
+  <span class="tk-k">double</span> sum1 = 0.0;
+  <span class="tk-k">double</span> sign = 1.0;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> j = 0; j &lt; m; ++j) {
+    sum1 += sign / (2 * j + 1);
+    sign = -sign;
+  }
+
+  <span class="tk-c">// sum 2: each term is the previous one times j / (2j + 1)</span>
+  <span class="tk-k">double</span> sum2 = 0.0;
+  <span class="tk-k">double</span> term = 1.0;   <span class="tk-c">// the term for j = 0</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> j = 0; j &lt; m; ++j) {
+    sum2 += term;
+    term = term * (j + 1) / (2 * j + 3);
+  }
+
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"sum 1: "</span> &lt;&lt; 4 * sum1 &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"sum 2: "</span> &lt;&lt; 2 * sum2 &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></details>
+<p>With m = 10: sum 1 gives 3.04184, sum 2 already 3.14058. Sum 2 converges much faster: each term is less than half the one before, while in sum 1 the terms shrink only like 1/j.</p>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Computing the numerator j! and the denominator 1·3·5·… separately. Both run past the largest double (about 1.8·10<sup>308</sup>) for large m, and inf / inf is <code>nan</code>. Updating the term avoids it.</p></div>
+</div>
+
+<link rel="stylesheet" href="assets/inf-ide.css?v=inf1123f">
+<script src="assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lesson navigation">
+<a href="informatik.html">Informatik home</a>
+<span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="https://docs.google.com/forms/d/e/1FAIpQLSe39md3GC3hyHaj6P2GtBLJB2W8UnFEi3NOHiRQUEPzbyUqag/viewform" target="_blank" rel="noopener">Give feedback</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>

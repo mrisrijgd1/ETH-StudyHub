@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Serie 2, explained: expressions and types">
+<script defer src="assets/tips.js?v=fx1130"></script>
+<script defer src="assets/listen.js?v=427792c7"></script>
+<script src="assets/move.js"></script><script defer src="assets/account.js?v=eid1127d"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Serie 2, explained: expressions and types</title>
+<link rel="canonical" href="https://study-hub.ch/linalg-01.html">
+<meta name="description" content="Linear Algebra lesson 1: The Guilds of the Free City. Free study help for ETH Zurich first-year students, following the official course script.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Output"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="assets/studyhub.css?v=lng1130g">
+<script defer src="assets/studyhub.js?v=lng1130g"></script>
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="en"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Main"><span class="study-nav-item">Subjects</span><a class="study-nav-item" href="FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=en">Flashcards</a><a class="study-nav-item" href="practice.html">Practice</a><span class="study-nav-item">About</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Subject modes"><a href="informatik.html#lessons" data-mode="lessons">Lessons</a><a href="inf-method.html" data-mode="practice">Task method</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">StudyHub · Informatik · Serien explained</span>
+<h1>Serie 2, explained: expressions and types</h1>
+<p class="lead">Which expressions are legal C++, which are lvalues, what do they evaluate to; true or false with precedence traps; and a resistance formula that must round correctly using only int.</p>
+</header>
+<details class="toc" open><summary>Contents</summary><ol>
+<li><a href="#t1">Task 1 · Valid expressions, lvalue or rvalue</a>
+</li>
+<li><a href="#t2">Task 2 · True or false?</a>
+</li>
+<li><a href="#t3">Task 3 · Equivalent resistance</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Bad day?</strong> Do Task 2, items 4 and 5 only: <code>3 &gt; (1 &lt; true)</code> and <code>8 &gt; 4 &gt; 2 &gt; 1</code>. That counts. Next time, simply carry on from here: a missed or light day is not a restart.</div></aside>
+<dl class="meta">
+  <div><dt>You're done when</dt><dd>you can (1) tell an lvalue (a box you can assign to) from an rvalue (just a value); (2) put brackets into any expression by precedence and associativity before evaluating it; (3) evaluate comparisons and logic, knowing that <code>true</code> counts as 1 and <code>&amp;&amp;</code> binds tighter than <code>||</code>; (4) round a quotient of positive <code>int</code>s to the nearest integer without <code>double</code>.</dd></div>
+  <div><dt>Time</dt><dd>About 45 minutes: 10 for Task 1, 15 for Task 2, 20 for Task 3.</dd></div>
+  <div><dt>Lessons</dt><dd><a href="inf-01.html#s8-expressions">Lesson 1, section 8</a> (lvalues and rvalues); <a href="inf-02.html#s2-precedence">lesson 2, section 2</a> (precedence), <a href="inf-02.html#s3-arithmetic-operators">section 3</a> (integer division), <a href="inf-02.html#s6-bool">section 6</a> (bool), <a href="inf-02.html#type-and-value-method">the type-and-value method</a>.</dd></div>
+</dl>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<div class="box"><p><strong>How to use this page.</strong></p>
+<ol>
+  <li>Read the task and try it yourself for 10 minutes: on paper for the theory tasks, in the editor (or on Code Expert) for the coding tasks. <em>Check</em> runs our tests, like Code Expert does.</li>
+  <li>Stuck on where to start? Read <em>The idea</em> and open <em>You need</em>: it links the lesson section with the theory.</li>
+  <li>Hard tasks have hints. Open Hint 1, try again, then Hint 2; each gives away a little more. Easy tasks go straight to the solution.</li>
+  <li>Only then open the solution. The left column says why each step is there, the right column is what you write.</li>
+</ol>
+<p class="small"><strong>Source.</strong> The tasks are Code Expert Exercise 2 of Informatik HS26 (for Mathematics and Physics), summarised in StudyHub's words. The solutions are written by StudyHub, compiled and tested; they take the same approach as the official master solution, whose code stays on Code Expert. Here the programs print no input prompts, so that the tests compare only the result. On Code Expert, keep the prompts and the exact output the task text asks for.</p></div>
+<p class="small">Other Serien: <a href="serie-i01.html">1</a> · <a href="serie-i02.html">2</a> · <a href="serie-i03.html">3</a> · <a href="serie-i04.html">4</a> · <a href="serie-i05.html">5</a> · 6 · 7 · 8 · 9 · 10 · Challenge 1</p>
+
+
+<h2 id="t1">Task 1 · Valid expressions, lvalue or rvalue</h2>
+<div class="task">
+<p>Let <code>a, b, c, d</code> be variables of type <code>int</code>. Which of these are valid C++ expressions? For each valid one, say whether it is an lvalue or an rvalue, and give its value.</p>
+<p>(a) <code>a = b = 5</code> &nbsp; (b) <code>1 = a</code> &nbsp; (c) <code>++a + b++</code> &nbsp; (d) <code>a + b = c + d</code> &nbsp; (e) <code>a = 2 b</code></p>
+<p><strong>In short:</strong> assignment needs an lvalue on its left. Assignment and pre-increment give lvalues; <code>+</code> and post-increment give rvalues.</p>
+<div class="box"><p><strong>The idea.</strong> An <em>lvalue</em> names a box in memory: it has an address, and you may write into it. An <em>rvalue</em> is only a value, like the number 1 or the result of <code>a + b</code>. The left side of <code>=</code> must be an lvalue. So for each expression, first put in the brackets, then ask of every <code>=</code>: is its left side a box?</p></div>
+<details><summary>You need</summary><div><p><a href="inf-01.html#s8-expressions">Lesson 1, section 8</a>: <code>=</code> is right-associative and returns its left operand as an lvalue; <code>++x</code> returns <code>x</code> (lvalue, already increased); <code>x++</code> returns the old value (rvalue). Precedence: <a href="inf-02.html#s2-precedence">lesson 2, section 2</a>.</p></div></details>
+<details class="hint"><summary>Hint 1</summary><div><p><code>=</code> is right-associative: <code>a = b = 5</code> is <code>a = (b = 5)</code>. What does <code>b = 5</code> return?</p></div></details>
+<details><summary>Solution</summary><div>
+<p><em>Frame:</em> for each expression: bracket it, check that every <code>=</code> has an lvalue on its left, then name the category and value.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>Right-associative: the inner assignment happens first and returns the box <code>b</code>, holding 5.</p></div><div class="sp-formal"><p>(a) Valid: <code>a = (b = 5)</code>. Lvalue (the variable <code>a</code>), value 5. Both a and b are now 5.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>The left side of <code>=</code> is a literal, not a box.</p></div><div class="sp-formal"><p>(b) Invalid: <code>1</code> is an rvalue and cannot be assigned to.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>Increments bind tighter than <code>+</code>. <code>++a</code> uses the new a, <code>b++</code> the old b. The sum is a value, not a box.</p></div><div class="sp-formal"><p>(c) Valid: <code>(++a) + (b++)</code>. Rvalue, value (a + 1) + b with the values of a and b before the expression. Afterwards a and b are both 1 larger.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p><code>+</code> binds tighter than <code>=</code>, so the left side is the sum <code>a + b</code>: a value.</p></div><div class="sp-formal"><p>(d) Invalid: <code>(a + b) = (c + d)</code> assigns to an rvalue.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>Two operands next to each other without an operator: not an expression at all.</p></div><div class="sp-formal"><p>(e) Invalid: <code>2 b</code> is a syntax error (the operator between 2 and b is missing).</p></div></div>
+</div>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Reading (a) as "a gets b, then b gets 5". Assignment groups from the right. And in (c), forgetting that <code>b++</code> contributes the <em>old</em> b.</p></div>
+</div>
+
+<h2 id="t2">Task 2 · True or false?</h2>
+<div class="task">
+<p>Evaluate each expression to <code>true</code> or <code>false</code> (<code>a</code> is any <code>int</code>):</p>
+<p>(1) <code>3 &gt;= 3</code> &nbsp; (2) <code>true || false &amp;&amp; false</code> &nbsp; (3) <code>(true || false) &amp;&amp; false</code> &nbsp; (4) <code>3 &gt; (1 &lt; true)</code> &nbsp; (5) <code>8 &gt; 4 &gt; 2 &gt; 1</code> &nbsp; (6) <code>2 &lt; a &lt; 4</code></p>
+<p><strong>In short:</strong> bracket first. A comparison returns a bool, and a bool in arithmetic or a comparison with numbers becomes 0 or 1.</p>
+<div class="box"><p><strong>The idea.</strong> C++ does not read <code>8 &gt; 4 &gt; 2</code> as a chain like maths does. It is left-associative: <code>(8 &gt; 4) &gt; 2</code>. The bracket gives <code>true</code>, which then is compared as the number 1. So write the brackets in, then evaluate the innermost one, step by step.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-02.html#s6-bool">Lesson 2, section 6</a>: <code>&amp;&amp;</code> binds tighter than <code>||</code>; short circuit; <code>bool</code> converts to 0 or 1. Item 5 is worked in <a href="inf-02.html#we-3">lesson 2, worked example 3</a>; all six are <a href="inf-02.html#ex-6">lesson 2, exercise 6</a>.</p></div></details>
+<details><summary>Solution</summary><div>
+<p><em>Frame:</em> for each item: brackets by precedence and associativity, then evaluate from the inside.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>Equal counts as "greater or equal".</p></div><div class="sp-formal"><p>(1) <code>3 &gt;= 3</code> is <strong>true</strong>.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p><code>&amp;&amp;</code> before <code>||</code>. The left side of <code>||</code> is already true, so the right side is not evaluated (short circuit).</p></div><div class="sp-formal"><p>(2) <code>true || (false &amp;&amp; false)</code> is <strong>true</strong>.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>Here the brackets force the <code>||</code> first.</p></div><div class="sp-formal"><p>(3) <code>(true || false) &amp;&amp; false</code> = <code>true &amp;&amp; false</code> is <strong>false</strong>.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>In the comparison with 1, <code>true</code> becomes 1. The result false becomes 0 in the outer comparison.</p></div><div class="sp-formal"><p>(4) <code>1 &lt; true</code> is <code>1 &lt; 1</code>, false, so 0; <code>3 &gt; 0</code> is <strong>true</strong>.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>Left-associative: one comparison at a time from the left.</p></div><div class="sp-formal"><p>(5) <code>((8 &gt; 4) &gt; 2) &gt; 1</code> = <code>(1 &gt; 2) &gt; 1</code> = <code>0 &gt; 1</code>, <strong>false</strong>.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>Whatever a is, <code>2 &lt; a</code> is 0 or 1, and both are less than 4.</p></div><div class="sp-formal"><p>(6) <code>(2 &lt; a) &lt; 4</code> is <strong>true</strong> for every a.</p></div></div>
+</div>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Reading (5) and (6) as in maths. <code>2 &lt; a &lt; 4</code> does not test whether a lies between 2 and 4; the test you want is <code>2 &lt; a &amp;&amp; a &lt; 4</code>. The compiler accepts the wrong version without complaint (with <code>-Wall</code> it warns).</p></div>
+</div>
+
+<h2 id="t3">Task 3 · Equivalent resistance</h2>
+<div class="task">
+<p>R1 and R2 are in series, R3 and R4 are in series, and these two pairs are in parallel. Read four positive <code>int</code> resistances R1, R2, R3, R4 (one per line) and print the equivalent resistance, rounded to the nearest integer. Use only <code>int</code>, no <code>if</code>.</p>
+<p><strong>In short:</strong> R = R12·R34 / (R12 + R34). To round a quotient of positive ints to the nearest integer, add half the denominator before dividing.</p>
+<div class="box"><p><strong>The idea.</strong> Series resistances add: R12 = R1 + R2, R34 = R3 + R4. In parallel, 1/R = 1/R12 + 1/R34, so R = R12·R34 / (R12 + R34). Integer division <code>p / q</code> always cuts off (2.9 becomes 2). Rounding to the nearest integer means: add 0.5, then cut off. With ints, "add 0.5" becomes "add q/2 to the numerator": <code>(p + q / 2) / q</code>.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-02.html#s3-arithmetic-operators">Lesson 2, section 3</a>: integer division rounds towards zero. The same task is worked with the six questions in <a href="inf-02.html#task-2">lesson 2, coding task 2</a>.</p></div></details>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;1\n2\n3\n4&quot;,&quot;out&quot;:&quot;2&quot;},{&quot;in&quot;:&quot;10\n10\n10\n10&quot;,&quot;out&quot;:&quot;10&quot;},{&quot;in&quot;:&quot;1\n1\n1\n2&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;100\n200\n300\n400&quot;,&quot;out&quot;:&quot;210&quot;},{&quot;in&quot;:&quot;1\n2\n2\n1&quot;,&quot;out&quot;:&quot;2&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> r1, r2, r3, r4;
+  <span class="tk-k">std</span>::cin &gt;&gt; r1 &gt;&gt; r2 &gt;&gt; r3 &gt;&gt; r4;
+
+  <span class="tk-c">// compute the equivalent resistance, rounded, with int only</span>
+  <span class="tk-k">int</span> r = 0;
+
+  <span class="tk-k">std</span>::cout &lt;&lt; r &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details class="hint"><summary>Hint 1</summary><div><p>Compute R12 and R34 first, as <code>const int</code>. Then R without rounding is <code>R12 * R34 / (R12 + R34)</code>.</p></div></details>
+<details class="hint"><summary>Hint 2</summary><div><p>21 / 10 should give 2, and 25 / 10 should give 3. What do you add to 21 and to 25 so that cutting off gives the right answer?</p></div></details>
+<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
+<p><em>Frame:</em> input four positive ints; output R12·R34/(R12+R34) rounded to the nearest integer; only <code>int</code>, no branches.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>Series: resistances add.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">const</span> <span class="tk-k">int</span> r12 = r1 + r2;
+<span class="tk-k">const</span> <span class="tk-k">int</span> r34 = r3 + r4;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Parallel: product over sum. Adding half the denominator first turns "cut off" into "round to nearest" (halves round up).</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">const</span> <span class="tk-k">int</span> num = r12 * r34;
+<span class="tk-k">const</span> <span class="tk-k">int</span> den = r12 + r34;
+<span class="tk-k">const</span> <span class="tk-k">int</span> r = (num + den / 2) / den;</code></pre>
+</div></div>
+</div>
+<details><summary>The program in one piece</summary><div>
+<pre class="code" data-run="1" data-stdin="1\n2\n3\n4"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> r1, r2, r3, r4;
+  <span class="tk-k">std</span>::cin &gt;&gt; r1 &gt;&gt; r2 &gt;&gt; r3 &gt;&gt; r4;
+
+  <span class="tk-c">// series: resistances add</span>
+  <span class="tk-k">const</span> <span class="tk-k">int</span> r12 = r1 + r2;
+  <span class="tk-k">const</span> <span class="tk-k">int</span> r34 = r3 + r4;
+
+  <span class="tk-c">// parallel: product over sum, rounded to nearest</span>
+  <span class="tk-c">// by adding half the denominator before the integer division</span>
+  <span class="tk-k">const</span> <span class="tk-k">int</span> num = r12 * r34;
+  <span class="tk-k">const</span> <span class="tk-k">int</span> den = r12 + r34;
+  <span class="tk-k">const</span> <span class="tk-k">int</span> r = (num + den / 2) / den;
+
+  <span class="tk-k">std</span>::cout &lt;&lt; r &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></details>
+<p>Check with 1, 2, 3, 4: R12 = 3, R34 = 7, exact value 21/10 = 2.1. The program computes (21 + 5) / 10 = 2 ✓.</p>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Computing the parallel formula as <code>1 / (1 / r12 + 1 / r34)</code> with ints: <code>1 / r12</code> is 0 as soon as r12 &gt; 1, and you divide by zero. Keep everything as one fraction with the division last.</p></div>
+</div>
+
+<link rel="stylesheet" href="assets/inf-ide.css?v=inf1123f">
+<script src="assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lesson navigation">
+<a href="informatik.html">Informatik home</a>
+<span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="https://docs.google.com/forms/d/e/1FAIpQLSe39md3GC3hyHaj6P2GtBLJB2W8UnFEi3NOHiRQUEPzbyUqag/viewform" target="_blank" rel="noopener">Give feedback</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>

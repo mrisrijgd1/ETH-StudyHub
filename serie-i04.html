@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Serie 4, explained: choosing the right loop">
+<script defer src="assets/tips.js?v=fx1130"></script>
+<script defer src="assets/listen.js?v=427792c7"></script>
+<script src="assets/move.js"></script><script defer src="assets/account.js?v=eid1127d"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Serie 4, explained: choosing the right loop</title>
+<link rel="canonical" href="https://study-hub.ch/linalg-01.html">
+<meta name="description" content="Linear Algebra lesson 1: The Guilds of the Free City. Free study help for ETH Zurich first-year students, following the official course script.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Output"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="assets/studyhub.css?v=lng1130g">
+<script defer src="assets/studyhub.js?v=lng1130g"></script>
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="en"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Main"><span class="study-nav-item">Subjects</span><a class="study-nav-item" href="FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=en">Flashcards</a><a class="study-nav-item" href="practice.html">Practice</a><span class="study-nav-item">About</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Subject modes"><a href="informatik.html#lessons" data-mode="lessons">Lessons</a><a href="inf-method.html" data-mode="practice">Task method</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">StudyHub · Informatik · Serien explained</span>
+<h1>Serie 4, explained: choosing the right loop</h1>
+<p class="lead">Three loops written in an awkward way: say what each one computes, pick the loop that fits (for, while or do), rewrite it, and prove that one of them stops.</p>
+</header>
+<details class="toc" open><summary>Contents</summary><ol>
+<li><a href="#t1">Task 1 · Loop mix-up, snippet 1</a>
+</li>
+<li><a href="#t2">Task 2 · Loop mix-up, snippet 2</a>
+</li>
+<li><a href="#t3">Task 3 · Loop analysis</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Bad day?</strong> Do Task 1, question 1 only: what does the snippet compute? Trace it for n = 3. That counts. Next time, simply carry on from here: a missed or light day is not a restart.</div></aside>
+<dl class="meta">
+  <div><dt>You're done when</dt><dd>you can (1) say what a loop computes by tracing it for small inputs; (2) choose the loop: <code>for</code> when you count, <code>while</code> when the test comes first, <code>do</code> when the body must run at least once; (3) give the inputs for which an <code>int</code> result is correct; (4) argue in a few lines that a loop terminates.</dd></div>
+  <div><dt>Time</dt><dd>About 50 minutes: 15 per snippet, 20 for Task 3.</dd></div>
+  <div><dt>Lessons</dt><dd><a href="inf-03.html#s3-for">Lesson 3, section 3</a> (for), <a href="inf-03.html#s4-tracing-loops">section 4</a> (tracing loops and termination), <a href="inf-03.html#s5-while-and-do">section 5</a> (while and do), <a href="inf-03.html#s7-jumps">section 7</a> (break); <a href="inf-02.html#s4-integers">lesson 2, section 4</a> (the range of int).</dd></div>
+</dl>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<div class="box"><p><strong>How to use this page.</strong></p>
+<ol>
+  <li>Read the task and try it yourself for 10 minutes: on paper for the theory tasks, in the editor (or on Code Expert) for the coding tasks. <em>Check</em> runs our tests, like Code Expert does.</li>
+  <li>Stuck on where to start? Read <em>The idea</em> and open <em>You need</em>: it links the lesson section with the theory.</li>
+  <li>Hard tasks have hints. Open Hint 1, try again, then Hint 2; each gives away a little more. Easy tasks go straight to the solution.</li>
+  <li>Only then open the solution. The left column says why each step is there, the right column is what you write.</li>
+</ol>
+<p class="small"><strong>Source.</strong> The tasks are Code Expert Exercise 4 of Informatik HS26 (for Mathematics and Physics), summarised in StudyHub's words. The solutions are written by StudyHub, compiled and tested; they take the same approach as the official master solution, whose code stays on Code Expert. Here the programs print no input prompts, so that the tests compare only the result. On Code Expert, keep the prompts and the exact output the task text asks for.</p></div>
+<p class="small">Other Serien: <a href="serie-i01.html">1</a> · <a href="serie-i02.html">2</a> · <a href="serie-i03.html">3</a> · <a href="serie-i04.html">4</a> · <a href="serie-i05.html">5</a> · 6 · 7 · 8 · 9 · 10 · Challenge 1</p>
+
+
+<h2 id="t1">Task 1 · Loop mix-up, snippet 1</h2>
+<div class="task">
+<pre class="code"><code><span class="tk-k">int</span> f = 1;
+<span class="tk-k">if</span> (n &gt; 0) {
+  <span class="tk-k">do</span> {
+    f = f * n;
+    --n;
+  } <span class="tk-k">while</span> (n &gt; 0);
+}
+<span class="tk-k">std</span>::cout &lt;&lt; f;</code></pre>
+<p>(1) What does it compute? (2) Which loop would fit better? (3) Rewrite it.</p>
+<p><strong>In short:</strong> n! (and 1 for n ≤ 0). The <code>if</code> around the <code>do</code> is a <code>while</code> in disguise; since it counts n down, <code>for</code> is the most compact.</p>
+<div class="box"><p><strong>The idea.</strong> Trace it: n = 3 gives f = 3, then 3·2, then 3·2·1. Now look at the shape: "if the condition holds, run the body, and repeat while the condition holds" is exactly what <code>while</code> does on its own. A <code>do</code> loop is only right when the body must run at least once, and here it must not (for n ≤ 0).</p></div>
+<details><summary>You need</summary><div><p><a href="inf-03.html#s5-while-and-do">Lesson 3, section 5</a>: <code>while</code> tests first, <code>do</code> tests after the body. This snippet is also <a href="inf-03.html#ex-5">lesson 3, exercise 5</a>.</p></div></details>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3&quot;,&quot;out&quot;:&quot;6&quot;},{&quot;in&quot;:&quot;5&quot;,&quot;out&quot;:&quot;120&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;-4&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;1&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+
+  <span class="tk-k">int</span> f = 1;
+  <span class="tk-c">// one for loop here</span>
+
+  <span class="tk-k">std</span>::cout &lt;&lt; f &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
+<p><em>Frame:</em> say what the snippet computes for every n, pick the loop by its shape, rewrite with the same behaviour.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>Trace: for n &gt; 0 the body multiplies n, n − 1, …, 1 into f. For n ≤ 0 the <code>if</code> skips everything.</p></div><div class="sp-formal"><p>(1) It prints n! for n ≥ 1, and 1 for n ≤ 0.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>The body need not run at least once, so <code>do</code> is wrong. The loop counts n down: that is a counting loop.</p></div><div class="sp-formal"><p>(2) <code>while</code> fits (it tests before the first round, so the <code>if</code> disappears). <code>for</code> fits best, since it is a counting loop.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>(3) Same behaviour: for n ≤ 0 the condition is false at once and f stays 1.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> f = 1;
+<span class="tk-k">for</span> (; n &gt; 0; --n) {
+  f = f * n;
+}
+<span class="tk-k">std</span>::cout &lt;&lt; f;</code></pre>
+</div></div>
+</div>
+<details><summary>The program in one piece</summary><div>
+<pre class="code" data-run="1" data-stdin="5"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+
+  <span class="tk-k">int</span> f = 1;
+  <span class="tk-k">for</span> (; n &gt; 0; --n) {   <span class="tk-c">// counts n down to 1; skipped if n &lt;= 0</span>
+    f = f * n;
+  }
+
+  <span class="tk-k">std</span>::cout &lt;&lt; f &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></details>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Rewriting with <code>do</code> and dropping the <code>if</code>: then n = 0 gives f = 0, and a negative n gives a negative "factorial".</p></div>
+</div>
+
+<h2 id="t2">Task 2 · Loop mix-up, snippet 2</h2>
+<div class="task">
+<pre class="code"><code><span class="tk-k">for</span> (;;) {
+  <span class="tk-k">int</span> i1, i2;
+  <span class="tk-k">std</span>::cin &gt;&gt; i1 &gt;&gt; i2;
+  <span class="tk-k">std</span>::cout &lt;&lt; i1 + i2 &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">int</span> again;
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"Again? (0/1)\n"</span>;
+  <span class="tk-k">std</span>::cin &gt;&gt; again;
+  <span class="tk-k">if</span> (again == 0) <span class="tk-k">break</span>;
+}</code></pre>
+<p>Same three questions: what does it compute, which loop fits better, rewrite it.</p>
+<p><strong>In short:</strong> it adds pairs of numbers until the user answers 0. The body always runs at least once and the test comes at the end: that is a <code>do</code> loop.</p>
+<div class="box"><p><strong>The idea.</strong> Find where the loop decides to stop. Here the decision is the last thing in the body, and the first round always happens. A loop that tests at its end is a <code>do … while</code>. There is nothing to count, so <code>for</code> is a poor fit. One detail: <code>again</code> is used in the condition, so it must be declared before the loop, not inside it.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-03.html#s5-while-and-do">Lesson 3, section 5</a> (do), <a href="inf-03.html#s6-scope">section 6</a> (a variable declared in the body is not visible in the condition of a <code>do</code>), <a href="inf-03.html#s7-jumps">section 7</a> (break).</p></div></details>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;1 2 0&quot;,&quot;out&quot;:&quot;3&quot;},{&quot;in&quot;:&quot;1 2 1 3 4 0&quot;,&quot;out&quot;:&quot;3\n7&quot;},{&quot;in&quot;:&quot;-5 5 1 10 20 1 0 0 0&quot;,&quot;out&quot;:&quot;0\n30\n0&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-c">// one do loop: read two numbers, print their sum, ask again</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<p class="small">The tests give the answers to "Again?" in the input; leave the question out of your output here.</p>
+<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
+<p><em>Frame:</em> repeat "read two ints, print their sum, read the answer" at least once, and stop after an answer 0.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>(1) Trace: every round prints one sum. Only the answer 0 leaves.</p></div><div class="sp-formal"><p>(1) It reads pairs of integers and prints each sum, until the user answers 0.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>(2) First round always, test at the end.</p></div><div class="sp-formal"><p>(2) <code>do … while</code>: the body runs at least once and the condition is checked afterwards. No counter, so not <code>for</code>.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>(3) <code>again</code> must live outside the body, because the condition reads it.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> again;
+<span class="tk-k">do</span> {
+  <span class="tk-k">int</span> i1, i2;
+  <span class="tk-k">std</span>::cin &gt;&gt; i1 &gt;&gt; i2;
+  <span class="tk-k">std</span>::cout &lt;&lt; i1 + i2 &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">std</span>::cin &gt;&gt; again;
+} <span class="tk-k">while</span> (again != 0);</code></pre>
+</div></div>
+</div>
+<details><summary>The program in one piece</summary><div>
+<pre class="code" data-run="1" data-stdin="1 2 1 3 4 0"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> again;   <span class="tk-c">// read in the body, tested in the condition</span>
+  <span class="tk-k">do</span> {
+    <span class="tk-k">int</span> i1, i2;
+    <span class="tk-k">std</span>::cin &gt;&gt; i1 &gt;&gt; i2;
+    <span class="tk-k">std</span>::cout &lt;&lt; i1 + i2 &lt;&lt; <span class="tk-s">"\n"</span>;
+    <span class="tk-k">std</span>::cin &gt;&gt; again;   <span class="tk-c">// on Code Expert: print "Again? (0/1)" first</span>
+  } <span class="tk-k">while</span> (again != 0);
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></details>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Declaring <code>int again;</code> inside the braces of the <code>do</code>. It compiles nowhere: the condition after <code>while</code> is outside the block, where <code>again</code> no longer exists.</p></div>
+</div>
+
+<h2 id="t3">Task 3 · Loop analysis</h2>
+<div class="task">
+<pre class="code"><code><span class="tk-k">int</span> x = 1;
+<span class="tk-k">if</span> (n &gt; 0) {
+  <span class="tk-k">bool</span> e = <span class="tk-k">true</span>;
+  <span class="tk-k">do</span> {
+    <span class="tk-k">if</span> (--n == 0) e = <span class="tk-k">false</span>;
+    x *= 2;
+  } <span class="tk-k">while</span> (e);
+}
+<span class="tk-k">std</span>::cout &lt;&lt; x;</code></pre>
+<p>(1) What is the output, as a function of n? (2) For which n is it correct (with 32-bit <code>int</code>)? (3) Show that the loop terminates for every n. (4) Write a simpler version.</p>
+<p><strong>In short:</strong> 2<sup>n</sup> (1 for n ≤ 0), correct for 0 ≤ n ≤ 30, terminates because n drops by 1 each round until it reaches 0.</p>
+<div class="box"><p><strong>The idea.</strong> Trace small n: n = 1 doubles once, n = 2 twice. The flag <code>e</code> just says "n has not reached 0 yet", which is the condition <code>n &gt; 0</code> in a roundabout way. Termination is an induction on n: the case n = 1 stops after one round, and a round with n turns into the situation with n − 1.</p></div>
+<details><summary>You need</summary><div><p><a href="inf-03.html#s4-tracing-loops">Lesson 3, section 4</a>: trace tables and how to argue that a loop stops. <a href="inf-02.html#s4-integers">Lesson 2, section 4</a>: the largest <code>int</code> is 2<sup>31</sup> − 1.</p></div></details>
+<details class="hint"><summary>Hint 1</summary><div><p>Fill in a trace table for n = 3: columns n, e, x after each round.</p></div></details>
+<details class="hint"><summary>Hint 2</summary><div><p>For (3): what happens in the first round when n = 1? And how does a round with value n compare to the start with value n − 1?</p></div></details>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;2&quot;},{&quot;in&quot;:&quot;10&quot;,&quot;out&quot;:&quot;1024&quot;},{&quot;in&quot;:&quot;30&quot;,&quot;out&quot;:&quot;1073741824&quot;},{&quot;in&quot;:&quot;-3&quot;,&quot;out&quot;:&quot;1&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+
+  <span class="tk-k">int</span> x = 1;
+  <span class="tk-c">// a simpler loop for x = 2^n</span>
+
+  <span class="tk-k">std</span>::cout &lt;&lt; x &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
+<p><em>Frame:</em> output as a function of n; correct range for 32-bit int; termination by induction on n; a simpler equivalent loop.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Why this step</span><span class="label">What you write</span></div>
+<div class="sp-row"><div class="sp-story"><p>The trace for n = 3: x = 2, 4, 8, and e turns false in the third round.</p></div><div class="sp-formal"><p>(1) For n ≥ 1 the body runs exactly n times, so the output is 2<sup>n</sup>. For n ≤ 0 the output is 1 = 2<sup>0</sup> (for n &lt; 0, not 2<sup>n</sup>).</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>2<sup>31</sup> is one more than the largest int.</p></div><div class="sp-formal"><p>(2) 2<sup>30</sup> = 1073741824 fits, 2<sup>31</sup> does not (overflow). Correct for n ∈ {0, 1, …, 30}.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>Base cases: no loop at all, or a loop that stops in round one.</p></div><div class="sp-formal"><p>(3) If n ≤ 0, the <code>if</code> is skipped and the program ends. If n = 1, in the first round <code>--n</code> gives 0, so e = false and the loop ends.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>Step: one round with n ≥ 2 leaves e true and n − 1 ≥ 1 — the same situation as starting with n − 1.</p></div><div class="sp-formal"><p>Assume the loop terminates when it starts with n − 1 ≥ 1. Starting with n ≥ 2, the first round sets n to n − 1 ≠ 0, so e stays true; the loop continues exactly as if it had started with n − 1, so it terminates. By induction it terminates for every n.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>(4) The flag only repeats "n &gt; 0": a <code>while</code> loop says it directly.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> x = 1;
+<span class="tk-k">while</span> (n &gt; 0) {
+  x *= 2;
+  --n;
+}</code></pre>
+</div></div>
+</div>
+<details><summary>The program in one piece</summary><div>
+<pre class="code" data-run="1" data-stdin="10"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+
+  <span class="tk-k">int</span> x = 1;
+  <span class="tk-k">while</span> (n &gt; 0) {   <span class="tk-c">// runs n times for n &gt; 0, not at all otherwise</span>
+    x *= 2;
+    --n;
+  }
+
+  <span class="tk-k">std</span>::cout &lt;&lt; x &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+</div></details>
+</div></details>
+<div class="box trapbox"><p><strong>Trap.</strong> Saying "correct for n ≤ 31". The largest int is 2<sup>31</sup> − 1, so 2<sup>31</sup> itself is already outside the range.</p></div>
+</div>
+
+<link rel="stylesheet" href="assets/inf-ide.css?v=inf1123f">
+<script src="assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lesson navigation">
+<a href="informatik.html">Informatik home</a>
+<span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="https://docs.google.com/forms/d/e/1FAIpQLSe39md3GC3hyHaj6P2GtBLJB2W8UnFEi3NOHiRQUEPzbyUqag/viewform" target="_blank" rel="noopener">Give feedback</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>
