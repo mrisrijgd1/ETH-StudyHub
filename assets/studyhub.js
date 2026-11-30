@@ -383,9 +383,7 @@
   const profileSummary = document.createElement('p'); profileSummary.className = 'study-profile-summary'; panel.append(profileSummary);
   const choices = document.createElement('div');
   choices.className = 'study-profile-links';
-  const switchLanguage = link(L('Sprache: English', 'Language: Deutsch'), languageTarget);
-  switchLanguage.lang = de ? 'en' : 'de';
-  choices.append(switchLanguage);
+  // The language link that was here is gone: the EN / DE switch in the header is enough (Rachel, 30 Nov).
   panel.append(choices);
   const guestOptions = document.createElement('div'); guestOptions.className = 'study-guest-options';
   const guestSignIn = link(L('Mit SWITCH edu-ID anmelden', 'Sign in with SWITCH edu-ID'), prefix + 'account.html', 'study-login');
@@ -784,7 +782,7 @@
     const signedIn = !!account?.user;
     design.hidden = false;
     profileSummary.hidden = !signedIn;
-    choices.hidden = false;
+    choices.hidden = true;
     guestOptions.hidden = signedIn;
     guestOptions.style.cssText = 'display:grid;gap:12px';
     guestDesignHint.style.margin = '0';
@@ -796,12 +794,11 @@
     appearanceDetails.open = false;
     heading.textContent = signedIn ? L('Profil', 'Profile') : L('Anmelden', 'Sign in');
     toggle.classList.toggle('study-profile-toggle', signedIn);
-    toggle.style.cssText = signedIn ? '' : 'min-width:88px!important;width:auto!important;padding-inline:12px!important';
+    toggle.style.cssText = signedIn ? '' : 'min-width:min(88px,22vw)!important;width:auto!important;padding-inline:clamp(8px,3vw,12px)!important';
     toggle.setAttribute('aria-label', signedIn ? L('Nutzerprofil öffnen', 'Open user profile') : L('Anmelden und Sprache', 'Sign in and language'));
     toggle.innerHTML = signedIn ? '<span class="study-profile-icon" aria-hidden="true"></span>' : '<span>' + L('Anmelden', 'Sign in') + '</span>';
     login.hidden = true;
     languageLink.hidden = false;   // EN / DE switch stays in the header for everyone (Rachel, 30 Nov)
-    languageLink.classList.toggle('study-language-signed-out', !signedIn);   // on very narrow phones guests switch language in the sign-in panel
     if (signedIn) profileSummary.textContent = account?.profile?.nickname || account?.user?.email || L('Angemeldet', 'Signed in');
 
     if (signedIn && new URLSearchParams(location.search).get('settings') === '1') {

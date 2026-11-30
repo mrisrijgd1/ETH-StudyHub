@@ -54,7 +54,7 @@ test('guest menu offers language and sign-in while hiding design controls', () =
   assert.equal(languageLink.hidden, false);   // EN / DE switch in the header (30 Nov)
   assert.equal(profileSummary.hidden, true);
   assert.equal(profileActions.hidden, true);
-  assert.equal(choices.hidden, false);
+  assert.equal(choices.hidden, true);   // no language link in the menu any more: the header has EN / DE (30 Nov)
   assert.equal(appearanceDetails.open, false); assert.equal(appearanceDetails.hidden, true);
 });
 test('signed-in learners without setup are sent through first-run setup', () => {
