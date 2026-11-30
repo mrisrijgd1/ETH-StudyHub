@@ -211,9 +211,9 @@
     const destination = JSON.parse(sessionStorage.getItem('sh-login-return'));
     if (destination?.path === location.pathname && /access_token=|[?&]code=/.test(location.hash + location.search)) returnHash = destination.hash;
   } catch (_) {}
-  const physCards = !fcApp && !de && file === 'flashcards.html' && (/^#p\d/.test(location.hash) || /^#p\d/.test(returnHash));
+  const physCards = !fcApp && !de && file === 'flashcards.html' && (/^#[pi]\d/.test(location.hash) || /^#[pi]\d/.test(returnHash));   // Physics or Informatik cards on this page
   const practiceFor = file === 'practice.html' ? ({ '#analysis': 'analysis', '#physics': 'physics', '#linalg': 'linalg' })[location.hash] : null;
-  const subject = chemistry ? 'chemie' : practiceFor ? practiceFor : fcApp ? fcSubject : physCards ? 'physics' : /^(linalg(?:-|\.)|serie-l)/.test(file) ? 'linalg' : /^(informatik\.html|inf-|serie-i)/.test(file) ? 'informatik' : /^(physics\.html|phys-|serie-p)/.test(file) ? 'physics' : /^(analysis\.html|lesson-|refresher-|serie-a|mock\.html|flashcards\.html|moves\.html|tree\.html|exam-map\.html|skipped\.html|script\.html|docs\.html)$/.test(file) || /^(lesson-|refresher-|serie-a)/.test(file) ? 'analysis' : null;
+  const subject = chemistry ? 'chemie' : practiceFor ? practiceFor : fcApp ? fcSubject : physCards ? (/^#i\d/.test(location.hash || returnHash) ? 'informatik' : 'physics') : /^(linalg(?:-|\.)|serie-l)/.test(file) ? 'linalg' : /^(informatik\.html|inf-|serie-i)/.test(file) ? 'informatik' : /^(physics\.html|phys-|serie-p)/.test(file) ? 'physics' : /^(analysis\.html|lesson-|refresher-|serie-a|mock\.html|flashcards\.html|moves\.html|tree\.html|exam-map\.html|skipped\.html|script\.html|docs\.html)$/.test(file) || /^(lesson-|refresher-|serie-a)/.test(file) ? 'analysis' : null;
   if (!fcApp && file === 'flashcards.html' && !physCards) { location.replace(new URL(fcAppPath + 'analysis/index.html?lang=' + (de ? 'de' : 'en') + '#/proof-practice', base).href); return; }
   document.body.classList.add('studyhub-app', 'sh-unified');
   if (subject) document.body.dataset.subject = subject;
@@ -234,7 +234,7 @@
       [L('Kursmaterial', 'Course material'), [[L('Plan und Prüfungslandkarte', 'Plan and exam map'), 'linalg-plan.html'], [L('Prüfungen', 'Exams'), 'linalg-exams.html'], [L('Tafel & Skript', 'Board & script'), 'linalg-board.html'], [L('Skript', 'Script'), 'linalg-script.html'], [L('Ausgelassene Themen', 'Skipped topics'), 'skipped.html#linalg']]]
     ] },
     informatik: { overview: 'informatik.html', lessons: 'informatik.html#lessons', practice: 'inf-method.html', resources: [
-      [L('Mehr üben', 'Practise more'), [[L('Aufgabenmethode', 'Task method'), 'inf-method.html'], [L('Serien erklärt', 'Serien explained'), 'serie-i01.html'], [L('Probeprüfungen', 'Timed mocks'), prefix + 'mock.html?s=informatik']]],
+      [L('Mehr üben', 'Practise more'), [[L('Aufgabenmethode', 'Task method'), 'inf-method.html'], [L('Serien erklärt', 'Serien explained'), 'serie-i01.html'], ...(de ? [] : [['Flashcards', 'flashcards.html#i1-14', '52 cards: definitions, C++ rules, traps']]), [L('Probeprüfungen', 'Timed mocks'), prefix + 'mock.html?s=informatik']]],
       [L('Kursmaterial', 'Course material'), [[L('Ausgelassene Themen', 'Skipped topics'), 'skipped.html#informatik']]]
     ] },
     chemie: { lessons: 'chemie/#home', practice: 'chemie/#exams', resources: [
