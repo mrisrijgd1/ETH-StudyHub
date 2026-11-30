@@ -102,10 +102,11 @@ Set after an independent review of Analysis lesson 11 (7/10: mathematics correct
 
 - **Exam level.** Most exercises in a lesson are at the level of the real exam, not easier. Each lesson has at least one exercise that a student must solve without scaffolding.
 - **Exam format.** Practice questions copy the format of this professor's exam. For Einsiedler's Analysis that means multiple choice where four statements are each judged true or false and 0 to 4 can be true, not single choice. Each subject writes down its professor's format on its plan page.
-- **A proof that counts.** Each lesson has at least one exam-level proof exercise (the size of a 6 to 7 point exam question), and it counts in the self-score. "You're done" cannot be reached from multiple choice and computation alone.
+- **A proof that counts.** Each lesson has at least one exam-level proof exercise (the size of a 6 to 7 point exam question), taken from a real exam where one fits, otherwise from an Übung of the Serien, and it counts in the self-score. "You're done" cannot be reached from multiple choice and computation alone.
 - **No hidden gaps.** A result the lesson relies on, in a proof, a rule or a scored exercise, is proved in the lesson or in an earlier one, unless the exam itself does not ask for it. "We use it without proof" is allowed only for results outside exam scope, and then it says so.
 - **Precise wording.** Every hypothesis is stated (bounded above, not just bounded; conventions such as 1/0 = ∞ written out). No overstated claims ("almost every test" when it is some). Script statements are not weakened.
-- **No padding.** Each proof at most twice in full (see Proofs). Repeated summaries are cut before content is.
+- **Keep every proof part (Mridul, 30 Nov 2026).** All seven proof parts stay, including the formal column, the folded one piece, the exam-pressure steps and the ladder. The repetition is wanted: it is how a proof is revised and reread. Cut repeated summaries and filler, never proof parts.
+- **Keep the full story (Mridul, 30 Nov 2026).** The story is not shortened and has no length cap. It stays beside the formal version, never instead of it, so a student who skips the story columns still gets the complete mathematics in exam-ready form.
 - **Outside check.** A new or changed lesson is checked once by a reviewer with no project context, given only the lesson, the script section and a real exam, asking: is anything wrong, missing, too easy, or in the way?
 
 ## Every feature (set 30 Nov 2026)
