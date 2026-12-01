@@ -43,11 +43,21 @@ jobs:
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' -X DELETE -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$REF/functions/studyhub-mcp")
           echo "delete old function -> $code (200 = removed now, 404 = already gone)"; test "$code" = 200 -o "$code" = 404
+      - name: Fetch the official PDFs from the server (they are not in this public repo)
+        env: { SSH_KEY: "${{ secrets.INFOMANIAK_SSH_KEY }}" }
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          mkdir -p /tmp/official
+          rsync -rlz -e "ssh -i $HOME/.ssh/deploy_key -o BatchMode=yes" "$DEPLOY_USER@$DEPLOY_HOST:studyhub-data/library/site-official/" /tmp/official/ | tail -3
+          n=$(ls /tmp/official/docs/*.pdf | wc -l); echo "$n official PDFs"; test "$n" -gt 50
       - name: Build the content index
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils >/dev/null
           pip install -q beautifulsoup4==4.12.3
-          python3 connector/build/build_content.py . /tmp/connector-out --images
+          python3 connector/build/build_content.py . /tmp/connector-out --images --official /tmp/official
+          rm -rf /tmp/official
       - name: Copy the content to the Swiss hosting (studyhub-data/connector, outside the website)
         env: { SSH_KEY: "${{ secrets.INFOMANIAK_SSH_KEY }}" }
         run: |

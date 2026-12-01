@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Build the StudyHub connector's content index from the built site.
 
-Usage: python3 build_content.py <site root> <out dir> [--images]
+Usage: python3 build_content.py <site root> <out dir> [--images] [--official <dir>]
 Reads the English pages (*.html in the root), docs/*.pdf, script.pdf, phys-script.pdf.
+The official PDFs are no longer in the public repo: --official points at a copy of the private library's
+site-official/ folder (docs/, script.pdf, phys-script.pdf); the deploy workflow fetches it from the server.
 Writes <out>/content.json and, with --images, <out>/pages/<doc>/<n>.jpg (one greyscale JPEG per PDF page).
 Needs: beautifulsoup4, poppler-utils (pdftotext, pdftoppm).
 """
@@ -11,6 +13,7 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 
 ROOT, OUT = sys.argv[1], sys.argv[2]
 IMAGES = '--images' in sys.argv
+OFFICIAL = sys.argv[sys.argv.index('--official') + 1] if '--official' in sys.argv else ROOT
 SITE = 'https://study-hub.ch/'
 os.makedirs(OUT, exist_ok=True)
 
@@ -21,6 +24,8 @@ SKIP_PAGES = {'mock.html', 'pdf.html', 'script.html', 'phys-script.html', 'accou
 
 def page_kind(f):
     if f.startswith('lesson-'): return 'lesson', 'analysis'
+    if re.match(r'inf-\d', f): return 'lesson', 'informatik'
+    if f.startswith('inf') : return 'page', 'informatik'
     if f.startswith('refresher-'): return 'refresher', 'analysis'
     if f.startswith('phys-') and re.match(r'phys-\d', f): return 'lesson', 'physics'
     if f.startswith('phys-'): return 'page', 'physics'
@@ -169,14 +174,14 @@ def is_solution(name): return re.search(r'(solution|loesung|lösung)', name) is 
 def inline_solutions(name): return 'with-solutions' in name
 
 pdfdocs = {}
-for fn in sorted(os.listdir(os.path.join(ROOT, 'docs'))):
+for fn in sorted(os.listdir(os.path.join(OFFICIAL, 'docs'))):
     if not fn.endswith('.pdf'): continue
     did = fn[:-4]
-    subject = 'physics' if fn.startswith('physics') else 'linalg' if fn.startswith('linalg') else 'analysis'
-    kind = 'formula-sheet' if 'formula-sheet' in fn else 'exam' if re.search(r'exam|einsiedler|rechnungen|style-practice', fn) else 'pvk'
+    subject = 'physics' if fn.startswith('physics') else 'linalg' if fn.startswith('linalg') else 'informatik' if fn.startswith('inf') else 'analysis'
+    kind = 'formula-sheet' if 'formula-sheet' in fn else 'exam' if re.search(r'exam|einsiedler|rechnungen|style-practice|ifmp', fn) else 'pvk'
     pdfdocs[did] = {'id': did, 'type': kind, 'subject': subject, 'title': titles.get(fn, did), 'url': SITE + 'docs/' + fn,
                     'label': 'official' if (kind in ('exam', 'formula-sheet') or is_solution(fn) or inline_solutions(fn)) else 'course material',
-                    'file': os.path.join(ROOT, 'docs', fn)}
+                    'file': os.path.join(OFFICIAL, 'docs', fn)}
 # solutions written by StudyHub (no official solution exists): locked like official ones, but labelled honestly
 STUDYHUB_SOLUTIONS = {'physics-hs26-practice-exam-rupp-12-november-2026-solutions'}
 for did in STUDYHUB_SOLUTIONS:
@@ -210,7 +215,7 @@ for did, d in pdfdocs.items():
 scripts = {}
 for fn, sid, subj, title in (('script.pdf', 'script-analysis', 'analysis', 'Analysis script (Einsiedler–Wieser, German)'),
                              ('phys-script.pdf', 'script-physics', 'physics', 'Physics I script (German)')):
-    path = os.path.join(ROOT, fn)
+    path = os.path.join(OFFICIAL, fn)
     if not os.path.exists(path): continue
     pages = pdf_pages(path)
     render(path, sid)
