@@ -2,6 +2,8 @@
 # Serve pages without ".html" like GitHub Pages does (e.g. /oauth/consent -> /oauth/consent.html,
 # needed by the AI connector's sign-in page).
 RewriteEngine On
+# Only api/ runs PHP on the web. Anything else (e.g. the test files in tools/tests/) is refused.
+RewriteRule ^(?!api/).*\.(php|phtml|phar|inc)$ - [F,L]
 # The AI connector (MCP server, api/mcp.php): https://study-hub.ch/mcp and its OAuth resource description.
 RewriteCond %{HTTP:Authorization} .
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -11,3 +13,13 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.+?)/?$ $1.html [L]
+
+# Security headers: no other site may show StudyHub inside a frame (protects the sign-in and connector consent
+# pages from click-tricks), browsers keep to HTTPS and to the declared file types.
+<IfModule mod_headers.c>
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Content-Security-Policy "frame-ancestors 'self'"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Strict-Transport-Security "max-age=31536000"
+</IfModule>

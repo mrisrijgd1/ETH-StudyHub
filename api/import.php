@@ -5,9 +5,12 @@
 // Reads a nightly backup file (made by .github/workflows/backup-to-infomaniak.yml), keeps the old ids,
 // and never overwrites newer data: an existing row is only replaced when the backup's updated_at is newer.
 // Safe to run twice (the second run only fills in what changed in between).
+// Also the RESTORE path for our own nightly backups (studyhub-data/backups/studyhub-db-*.json.gz from api/cron.php),
+// checked by tools/tests/restore.test.php.
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require __DIR__ . '/lib/shdb.php';
+require __DIR__ . '/lib/feedback-lib.php';
 
 $file = $argv[1] ?? '';
 if ($file === '' || !is_file($file)) { fwrite(STDERR, "Usage: php import.php <backup.json.gz>\n"); exit(1); }
@@ -16,6 +19,14 @@ $all = json_decode($raw, true);
 if (!is_array($all) || !isset($all['tables'])) { fwrite(STDERR, "Not a StudyHub backup file.\n"); exit(1); }
 
 $pdo = sh_pdo();
+fb_ready($pdo);
+// Tables a nightly backup (api/cron.php) holds besides SH_TABLES: the login list and the feedback conversations.
+$EXTRA = [
+    'users' => SH_TABLES['users'],
+    'fb_threads' => ['cols' => ['id' => 'id', 'token' => 'text', 'kind' => 'text', 'page' => 'text', 'lang' => 'text', 'email' => 'text', 'status' => 'text',
+                                'last_from' => 'text', 'created_at' => 'ts', 'updated_at' => 'ts'], 'pk' => ['id']],
+    'fb_messages' => ['cols' => ['id' => 'id', 'thread_id' => 'int', 'author' => 'text', 'body' => 'text', 'created_at' => 'ts'], 'pk' => ['id']],
+];
 $pdo->beginTransaction();
 $report = [];
 
@@ -31,8 +42,8 @@ foreach ($all['auth_users'] ?? [] as $u) {
 $report['users'] = $n;
 
 foreach ($all['tables'] as $table => $rows) {
-    $t = SH_TABLES[$table] ?? null;
-    if (!$t || !empty($t['internal'])) { $report[$table] = 'skipped (not used any more)'; continue; }
+    $t = $EXTRA[$table] ?? SH_TABLES[$table] ?? null;
+    if (!$t || (!empty($t['internal']) && !isset($EXTRA[$table]))) { $report[$table] = 'skipped (not used any more)'; continue; }
     $cols = $t['cols'];
     $dropped = [];
     $new = 0; $newer = 0; $kept = 0;

@@ -64,7 +64,14 @@ if (!is_array($msg)) { mcp_json(['jsonrpc' => '2.0', 'id' => null, 'error' => ['
 try { $PDO = sh_pdo(); sh_touch_user($PDO, $USER); }
 catch (Throwable $e) { error_log('studyhub mcp: ' . $e->getMessage()); mcp_json(['jsonrpc' => '2.0', 'id' => $msg['id'] ?? null, 'error' => ['code' => -32603, 'message' => 'StudyHub database not reachable.']], 503); }
 $C = null;   // content: loaded on first use only (tools/list and personal tools don't need it)
-function C(): array { global $C; if ($C === null) { $C = mcp_content(); } return $C; }
+function C(): array {
+    global $C, $USER, $PDO;
+    if ($C === null) {
+        $C = mcp_content();
+        if (($USER['provider'] ?? '') !== 'custom:eduid' && !sh_is_admin($PDO, $USER)) { $C = mcp_hide_official($C); }   // same rule as api/doc.php
+    }
+    return $C;
+}
 
 $isBatch = array_is_list($msg) && $msg !== [];
 $out = [];
@@ -492,7 +499,7 @@ function mcp_personal(string $name, array $a): array {
         }
         case 'list_library': {
             $docs = [];
-            foreach (C()['docs'] as $d) { if (!empty($d['library'])) { $docs[] = ['id' => $d['id'], 'title' => $d['title'], 'subject' => $d['subject'] ?? null, 'pages' => $d['pages'] ?? null]; } }
+            foreach (C()['docs'] as $d) { if (!empty($d['library']) && empty(C()['_hidden'][$d['id']])) { $docs[] = ['id' => $d['id'], 'title' => $d['title'], 'subject' => $d['subject'] ?? null, 'pages' => $d['pages'] ?? null]; } }
             return $docs ? mcp_text(J(['note' => 'Private library: for study use by signed-in students only. Never paste whole files; quote short passages.', 'docs' => $docs])) : mcp_text('The private library is empty so far.');
         }
     }

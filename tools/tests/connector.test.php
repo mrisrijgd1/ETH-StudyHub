@@ -23,7 +23,8 @@ file_put_contents($dir . '/content.json', json_encode([
     'scripts' => new stdClass(),
 ]));
 $port = 18900 + random_int(0, 99);
-$users = ['tok-a' => ['id' => '00000000-0000-4000-8000-00000000000a', 'provider' => 'custom:eduid'], 'tok-b' => ['id' => '00000000-0000-4000-8000-00000000000b', 'provider' => 'custom:eduid']];
+$users = ['tok-a' => ['id' => '00000000-0000-4000-8000-00000000000a', 'provider' => 'custom:eduid'], 'tok-b' => ['id' => '00000000-0000-4000-8000-00000000000b', 'provider' => 'custom:eduid'],
+    'tok-g' => ['id' => '00000000-0000-4000-8000-00000000000c', 'provider' => 'google']];
 $srv = proc_open('SH_HOME=' . escapeshellarg($h['home']) . ' SH_TEST_USERS=' . escapeshellarg(json_encode($users)) . ' exec php -S 127.0.0.1:' . $port . ' -t ' . escapeshellarg(__DIR__ . '/../..'),
     [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
 register_shutdown_function(fn() => proc_terminate($srv));
@@ -122,6 +123,14 @@ ok(!$e && str_contains($t, 'Monday: limits') && !str_contains($t, 'Tuesday'), 'u
 [$e, $t] = tool('tok-a', 'review_suggestions', []); ok($e && str_contains($t, 'Only the site owner'), 'review_suggestions is for the owner only');
 [$e] = tool('tok-a', 'suggest', ['page' => 'lesson-99', 'text' => 'Typo in the second line.']); ok(!$e, 'file a suggestion');
 [, $t] = tool('tok-b', 'suggest', ['action' => 'list']); ok(!str_contains($t, 'Typo'), "B does not see A's suggestions");
+
+// Official files: SWITCH edu-ID only, like api/doc.php. A Google login still gets the StudyHub-written lessons.
+[$e, $t] = tool('tok-g', 'read', ['id' => 'lesson-99']); ok(!$e && str_contains($t, 'arbitrarily close'), 'Google login reads a lesson');
+[$e, $t] = tool('tok-g', 'read', ['id' => 'exam-1']); ok($e && str_contains($t, 'edu-ID'), 'Google login cannot read an official exam');
+[$e, $t] = tool('tok-g', 'read', ['id' => 'exam-1@1']); ok($e && !str_contains($t, 'Compute the limit'), 'nor one page of it');
+[$e, $t] = tool('tok-g', 'get_page_image', ['doc' => 'exam-1', 'page' => 1]); ok($e && str_contains($t, 'edu-ID'), 'nor its page image');
+[, $t] = tool('tok-g', 'list_exams'); ok(!str_contains($t, 'exam-1'), 'official exams are not listed for a Google login');
+[$e, $t] = tool('tok-a', 'read', ['id' => 'exam-1']); ok(!$e && str_contains($t, 'Compute the limit'), 'edu-ID login still reads the exam');
 
 echo ($fail ? "$fail of $n failed\n" : "all $n connector checks passed\n");
 exit($fail ? 1 : 0);
