@@ -62,6 +62,15 @@ function mcp_build_index(array &$c): void {
     $c['_idx'] = ['df' => $df, 'toks' => $toks, 'n' => count($c['chunks'])];
 }
 
+// Official files (exams, solutions, scripts, the private library) are for SWITCH edu-ID logins and the team only,
+// the same rule as api/doc.php. For any other login they are taken out of the content (index positions stay valid).
+const MCP_OFFICIAL_ONLY = 'Official files need the ETH login: sign in to StudyHub with SWITCH edu-ID and reconnect.';
+function mcp_hide_official(array $c): array {
+    foreach (array_merge(array_keys($c['pdfs']), array_keys($c['scripts'])) as $id) { $c['_hidden'][$id] = true; unset($c['docById'][$id]); }
+    $c['pdfs'] = []; $c['scripts'] = [];
+    return $c;
+}
+
 function mcp_doc(array $c, string $id): ?array { $i = $c['docById'][$id] ?? null; return $i === null ? null : $c['docs'][$i]; }
 
 function mcp_search(array $c, string $q, ?string $subject, ?string $type, int $limit = 8): array {
@@ -114,6 +123,7 @@ function mcp_snippet(string $t, array $qt): string {
 
 // ---------- reading ----------
 function mcp_read(array $c, string $id, $page, callable $unlocked): array {
+    if (isset($c['_hidden'][preg_replace('/@-?\d+$/', '', $id)])) { return ['error' => MCP_OFFICIAL_ONLY]; }
     if (preg_match('/^(script-(?:analysis|physics))@(-?\d+)$/', $id, $sm)) {
         $sc = $c['scripts'][$sm[1]] ?? null;
         if (!$sc) { return ['error' => 'Script not available.']; }
@@ -124,13 +134,13 @@ function mcp_read(array $c, string $id, $page, callable $unlocked): array {
     }
     if (preg_match('/^(.+)@(\d+)$/', $id, $pm) && isset($c['pdfs'][$pm[1]])) { return mcp_read_pdf($c, $pm[1], (int)($page ?? $pm[2]), $unlocked); }
     foreach ($c['chunks'] as $ch) {
-        if ($ch['id'] === $id && !isset($c['pdfs'][$ch['doc']])) {
+        if ($ch['id'] === $id && !isset($c['pdfs'][$ch['doc']]) && !isset($c['_hidden'][$ch['doc']])) {
             $d = mcp_doc($c, (string)$ch['doc']);
             return ['text' => "{$ch['title']}\nSource: " . ($d['label'] ?? 'StudyHub-written') . ' · ' . ($d['url'] ?? '') . "\n\n{$ch['text']}"];
         }
     }
     if (isset($c['pdfs'][$id])) { return mcp_read_pdf($c, $id, $page ? (int)$page : 0, $unlocked); }
-    $parts = array_values(array_filter($c['chunks'], fn($x) => $x['doc'] === $id));
+    $parts = isset($c['_hidden'][$id]) ? [] : array_values(array_filter($c['chunks'], fn($x) => $x['doc'] === $id));
     if ($parts) {
         $d = mcp_doc($c, $id) ?? ['title' => $id, 'label' => '', 'url' => ''];
         $all = implode("\n\n", array_map(fn($p) => $p['text'], $parts));
@@ -161,6 +171,7 @@ function mcp_read_pdf(array $c, string $id, int $page, callable $unlocked): arra
 }
 
 function mcp_page_image(array $c, string $doc, int $page, callable $unlocked): array {
+    if (isset($c['_hidden'][$doc])) { return ['error' => MCP_OFFICIAL_ONLY]; }
     $dir = 'connector'; $path = ''; $caption = '';
     $sc = $c['scripts'][$doc] ?? null;
     if ($sc) {

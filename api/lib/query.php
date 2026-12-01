@@ -54,6 +54,7 @@ function sh_policy(PDO $pdo, ?array $u, string $table, string $op): ?array {
     if ($admin && $table === 'suggestions' && in_array($op, ['select', 'update'], true)) { return null; }
     if ($admin && $table === 'profiles' && $op === 'select') { return null; }
     if (in_array($table, ['forum_threads', 'forum_posts'], true) && $op === 'update') { throw new ShError('Not allowed.'); }
+    if ($table === 'dive_runs' && in_array($op, ['update', 'upsert'], true)) { throw new ShError('Not allowed.'); }   // a run is final once saved
     if ($table === 'suggestions' && $op === 'update') { throw new ShError('Not allowed.'); }
     return [$t['own'], 'eq', $u['id']];
 }

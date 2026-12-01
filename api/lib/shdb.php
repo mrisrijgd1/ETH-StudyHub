@@ -10,6 +10,8 @@ declare(strict_types=1);
 const SH_SUPABASE_URL = 'https://qgntwqqmpdiwexnwsmnm.supabase.co';
 const SH_SUPABASE_KEY = 'sb_publishable_Kox04-HlRIieoQbhDlqSuw_ko2783NR'; // public by design
 const SH_SCHEMA_VERSION = 1;
+// Depth after n correct answers in Exam Dive (dive/config.js ZONES; change both together).
+const SH_DIVE_DEPTHS = [0, 100, 200, 400, 600, 800, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6625, 7250, 7875, 8500, 9125, 9750, 10375, 11000];
 if (!function_exists('array_is_list')) {   // PHP < 8.1
     function array_is_list(array $a): bool { $i = 0; foreach ($a as $k => $_) { if ($k !== $i++) { return false; } } return true; }
 }
@@ -284,7 +286,9 @@ function sh_check(string $table, array $r): void {
             $in('kind', ['mistake', 'unclear', 'addition', 'other']); $in('status', ['new', 'accepted', 'rejected', 'done']); break;
         case 'dive_runs': $in('subject', ['analysis', 'physics', 'mixed']); $in('timer', [30, 60, 120, 180, 300]);
             if (isset($r['depth']) && ($r['depth'] < 0 || $r['depth'] > 11000)) { throw new ShError('Bad depth.'); }
-            if (isset($r['answers']) && ($r['answers'] < 0 || $r['answers'] > 24)) { throw new ShError('Bad answers.'); } break;
+            if (isset($r['answers']) && ($r['answers'] < 0 || $r['answers'] > 24)) { throw new ShError('Bad answers.'); }
+            // The depth follows from the number of correct answers (dive/game.js depthAfterAnswers), so a run cannot claim more.
+            if ((int)($r['depth'] ?? -1) !== (SH_DIVE_DEPTHS[(int)($r['answers'] ?? -1)] ?? -2)) { throw new ShError('Bad depth.'); } break;
         case 'app_state': $in('app', ['dive', 'chemie', 'flashcards', 'linalg', 'physik']); $big('data'); break;
     }
 }
