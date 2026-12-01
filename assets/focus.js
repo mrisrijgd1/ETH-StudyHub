@@ -242,7 +242,7 @@
   }
 
   /* ---------- folder view ---------- */
-  var editPens = false, setOpen = window.innerWidth > 760;
+  var editPens = false, setOpen = false;   // settings folded: the script comes first (Mridul 1 Dec)
   function drawFolder() {
     var p = params(), s = subj(p.s), docs = allDocs(s.id), set = state.settings;
     document.title = L('Focus area · ', 'Fokusbereich · ') + s.name;
@@ -251,6 +251,8 @@
       '<h1>' + L('Focus area', 'Fokusbereich') + '</h1>' +
       '<p class="lead">' + L('Open a script or summary full screen. Everything you highlight lands in your notes, tagged #Markierungen.', 'Öffne ein Skript oder eine Zusammenfassung im Vollbild. Alles, was du markierst, landet in deinen Notizen, mit dem Tag #Markierungen.') + '</p>' +
       '<p class="fx-small">' + L('Recommended start: the script, at the page your plan names. On a slow day one page with one highlight still counts.', 'Empfohlener Start: das Skript, ab der Seite aus deinem Plan. An einem schwachen Tag zählt auch eine Seite mit einer Markierung.') + '</p>' +
+      (function () { var d = docs.filter(function (x) { return x.kind === 'script'; })[0]; if (!d) return ''; var last = state.progress[key(s.id, d.id)];
+        return '<p><a class="btn btn-primary" href="?s=' + s.id + '&d=' + d.id + (last && last.last != null ? '#p' + last.last : '') + '" data-open="' + d.id + '">' + (last && last.last != null ? L('Continue in the script', 'Im Skript weiterlesen') : L('Open the script', 'Skript öffnen')) + '</a></p>'; })() +
       '<nav class="fx-subjects" aria-label="' + L('Subjects', 'Fächer') + '">' + SUBJECTS.map(function (x) {
         return '<a href="?s=' + x.id + '"' + (x.id === s.id ? ' aria-current="page"' : '') + '>' + esc(x.name) + '</a>';
       }).join('') + '</nav></header>' +

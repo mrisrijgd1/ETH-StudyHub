@@ -61,7 +61,7 @@
     });
   }
   function drawGuest() {
-    root.innerHTML = '<div class="box"><p><strong>' + L('Sign in to use My StudyHub', 'Melde dich an, um Mein StudyHub zu nutzen') + '</strong> ' + L('(free, with your ETH login, SWITCH edu-ID; you can stay anonymous). Your plan, notes, flashcards and results are then saved in your account and your own AI can use them.', '(gratis, mit deinem ETH-Login, SWITCH edu-ID; du kannst anonym bleiben). Plan, Notizen, Lernkarten und Resultate werden dann in deinem Konto gespeichert, und deine eigene KI kann sie nutzen.') + '</p>' +
+    root.innerHTML = '<div class="box"><p><strong>' + L('Sign in', 'Melde dich an') + '</strong> ' + L('(free, SWITCH edu-ID) to keep your plan, notes and flashcards here and let your own AI use them.', '(gratis, SWITCH edu-ID), um Plan, Notizen und Lernkarten hier zu behalten und deine eigene KI damit arbeiten zu lassen.') + '</p>' +
       '<p><button class="main" id="my-signin">' + L('Sign in', 'Anmelden') + '</button></p></div>' +
       '<p>' + L('Your design below also works without signing in (saved in this browser only).', 'Dein Design unten funktioniert auch ohne Anmeldung (nur in diesem Browser gespeichert).') + '</p>' + secDesign();
     document.getElementById('my-signin').onclick = function () { window.SH && window.SH.signIn(); };

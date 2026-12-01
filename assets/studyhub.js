@@ -715,7 +715,7 @@
     const locked = protectedActivity && !signedIn;
     main.classList.toggle('study-locked', locked);
     gate.classList.toggle('study-sync-hint', !protectedActivity);
-    gate.hidden = protectedActivity ? !locked : pending || signedIn || syncHintDismissed || lessonMatch; // lessons start with the lesson; sign-in stays in the header (Mridul 30 Nov)
+    gate.hidden = protectedActivity ? !locked : pending || signedIn || syncHintDismissed || lessonMatch || file === 'practice.html'; // lessons and Practice start with the content; sign-in stays in the header (Mridul 30 Nov, 1 Dec)
     gateTitle.textContent = protectedActivity
       ? pending ? L('Anmeldung wird geprüft', 'Checking sign-in') : L('Bitte melde dich an', 'Please log in')
       : L('Deinen Lernstand synchronisieren', 'Sync your progress');
