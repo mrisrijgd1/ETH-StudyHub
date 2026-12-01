@@ -226,7 +226,7 @@
       [L('Kursmaterial', 'Course material'), [[L('Prüfungsplan', 'Exam plan'), prefix + 'exam-map.html'], [L('Skript', 'Script'), 'script.html'], [L('Prüfungen und Formelsammlung', 'Exams and formula sheets'), prefix + 'docs.html'], [L('Ausgelassene Themen', 'Skipped topics'), prefix + 'skipped.html']]]
     ] },
     physics: { overview: prefix + 'physics.html', lessons: prefix + 'physics.html#lessons', practice: prefix + 'physics.html#tools', resources: [
-      [L('Mehr üben', 'Practise more'), [...(de ? [] : [['Flashcards', 'flashcards.html#p1-16']]), [L('Serien erklärt', 'Serien explained'), prefix + 'serie-p01.html'], [L('Probeprüfungen', 'Timed mocks'), prefix + 'mock.html']]],
+      [L('Mehr üben', 'Practise more'), [[L('Lernkarten', 'Flashcards'), fcAppPath + 'physik/index.html?lang=' + (de ? 'de' : 'en')], [L('Serien erklärt', 'Serien explained'), prefix + 'serie-p01.html'], [L('Probeprüfungen', 'Timed mocks'), prefix + 'mock.html']]],
       [L('Kursmaterial', 'Course material'), [[L('Prüfungsplan', 'Exam plan'), prefix + 'phys-plan.html'], [L('Tafel & Skript', 'Board & script'), prefix + 'phys-board.html'], [L('Skript', 'Script'), 'phys-script.html'], [L('Prüfungen', 'Exams'), prefix + 'phys-docs.html']]]
     ] },
     linalg: { overview: prefix + 'linalg.html', lessons: prefix + 'linalg.html#lessons', practice: prefix + 'practice.html#linalg', resources: [
@@ -560,6 +560,8 @@
     if ((event.key === 'k' || event.key === 'K') && (event.metaKey || event.ctrlKey) && !event.altKey) { event.preventDefault(); openSearch(); }
     else if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey && !document.querySelector('dialog[open]')) { event.preventDefault(); openSearch(); }
   });
+  // Pages may offer a button that opens this one search (Toolbox, Mridul 1 Dec: one search).
+  document.addEventListener('click', event => { if (event.target.closest?.('[data-open-search]')) { event.preventDefault(); openSearch(); } });
   function buildSearch() {
     const dialog = document.createElement('dialog'); dialog.className = 'study-search-dialog'; dialog.setAttribute('aria-label', L('Suche', 'Search'));
     dialog.innerHTML = '<form method="dialog" class="study-search-form" role="search"><label class="study-search-field"><span class="study-visually-hidden"></span>' + ICONS.search +
