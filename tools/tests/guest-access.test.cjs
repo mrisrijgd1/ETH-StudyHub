@@ -15,7 +15,7 @@ function render({ chemistry = false, hash = '', user = null, pending = false, un
   const gate = { classList: { toggle() {} }, hidden: false };
   const state = { chemistry, location: { hash }, main, publicLearningPage: !chemistry,
     window: { SH: unavailable ? undefined : { user, authPending: pending } },
-    syncHintDismissed: dismissed, lessonMatch, gate, gateTitle: {}, gateText: {}, gateButton: {}, gateDismiss: {}, L: (de, en) => en };
+    syncHintDismissed: dismissed, lessonMatch, file: 'analysis.html', gate, gateTitle: {}, gateText: {}, gateButton: {}, gateDismiss: {}, L: (de, en) => en };
   vm.runInNewContext(functionSource + '\nupdateGate();', state);
   return { ...state, locked: classes.has('study-locked') };
 }
