@@ -10,6 +10,7 @@ ini_set('display_errors', '0');
 ini_set('memory_limit', '512M');   // the course index (~100 MB in memory) is loaded per request
 require_once __DIR__ . '/lib/query.php';
 require_once __DIR__ . '/lib/mcp_content.php';
+require_once __DIR__ . '/lib/planner_today.php';
 
 const MCP_PUBLIC = 'https://study-hub.ch/mcp';
 const MCP_META = 'https://study-hub.ch/.well-known/oauth-protected-resource/mcp';
@@ -544,6 +545,7 @@ function gap_finder(int $minutes, ?string $subject): array {
     }
     $days = (int)ceil((strtotime(MCP_EXAM_DATE) - time()) / 86400);
     if ($days < 40) { $tasks[] = ['why' => "$days days to the exam session", 'do' => 'Do one timed mock (start_mock) and let it be marked', 'minutes' => 180, 'score' => $days < 20 ? 6 : 3]; }
+    if (!$subject) { foreach (planner_today_tasks(get_item('planner_plan')['content'] ?? null, (new DateTimeImmutable('now', new DateTimeZone('Europe/Zurich')))->format('Y-m-d')) as $t) { $tasks[] = $t; } }
     usort($tasks, fn($x, $y) => $y['score'] <=> $x['score']);
     $pick = []; $left = $minutes;
     foreach ($tasks as $t) { if ($t['minutes'] <= $left || !$pick) { unset($t['score']); $pick[] = $t; $left -= $t['minutes']; } if (count($pick) >= 3) { break; } }

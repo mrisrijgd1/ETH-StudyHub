@@ -70,7 +70,7 @@
 
   // ---------- plan ----------
   function secPlan() {
-    return '<section id="my-plan"><h2>' + L('Plan', 'Plan') + '</h2><p>' + L('Your study plan in your own words. Your AI can write it with you (“make me a plan until the exam”).', 'Dein Lernplan in deinen Worten. Deine KI kann ihn mit dir schreiben („mach mir einen Plan bis zur Prüfung“).') + '</p>' +
+    return '<section id="my-plan"><h2>' + L('Plan', 'Plan') + '</h2><p>' + L('Your day-by-day plan lives in the ', 'Dein Plan Tag für Tag ist im ') + '<a href="' + (DE ? '../' : '') + 'plan.html">' + L('study planner', 'Lernplaner') + '</a>' + L(', and your AI follows it. Below: your own notes on the plan.', ', und deine KI folgt ihm. Hier unten: deine eigenen Notizen zum Plan.') + '</p>' +
       '<textarea id="my-plan-t">' + esc((items.plan || {}).text || '') + '</textarea><div class="btns"><button class="main" id="my-plan-s">' + L('Save', 'Speichern') + '</button><button id="my-plan-u">' + L('Undo last change', 'Letzte Änderung rückgängig') + '</button></div><p class="st" id="my-plan-st"></p></section>';
   }
   // ---------- notes, questions ----------
