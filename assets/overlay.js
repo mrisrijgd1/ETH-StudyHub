@@ -119,6 +119,8 @@
     b.href = (DE ? '../' : '') + 'pdf/' + (DE ? 'de/' : 'en/') + page.replace(/\.html$/, '.pdf');
     b.setAttribute('download', 'StudyHub-' + (DE ? 'de-' : '') + page.replace(/\.html$/, '.pdf'));
     b.className = 'sh-pdf btn-secondary';
+    // Some newer pages have no ready-made PDF yet: drop the button instead of a dead download.
+    fetch(b.href, { method: 'HEAD' }).then(function (r) { if (!r.ok) b.remove(); }).catch(function () {});
     b.textContent = DE ? 'PDF herunterladen (mit allen Lösungen)' : 'Download PDF (with all solutions)';
     b.title = DE ? 'Fertiges PDF im Stil des Skripts, alle Lösungen aufgeklappt.' : 'Ready-made PDF in the style of the script, every solution unfolded.';
     // Lesson intro: eyebrow, title, lead, then the actions (one primary "start reading", one secondary PDF).
