@@ -223,7 +223,7 @@ function mcp_segment(array $pages, string $q): ?string {
 }
 
 function mcp_script_excerpt(array $c, ?string $subject, $pages): array {
-    if ($subject === 'linalg') { return []; }   // Linear Algebra pages refer to its own script (a library file)
+    if (!in_array($subject, ['analysis', 'physics'], true)) { return []; }   // Linear Algebra and Informatik refer to their own scripts (library files)
     $sc = $c['scripts'][$subject === 'physics' ? 'script-physics' : 'script-analysis'] ?? null;
     if (!$sc || !is_array($pages) || !$pages) { return []; }
     $out = [];
