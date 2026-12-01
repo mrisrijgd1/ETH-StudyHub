@@ -333,12 +333,11 @@
       richLink(L('Team und Dank', 'Team and credits'), 'credits.html'),
       richLink(L('Datenschutz', 'Privacy'), 'privacy.html')
     ]),
-    group(L('Hilfe und Mitmachen', 'Help and joining in'), [
+    group(L('Hilfe', 'Help'), [
       richLink(L('Brauchst du Hilfe?', 'Need help?'), prefix + 'help.html'),
-      richLink('Community', prefix + 'community.html'),
-      richLink(L('Unterlagen beitragen', 'Contribute notes'), 'contribute.html'),
       richLink(L('Mit deiner KI lernen', 'Study with your AI'), prefix + 'connect.html')
     ]),
+    // Community, contributing and the rest live on the one full list (Mridul 1 Dec: More is the one list).
     group('', [richLink(L('Alle Seiten', 'All pages'), prefix + 'more.html')])
   );
   nav.append(aboutPop.wrap);
