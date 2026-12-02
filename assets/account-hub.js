@@ -47,6 +47,8 @@
     const id = sectionIds[link.dataset.accountTab];
     if (fragment() !== id) history.pushState(null,'','#'+id);
     apply();
+    const language = document.querySelector('.study-guest-language');
+    if (language) { const target = new URL(language.href); target.hash = location.hash; language.href = target.href; }
   });
   function updateStatus() {
     const a = window.SH;
