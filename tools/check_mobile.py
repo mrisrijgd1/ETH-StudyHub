@@ -110,6 +110,10 @@ def main():
             self_test(browser)
             if args.self_test:
                 return 0
+            # Run the real homepage palette/state matrix first, using the existing offline-only browser.
+            from check_homepage import audit_homepage
+            if audit_homepage(browser, ROOT):
+                return 1
             findings = audit(browser, ROOT, pages(ROOT))
             baseline = {}
             if args.base and findings:
