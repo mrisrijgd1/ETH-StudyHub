@@ -96,7 +96,11 @@ MATRIX = r"""async () => {
       check(appearance.get().palette===palette&&appearance.get().theme===theme,'appearance applied');
       check(document.querySelectorAll('.account-nav [aria-current=page]').length===1,'one active section');
       check([...hub.querySelectorAll('[data-account-panel]')].every(p=>p.hidden===(p.dataset.accountPanel!==tab.dataset.accountTab)),'inactive content hidden');
-      check(Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)<=innerWidth+1,'document width');
+      const width=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);
+      if(width>innerWidth+1){
+        const offenders=[...document.querySelectorAll('body *')].filter(e=>visible(e)&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.tagName+'#'+e.id+'.'+String(e.className).slice(0,60)+':'+Math.round(e.getBoundingClientRect().right)).slice(0,12);
+        check(false,'document width '+width+' / '+innerWidth+'; '+offenders.join(', '));
+      }else check(true,'document width');
       for(const e of hub.querySelectorAll('h1,h2,h3,.lead,.account-status span,.account-nav a,.account-list a,.account-list button,.account-action,.shs-lab,.shs-num,summary,#sh-my .account-input-label span,.account-mistakes li span,.account-result-counts strong')){
         if(!visible(e))continue;
         const b=bg(e),a=over(rgb(getComputedStyle(e).color),b),ratio=(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
