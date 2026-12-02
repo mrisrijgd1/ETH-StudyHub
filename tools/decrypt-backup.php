@@ -1,5 +1,5 @@
 <?php
-// Restore helper for the encrypted off-server backups on kDrive (made by api/cron.php, see api/lib/offsite-backup.php).
+// Restore helper for the encrypted off-server backups in the WebDAV folder, ETH Polybox (made by api/cron.php, see api/lib/offsite-backup.php).
 //   php tools/decrypt-backup.php studyhub-db-2026-12-02.json.gz.enc > studyhub-db-2026-12-02.json.gz
 // Asks for the passphrase (or reads it from the SH_BACKUP_PASSPHRASE environment variable). The output is the normal
 // nightly backup (gzip JSON), which tools/tests/restore.test.php and api/import.php understand.
