@@ -68,7 +68,14 @@ self.addEventListener('message', e => {
       try {
         const u = new URL(url, self.registration.scope);
         const ext = u.origin !== location.origin;
-        const res = await fetch(u.href, ext ? { mode: 'no-cors' } : {});
+        // The explicit offline download must obey the same URL exclusions as normal fetches.
+        if (ext ? u.protocol !== 'https:' || !extOk(u) : skip(u)) throw 0;
+        const res = await fetch(u.href, ext ? { mode: 'no-cors', credentials: 'omit' } : { credentials: 'omit' });
+        if (/\b(?:private|no-store)\b/i.test(res.headers.get('Cache-Control') || '')) throw 0;
+        if (res.url) {
+          const final = new URL(res.url);
+          if (final.origin === location.origin ? skip(final) : final.protocol !== 'https:' || !extOk(final)) throw 0;
+        }
         if (!(res.ok || res.type === 'opaque')) throw 0;
         await (ext ? xc : /\.html$|\/$/.test(u.pathname) ? pc : fc).put(u.href, res);
       } catch (err) { failed++; }
