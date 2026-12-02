@@ -7,10 +7,13 @@
 //    Everything stays on the server; nothing goes to GitHub or anywhere else.
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+$stage = 'initialisation';
+try {
 require __DIR__ . '/lib/shdb.php';
 require __DIR__ . '/lib/query.php';
 
 $pdo = sh_pdo();
+$stage = 'privacy cleanup';
 // Data minimisation: the e-mail address stays with the login service only (older rows had a copy).
 $pdo->exec('UPDATE users SET email = NULL WHERE email IS NOT NULL');
 // Short-lived login cache (2 min): remove anything older than 10 min.
@@ -34,6 +37,7 @@ $n = $pdo->exec('DELETE FROM fb_threads WHERE updated_at < UTC_TIMESTAMP(3) - IN
 echo 'Feedback conversations older than 2 years, deleted: ' . (int)$n . "\n";
 
 // 2. Backup
+$stage = 'database backup';
 $dir = sh_data_dir('backups');
 $out = ['created_utc' => gmdate('c'), 'source' => 'infomaniak-mariadb', 'tables' => []];
 foreach (array_keys(SH_TABLES) as $table) {
@@ -43,10 +47,35 @@ $name = $dir . '/studyhub-db-' . gmdate('Y-m-d') . '.json.gz';
 foreach (['fb_threads', 'fb_messages'] as $table) {   // feedback conversations (not in SH_TABLES on purpose)
     $out['tables'][$table] = $pdo->query("SELECT * FROM `$table`")->fetchAll(PDO::FETCH_ASSOC);
 }
-file_put_contents($name, gzencode(json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 9), LOCK_EX);
-@chmod($name, 0600);
+$bytes = gzencode(json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), 9);
+if ($bytes === false) { throw new RuntimeException('Compression failed'); }
+// Publish the backup only after a complete private write. Preserve today's existing backup on failure.
+$tmp = tempnam($dir, '.backup-');
+if ($tmp === false) { throw new RuntimeException('Temporary backup unavailable'); }
+try {
+    if (dirname($tmp) !== $dir || !chmod($tmp, 0600) ||
+        file_put_contents($tmp, $bytes, LOCK_EX) !== strlen($bytes) ||
+        !rename($tmp, $name)) { throw new RuntimeException('Backup write failed'); }
+} finally {
+    if (is_file($tmp)) { unlink($tmp); }
+}
+$stage = 'backup retention';
 foreach (glob($dir . '/studyhub-*.json.gz') ?: [] as $f) {
-    if (filemtime($f) < time() - 30 * 86400) { @unlink($f); }
+    if (filemtime($f) < time() - 30 * 86400 && !unlink($f)) { throw new RuntimeException('Backup retention failed'); }
 }
 echo 'Backup: ' . basename($name) . ' (' . filesize($name) . " bytes)\n";
 foreach ($out['tables'] as $t => $rows) { echo str_pad($t, 15) . ' ' . count($rows) . "\n"; }
+ } catch (Throwable $e) {
+    // Never put exception messages, SQL, backup contents, or student records into email or cron output.
+    fwrite(STDERR, 'StudyHub nightly job failed during ' . $stage . " (UTC " . gmdate('c') . ").\n");
+    try {
+        if (!function_exists('fb_mail')) { require_once __DIR__ . '/lib/feedback-lib.php'; }
+        $sent = fb_mail(FB_TEAM, 'StudyHub nightly job failed',
+            "Nightly housekeeping failed during " . $stage . " at " . gmdate('c') .
+            ". Check the server job and backup status. No student data is included.", '', 'StudyHub operations');
+        if (!$sent) { fwrite(STDERR, "Failure alert not sent; check server mail configuration.\n"); }
+    } catch (Throwable $mailError) {
+        fwrite(STDERR, "Failure alert not sent; check server mail configuration.\n");
+    }
+    exit(1);
+}
