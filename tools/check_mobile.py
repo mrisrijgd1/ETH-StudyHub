@@ -3,6 +3,7 @@ import argparse
 import functools
 import http.server
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -71,7 +72,10 @@ def audit(browser, root, paths):
 
 
 def pages(root):
-    return sorted(str(p.relative_to(root)) for p in [*root.glob('*.html'), *root.glob('de/*.html')])
+    # Meta-refresh alias pages (chemie.html -> chemie/) navigate away mid-check; the target is checked on its own.
+    def redirect(p):
+        return re.search(r'<meta[^>]+http-equiv=["\']?refresh', p.read_text(encoding='utf-8', errors='ignore')[:2000], re.I)
+    return sorted(str(p.relative_to(root)) for p in [*root.glob('*.html'), *root.glob('de/*.html')] if not redirect(p))
 
 
 def self_test(browser):
