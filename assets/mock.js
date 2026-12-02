@@ -101,7 +101,7 @@
     document.getElementById('mk-save').onclick = function () {
       sync(); var got = 0, max = 0;
       rows.forEach(function (r) { var g = parseFloat(r.got), m = parseFloat(r.max); if (!isNaN(m)) { max += m; got += isNaN(g) ? 0 : g; } });
-      var rec = { id: R.id, t: e.t, s: e.s, min: R.min, used: used, start: R.start, stop: R.stop || Date.now(), got: got, max: max, note: R.note || '' };
+      var rec = { id: R.id, t: e.t, s: e.s, min: R.min, used: used, start: R.start, stop: R.stop || Date.now(), got: got, max: max, note: R.note || '', missed: missedTasks(rows) };
       var H = get('sh-mock-hist', []); H.unshift(rec); put('sh-mock-hist', H.slice(0, 100)); put('sh-mock-run', null);
       var S = window.SH;
       if (S && S.sb && S.user) {
@@ -112,11 +112,38 @@
     };
   }
 
+  // Only explicitly scored, valid rows count as missed tasks. Older history has no row-level detail.
+  function missedTasks(rows) {
+    return rows.reduce(function (missed, r, i) {
+      var g = Number(r.got), m = Number(r.max), label = String(r.lab || i + 1);
+      if (String(r.got).trim() !== '' && String(r.max).trim() !== '' &&
+          Number.isFinite(g) && Number.isFinite(m) && g >= 0 && m > 0 && g < m &&
+          missed.indexOf(label) < 0) missed.push(label);
+      return missed;
+    }, []);
+  }
+  function reviewLinks(h) {
+    if (!Array.isArray(h.missed) || !h.missed.length) return '';
+    var e = exam(h.id), maps = { analysis: 'exam-map.html', physics: 'phys-plan.html', linalg: 'linalg-exams.html', informatik: 'informatik.html' };
+    var map = maps[h.s], unmapped = false;
+    function href(file) { return (DE ? '../' : '') + file + (DE ? '?lang=de' : ''); }
+    var rows = h.missed.map(function (label) {
+      var links = e && e.review && e.review[label];
+      links = Array.isArray(links) ? links.filter(function (file) { return /^(lesson|phys|linalg|inf)-\d{2}\.html$/.test(file); }) : [];
+      if (!links.length) unmapped = true;
+      return '<li>' + L('Task ', 'Aufgabe ') + esc(label) + ': ' + (links.length ?
+        links.map(function (file) { return '<a href="' + href(file) + '">' + L('Lesson ', 'Lektion ') + Number(file.match(/\d{2}/)[0]) + '</a>'; }).join(' · ') :
+        L('No verified lesson mapping yet.', 'Noch keine geprüfte Zuordnung zu einer Lektion.')) + '</li>';
+    }).join('');
+    return '<details class="mk-n"><summary>' + L('Review tasks where you lost points', 'Aufgaben mit Punktverlust wiederholen') + '</summary><ul>' + rows + '</ul>' +
+      (unmapped && map ? '<p><a href="' + href(map) + '">' + L('Open subject exam map or lesson overview', 'Prüfungsübersicht oder Lektionen öffnen') + '</a></p>' : '') + '</details>';
+  }
+
   function hist() {
     var H = get('sh-mock-hist', []);
     if (!H.length) return '<h2 id="history">' + L('Your mocks', 'Deine Probeprüfungen') + '</h2><p class="mk-n">' + L('None yet. Your results will appear here' + ' (and in <a href="my.html">My StudyHub</a> if you are signed in).', 'Noch keine. Deine Resultate erscheinen hier (und in <a href="my.html">Mein StudyHub</a>, wenn du angemeldet bist).') + '</p>';
     return '<h2 id="history">' + L('Your mocks', 'Deine Probeprüfungen') + '</h2><table><tr><th>' + L('Date', 'Datum') + '</th><th>' + L('Exam', 'Prüfung') + '</th><th>' + L('Points', 'Punkte') + '</th><th>' + L('Time', 'Zeit') + '</th></tr>' +
-      H.map(function (h, i) { return '<tr><td>' + esc(when(h.start)) + '</td><td>' + esc(h.t) + (h.note ? '<div class="mk-n">' + esc(h.note) + '</div>' : '') + '</td><td>' + (h.max ? esc(h.got) + ' / ' + esc(h.max) + ' (' + Math.round(100 * h.got / h.max) + '%)' : '–') + '</td><td>' + esc(h.used) + ' / ' + esc(h.min) + ' min</td></tr>'; }).join('') +
+      H.map(function (h, i) { return '<tr><td>' + esc(when(h.start)) + '</td><td>' + esc(h.t) + (h.note ? '<div class="mk-n">' + esc(h.note) + '</div>' : '') + reviewLinks(h) + '</td><td>' + (h.max ? esc(h.got) + ' / ' + esc(h.max) + ' (' + Math.round(100 * h.got / h.max) + '%)' : '–') + '</td><td>' + esc(h.used) + ' / ' + esc(h.min) + ' min</td></tr>'; }).join('') +
       '</table><p class="mk-n">' + L('Saved in this browser.', 'Im Browser gespeichert.') + ' <a href="#" id="mk-clear">' + L('Delete this list', 'Liste löschen') + '</a></p>';
   }
   function bindHist() { var c = document.getElementById('mk-clear'); if (c) c.onclick = function (ev) { ev.preventDefault(); c.outerHTML = '<span>' + L('Really delete? ', 'Wirklich löschen? ') + '<a href="#" id="mk-yes">' + L('Yes', 'Ja') + '</a></span>';
