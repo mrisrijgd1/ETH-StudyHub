@@ -227,7 +227,8 @@
     if (path.startsWith('chemie/')) return 'chemie';
     if (path.startsWith(fcAppPath)) {
       const folder = path.slice(fcAppPath.length).split('/')[0];
-      return ({analysis:'analysis', linalg:'linalg', physik:'physics', physics:'physics', informatik:'informatik', chemie:'chemie'})[folder] || null;
+      const id = ({analysis:'analysis', linalg:'linalg', physik:'physics', physics:'physics', informatik:'informatik', chemie:'chemie'})[folder];
+      return ids.includes(id) ? id : null;
     }
     if (file === 'practice.html') return ids.includes(activity.slice(1)) ? activity.slice(1) : null;
     if (file === 'skipped.html' && ids.includes(activity.slice(1))) return activity.slice(1);
@@ -243,6 +244,7 @@
     return null;
   }
   function subjectDestinations(id, german, translated) {
+    if (!['analysis','physics','linalg','informatik','chemie'].includes(id)) id = null;
     const lang = german ? 'de' : 'en';
     const page = (file, suffix = '') => german && translated.has(file) ? 'de/' + file + suffix :
       file + (german ? '?lang=de' + (suffix.startsWith('?') ? '&' + suffix.slice(1) : suffix) : suffix);
@@ -266,8 +268,7 @@
   if (subject) document.body.dataset.subject = subject; else delete document.body.dataset.subject;
   const destinations = id => subjectDestinations(id, de, dePages);
   // Course tabs: the same four everywhere (Overview | Lessons | Practice | Resources); Resources opens a small panel.
-  const fcHref = destinations(null).review;   // the all-subject start page
-  const fcDeck = id => fcAppPath + id + '/index.html?lang=' + (de ? 'de' : 'en');   // one subject's cards
+  const fcDeck = id => destinations(id).review;   // one subject's cards
   const courseTabs = {
     analysis: { overview: prefix + 'analysis.html', lessons: prefix + 'analysis.html#lessons', practice: prefix + 'practice.html#analysis', resources: [
       [L('Mehr üben', 'Practise more'), [[L('Repetition', 'Refresher'), prefix + 'analysis.html#refresher', L('12 Einheiten, eine pro Tag', '12 units, one a day')], [L('Lernkarten', 'Flashcards'), fcDeck('analysis')], [L('Beweiskniffe', 'Proof moves'), prefix + 'moves.html'], [L('Stammbaum der Sätze', 'Theorem tree'), prefix + 'tree.html'], [L('Übungsblätter erklärt', 'Übungsblätter explained'), prefix + 'serie-a01.html'], [L('Probeprüfungen', 'Timed mocks'), destinations('analysis').exams]]],
@@ -365,7 +366,7 @@
   }
   renderSubjects(studyPath);
   nav.append(subjectsPop.wrap);
-  // Flashcards for all subjects: one entry next to the subjects, opening the Lernkarten start page.
+  // Review follows the current subject; without context it opens the all-subject card hub.
   const cardsLink = link(L('Wiederholen', 'Review'), destinations(subject).review, 'study-nav-item');
   nav.append(cardsLink);
   const practiceLink = link(L('Üben', 'Practise'), destinations(subject).practice, 'study-nav-item');
@@ -406,7 +407,7 @@
     cardsLink.title = (title ? title + ' · ' : '') + L('Lernkarten','Flashcards') + (de && subject === 'informatik' ? ' (auf Englisch)' : '');
     practiceLink.title = (title ? title + ' · ' : '') + L('Üben','Practise');
     cardsLink.setAttribute('aria-label', L('Wiederholen','Review') + ' – ' + cardsLink.title);
-    practiceLink.setAttribute('aria-label', practiceLink.title);
+    practiceLink.setAttribute('aria-label', L('Üben','Practise') + (title ? ' – ' + title : ''));
   }
   updateIntent();
   // Picking a path on the home page updates the Subjects panel at once (no reload needed); also follows other open tabs.
