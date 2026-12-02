@@ -673,17 +673,18 @@ a.subject:hover strong { text-decoration: underline; }
 <script>
 (function(){
   var N=document.getElementById('lg-n');if(!N)return;
-  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
-  function Q(n,d){if(d<0){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
+  function abs(a){return a<0n?-a:a;}
+  function gcd(a,b){a=abs(a);b=abs(b);while(b){var t=a%b;a=b;b=t;}return a||1n;}
+  function Q(n,d){n=BigInt(n);d=BigInt(d);if(d<0n){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
   function add(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);}function sub(a,b){return Q(a.n*b.d-b.n*a.d,a.d*b.d);}
   function mul(a,b){return Q(a.n*b.n,a.d*b.d);}function div(a,b){return Q(a.n*b.d,a.d*b.n);}
-  function isz(a){return a.n===0;}function num(a){return a.n/a.d;}var Z=Q(0,1),O=Q(1,1);
-  function fmt(a){var s=a.d===1?String(Math.abs(a.n)):Math.abs(a.n)+'/'+a.d;return (a.n<0?'−':'')+s;}
+  function isz(a){return a.n===0n;}function num(a){return Number(a.n)/Number(a.d);}var Z=Q(0,1),O=Q(1,1);
+  function fmt(a){var s=a.d===1n?String(abs(a.n)):abs(a.n)+'/'+a.d;return (a.n<0n?'−':'')+s;}
   function parse(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,4})(?:\/(\d{1,4}))?$/);if(m){var d=m[2]?+m[2]:1;if(d===0)return null;return Q(+m[1],d);}
     m=t.match(/^(-?)(\d{0,3})\.(\d{1,2})$/);if(m){var k=Math.pow(10,m[3].length);return Q((m[1]?-1:1)*((+m[2]||0)*k+ +m[3]),k);}return null;}
   function pmul(p,q){var r=[];for(var i=0;i<p.length+q.length-1;i++)r.push(Z);for(i=0;i<p.length;i++)for(var j=0;j<q.length;j++)r[i+j]=add(r[i+j],mul(p[i],q[j]));return r;}
   function pev(p,x){var r=Z;for(var i=p.length-1;i>=0;i--)r=add(mul(r,x),p[i]);return r;}
-  function pfmt(p){var s='';for(var i=p.length-1;i>=0;i--){var c=p[i];if(isz(c))continue;var neg=c.n<0,a=Q(Math.abs(c.n),c.d),cs=(i>0&&a.n===1&&a.d===1)?'':(i>0&&a.d!==1?'('+fmt(a)+')':fmt(a)),xs=i===0?'':(i===1?'x':'x'+['','','²','³','⁴'][i]);
+  function pfmt(p){var s='';for(var i=p.length-1;i>=0;i--){var c=p[i];if(isz(c))continue;var neg=c.n<0n,a=Q(abs(c.n),c.d),cs=(i>0&&a.n===1n&&a.d===1n)?'':(i>0&&a.d!==1n?'('+fmt(a)+')':fmt(a)),xs=i===0?'':(i===1?'x':'x'+['','','²','³','⁴'][i]);
     s+=(s?(neg?' − ':' + '):(neg?'−':''))+cs+xs;}return s||'0';}
   var ex=[[['0','1'],['1','3'],['2','7'],['3','13']],[['-1','1'],['0','0'],['1','1'],['2','4']],[['0','0'],['1','1'],['2','0'],['3','1']],[['1','2'],['2','2'],['4','2'],['5','2']],[['0','1'],['1/2','0'],['1','1'],['3','0']]],ei=0;
   function draw(){
