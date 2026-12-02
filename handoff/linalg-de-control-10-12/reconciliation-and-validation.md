@@ -1,0 +1,17 @@
+# Reconciliation and validation: lessons 10–12
+
+English baseline: 9a63c12fbe964a1addc9456878c8bdbee28faa36. Independent translation freeze: 495f03e47908a94299c586c49c02be0542d028b2. First pass consulted only after freeze: 04c84472498109e102a730f6d4c059f5350f0dc1, branch rachel/de-linalg-10-12-strict.
+
+## Lesson 10
+Compared the aligned body of both translations by English source-line number; the attached JSON records the differing nonempty prose lines, both variants and the selected default. Reviewed wording differences across the definitions, proofs, examples, exercise solutions and grading. Both versions preserve all 1,852 mathematical blocks and the IDs in source order. Adopted selected first-pass story and explanation phrasings (lines 328, 329, 330, 331, 332, 664, 784, 828, 906, 913, 917); retained independent precise quantifier phrasing (892,894), summand terminology, additive inverse terminology, and corrected interval/value phrasing (916). Standardized punktweise and Erzeugendeneigenschaft where applicable. Frozen independent draft remains unchanged. {"mathCount":1852,"mathExact":true,"idExact":true,"protectedExact":true}.
+
+## Lessons 11–12
+No corresponding first-pass pages found at the strict branch commit (404 for de/linalg-11.html and de/linalg-12.html), main or the inspected older translation branches. Do not mark comparison complete for these two pages. Both independent drafts are available at their conventional de/ paths for review. No registry edits or deployment.
+
+## Independent exact arithmetic checks
+15 assertions run successfully with SymPy in Python: lesson 11 WE2 (map from basis and count), WE3 (differentiation in cumulative basis), WE4 (radical-space matrix products), WE5 both exam bases, WE6 (HS24 matrix), EX2 (FS17 matrix), EX3 (HS21 matrix); lesson 12 WE1 (AB and BA), WE2 (Quiz 6 product), WE3 (inverse evaluation matrix), WE4 (real and finite-field interpolation), EX5 (inverse and linear system), EX7 (Pauli commutator). These are independent numerical checks, not certification of all proof steps or original exam provenance.
+
+## Source issues kept separate from translation
+Lesson 10 line 828 attributes the finite-field example to the lecture: the uploaded HS2026 notes instead present the corresponding sequence-space example over Q. Keep original F2 mathematics and flag provenance. Lesson 12 line 292 cross-references HS18 Exercise 6 and HS20 Exercise 7; the matching exercises are 7 and 8. Lesson 11 line 298 refers to HS20 6(a) as Exercise 4, but it is worked example 6; HS21 description there says derivative of f(X+1), whereas the actual exercise uses f(X+1)-f'(X). Lesson 12 secret-sharing paragraph requires distinct nonzero evaluation points and uniform random coefficients of degree at most k-1 for the stated privacy guarantee. Preserve the pinned source rather than silently edit it; these items are flagged for editorial correction. English source unchanged.
+
+Source references and supplemental examples: uploaded-source-audit.md, additional-examples-de.md. Original exams/series not independently extracted from private library. Source claims about checking twice by hand are translated as written, not statements about this run. Actual repository Python checker and browser interaction tests remain outstanding; protected JavaScript remains unchanged, including its English UI strings. Supplemental examples are intentionally separate, not inserted into strict translation.
