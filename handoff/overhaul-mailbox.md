@@ -37,5 +37,7 @@ Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` i
 
 22. **German Informatik** (moved from Jamie, 2 Dec; only `de/informatik.html` exists): de/inf-01..14, de/inf-method, and the Informatik Serien already in task 8 (serie-i01..i10, ic1). Same rules as German LA: from the current English pages, decimal comma, checker passes, `dePages` + hreflang + sitemap + offline list. About 3-5 pages per PR. Do it after task 7 (German LA 10-21) and before 16.
 
+23. **Two security tasks (team-approved 2 Dec)**: Rachel gives you the details privately. Don't start before you have them, and keep the details out of GitHub: no issue text, PR descriptions or comments that describe the problem. PR titles stay generic ("Security task 23a/23b"). Priority: right after your current task.
+
 ## Stays with Mridul's main account (don't start)
 Design overhaul / Impeccable check (incl. the hide-or-simplify check of menus and pages), Informatik Challenge 2 page (serie-ic2), hidden connector add-ons, PDF + sitemap + Kindle automation, the B17 final sweep, the Physics double-check, secrets, Infomaniak, Supabase settings.
