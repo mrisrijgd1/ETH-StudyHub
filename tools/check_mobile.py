@@ -107,6 +107,10 @@ def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
         try:
+            if not args.self_test:
+                from check_navigation import audit_navigation
+                if audit_navigation(browser, ROOT):
+                    return 1
             self_test(browser)
             if args.self_test:
                 return 0
