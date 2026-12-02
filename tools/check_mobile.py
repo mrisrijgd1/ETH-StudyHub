@@ -108,6 +108,9 @@ def main():
         browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
         try:
             if not args.self_test:
+                from check_account import audit_account
+                if audit_account(browser, ROOT):
+                    return 1
                 from check_navigation import audit_navigation
                 if audit_navigation(browser, ROOT):
                     return 1
