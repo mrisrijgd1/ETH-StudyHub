@@ -26,12 +26,14 @@ MATRIX = r"""async () => {
   const de = document.documentElement.lang === 'de';
   const base = new URL(de ? '../' : './', location.href);
   const resumes = {
-    'analysis-lesson': {href: new URL(de ? 'de/lesson-11.html' : 'lesson-11.html', base).href,
-      title: 'A deliberately long synthetic lesson title for responsive layout verification', at: 2},
+    'analysis-lesson': {href: new URL(de ? 'lesson-11.html#proof-a' : 'de/lesson-11.html#proof-a', base).href,
+      title: de ? 'The Climber and the Tide' : 'Die Kletterin und die Gezeiten', at: 2},
     'linalg-lesson': {href: new URL(de ? 'de/linalg-01.html' : 'linalg-01.html', base).href,
       title: 'Synthetic older activity', at: 1},
     'physics-lesson': {href: 'https://invalid.invalid/not-allowed', title: 'Invalid external URL', at: 3}
   };
+  const expectedResume = new URL(de ? 'de/lesson-11.html#proof-a' : 'lesson-11.html#proof-a', base).href;
+  const expectedTitle = de ? 'Die Kletterin und die Gezeiten' : 'The Climber and the Tide';
   const progress = {'lesson-01.html':{done:true}, 'lesson-02.html':{done:false},
     'lesson-23.html':{done:true}, 'linalg-01.html':{done:true}, 'phys-01.html':{done:true},
     'inf-01.html':{done:true}, 'chemie-01.html':{done:true}, 'refresher-01.html':{done:true}};
@@ -84,7 +86,12 @@ MATRIX = r"""async () => {
   verify(cards.every(c=>!visible(c.querySelector('.cockpit-progress'))),'pending account must not show stale progress');
   for(const name of ['guest','empty','returning']) {
     state(name); await frame();
-    if(name==='returning') recent.open=true;
+    if(name==='returning') {
+      recent.open=true;
+      for(let attempt=0;attempt<300 && main.querySelector('#cockpit-heading').textContent!==expectedTitle;attempt++) await frame();
+      verify(main.querySelector('#cockpit-heading').textContent===expectedTitle,'localized actual lesson title');
+      verify(recent.querySelector('a')?.href.includes('/linalg-01.html'),'older resume retained');
+    }
     for(const palette of appearance.palettes) for(const theme of ['light','dark']) {
       label = [name,palette,theme].join('/');
       apply(palette,theme); await frame(); await document.fonts.ready;
@@ -94,7 +101,8 @@ MATRIX = r"""async () => {
       verify(main.classList.contains('cockpit-returning')===(name==='returning'),'correct homepage state');
       verify(!visible(main.querySelector('.study-continue')),'old resume panel hidden');
       verify(name==='returning' ? tools.parentElement.id==='cockpit-main' : tools.previousElementSibling===panel,'study tool order');
-      verify(name==='returning' ? primary.href===resumes['analysis-lesson'].href : primary.getAttribute('href')==='#course-grid-panel','primary destination');
+      verify(name==='returning' ? primary.href===expectedResume : primary.getAttribute('href')==='#course-grid-panel','primary destination');
+      if(name==='returning') verify(main.querySelector('#cockpit-heading').textContent===expectedTitle,'localized title persists through palette change');
       verify(visible(recent)===(name==='returning'),'other resume disclosure');
       verify(name!=='returning'||recent.querySelectorAll('a').length===1,'only valid older resume displayed');
       verify(cards.every(c=>visible(c.querySelector('.cockpit-progress'))===(name!=='guest')),'completion visibility');
