@@ -5,6 +5,7 @@ This draft PR is the mailbox for the overhaul work below. **Do not merge it.** I
 Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` in the private library (mrisrijgd1/ETH-StudyHub-library) for where every file is.
 
 ## How to work
+- **Quality and clarity over speed** (Mridul, 2 Dec). Fewer tasks done well beat many done fast. Every page must meet STANDARD.md, every calculation recomputed, every German page as clear as its English one. When unsure, stop and ask here.
 - **Do as much as you can, not everything if you can't.** When you stop, post a list of what is unfinished (task number, what's left, why).
 - One small PR per task or part of a task, clearly described, with how you checked it. No self-merge: Mridul's Claude checks every PR before merging. Everything gets checked again in the final sweep.
 - Every English change ships with its German twin in the same PR (`de/`, `tools/check_page_de.py`).
