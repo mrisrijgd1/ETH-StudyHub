@@ -134,9 +134,11 @@ function set_state(string $item, array $patch): void {
 }
 // A PDF's solutions unlock once any question of it was attempted, or a mock of it was submitted.
 function doc_unlocked(string $docId): bool {
-    $base = C()['pdfs'][$docId]['solution_of'] ?? $docId;
-    if (db(['t' => 'item_state', 'cols' => 'item_id', 'f' => [['item_id', 'prefix', "doc:$base#"], ['attempted_at', 'not_is', null]], 'limit' => 1])) { return true; }
-    return (bool)db(['t' => 'mocks', 'cols' => 'id', 'f' => [['exam_id', 'eq', $base], ['submitted_at', 'not_is', null]], 'limit' => 1]);
+    foreach (mcp_exam_ids(C(), $docId) as $base) {
+        if (db(['t' => 'item_state', 'cols' => 'item_id', 'f' => [['item_id', 'prefix', "doc:$base#"], ['attempted_at', 'not_is', null]], 'limit' => 1])) { return true; }
+        if (db(['t' => 'mocks', 'cols' => 'id', 'f' => [['exam_id', 'eq', $base], ['submitted_at', 'not_is', null]], 'limit' => 1])) { return true; }
+    }
+    return false;
 }
 
 // Hints: stored hints first; otherwise graded steps cut from the solution (never the whole solution).
@@ -159,6 +161,7 @@ function exercise_or_doc(string $id): array {
         [$docId, $q] = array_pad(explode('#', substr($id, 4), 2), 2, '');
         $d = $c['pdfs'][$docId] ?? null;
         if (!$d) { return ['error' => "Unknown document $docId."]; }
+        if (!empty($d['solution_of']) || ($d['type'] ?? '') === 'solution') { return ['error' => 'Choose the exam questions, not a solutions document.']; }
         if ($q === '') { return ['error' => "Name the question too, e.g. doc:$docId#MC3 or #Aufgabe 2."]; }
         return ['doc' => $d, 'question' => $q];
     }
@@ -285,6 +288,7 @@ function mcp_tool(string $name, array $a): array {
         case 'list_exams': {
             $list = [];
             foreach (C()['pdfs'] as $d) {
+                if (!empty($d['duplicate_of'])) { continue; }
                 if (!((($d['type'] ?? '') === 'exam') || preg_match('/mock/', $d['id'])) || !empty($d['solution_of'])) { continue; }
                 if (!empty($a['subject']) && ($d['subject'] ?? null) !== $a['subject']) { continue; }
                 $list[] = ['id' => $d['id'], 'title' => $d['title'], 'subject' => $d['subject'] ?? null, 'pages' => $d['pages'], 'official_solutions' => !empty($d['solution_doc']) || !empty($d['inline_solutions'])];

@@ -9,9 +9,59 @@ function mcp_dir(string $which): string { return sh_home() . '/studyhub-data/' .
 
 // Loads both indexes. The parsed result (with the search index) is cached as a PHP serialize() file and
 // rebuilt only when one of the JSON files changes, so a normal call costs one unserialize().
+// Match only byte-identical Informatik exams/solutions with the same role.
+// Retain the old library IDs for existing links and saved attempts.
+function mcp_pdf_match_key(array $d): ?string {
+    if (($d['subject'] ?? '') !== 'informatik') { return null; }
+    $hash = $d['sha256'] ?? '';
+    if (!is_string($hash) || !preg_match('/^[0-9a-f]{64}$/D', $hash)) { return null; }
+    $role = (!empty($d['solution_of']) || ($d['type'] ?? '') === 'solution') ? 'solution' : ($d['type'] ?? '');
+    if (!in_array($role, ['exam', 'solution'], true)) { return null; }
+    return $role . ':' . $hash;
+}
+
+function mcp_merge_library(array &$c, array $lib): void {
+    $official = [];
+    foreach ($c['pdfs'] as $id => $d) {
+        $key = mcp_pdf_match_key($d);
+        if ($key !== null && empty($d['library'])) { $official[$key][] = $id; }
+    }
+    $duplicates = [];
+    foreach ($lib['docs'] ?? [] as $d) {
+        $id = $d['id'];
+        $key = mcp_pdf_match_key($d);
+        $matches = $key === null ? [] : ($official[$key] ?? []);
+        if (count($matches) === 1 && !isset($c['pdfs'][$id])) {
+            $canonical = $c['pdfs'][$matches[0]];
+            // A solution alias must inherit the canonical solution lock.
+            if (str_starts_with($key, 'exam:') || !empty($canonical['solution_of'])) {
+                $c['pdfs'][$id] = $canonical + ['duplicate_of' => $matches[0]];
+                $duplicates[$id] = true;
+                continue;
+            }
+        }
+        $d['library'] = true;
+        $c['docs'][] = $d;
+        $c['pdfs'][$id] = $d;
+    }
+    foreach ($lib['chunks'] ?? [] as $ch) {
+        if (!isset($duplicates[$ch['doc']])) { $c['chunks'][] = $ch; }
+    }
+}
+
+function mcp_exam_ids(array $c, string $docId): array {
+    $d = $c['pdfs'][$docId] ?? [];
+    $base = $d['solution_of'] ?? $d['duplicate_of'] ?? $docId;
+    $ids = [$base];
+    foreach ($c['pdfs'] as $id => $candidate) {
+        if (($candidate['duplicate_of'] ?? null) === $base) { $ids[] = $id; }
+    }
+    return $ids;
+}
+
 function mcp_content(): array {
     $files = [mcp_dir('connector') . '/content.json', mcp_dir('connector-library') . '/index.json'];
-    $stamp = '';
+    $stamp = 'pdf-dedupe-v1;';
     foreach ($files as $f) { $stamp .= is_file($f) ? filemtime($f) . ':' . filesize($f) . ';' : '-;'; }
     $cache = sh_data_dir('cache') . '/mcp-content-' . substr(md5($stamp), 0, 12) . '.ser';
     if (is_file($cache)) {
@@ -23,8 +73,7 @@ function mcp_content(): array {
     foreach (['docs', 'chunks', 'exercises', 'pdfs', 'scripts'] as $k) { $c[$k] = $c[$k] ?? []; }
     $lib = is_file($files[1]) ? json_decode((string)file_get_contents($files[1]), true) : null;
     if (is_array($lib)) {
-        foreach ($lib['docs'] ?? [] as $d) { $d['library'] = true; $c['docs'][] = $d; $c['pdfs'][$d['id']] = $d; }
-        foreach ($lib['chunks'] ?? [] as $ch) { $c['chunks'][] = $ch; }
+        mcp_merge_library($c, $lib);
     }
     $c['docById'] = [];
     foreach ($c['docs'] as $i => $d) { $c['docById'][$d['id']] = $i; }
@@ -184,7 +233,8 @@ function mcp_page_image(array $c, string $doc, int $page, callable $unlocked): a
         if ((!empty($d['solution_of']) || !empty($d['inline_solutions'])) && !$unlocked($doc)) { return ['error' => 'Locked: this page image contains official solutions. Submit an attempt first.']; }
         if ($page < 1 || $page > $d['pages']) { return ['error' => "Page out of range 1..{$d['pages']}."]; }
         if (!empty($d['library'])) { $dir = 'connector-library'; }
-        $path = "pages/$doc/$page.jpg"; $caption = "{$d['title']}, page $page";
+        $imageId = $d['duplicate_of'] ?? $doc;
+        $path = "pages/$imageId/$page.jpg"; $caption = "{$d['title']}, page $page";
     }
     if (strpos($path, '..') !== false) { return ['error' => 'Bad id.']; }
     $f = mcp_dir($dir) . '/' . $path;
@@ -240,7 +290,7 @@ function mcp_related_official(array $c, string $t, ?string $subject): array {
     if (!$keys) { return []; }
     $out = [];
     foreach ($c['pdfs'] as $d) {
-        if (!empty($d['library']) || ($d['type'] ?? '') !== 'exam') { continue; }
+        if (!empty($d['duplicate_of']) || !empty($d['library']) || !empty($d['solution_of']) || ($d['type'] ?? '') !== 'exam') { continue; }
         if ($subject && !empty($d['subject']) && $d['subject'] !== $subject) { continue; }
         $hit = false; foreach ($keys as $k => $_) { if (strpos($d['id'], $k) !== false) { $hit = true; break; } }
         if (!$hit) { continue; }
