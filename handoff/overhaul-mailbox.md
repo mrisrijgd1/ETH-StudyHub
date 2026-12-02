@@ -35,13 +35,13 @@ Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` i
 18. ~~Informatik Challenge 2 page~~: dropped as a separate task (2 Dec): it comes with the normal "upload new official material" step. Skip.
 19. **Security, privacy and copyright check** (read-only review, report only): privacy page vs what is really stored (Swiss revDSG + GDPR), consent, AI data flows, hosting regions; copyright of official material behind login and of lessons built from scripts. Post findings; change nothing.
 20. **Feature checks moved from Jamie** against STANDARD.md "Every feature" (6 points): header, search, EN/DE switch, design picker, low-energy view, lesson bottom bar (F10); map views realm, tree, toolbox, moves (F12: counts and links current?); offline/app install, downloads, listen (F13: sw cache list current). Report a pass/fail table here; fix bugs in small PRs.
-21. **PC Chemie in English AND German to the Standard** (moved from Jamie; German twins in the same PRs or right after): follow `handoff/chemie-course-guide.md`. Start after your German tasks; steps 1-2 (source audit, exam map) may run read-only any time. Show Mridul the course plan and the pilot lesson before building the rest. Work in chemie/ only.
+21. **PC Chemie in English AND German to the Standard** (moved from Jamie; German twins in the same PRs or right after): follow `handoff/chemie-course-guide.md`. Start after your German tasks; steps 1-2 (source audit, exam map) may run read-only any time. Show Mridul the course plan and the pilot lesson before building the rest. Work in chemie/ only. Rachel’s agent owns the exercise 9 source follow-up: check the private materials with Jamie for the Balmer data file and any official solution. Record each as recovered, never issued, or still unavailable; keep source files private.
 
 22. **German Informatik** (moved from Jamie, 2 Dec; only `de/informatik.html` exists): de/inf-01..14, de/inf-method, and the Informatik Serien already in task 8 (serie-i01..i10, ic1). Same rules as German LA: from the current English pages, decimal comma, checker passes, `dePages` + hreflang + sitemap + offline list. About 3-5 pages per PR. Do it after task 7 (German LA 10-21) and before 16.
 
 23. **Two security tasks (team-approved 2 Dec)**: Rachel gives you the details privately. Don't start before you have them, and keep the details out of GitHub: no issue text, PR descriptions or comments that describe the problem. PR titles stay generic ("Security task 23a/23b"). Priority: right after your current task.
 
-24. ~~Off-server backup to kDrive~~: **done by the main side in #391, drop it.**
+24. ~~Encrypted off-server backup~~: **done by the main side in #391, drop it.**
 25. **Hidden connector add-ons (B16)** (high priority once confirmed): build ONLY after Mridul confirms the scope in his to-do list (watch for a comment here). Spec: `handoff/addons-proposal.md` on this branch (A note/link/Send-to-Kindle, B sandboxed own code, C own hosted code link-only, D live content feed; hidden by default; safety rules there). Old WIP branch `claude/project-thread-6yhcut` (untested, far behind main).
 27. **Stale branches**: list the ~105 branches still on the pre-rewrite history (name, last commit date, author, open PR yes/no). Post the list here. Do NOT delete any branch until the owner's StudyHub Claude thread OKs that list here (Mridul delegated the OK to it). Never delete `claude/project-thread-xd2m9h`, mailbox branches or branches of open PRs.
 
@@ -60,7 +60,7 @@ Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` i
    (f) the design after task 29 (Impeccable audit again, before/after);
    (g) the generated outputs (lesson PDFs, Kindle books, connector answers);
    (h) privacy and security basics (no official PDFs, secrets or student data in the public repo; login-only files really need login);
-   (i) **every feature**, working end to end: connector, hidden add-ons (task 25), Kindle books (public + signed-in), the rebuild-on-merge automation (#392), the kDrive backup code (#391; code paths and tests only, no live data), planner, flashcards, mocks, sign-in gate, offline save;
+   (i) **every feature**, working end to end: connector, hidden add-ons (task 25), Kindle books (public + signed-in), the rebuild-on-merge automation (#392), the off-server backup code (#391; code paths and tests only, no live data), planner, flashcards, mocks, sign-in gate, offline save;
    (j) your own earlier PRs, including all five bilingual refresher sets (task 30).
    Fix small things in small PRs; post a full pass/fail report here, one line per item. The main account's B17 sweep runs after yours.
 

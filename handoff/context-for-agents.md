@@ -24,7 +24,7 @@ Everything Mridul has decided that your tasks depend on. Read this with `AGENTS.
 ## Decisions your tasks depend on
 - **Hidden connector add-ons (task 25):** all four parts (A ready-made, B sandboxed own code, C own-hosted code as a link only, D live content feed), built now, before the exams. Part A has five types: note, link button, Send to Kindle, own page (Markdown with maths), and own flashcard deck. Everything stays hidden for guests and for anyone without add-ons. Spec: `handoff/addons-proposal.md`.
 - **Kindle books:** the public edition is lessons only. The private edition, with official script pages, is for **all signed-in edu-ID students**, served only through `api/doc.php`. Since #392 these books, plus the lesson PDFs and the sitemap, rebuild automatically on every merge (`.github/workflows/rebuild-on-merge.yml`).
-- **Off-server backup:** encrypted nightly copy to kDrive (#391). Mridul sets up the server config. Don't touch it.
+- **Off-server backup:** the owner reports setup complete. Check code paths with synthetic data during the pre-sweep. Current operational details are in the private handover.
 - **Informatik:** code keeps running on Godbolt for now. There is no own code server before the exams.
 - **Security tasks 23a/23b:** your private plan is approved with these points: the recovery prompt ships with the fix, the private approval step is one click, staging is test.study-hub.ch with two disposable accounts, and there is one release PR with a generic title.
 - **Design overhaul (task 29)** is yours, done with the Impeccable plugin. Post the audit before building anything big.
