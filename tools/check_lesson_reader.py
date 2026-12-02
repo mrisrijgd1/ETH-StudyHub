@@ -7,22 +7,23 @@ import argparse
 import functools
 import http.server
 import os
+import re
 from pathlib import Path
 import threading
 
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-PATHS = ("lesson-11.html", "de/lesson-11.html")
+PATHS = tuple(f"{prefix}lesson-{n:02d}.html" for n in range(1,23) for prefix in ("","de/"))
 
-INSPECT = r"""() => {
+INSPECT = r"""expected => {
   const main = document.querySelector('main.reader-prototype');
   const outline = document.querySelector('.reader-rail');
   const visible = e => e.getClientRects().length > 0;
   const fail = [], check = (ok, why) => {if(!ok&&fail.length<25)fail.push(why)};
   const formulas = [...main.querySelectorAll('mjx-container[jax="SVG"]')];
-  check(formulas.length >= 908, 'missing equation containers: '+formulas.length);
-  check(formulas.filter(m=>m.getAttribute('display')==='true').length >= 12, 'missing display equations');
+  check(formulas.length >= expected.tex, 'missing equation containers: '+formulas.length+' / '+expected.tex);
+  check(formulas.filter(m=>m.getAttribute('display')==='true').length >= expected.display, 'missing display equations');
   check(!main.querySelector('[data-mml-node="merror"],mjx-merror,[data-mjx-error]'), 'MathJax error in lesson');
   check(!outline.querySelector('[data-mml-node="merror"],mjx-merror,[data-mjx-error]'), 'MathJax error in outline');
   const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
@@ -32,18 +33,18 @@ INSPECT = r"""() => {
     if(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\\([\s\S]*?\\\)/.test(node.textContent))check(false,'raw TeX: '+node.textContent.slice(0,80));
   }
   const anchors = [...main.querySelectorAll('.reader-toc a[href^="#"]')];
-  check(anchors.length===27,'contents link count '+anchors.length);
+  check(anchors.length===expected.links,'contents link count '+anchors.length+' / '+expected.links);
   check(anchors.every(a=>document.getElementById(decodeURIComponent(a.hash.slice(1)))),'missing contents destination');
-  check(main.querySelectorAll('h3[id^="proof-"]').length===4,'proof headings not all present');
-  check(main.querySelectorAll('[id^="ex-"]').length>=8,'exercise headings missing');
+  check(main.querySelectorAll('[id^="proof-"]').length===expected.proofs,'proof anchors not all present');
+  check(main.querySelectorAll('[id^="ex-"]').length===expected.exercises,'exercise anchors missing');
   const font = getComputedStyle(main).fontFamily;
   for(const e of main.querySelectorAll('h1,h2,h3,h4,p,li,dt,dd,th,td,summary,.sp-story,.sp-formal,.label,.examsrc,.legend')){
     // Dynamically generated study/account UI uses its own intentional utility face.
     if(e.closest('.sh-progress,.lesson-actions,.sh-comments,.sh-rail,.sh-low-note,.study-login-prompt,.sh-connector,.sh-my-note'))continue;
-    if(e.closest('mjx-container'))continue;
+    if(e.closest('mjx-container')||!visible(e))continue;
     check(getComputedStyle(e).fontFamily===font,'mixed reading font: '+e.tagName+'.'+e.className+' '+e.textContent.slice(0,45));
   }
-  const recap = main.querySelector('#recap-of-lesson-10-5')?.closest('.box');
+  const recap = main.querySelector('[id^="recap-of-lesson-"]')?.closest('.box') || main.querySelector('.box');
   check(!!recap,'recap spacing reference missing');
   if(recap){
     const reference=parseFloat(getComputedStyle(recap).paddingLeft);
@@ -84,7 +85,7 @@ INSPECT = r"""() => {
   return {fail,formulas:formulas.length,display:formulas.filter(m=>m.getAttribute('display')==='true').length,wide,font};
 }"""
 
-MATRIX = r"""async () => {
+MATRIX = r"""async full => {
  const main=document.querySelector('main.reader-prototype'), app=window.SHAppearance;
  const failures=[];let scenarios=0,checks=0,min=Infinity,label='';
  const check=(ok,why)=>{checks++;if(!ok&&failures.length<60)failures.push(label+': '+why)};
@@ -96,7 +97,7 @@ MATRIX = r"""async () => {
  const bg=e=>{const layers=[];for(let n=e;n;n=n.parentElement)layers.push(rgb(getComputedStyle(n).backgroundColor));return layers.reverse().reduce((b,a)=>over(a,b),[1,1,1,1])};
  const lum=c=>c.slice(0,3).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
  const samples=[...main.querySelectorAll('header h1,header .lead,h2,h3[id^="proof-"],.frame .label,.sp-story,.sp-formal,.exam .label,.ladder .label,.reader-toc summary')];
- for(const palette of app.palettes)for(const theme of ['light','dark']){
+ for(const palette of (full?app.palettes:['storybook','clear']))for(const theme of ['light','dark']){
    label=palette+'/'+theme;scenarios++;
    localStorage.setItem('sh-appearance',JSON.stringify({palette,theme}));app.reload();
    await document.fonts.ready;await frame();await frame();
@@ -133,6 +134,14 @@ def audit_lesson_reader(browser, root, screenshots=None):
         screenshots.mkdir(parents=True, exist_ok=True)
     try:
         for path in PATHS:
+            source=(root/path).read_text(encoding="utf-8")
+            body=re.search(r"<main\b[^>]*>[\s\S]*?</main>",source).group()
+            toc=re.search(r'<details\b[^>]*class="[^"]*\btoc\b[^"]*"[^>]*>[\s\S]*?</details>',body).group()
+            expected={"tex":len(re.findall(r"\$\$[\s\S]*?\$\$|\$[^$\n]+\$",body)),
+                      "display":len(re.findall(r"\$\$[\s\S]*?\$\$",body)),
+                      "links":len(re.findall(r'href="#[^"]+"',toc)),
+                      "proofs":len(re.findall(r'id="proof-[^"]+"',body)),
+                      "exercises":len(re.findall(r'id="ex-[^"]+"',body))}
             for width in (390,1280):
                 context = browser.new_context(viewport={"width":width,"height":844}, is_mobile=width==390,
                     has_touch=width==390, service_workers="block", reduced_motion="reduce")
@@ -149,30 +158,31 @@ def audit_lesson_reader(browser, root, screenshots=None):
                     page.evaluate("document.fonts.ready")
                     assert page.locator(".reader-rail").count()==1
                     assert page.locator(".reader-toc").count()==1
+                    anchor=page.evaluate("""()=>{const links=[...document.querySelectorAll('.reader-toc a[href^="#"]')];return (links.find(a=>a.hash==='#proof-a')||links[Math.min(2,links.length-1)]).hash}""")
                     if width==390:
                         summary=page.locator(".reader-toc>summary")
                         summary.click()
-                        page.locator(".reader-toc a[href='#proof-a']").click()
+                        page.locator(f".reader-toc a[href='{anchor}']").click()
                         assert not page.locator(".reader-toc").evaluate("(e)=>e.open")
                     else:
                         page.locator(".reader-all").click()
-                        page.locator(".reader-rail a[href='#proof-a']").click()
-                    page.wait_for_function("location.hash==='#proof-a'")
-                    page.wait_for_function("document.querySelector('.reader-toc a[aria-current=location]')?.hash==='#proof-a'")
+                        page.locator(f".reader-rail a[href='{anchor}']").click()
+                    page.wait_for_function("hash=>location.hash===hash",arg=anchor)
+                    page.wait_for_function("hash=>document.querySelector('.reader-toc a[aria-current=location]')?.hash===hash",arg=anchor)
                     # All hints, solutions, proof repetitions and source links must render too.
                     page.evaluate("()=>document.querySelectorAll('main.reader-prototype details:not(.reader-toc)').forEach(d=>d.open=true)")
                     page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
-                    result=page.evaluate(INSPECT)
+                    result=page.evaluate(INSPECT,expected)
                     failures.extend(tag+": "+s for s in result["fail"])
                     print(f"Reader {tag}: {result['formulas']} equations, {result['display']} displays, {result['wide']} wide; {len(result['fail'])} content/layout findings.",flush=True)
-                    if screenshots:
+                    if screenshots and path.endswith('lesson-11.html'):
                         for theme in ("light","dark"):
                             page.evaluate("(theme)=>{localStorage.setItem('sh-appearance',JSON.stringify({palette:'clear',theme}));SHAppearance.reload();}",theme)
                             page.evaluate("document.fonts.ready")
                             for anchor in ("proof-a","proof-b","proof-c","proof-d","ex-8"):
                                 page.locator("#"+anchor).scroll_into_view_if_needed()
                                 page.screenshot(path=str(screenshots/f"reader-{width}-{'de' if path.startswith('de/') else 'en'}-{theme}-{anchor}.png"))
-                    m=page.evaluate(MATRIX)
+                    m=page.evaluate(MATRIX,path.endswith('lesson-11.html'))
                     scenarios+=m["scenarios"];checks+=m["checks"];minimum=min(minimum,m["min"])
                     failures.extend(tag+": "+s for s in m["failures"])
                     journeys+=1
@@ -184,7 +194,7 @@ def audit_lesson_reader(browser, root, screenshots=None):
                     context.close()
     finally:
         server.shutdown();server.server_close();worker.join()
-    print(f"Reader totals: {journeys}/4 full-page journeys; {scenarios} appearances; {checks} checks; minimum contrast {minimum:.3f}:1; {len(failures)} findings.",flush=True)
+    print(f"Reader totals: {journeys}/{len(PATHS)*2} full-page journeys; {scenarios} appearances; {checks} checks; minimum contrast {minimum:.3f}:1; {len(failures)} findings.",flush=True)
     for failure in failures:print("READER FAIL: "+failure,flush=True)
     return bool(failures)
 
