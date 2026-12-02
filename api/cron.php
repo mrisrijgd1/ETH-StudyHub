@@ -53,7 +53,8 @@ if ($bytes === false) { throw new RuntimeException('Compression failed'); }
 $tmp = tempnam($dir, '.backup-');
 if ($tmp === false) { throw new RuntimeException('Temporary backup unavailable'); }
 try {
-    if (dirname($tmp) !== $dir || !chmod($tmp, 0600) ||
+    if (dirname($tmp) !== (realpath($dir) ?: $dir) ||   // tempnam() resolves symlinks
+        !chmod($tmp, 0600) ||
         file_put_contents($tmp, $bytes, LOCK_EX) !== strlen($bytes) ||
         !rename($tmp, $name)) { throw new RuntimeException('Backup write failed'); }
 } finally {
