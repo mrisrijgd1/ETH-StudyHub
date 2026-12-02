@@ -567,10 +567,12 @@ const sources={
   }
 };
 const edition="Analysis I und II · Vorlesungsskript 2026/2027 · 7. September 2026";
+const fullSource={sha:"b216bdb322a74f88633f7fe5c602f7a6a89115cb",pageOffset:15,pages:829};
+function sourcePage(n,full){return full?n.page+fullSource.pageOffset:n.chapterPage;}
 const byId=Object.fromEntries(nodes.map(n=>[n.id,n]));
 function neighbors(id,mode,definitions=false){const n=byId[id];if(!n)return [];if(mode==='folgen')return nodes.filter(x=>x.proof.includes(id)||(definitions&&x.defs.includes(id))).map(x=>x.id);return [...n.proof,...(definitions?n.defs:[])];}
 function visible(root,expanded,mode,definitions){const seen=new Set();function visit(id){if(seen.has(id)||!byId[id])return;seen.add(id);if(expanded.has(id))neighbors(id,mode,definitions).forEach(visit);}visit(root);return [...seen];}
 function edges(ids,definitions){const v=new Set(ids);return nodes.filter(n=>v.has(n.id)).flatMap(n=>[...n.proof.map(id=>({from:id,to:n.id,type:'proof'})),...(definitions?n.defs.map(id=>({from:id,to:n.id,type:'definition'})):[])].filter(e=>v.has(e.from)));}
 function validate(){if(new Set(nodes.map(n=>n.id)).size!==nodes.length)throw Error('duplicate id');const done=new Set(),active=new Set();function visit(id){if(active.has(id))throw Error('cycle '+id);if(done.has(id))return;if(!byId[id])throw Error('missing '+id);active.add(id);for(const d of byId[id].proof)visit(d);for(const d of byId[id].defs)if(!byId[d])throw Error('missing definition '+d);active.delete(id);done.add(id);}nodes.forEach(n=>visit(n.id));return true;}
-return {nodes,byId,sources,edition,neighbors,visible,edges,validate};
+return {nodes,byId,sources,edition,fullSource,sourcePage,neighbors,visible,edges,validate};
 });
