@@ -27,3 +27,15 @@ test('lesson 12 explorer interpolates large rational coordinates exactly in both
     assert.equal((elements['lg-svg'].innerHTML.match(/<circle /g)||[]).length,4);
   }
 });
+
+test('lesson 12 explorer evaluates the known quadratic and rejects repeated nodes in both languages', () => {
+  for(const folder of ['', 'de/']) {
+    const html=fs.readFileSync(path.join(__dirname,'../..',folder+'linalg-12.html'),'utf8');
+    const script=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes("var N=document.getElementById('lg-n')"))[1];
+    const e={'lg-n':{value:'3',addEventListener(){}},'lg-r':{addEventListener(){}},'lg-out':{innerHTML:''},'lg-svg':{innerHTML:''}};
+    for(let i=0;i<4;i++){e['lg-t'+i]={value:String(i),addEventListener(){}};e['lg-y'+i]={value:String(i*i+i+1),addEventListener(){}};e['lg-l'+i]={style:{}};}
+    const run=()=>vm.runInNewContext(script,{document:{getElementById:id=>e[id]}},{timeout:3000});
+    run();assert.match(e['lg-out'].innerHTML,/x² \+ x \+ 1/);assert.match(e['lg-out'].innerHTML,folder?/Lagrange-Polynome/:/Lagrange polynomials/);
+    e['lg-t1'].value='0';run();assert.match(e['lg-out'].innerHTML,folder?/dasselbe t/:/same t/);assert.equal(e['lg-svg'].innerHTML,'');
+  }
+});
