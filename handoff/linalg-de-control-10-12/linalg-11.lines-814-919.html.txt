@@ -1,0 +1,106 @@
+<p>Eine lineare Abbildung $T:\mathbb R^2\to\mathbb R^2$ entspricht der freien Wahl von $T(e_1)$ und $T(e_2)$ (Beweis C), und diese sind die Spalten ihrer Matrix (Abschnitt 4). Gib sie ein (ganze Zahlen, Brüche wie <code>3/2</code> oder Dezimalzahlen) sowie einen Vektor $v$. Das Erkundungswerkzeug berechnet $T(v)=x\,T(e_1)+y\,T(e_2)$ exakt, bestimmt Kern und Bild und zeichnet das Einheitsquadrat zusammen mit seinem Bild (dem schattierten Parallelogramm). Wenn der Kern eine Gerade ist, zeichnet es den Kern und die Faser $T^{-1}(T(v))=v+\mathrm{Ker}(T)$ durch $v$ (Beweis G).</p>
+<div class="ex-nav" style="flex-wrap:wrap">
+  <label style="white-space:nowrap">$T(e_1)$ = (<input id="lm-a" type="text" value="2" style="width:2.8em" aria-label="T(e1) first entry">, <input id="lm-c" type="text" value="1" style="width:2.8em" aria-label="T(e1) second entry">)</label>
+  <label style="white-space:nowrap">$T(e_2)$ = (<input id="lm-b" type="text" value="1" style="width:2.8em" aria-label="T(e2) first entry">, <input id="lm-d" type="text" value="2" style="width:2.8em" aria-label="T(e2) second entry">)</label>
+</div>
+<div class="ex-nav" style="flex-wrap:wrap">
+  <label style="white-space:nowrap">$v$ = (<input id="lm-x" type="text" value="2" style="width:2.8em" aria-label="v first entry">, <input id="lm-y" type="text" value="1" style="width:2.8em" aria-label="v second entry">)</label>
+  <button type="button" id="lm-r">Beispiel</button>
+</div>
+<svg id="lm-svg" viewBox="-150 -150 300 300" width="100%" style="max-width:330px;display:block;margin:0 auto;font-family:var(--font-util)" role="img" aria-label="The unit square, its image under T, the vector v and its image"></svg>
+<div id="lm-out" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+  var ids=['a','b','c','d','x','y'],E={};ids.forEach(function(k){E[k]=document.getElementById('lm-'+k);});
+  if(!E.a)return;
+  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
+  function Q(n,d){if(d<0){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
+  function add(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);}function sub(a,b){return Q(a.n*b.d-b.n*a.d,a.d*b.d);}
+  function mul(a,b){return Q(a.n*b.n,a.d*b.d);}function isz(a){return a.n===0;}function num(a){return a.n/a.d;}
+  function neg(a){return Q(-a.n,a.d);}
+  function fmt(a){var s=a.d===1?String(Math.abs(a.n)):Math.abs(a.n)+'/'+a.d;return (a.n<0?'−':'')+s;}
+  function parse(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,5})(?:\/(\d{1,5}))?$/);if(m){var d=m[2]?+m[2]:1;if(d===0)return null;return Q(+m[1],d);}
+    m=t.match(/^(-?)(\d{0,4})\.(\d{1,3})$/);if(m){var k=Math.pow(10,m[3].length);return Q((m[1]?-1:1)*((+m[2]||0)*k+ +m[3]),k);}return null;}
+  function cf(a){return a.n<0?'('+fmt(a)+')':fmt(a);}
+  function pr(p,q){return '('+fmt(p)+', '+fmt(q)+')';}
+  var CA='var(--k-c)',CB='var(--k-eps)';
+  function draw(){
+    var v={},bad=false;ids.forEach(function(k){v[k]=parse(E[k].value);if(v[k]===null)bad=true;});
+    var out=document.getElementById('lm-out'),svg=document.getElementById('lm-svg');
+    if(bad){out.innerHTML='<p><strong>Please type numbers</strong> (integers, fractions like 3/2, or decimals).</p>';svg.innerHTML='';return;}
+    var tx=add(mul(v.x,v.a),mul(v.y,v.b)),ty=add(mul(v.x,v.c),mul(v.y,v.d)),D=sub(mul(v.a,v.d),mul(v.b,v.c));
+    var t='<p><strong>Matrix</strong> (columns T(e₁), T(e₂)): rows '+pr(v.a,v.b)+' and '+pr(v.c,v.d)+'.</p>';
+    t+='<p><strong>T(v)</strong> = '+cf(v.x)+'·'+pr(v.a,v.c)+' + '+cf(v.y)+'·'+pr(v.b,v.d)+' = <strong>'+pr(tx,ty)+'</strong>.</p>';
+    var allz=isz(v.a)&&isz(v.b)&&isz(v.c)&&isz(v.d),kd=null,im=null;
+    if(!isz(D)){t+='<p><strong>Kernel</strong> = {0} (ad − bc = '+fmt(D)+' ≠ 0), so T is injective; <strong>image</strong> = the whole plane. Every fiber is a single point: T is an isomorphism, and the only vector with image T(v) is v itself.</p>';}
+    else if(allz){t+='<p>This is the <strong>zero map</strong>: kernel = the whole plane, image = {0}. The fiber of T(v) = (0, 0) is the whole plane.</p>';}
+    else{
+      if(!isz(v.a)||!isz(v.b))kd=[neg(v.b),v.a];else kd=[neg(v.d),v.c];
+      im=(!isz(v.a)||!isz(v.c))?[v.a,v.c]:[v.b,v.d];
+      t+='<p>ad − bc = 0, so T is <strong>not injective</strong>. <strong>Kernel</strong> = Sp'+pr(kd[0],kd[1])+' (check: T of it = '+pr(add(mul(kd[0],v.a),mul(kd[1],v.b)),add(mul(kd[0],v.c),mul(kd[1],v.d)))+'). <strong>Image</strong> = Sp'+pr(im[0],im[1])+', a line. The fiber of T(v) is the line v + Ker(T) = '+pr(v.x,v.y)+' + Sp'+pr(kd[0],kd[1])+' (dashed, parallel to the kernel): every vector on it has image '+pr(tx,ty)+'. The parallel lines v + Ker(T) correspond one to one to the points of the image line (Proof H).</p>';
+    }
+    out.innerHTML=t;
+    var S=22,A=[num(v.a),num(v.c)],B=[num(v.b),num(v.d)],V=[num(v.x),num(v.y)],TV=[num(tx),num(ty)];
+    function X(a){return Math.max(-149,Math.min(149,a*S)).toFixed(1);}function Y(a){return Math.max(-149,Math.min(149,-a*S)).toFixed(1);}
+    function ln(o,d,col,w,dash){var L=Math.hypot(d[0],d[1])||1,k=20/L;return '<line x1="'+X(o[0]-k*d[0])+'" y1="'+Y(o[1]-k*d[1])+'" x2="'+X(o[0]+k*d[0])+'" y2="'+Y(o[1]+k*d[1])+'" style="stroke:'+col+'" stroke-width="'+w+'"'+(dash?' stroke-dasharray="5 4"':'')+'/>';}
+    function arrow(a,col,lab,w){var x2=+X(a[0]),y2=+Y(a[1]),ang=Math.atan2(y2,x2),h='<line x1="0" y1="0" x2="'+x2+'" y2="'+y2+'" style="stroke:'+col+'" stroke-width="'+(w||3)+'"/>';
+      if(Math.hypot(x2,y2)>8)h+='<path d="M'+x2+' '+y2+' L'+(x2-10*Math.cos(ang)+5*Math.sin(ang)).toFixed(1)+' '+(y2-10*Math.sin(ang)-5*Math.cos(ang)).toFixed(1)+' L'+(x2-10*Math.cos(ang)-5*Math.sin(ang)).toFixed(1)+' '+(y2-10*Math.sin(ang)+5*Math.cos(ang)).toFixed(1)+' Z" style="fill:'+col+'"/>';
+      return h+'<text x="'+(x2+6)+'" y="'+(y2-6)+'" font-size="12" style="fill:'+col+'">'+lab+'</text>';}
+    var h='';for(var g=-6;g<=6;g++){h+='<line x1="'+g*S+'" y1="-150" x2="'+g*S+'" y2="150" style="stroke:var(--rule)" opacity="'+(g===0?1:.35)+'"/><line x1="-150" y1="'+g*S+'" x2="150" y2="'+g*S+'" style="stroke:var(--rule)" opacity="'+(g===0?1:.35)+'"/>';}
+    h+='<path d="M0 0 L'+S+' 0 L'+S+' '+(-S)+' L0 '+(-S)+' Z" style="fill:var(--rule)" opacity=".5"/>';
+    h+='<path d="M0 0 L'+X(A[0])+' '+Y(A[1])+' L'+X(A[0]+B[0])+' '+Y(A[1]+B[1])+' L'+X(B[0])+' '+Y(B[1])+' Z" style="fill:'+CA+'" opacity=".18"/>';
+    if(kd){var K=[num(kd[0]),num(kd[1])];h+=ln([0,0],K,'var(--muted)',2,false)+ln(V,K,'currentColor',1.5,true);var I=[num(im[0]),num(im[1])];h+=ln([0,0],I,CB,1,false);}
+    h+=arrow(A,CA,'T(e₁)')+arrow(B,CA,'T(e₂)')+arrow(V,'currentColor','v',2)+arrow(TV,CB,'T(v)',3);
+    svg.innerHTML=h;
+  }
+  ids.forEach(function(k){E[k].addEventListener('input',draw);});
+  var ex=[['2','1','1','2','2','1'],['0','-1','1','0','2','1'],['1','2','2','4','1','1'],['1','0','0','0','2','1'],['3/2','1/2','1/2','3/2','1','0']],ei=0;
+  document.getElementById('lm-r').addEventListener('click',function(){ei=(ei+1)%ex.length;ids.forEach(function(k,i){E[k].value=ex[ei][i];});draw();});
+  draw();
+})();
+</script>
+<p class="small">Probiere Folgendes aus (die Schaltfläche «Beispiel» wechselt zwischen ihnen): die Drehung um $90°$, mit Spalten $(0,1)$ und $(-1,0)$; die Abbildung mit Spalten $(1,2)$ und $(2,4)$, deren Kern die Gerade durch $(-2,1)$ und deren Bild die Gerade durch $(1,2)$ ist: Verschiebe $v$ entlang der gestrichelten Linie und beobachte, wie $T(v)$ unverändert bleibt; die Projektion mit Spalten $(1,0)$ und $(0,0)$. Prüfe jedes Mal ein Resultat von Hand: $T(v)=x\,T(e_1)+y\,T(e_2)$.</p>
+
+<h3 id="why-it-s-cool">Warum das faszinierend ist</h3>
+<p>Beweis F besagt, dass lineare Abbildungen zwischen endlichdimensionalen Räumen nach der Wahl von Basen Matrizen <em>sind</em>: Abbildungen zu addieren bedeutet Matrizen zu addieren, und jede Matrix ist eine Abbildung. Ein Computer kann nicht «die Ableitung auf Polynomen vom Grad höchstens $3$» speichern, wohl aber eine Zahlentabelle der Grösse $4\times4$, und Beweis E besagt, dass die Tabelle alles berechnet. Jede Software, die lineare Algebra verwendet, von 3D-Grafik (eine Drehung ist eine $3\times3$-Matrix) bis hin zu Suchmaschinen und neuronalen Netzen (eine Schicht ist eine Matrix, gefolgt von einem einfachen nichtlinearen Schritt), lebt von dieser Übersetzung. Das Prinzip der linearen Fortsetzung ist ebenso praktisch: Um eine lineare Abbildung eines $1000$-dimensionalen Raums zu beschreiben, gib $1000$ Vektoren an, nicht einen Wert für jede der unendlich vielen Eingaben.</p>
+
+<h3 id="for-wonder-a-map-from-a">Zum Staunen: eine Abbildung aus wenigen Werten (optional, 5 Min.)</h3>
+<p>Über $\mathbb F_2$ ist eine lineare Abbildung $\mathbb F_2^3\to\mathbb F_2^3$ eine beliebige Tabelle der Grösse $3\times3$ aus Nullen und Einsen: $2^9=512$ davon unter den $8^8=16{,}777{,}216$ Abbildungen der $8$-elementigen Menge auf sich selbst. Zähle, wie viele der $512$ Abbildungen bijektiv sind. (Hinweis: Die erste Spalte kann jeder der $7$ von null verschiedenen Vektoren sein, die zweite jeder der $6$ Vektoren ausserhalb des Erzeugnisses der ersten, die dritte jeder der $4$ Vektoren ausserhalb des Erzeugnisses der ersten beiden. Warum ist das die richtige Bedingung? Lektionen 12 und 15 beantworten dies.) Die Antwort, $7\cdot6\cdot4=168$, ist die Grösse einer berühmten Gruppe, die auch die Symmetrien der Fano-Ebene beschreibt, der kleinsten projektiven Ebene, mit $7$ Punkten und $7$ Geraden.</p>
+
+<h2 id="worked-examples-a-mixed-set">Durchgerechnete Beispiele: gemischte Aufgaben vor den Übungen</h2>
+
+<div class="box"><h3 id="we-5">Durchgerechnetes Beispiel 5: die Matrix von $p\mapsto p'$ bezüglich einer Prüfungsbasis (HS17, Aufgabe 4 (c), 4 Punkte)</h3>
+<p>$V=\mathbb R_2[X]$. In <a class="xl" href="linalg-10.html">Lektion 10</a>, durchgerechnetes Beispiel 5, haben wir die Basis $B=(p_1,p_2,p_3)=(3X^2,\ X-\frac32X^2,\ 1-3X^2)$ gefunden, deren duale Basis $(\varphi_1,\varphi_2,\varphi_3)$ ist, mit $\varphi_1(p)=\int_0^1p(t)\,dt$, $\varphi_2(p)=p'(0)$, $\varphi_3(p)=p(0)$. Bestimme $[D]_B$ für $D:V\to V$, $p\mapsto p'$. (Ersatzbasis in der Prüfung für Studierende, die $B$ nicht gefunden haben: dieselbe Frage für $B'=(X^2+1,\ -X^2-2,\ 3X^2+X+3)$.)</p>
+<ol class="gq">
+  <li>Wende $D$ auf $p_1,p_2,p_3$ an.
+  <details><summary>Antwort</summary><div><p>$D(p_1)=6X$, $D(p_2)=1-3X$, $D(p_3)=-6X$.</p></div></details></li>
+  <li>Koordinaten bezüglich $B$: Welche Abkürzung bietet die duale Basis?
+  <details><summary>Antwort</summary><div><p>Nach der Koordinatenformel aus <a class="xl" href="linalg-10.html">Lektion 10</a> (dort Beweis F) ist die $i$-te Koordinate von $q$ bezüglich $B$ gleich $\varphi_i(q)$. Also $[q]_B=\big(\int_0^1q,\ q'(0),\ q(0)\big)$: Es muss kein Gleichungssystem gelöst werden.</p></div></details></li>
+  <li>Berechne die drei Spalten.
+  <details><summary>Antwort</summary><div><p>$[6X]_B=\big(\int_0^16t\,dt,\ 6,\ 0\big)=(3,6,0)$. $[1-3X]_B=\big(1-\frac32,\ -3,\ 1\big)=(-\frac12,-3,1)$. $[-6X]_B=(-3,-6,0)$. Also</p>
+  <span class="math-display" style="display:block">$$[D]_B=\begin{pmatrix}3&amp;-\tfrac12&amp;-3\\6&amp;-3&amp;-6\\0&amp;1&amp;0\end{pmatrix}.$$</span></div></details></li>
+  <li>Prüfe eine Spalte durch Ausmultiplizieren.
+  <details><summary>Antwort</summary><div><p>Spalte 2: $-\frac12\cdot3X^2-3\big(X-\frac32X^2\big)+1\cdot(1-3X^2)$ $=\big(-\frac32+\frac92-3\big)X^2-3X+1=1-3X$ ✓. Spalte 1: $3\cdot3X^2+6(X-\frac32X^2)=6X$ ✓.</p></div></details></li>
+  <li>Die Ersatzbasis $B'$: Berechne $[D]_{B'}$.
+  <details><summary>Antwort</summary><div><p>$D(X^2+1)=2X$, $D(-X^2-2)=-2X$, $D(3X^2+X+3)=6X+1$. Um $q=c+bX+aX^2$ als $\alpha(X^2+1)+\beta(-X^2-2)+\gamma(3X^2+X+3)$ zu schreiben, vergleiche die Koeffizienten: $X$: $\gamma=b$; $X^2$: $\alpha-\beta+3\gamma=a$; konstant: $\alpha-2\beta+3\gamma=c$. Subtraktion der letzten beiden ergibt $\beta=a-c$, dann $\alpha=2a-c-3b$. Also $[2X]_{B'}=(-6,0,2)$, $[-2X]_{B'}=(6,0,-2)$, $[6X+1]_{B'}=(-19,-1,6)$, und</p>
+  <span class="math-display" style="display:block">$$[D]_{B'}=\begin{pmatrix}-6&amp;6&amp;-19\\0&amp;0&amp;-1\\2&amp;-2&amp;6\end{pmatrix}.$$</span>
+  <p>Prüfe die dritte Spalte: $-19(X^2+1)-(-X^2-2)+6(3X^2+X+3)$ $=(-19+1+18)X^2+6X+(-19+2+18)=6X+1$ ✓. (Wir haben keine offizielle Lösung für diese Prüfung gefunden: zweimal von Hand geprüft.)</p></div></details></li>
+</ol></div>
+
+<div class="box"><h3 id="we-6">Durchgerechnetes Beispiel 6: vier kurze Prüfungsaufgaben (HS24, 1.MC6; FS26, 1.MC1; HS20, 3 (c); HS20, 6 (a))</h3>
+<ol class="gq">
+  <li>HS24, 1.MC6 (erster Teil): Ist auf $V=\mathbb R[x]_{\le2}$ die Abbildung $f(p)=x^2p''(x)-p'(1)-2p(0)$ linear? Bestimme $[f]_B$ für $B=(1,x,x^2)$.
+  <details><summary>Antwort</summary><div><p>Linear: Jede der Abbildungen $p\mapsto x^2p''$, $p\mapsto p'(1)$ (ein konstantes Polynom), $p\mapsto p(0)$ ist linear (Ableitungen, Auswertung), und $\mathrm{Hom}(V,V)$ ist unter Summen und skalaren Vielfachen abgeschlossen (Beweis D). $f(1)=-2$, $f(x)=-1$, $f(x^2)=2x^2-2$. Also $[f]_B=\begin{pmatrix}-2&amp;-1&amp;-2\\0&amp;0&amp;0\\0&amp;0&amp;2\end{pmatrix}$. (Die anderen Optionen der Frage betreffen Eigenwerte: Lektion 21.)</p></div></details></li>
+  <li>FS26, 1.MC1: wahr für alle $V,W$? (A) Jede lineare Abbildung $\varphi:V\to W$ induziert eine injektive lineare Abbildung $V/\mathrm{Ker}(\varphi)\to W$. (B) Jede lineare Abbildung $\varphi:W\to V$ induziert eine surjektive lineare Abbildung $W\to V/\mathrm{Im}(\varphi)$.
+  <details><summary>Antwort</summary><div><p>(A) <strong>wahr</strong>: $v+\mathrm{Ker}(\varphi)\mapsto\varphi(v)$ (Beweis H, gefolgt von der Inklusion $\mathrm{Im}(\varphi)\subseteq W$). (B) <strong>falsch</strong>: Die natürliche Abbildung $w\mapsto\varphi(w)+\mathrm{Im}(\varphi)$ ist die Nullabbildung, da $\varphi(w)\in\mathrm{Im}(\varphi)$. Für $\varphi=0:W\to V$ mit $V\ne\{0\}$ gilt $V/\mathrm{Im}(\varphi)=V/\{0\}\ne\{0\}$, und keine «durch $\varphi$ induzierte» Abbildung erreicht dies. Nur (A).</p></div></details></li>
+  <li>HS20, 3 (c) (4 Punkte, beweisen oder widerlegen): $V$ über $\mathbb F_2$, $\dim V=n$, $T:V\to\mathbb F_2$ linear und nicht null. Dann gilt $|T^{-1}(1)|=2^{n-1}$.
+  <details><summary>Antwort</summary><div><p><strong>Wahr.</strong> $T\ne0$, also gibt es ein $v_0$ mit $T(v_0)\ne0$, d. h. $T(v_0)=1$ in $\mathbb F_2$. Nach Beweis G (b) gilt $T^{-1}(1)=v_0+\mathrm{Ker}(T)$, und $u\mapsto v_0+u$ ist eine Bijektion $\mathrm{Ker}(T)\to v_0+\mathrm{Ker}(T)$ (Umkehrabbildung $x\mapsto x-v_0$). Also $|T^{-1}(1)|=|\mathrm{Ker}(T)|$. Nach <a class="xl" href="linalg-10.html">Lektion 10</a>, Übung 6 (d), gilt $\dim\mathrm{Ker}(T)=n-1$, also $|\mathrm{Ker}(T)|=2^{n-1}$. (Oder: $V=\mathrm{Ker}(T)\cup T^{-1}(1)$ disjunkt, beide haben dieselbe Grösse, also hat jede Menge $2^n/2$ Elemente.)</p></div></details></li>
+  <li>HS20, 6 (a) (6 Punkte): $f_1(x)=2$, $f_2(x)=x$, $f_3(x)=2^x$ in $\mathrm{Abb}(\mathbb R,\mathbb R)$, $U=\mathrm{Sp}(f_1,f_2,f_3)$, $g(x)=x+2$. Zeige $f\circ g\in U$ für $f\in U$ und bestimme $[T]_C$ für $T(f)=f\circ g$ und $C=(f_1,f_2,f_3)$.
+  <details><summary>Antwort</summary><div><p>$f_1\circ g=2=f_1$; $(f_2\circ g)(x)=x+2$, also $f_2\circ g=f_1+f_2$; $(f_3\circ g)(x)=2^{x+2}=4\cdot2^x$, also $f_3\circ g=4f_3$. Für $f=\sum a_if_i\in U$ gilt $(f\circ g)(x)=\sum a_if_i(g(x))$, also $f\circ g=\sum a_i(f_i\circ g)\in U$. Die Spalten sind die Koordinaten: $[T]_C=\begin{pmatrix}1&amp;1&amp;0\\0&amp;1&amp;0\\0&amp;0&amp;4\end{pmatrix}$. (Achtung bei der gedruckten Prüfung: Der Exponent in $2^x$ wird leicht übersehen; mit «$2x$» würden die drei Funktionen keine Basis bilden.)</p></div></details></li>
+</ol></div>
+
+<h2 id="exercises">Übungen</h2>
+<p>Die jeweilige Lösung lässt sich unter der Übung aufklappen. Zu Serie 7 und den alten Prüfungen ausschliesslich zur Linearen Algebra I gibt es keine offiziellen Lösungen in unserer Bibliothek: Diese Antworten wurden zweimal von Hand geprüft, und das wird jeweils angegeben.</p>
+
+<h3 id="ex-1">Übung 1 (Serie 7, Aufgabe 30)</h3>
