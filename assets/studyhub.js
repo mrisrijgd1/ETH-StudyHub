@@ -166,7 +166,6 @@
   const fcAppPath = 'FlashcardsAnalysis_designspace/Analysis_Lerplatform/';
   const fcApp = path.startsWith(fcAppPath);
   const fcRel = fcApp ? path.slice(fcAppPath.length) : '';
-  const fcStart = fcApp && /^(index\.html)?$/.test(fcRel);
 
   // The Chemie course itself is German; its header follows the language of the last StudyHub page (sh-lang).
   let lastLang = null; try { lastLang = localStorage.getItem('sh-lang'); } catch (_) {}
@@ -184,7 +183,15 @@
     .split(' ').map(f => f + '.html').concat(range('lesson-', 22), range('phys-', 16), range('serie-a', 6), range('serie-p', 7), range('refresher-', 12)));
   const topLevel = !path.includes('/') || /^de\/[^/]+$/.test(path);
   const sharedPages = { has: f => /^[\w.-]+\.html$/.test(f) && !dePages.has(f) };
-  const url = value => { const target = new URL(value, base); if (de && sharedPages.has(value)) target.searchParams.set('lang', 'de'); return target.href; };
+  const url = value => {
+    const target = new URL(value, base);
+    const page = /^([\w.-]+\.html)(?:[?#]|$)/.exec(value)?.[1];
+    if (de && page && !target.searchParams.has('lang')) {
+      if (dePages.has(page)) target.pathname = base.pathname + 'de/' + page;
+      else target.searchParams.set('lang','de');
+    }
+    return target.href;
+  };
   // The header follows the path picked on the home page (sh-path): Chemie only on the Interdisciplinary path.
   let studyPath = null; try { studyPath = localStorage.getItem('sh-path'); } catch (_) {}
   const subjectIds = ['analysis', 'linalg', 'physics', 'informatik', 'chemie'];
@@ -223,6 +230,7 @@
       return ({analysis:'analysis', linalg:'linalg', physik:'physics', physics:'physics', informatik:'informatik', chemie:'chemie'})[folder] || null;
     }
     if (file === 'practice.html') return ids.includes(activity.slice(1)) ? activity.slice(1) : null;
+    if (file === 'skipped.html' && ids.includes(activity.slice(1))) return activity.slice(1);
     if (file === 'mock.html') {
       const id = new URLSearchParams(search).get('s');
       return ids.includes(id) && id !== 'chemie' ? id : null;
@@ -346,7 +354,7 @@
   function renderSubjects(p) {
     const mine = savedSubjects(p);
     const others = subjects.filter(s => !mine.includes(s.id));
-    const item = s => { const a = richLink(s.label, s.href, subjectNotes[s.id]); if (subject === s.id) a.setAttribute('aria-current', 'page'); if (s.id === 'chemie') a.dataset.subj = 'chemie'; return a; };
+    const item = s => { const a = richLink(s.label, s.href, subjectNotes[s.id]); if (subject === s.id) a.setAttribute('aria-current', 'true'); if (s.id === 'chemie') a.dataset.subj = 'chemie'; return a; };
     const ordered = mine.map(id => subjects.find(s => s.id === id));
     subjectsPop.panel.replaceChildren(
       group(p ? L('Deine Fächer', 'Your subjects') : L('Fächer im ersten Jahr', 'First-year subjects'), ordered.map(item)),
@@ -433,6 +441,7 @@
   const languageTarget = languageDestination();
   // EN / DE switch next to the profile icon, shown to everyone (Rachel, 30 Nov): the current language is highlighted, a click opens the same page in the other one.
   const languageLink = link('', languageTarget, 'study-guest-language');
+  languageLink.href = new URL(languageTarget, base).href;
   languageLink.innerHTML = '<span' + (de ? '' : ' class="is-current"') + '>EN</span><span aria-hidden="true">/</span><span' + (de ? ' class="is-current"' : '') + '>DE</span>';
   languageLink.hreflang = de ? 'en' : 'de';
   languageLink.setAttribute('aria-label', de ? 'Switch to English' : 'Auf Deutsch wechseln');
@@ -609,7 +618,6 @@
     res.wrap.classList.add('study-mode-pop'); res.wrap.querySelector('button').className = 'study-mode-button study-pop-button'; res.wrap.querySelector('button').dataset.mode = 'resources';
     t.resources.forEach(([title, items]) => res.panel.append(group(title, items.map(([label, href, note]) => richLink(label, href, note)))));
     lower.append(res.wrap);
-    lower.querySelectorAll('.study-pop-panel a').forEach(a => a.addEventListener('click', () => pops.forEach(p => p.set(false))));
     shell.append(lower);
   }
   renderCourseModes();
@@ -622,7 +630,7 @@
       renderCourseModes();
     }
     updateIntent();
-    languageLink.href = url(languageDestination());
+    languageLink.href = new URL(languageDestination(), base).href;
     updateMode();
   }
   addEventListener('hashchange', syncSubject);
@@ -631,7 +639,7 @@
   // Generated pages already contain this header (make_github.py writes the same markup); swap in the live one without a layout jump.
   const prebuilt = document.querySelector('header.study-shell');
   if (prebuilt) prebuilt.replaceWith(shell); else document.body.prepend(shell);
-  shell.querySelectorAll('.study-pop-panel a').forEach(a => a.addEventListener('click', () => pops.forEach(p => p.set(false))));
+  shell.addEventListener('click', event => { if (event.target.closest('.study-pop-panel a')) pops.forEach(p => p.set(false)); });
   // Storybook fireflies on reading pages live inside the header, so they scroll away with it.
   if (typeof storyMagic === 'function') storyMagic();
 
