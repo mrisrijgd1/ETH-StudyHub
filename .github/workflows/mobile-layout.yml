@@ -1,0 +1,32 @@
+# Static guest-mode mobile layout: never contacts production.
+name: mobile-layout
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  overflow:
+    runs-on: ubuntu-24.04   # Playwright 1.51 has no Chromium build for ubuntu-latest (26.04)
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Check 390px document width
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$BASE_SHA" ] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            python tools/check_mobile.py --base "$BASE_SHA"
+          else
+            python tools/check_mobile.py
+          fi
