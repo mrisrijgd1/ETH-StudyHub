@@ -59,28 +59,103 @@ function mcp_exam_ids(array $c, string $docId): array {
     return $ids;
 }
 
+// Include inode/ctime as well as mtime and size: rsync publishes by renaming a new file.
+function mcp_index_stamp(array $files): string {
+    $stamp = ['format' => 2, 'sources' => []];
+    foreach ($files as $f) {
+        clearstatcache(true, $f);
+        $s = @stat($f);
+        $stamp['sources'][] = $s === false ? null : [$s['dev'], $s['ino'], $s['size'], $s['mtime'], $s['ctime']];
+    }
+    return hash('sha256', json_encode($stamp, JSON_THROW_ON_ERROR));
+}
+
+// Cache is shared course data only. The caller still applies user-specific access and solution locks.
+function mcp_cache_read(string $path): ?array {
+    if (!is_file($path)) { return null; }
+    $raw = @file_get_contents($path);
+    if ($raw === false) { return null; }
+    $c = @unserialize($raw, ['allowed_classes' => false]);
+    unset($raw);
+    if (!is_array($c)) { return null; }
+    foreach (['docs', 'chunks', 'exercises', 'pdfs', 'scripts', 'docById', '_idx'] as $k) {
+        if (!is_array($c[$k] ?? null)) { return null; }
+    }
+    if (!isset($c['_idx']['df'], $c['_idx']['toks'], $c['_idx']['n'])) { return null; }
+    return $c;
+}
+
+function mcp_index_json(string $path): ?array {
+    if (!is_file($path)) { return null; }
+    $raw = file_get_contents($path);
+    if ($raw === false) { throw new RuntimeException('Course index unavailable'); }
+    $data = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($data)) { throw new RuntimeException('Invalid course index'); }
+    return $data;
+}
+
+function mcp_cache_publish(string $dir, string $path, array $c): bool {
+    $tmp = @tempnam($dir, '.mcp-index-');
+    if ($tmp === false) { return false; }
+    try {
+        if (dirname($tmp) !== $dir || !@chmod($tmp, 0600)) { return false; }
+        $bytes = serialize($c);
+        if (@file_put_contents($tmp, $bytes, LOCK_EX) !== strlen($bytes)) { return false; }
+        return @rename($tmp, $path);
+    } finally {
+        if (is_file($tmp)) { @unlink($tmp); }
+    }
+}
+
 function mcp_content(): array {
     $files = [mcp_dir('connector') . '/content.json', mcp_dir('connector-library') . '/index.json'];
-    $stamp = 'pdf-dedupe-v1;';
-    foreach ($files as $f) { $stamp .= is_file($f) ? filemtime($f) . ':' . filesize($f) . ';' : '-;'; }
-    $cache = sh_data_dir('cache') . '/mcp-content-' . substr(md5($stamp), 0, 12) . '.ser';
-    if (is_file($cache)) {
-        $c = @unserialize((string)file_get_contents($cache));
-        if (is_array($c)) { return $c; }
+    $dir = sh_data_dir('cache');
+    $stamp = mcp_index_stamp($files);
+    $path = $dir . '/mcp-content-' . $stamp . '.ser';
+    $c = mcp_cache_read($path);
+    if ($c !== null && mcp_index_stamp($files) === $stamp) { return $c; }
+    unset($c);
+
+    // Readers see only complete snapshots. One worker rebuilds a given generation.
+    $lock = @fopen($dir . '/mcp-content.lock', 'c');
+    if ($lock === false) { throw new RuntimeException('Course cache unavailable'); }
+    try {
+        @chmod($dir . '/mcp-content.lock', 0600);
+        if (!flock($lock, LOCK_EX)) { throw new RuntimeException('Course cache lock unavailable'); }
+        for ($attempt = 0; $attempt < 3; ++$attempt) {
+            $stamp = mcp_index_stamp($files);
+            $path = $dir . '/mcp-content-' . $stamp . '.ser';
+            $c = mcp_cache_read($path);
+            if ($c !== null && mcp_index_stamp($files) === $stamp) { return $c; }
+            unset($c);
+            try {
+                $c = mcp_index_json($files[0]) ?? ['built' => 'none'];
+                foreach (['docs', 'chunks', 'exercises', 'pdfs', 'scripts'] as $k) { $c[$k] = $c[$k] ?? []; }
+                $lib = mcp_index_json($files[1]);
+                if ($lib !== null) { mcp_merge_library($c, $lib); }
+                unset($lib);
+                $c['docById'] = [];
+                foreach ($c['docs'] as $i => $d) { $c['docById'][$d['id']] = $i; }
+                mcp_build_index($c);
+            } catch (Throwable $e) {
+                if (mcp_index_stamp($files) !== $stamp) { unset($c, $lib); continue; }
+                throw $e;
+            }
+            if (mcp_index_stamp($files) !== $stamp) { unset($c); continue; }
+            if (mcp_cache_publish($dir, $path, $c)) {
+                // Keep recent generations for in-flight readers; remove old files only after success.
+                foreach (glob($dir . '/mcp-content-*.ser') ?: [] as $old) {
+                    if ($old !== $path && filemtime($old) < time() - 3600) { @unlink($old); }
+                }
+            }
+            if (mcp_index_stamp($files) !== $stamp) { unset($c); continue; }
+            return $c;
+        }
+        throw new RuntimeException('Course index is updating; try again');
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
     }
-    $c = is_file($files[0]) ? json_decode((string)file_get_contents($files[0]), true) : null;
-    if (!is_array($c)) { $c = ['built' => 'none', 'docs' => [], 'chunks' => [], 'exercises' => [], 'pdfs' => [], 'scripts' => []]; }
-    foreach (['docs', 'chunks', 'exercises', 'pdfs', 'scripts'] as $k) { $c[$k] = $c[$k] ?? []; }
-    $lib = is_file($files[1]) ? json_decode((string)file_get_contents($files[1]), true) : null;
-    if (is_array($lib)) {
-        mcp_merge_library($c, $lib);
-    }
-    $c['docById'] = [];
-    foreach ($c['docs'] as $i => $d) { $c['docById'][$d['id']] = $i; }
-    mcp_build_index($c);
-    foreach (glob(sh_data_dir('cache') . '/mcp-content-*.ser') ?: [] as $old) { @unlink($old); }
-    @file_put_contents($cache, serialize($c), LOCK_EX);
-    return $c;
 }
 
 const MCP_STOP = ['the', 'a', 'an', 'of', 'and', 'or', 'to', 'in', 'is', 'it', 'for', 'on', 'with', 'as', 'by', 'be', 'are', 'that', 'this',
