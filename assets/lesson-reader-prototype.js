@@ -1,4 +1,4 @@
-/* Priority 3 prototype: read the existing lesson, never rewrite its mathematical content. */
+/* Analysis reading layout: preserve existing lesson content and anchors. */
 (function(){
  const main=document.querySelector('main'), toc=main?.querySelector(':scope > details.toc'), list=toc?.querySelector(':scope > ol'), header=main?.querySelector(':scope > header');
  if(!main||!toc||!list||!header||main.classList.contains('reader-prototype'))return;
@@ -34,8 +34,11 @@
  const navs=[list,outline], maps=navs.map(nav=>Array.from(nav.querySelectorAll('a[href^="#"]')).map(a=>{let id;try{id=decodeURIComponent(a.hash.slice(1));}catch(_){return null;}const target=document.getElementById(id);return target?{a,target,id}:null;}).filter(Boolean));
  // The current location follows scrolling, not a fabricated completion percentage.
  let previous=null,queued=false;
- function mark(){queued=false;const threshold=innerWidth<1200?88:Math.min(150,innerHeight*.2);let active=null;
-  for(const item of maps[0]){const r=item.target.getBoundingClientRect();if(item.target.getClientRects().length&&r.top<=threshold)active=item.id;}
+ maps[0].forEach(item=>item.target.classList.add('reader-anchor'));
+ function mark(){queued=false;let active=null;
+  const mobile=innerWidth<1200;
+  const control=mobile?summary.getBoundingClientRect().height:0;
+  for(const item of maps[0]){const r=item.target.getBoundingClientRect();const margin=parseFloat(getComputedStyle(item.target).scrollMarginTop)||0;const threshold=mobile?Math.max(control,margin)+12:Math.max(margin+12,Math.min(150,innerHeight*.2));if(item.target.getClientRects().length&&r.top<=threshold)active=item.id;}
   if(active===previous)return;previous=active;
   maps.forEach(items=>{items.forEach(item=>{item.a.removeAttribute('aria-current');item.a.closest('li')?.classList.remove('reader-active-branch');});
     const match=items.find(x=>x.id===active);if(!match)return;
@@ -45,7 +48,22 @@
   current.textContent=top?.querySelector(':scope > a')?.textContent?.trim()||L('Overview','Übersicht');
  }
  function queue(){if(!queued){queued=true;requestAnimationFrame(mark);}}
- toc.addEventListener('click',e=>{if(e.target.closest('a[href^="#"]'))toc.open=false;queue();});
+ toc.addEventListener('click',e=>{
+  const link=e.target.closest('a[href^="#"]');
+  if(!link||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  const item=maps[0].find(x=>x.a===link);
+  if(!item)return;
+  toc.open=false;
+  // Let the native hash navigation/history run, then align after the contents
+  // disclosure collapses. Focus follows the destination for keyboard readers.
+  requestAnimationFrame(()=>{
+   for(let p=item.target.parentElement;p&&p!==main;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+   if(!item.target.hasAttribute('tabindex'))item.target.setAttribute('tabindex','-1');
+   item.target.focus({preventScroll:true});
+   item.target.scrollIntoView({block:'start',behavior:'instant'});
+   queue();
+  });
+ });
  toc.addEventListener('keydown',e=>{if(e.key==='Escape'&&toc.open){toc.open=false;summary.focus();}});
  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);addEventListener('hashchange',queue);
  main.addEventListener('toggle',queue,true);
