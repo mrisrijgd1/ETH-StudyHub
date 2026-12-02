@@ -35,8 +35,8 @@ Each reviewed pair gets `tools/translation-sources/<page>.html.json`, with schem
 
 ## Checks and limitations
 
-- Ordered heading and content IDs; section-scoped inline/display TeX, code/pre/textarea and data attributes, folded blocks and solution labels; logical link destinations including anchors and meaningful query parameters.
-- Glossary rows compared by English/German column labels, independent of column order. Identical long prose fragments and point labels are review warnings.
+- Ordered heading and content IDs; section-scoped inline/display TeX, code/pre/textarea and data attributes, folded blocks and solution labels, house proof-scaffolding classes (frame, ladder, exam, task, story, solution, hint); logical link destinations including anchors and meaningful query parameters.
+- Glossary rows compared by English/German column labels, independent of column order. Identical long prose fragments, known English fold/section labels, empty glossary cells, paragraph counts, point labels and numeric sequences in recognized scoring paragraphs are review warnings.
 - Shared site chrome outside main, scripts, styles and SVG are excluded from semantic comparison. Link normalization allows a German twin or root fallback, language query and translated PDF display title; it compares destinations, not network availability or target existence.
 - This is a lightweight source tokenizer, not a browser HTML parser or language model. It does not prove semantic equivalence, inspect all attributes, validate every scoring rule, detect all untranslated fragments, or establish the academic accuracy of glossary terms. Formula layout changes, German words inside TeX, different grammatical ordering and intentional localized links may be flagged. It does not infer glossary terms from outside the page. Do not auto-fix findings or treat silence as approval.
 - Initial legacy pages intentionally have no asserted provenance. Review and backfill incrementally as their owners work on them.
