@@ -1,0 +1,122 @@
+
+<div class="explorer" id="lg-ex">
+<span class="label">Probiere es aus: Das Polynom durch deine Punkte</span>
+<p>Wähle die Anzahl der Punkte und gib ihre Koordinaten ein (ganze Zahlen, Brüche wie <code>3/2</code> oder Dezimalzahlen; die $t_i$ müssen verschieden sein). Der Explorer berechnet die Lagrange-Polynome $L_i$ und das Interpolationspolynom $p=\sum_iy_iL_i$ exakt (Beweis F), prüft $p(t_i)=y_i$ und zeichnet $p$ zusammen mit den Punkten.</p>
+<div class="ex-nav" style="flex-wrap:wrap">
+  <label>Punkte <select id="lg-n" aria-label="number of points"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></label>
+  <button type="button" id="lg-r">Beispiel</button>
+</div>
+<div class="ex-nav" style="flex-wrap:wrap" id="lg-in">
+  <label style="white-space:nowrap" id="lg-l0">$(t_0,y_0)$ = (<input id="lg-t0" type="text" value="0" style="width:2.6em" aria-label="t0">, <input id="lg-y0" type="text" value="1" style="width:2.6em" aria-label="y0">)</label>
+  <label style="white-space:nowrap" id="lg-l1">$(t_1,y_1)$ = (<input id="lg-t1" type="text" value="1" style="width:2.6em" aria-label="t1">, <input id="lg-y1" type="text" value="3" style="width:2.6em" aria-label="y1">)</label>
+  <label style="white-space:nowrap" id="lg-l2">$(t_2,y_2)$ = (<input id="lg-t2" type="text" value="2" style="width:2.6em" aria-label="t2">, <input id="lg-y2" type="text" value="7" style="width:2.6em" aria-label="y2">)</label>
+  <label style="white-space:nowrap" id="lg-l3">$(t_3,y_3)$ = (<input id="lg-t3" type="text" value="3" style="width:2.6em" aria-label="t3">, <input id="lg-y3" type="text" value="13" style="width:2.6em" aria-label="y3">)</label>
+</div>
+<svg id="lg-svg" viewBox="0 0 300 220" width="100%" style="max-width:340px;display:block;margin:0 auto;font-family:var(--font-util)" role="img" aria-label="The interpolating polynomial through the points"></svg>
+<div id="lg-out" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+  var N=document.getElementById('lg-n');if(!N)return;
+  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
+  function Q(n,d){if(d<0){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
+  function add(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);}function sub(a,b){return Q(a.n*b.d-b.n*a.d,a.d*b.d);}
+  function mul(a,b){return Q(a.n*b.n,a.d*b.d);}function div(a,b){return Q(a.n*b.d,a.d*b.n);}
+  function isz(a){return a.n===0;}function num(a){return a.n/a.d;}var Z=Q(0,1),O=Q(1,1);
+  function fmt(a){var s=a.d===1?String(Math.abs(a.n)):Math.abs(a.n)+'/'+a.d;return (a.n<0?'−':'')+s;}
+  function parse(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,4})(?:\/(\d{1,4}))?$/);if(m){var d=m[2]?+m[2]:1;if(d===0)return null;return Q(+m[1],d);}
+    m=t.match(/^(-?)(\d{0,3})\.(\d{1,2})$/);if(m){var k=Math.pow(10,m[3].length);return Q((m[1]?-1:1)*((+m[2]||0)*k+ +m[3]),k);}return null;}
+  function pmul(p,q){var r=[];for(var i=0;i<p.length+q.length-1;i++)r.push(Z);for(i=0;i<p.length;i++)for(var j=0;j<q.length;j++)r[i+j]=add(r[i+j],mul(p[i],q[j]));return r;}
+  function pev(p,x){var r=Z;for(var i=p.length-1;i>=0;i--)r=add(mul(r,x),p[i]);return r;}
+  function pfmt(p){var s='';for(var i=p.length-1;i>=0;i--){var c=p[i];if(isz(c))continue;var neg=c.n<0,a=Q(Math.abs(c.n),c.d),cs=(i>0&&a.n===1&&a.d===1)?'':(i>0&&a.d!==1?'('+fmt(a)+')':fmt(a)),xs=i===0?'':(i===1?'x':'x'+['','','²','³','⁴'][i]);
+    s+=(s?(neg?' − ':' + '):(neg?'−':''))+cs+xs;}return s||'0';}
+  var ex=[[['0','1'],['1','3'],['2','7'],['3','13']],[['-1','1'],['0','0'],['1','1'],['2','4']],[['0','0'],['1','1'],['2','0'],['3','1']],[['1','2'],['2','2'],['4','2'],['5','2']],[['0','1'],['1/2','0'],['1','1'],['3','0']]],ei=0;
+  function draw(){
+    var n=+N.value,pts=[],bad=false;
+    for(var i=0;i<4;i++){document.getElementById('lg-l'+i).style.display=i<n?'':'none';}
+    for(i=0;i<n;i++){var t=parse(document.getElementById('lg-t'+i).value),y=parse(document.getElementById('lg-y'+i).value);if(t===null||y===null)bad=true;pts.push([t,y]);}
+    var out=document.getElementById('lg-out'),svg=document.getElementById('lg-svg');
+    if(bad){out.innerHTML='<p><strong>Please type numbers</strong> (integers, fractions like 3/2, or decimals).</p>';svg.innerHTML='';return;}
+    for(i=0;i<n;i++)for(var j=i+1;j<n;j++)if(isz(sub(pts[i][0],pts[j][0]))){out.innerHTML='<p><strong>Two points have the same t</strong> (t'+i+' = t'+j+' = '+fmt(pts[i][0])+'). The Lagrange polynomials need distinct t<sub>i</sub>: a factor t<sub>i</sub> − t<sub>j</sub> = 0 would sit in a denominator. (If the y-values also differ, no function at all passes through both points.)</p>';svg.innerHTML='';return;}
+    var p=[];for(i=0;i<n;i++)p.push(Z);var Ls=[];
+    for(i=0;i<n;i++){var L=[O],d=O;for(j=0;j<n;j++){if(j===i)continue;L=pmul(L,[Q(-pts[j][0].n,pts[j][0].d),O]);d=mul(d,sub(pts[i][0],pts[j][0]));}
+      L=L.map(function(c){return div(c,d);});Ls.push(L);for(j=0;j<n;j++)p[j]=add(p[j],mul(pts[i][1],L[j]));}
+    var t='<p><strong>Lagrange polynomials</strong>: '+Ls.map(function(L,i){return 'L'+['₀','₁','₂','₃'][i]+'(x) = '+pfmt(L);}).join('; ')+'.</p>';
+    t+='<p><strong>p(x) = '+pts.map(function(q,i){return fmt(q[1])+'·L'+['₀','₁','₂','₃'][i];}).join(' + ')+' = '+pfmt(p)+'</strong> (degree at most '+(n-1)+').</p>';
+    t+='<p><strong>Check:</strong> '+pts.map(function(q){return 'p('+fmt(q[0])+') = '+fmt(pev(p,q[0]));}).join(', ')+'. It is the only polynomial of degree at most '+(n-1)+' through these points; the polynomials of degree at most '+n+' through them are p + c·('+pfmt(pts.reduce(function(acc,q){return pmul(acc,[Q(-q[0].n,q[0].d),O]);},[O]))+'), c any number (a fiber of evaluation, Worked example 4 (c)).</p>';
+    out.innerHTML=t;
+    var xs=pts.map(function(q){return num(q[0]);}),x0=Math.min.apply(null,xs)-1,x1=Math.max.apply(null,xs)+1,ys=[],k;
+    for(k=0;k<=120;k++){ys.push(num(pev(p,Q(Math.round((x0+(x1-x0)*k/120)*1000),1000))));}
+    var y0=Math.min.apply(null,ys.concat(pts.map(function(q){return num(q[1]);}))),y1=Math.max.apply(null,ys.concat(pts.map(function(q){return num(q[1]);})));
+    if(y1-y0<1){y0-=1;y1+=1;}var pad=(y1-y0)*.08;y0-=pad;y1+=pad;
+    function X(x){return (10+280*(x-x0)/(x1-x0)).toFixed(1);}function Y(y){return (210-200*(y-y0)/(y1-y0)).toFixed(1);}
+    var h='';if(x0<0&&x1>0)h+='<line x1="'+X(0)+'" y1="10" x2="'+X(0)+'" y2="210" style="stroke:var(--rule)"/>';if(y0<0&&y1>0)h+='<line x1="10" y1="'+Y(0)+'" x2="290" y2="'+Y(0)+'" style="stroke:var(--rule)"/>';
+    var d='';for(k=0;k<=120;k++){d+=(k?'L':'M')+X(x0+(x1-x0)*k/120)+' '+Y(ys[k]);}
+    h+='<path d="'+d+'" fill="none" style="stroke:var(--k-c)" stroke-width="2.5"/>';
+    pts.forEach(function(q){h+='<circle cx="'+X(num(q[0]))+'" cy="'+Y(num(q[1]))+'" r="5" style="fill:var(--k-eps)"/>';});
+    svg.innerHTML=h;
+  }
+  for(var i=0;i<4;i++){document.getElementById('lg-t'+i).addEventListener('input',draw);document.getElementById('lg-y'+i).addEventListener('input',draw);}
+  N.addEventListener('change',draw);
+  document.getElementById('lg-r').addEventListener('click',function(){ei=(ei+1)%ex.length;for(var i=0;i<4;i++){document.getElementById('lg-t'+i).value=ex[ei][i][0];document.getElementById('lg-y'+i).value=ex[ei][i][1];}draw();});
+  draw();
+})();
+</script>
+<p class="small">Was du ausprobieren kannst: Die Startwerte ergeben $p=x^2+x+1$ (Rechenbeispiel 4); wechsle zu $4$ Punkten mit dem zusätzlichen Punkt $(3,13)$: Das Polynom vom Grad höchstens drei ist dieselbe Parabel, weil $3^2+3+1=13$ bereits darauf liegt; vier Punkte auf derselben Höhe ergeben eine Konstante; zwei gleiche $t$ werden abgelehnt. Die Schaltfläche „Beispiel“ wechselt zwischen diesen Fällen.</p>
+
+<h3 id="why-it-s-cool">Warum das faszinierend ist</h3>
+<p>Das Matrixprodukt sieht wie eine willkürliche Regel aus („Zeile mal Spalte“), bis Beweis A zeigt, dass es <em>erzwungen</em> ist: Es ist die einzige Regel, nach der sich Tabellen genauso verketten lassen wie die Abbildungen, die sie beschreiben. Deshalb ist es assoziativ, aber nicht kommutativ: Die Verkettung von Abbildungen ist assoziativ, und wenn man Dinge in einer anderen Reihenfolge tut, erhält man im Allgemeinen ein anderes Ergebnis. Drehst du ein Buch um $90°$ um eine Achse und dann um eine andere, landet es in einer anderen Lage als bei der umgekehrten Reihenfolge; probiere es aus. Hinter Secret Sharing steckt die Lagrange-Interpolation: Verstecke eine Zahl als $p(0)$ eines zufälligen Polynoms vom Grad $k-1$ und gib $n$ Personen je einen Wert $p(t_i)$. Je $k$ von ihnen können nach Beweis F das Polynom $p$ und damit das Geheimnis rekonstruieren; je $k-1$ von ihnen erfahren nichts (über einem endlichen Körper ist jeder Wert von $p(0)$ weiterhin möglich). Derselbe Isomorphismus steckt hinter fehlerkorrigierenden Codes, die QR-Codes und Daten auf Datenträgern schützen.</p>
+
+<h3 id="for-wonder-how-big-is-gl">Zum Staunen: Wie gross ist $\mathrm{GL}_n(\mathbb F_q)$? (optional, 5 Min.)</h3>
+<p>Eine $n\times n$-Matrix über dem Körper $\mathbb F_q$ mit $q$ Elementen ist genau dann invertierbar, wenn ihre Spalten eine Basis von $\mathbb F_q^n$ bilden (sie ist die Matrix der Abbildung, die $e_i$ auf die $i$-te Spalte abbildet; Beweis D und Abschnitt 4). Zähle die Basen spaltenweise: $q^n-1$ Möglichkeiten für eine von null verschiedene erste Spalte, $q^n-q$ für eine zweite Spalte ausserhalb ihres Erzeugnisses, $q^n-q^2$ für die dritte und so weiter. Also $|\mathrm{GL}_n(\mathbb F_q)|$ $=(q^n-1)(q^n-q)\cdots$ $(q^n-q^{n-1})$. Für $n=2$, $q=2$ ergibt das $3\cdot2=6$: Die sechs invertierbaren $2\times2$-Matrizen über $\mathbb F_2$ permutieren die drei von null verschiedenen Vektoren von $\mathbb F_2^2$ auf alle $3!=6$ Arten. Für $n=3$, $q=2$ ergibt sich $7\cdot6\cdot4=168$, die Zahl aus „Zum Staunen“ in <a class="xl" href="linalg-11.html">Lektion 11</a>.</p>
+
+<h2 id="worked-examples-a-mixed-set">Rechenbeispiele: Gemischte Aufgaben vor den Übungen</h2>
+
+<div class="box"><h3 id="we-4">Rechenbeispiel 4: Interpolation von Hand</h3>
+<p>(a) Bestimme das Polynom vom Grad höchstens $2$ durch $(0,1)$, $(1,3)$, $(2,7)$. (b) Bestimme über $\mathbb F_5$ ein $p\in\mathbb F_5[x]_{\le2}$ mit $p(1)=2$, $p(2)=0$, $p(3)=4$. (c) Beschreibe alle reellen Polynome vom Grad höchstens $3$ durch die drei Punkte aus (a).</p>
+<ol class="gq">
+  <li>(a) Verwende die $L_i$ aus Beweis F, Stufe 1.
+  <details><summary>Antwort</summary><div><p>$p=1\cdot L_0+3L_1+7L_2$ $=\frac{x^2-3x+2}2-3(x^2-2x)+\frac72(x^2-x)$. Koeffizient von $x^2$: $\frac12-3+\frac72=1$; von $x$: $-\frac32+6-\frac72=1$; konstanter Term: $1$. Also $p=x^2+x+1$. Probe: $p(0)=1$, $p(1)=3$, $p(2)=7$ ✓.</p></div></details></li>
+  <li>(b) Berechne die Lagrange-Polynome für $t=(1,2,3)$ in $\mathbb F_5$. Welche Inversen brauchst du?
+  <details><summary>Antwort</summary><div><p>Nenner: $(1-2)(1-3)=2$, $(2-1)(2-3)=-1$, $(3-1)(3-2)=2$. In $\mathbb F_5$ gilt $2^{-1}=3$ und $(-1)^{-1}=-1=4$. Also $L_0=3(x-2)(x-3)$, $L_1=4(x-1)(x-3)$, $L_2=3(x-1)(x-2)$. Der Term mit $y_1=0$ fällt weg.</p></div></details></li>
+  <li>(b) Setze $p$ zusammen und prüfe das Ergebnis.
+  <details><summary>Antwort</summary><div><p>$p=2L_0+4L_2=6(x^2-5x+6)+12(x^2-3x+2)$ $=(x^2+1)+(2x^2-x+4)$ in $\mathbb F_5$ (reduziere: $6=1$, $-30=0$, $36=1$; $12=2$, $-36=-1$, $24=4$), also $p=3x^2-x+5=3x^2+4x$. Probe: $p(1)=3+4=7=2$ ✓; $p(2)=12+8=20=0$ ✓; $p(3)=27+12=39=4$ ✓.</p></div></details></li>
+  <li>(c) Nun $\mathrm{ev}:\mathbb R[x]_{\le3}\to\mathbb R^3$, $p\mapsto(p(0),p(1),p(2))$. Was ist ihr Kern, und was ist die Faser über $(1,3,7)$?
+  <details><summary>Antwort</summary><div><p>$q\in\mathrm{Ker}$ genau dann, wenn $q(0)=q(1)=q(2)=0$. Offensichtlich liegt $x(x-1)(x-2)$ im Kern. Umgekehrt gilt für $q$ vom Grad $\le3$ im Kern: $q-c\,x(x-1)(x-2)$ (wobei $c$ der Koeffizient von $x^3$ in $q$ ist) hat Grad $\le2$ und verschwindet bei $0,1,2$, ist also nach Beweis F gleich $0$. Somit $\mathrm{Ker}=\mathrm{Sp}\big(x(x-1)(x-2)\big)$, und nach <a class="xl" href="linalg-11.html">Lektion 11</a>, Beweis G, ist die Faser $\{x^2+x+1+c\,x(x-1)(x-2)\mid c\in\mathbb R\}$: unendlich viele kubische Polynome, eine Parabel.</p></div></details></li>
+</ol></div>
+
+<div class="box"><h3 id="we-5">Rechenbeispiel 5: Kurze Prüfungsaufgaben (HS17, (xvi) und (xxv); FS19, (VIII); HS18, (X))</h3>
+<ol class="gq">
+  <li>FS19, (VIII): Welche Aussage über Homomorphismen ist <em>falsch</em>? (a) Die Verkettung zweier Isomorphismen ist ein Isomorphismus. (b) Jeder injektive Endomorphismus ist ein Automorphismus. (c) Jeder Automorphismus ist die Verkettung zweier Isomorphismen. (d) Jeder surjektive Homomorphismus ist ein Isomorphismus.
+  <details><summary>Antwort</summary><div><p>(a) wahr (Beweis C, Stufe 1). (c) wahr: $T=T\circ\mathrm{id}$. (d) <strong>falsch</strong>: Die Projektion $\mathbb R^2\to\mathbb R$, $(x,y)\mapsto x$, ist surjektiv, nicht injektiv. (b) ist für endlichdimensionale $V$ wahr (eine injektive Abbildung $V\to V$ ist surjektiv: Lektion 15, Dimensionsformel für lineare Abbildungen), also ist (d) die beabsichtigte Antwort.</p></div></details></li>
+  <li>HS17, (xvi) und (xxv): Siehe Beweis D, Stufe 2, und Beweis E, Stufe 2.
+  <details><summary>Antwort</summary><div><p>(xvi) falsch (die Nullabbildung); (xxv) wahr (beide haben die Dimension $\dim V\cdot\dim W$).</p></div></details></li>
+  <li>HS18, (X): Welche Eigenschaft gilt für jedes $A\in M_{n\times m}(K)$ und $B\in M_{m\times n}(K)$? (a) Gilt $AB=I_n$, dann sind $n=m$ und $A,B$ invertierbar. (c) Gilt $AB=0$, dann gilt $A=0$ oder $B=0$.
+  <details><summary>Antwort</summary><div><p><strong>Falsch.</strong> $A=(1\ \ 0)\in M_{1\times2}$, $B=\begin{pmatrix}1\\0\end{pmatrix}\in M_{2\times1}$: $AB=(1)=I_1$, aber $n=1\ne2=m$, und nichtquadratische Matrizen sind nicht invertierbar. (Für quadratische Matrizen folgt aus $AB=I_n$ tatsächlich $BA=I_n$: Lektion 15.) (c) ist ebenfalls <strong>falsch</strong>: $n=m=2$, $A=B=E_{12}$ ergibt $AB=0$ (Rechenbeispiel 1). Die übrige Option (b), „Ist $AB$ invertierbar, dann $m\ge n$“, ist wahr und benötigt den Rang: Lektion 15.</p></div></details></li>
+  <li>Ist $\mathbb C$ als reeller Vektorraum isomorph zu $\mathbb R^2$? Gib einen Isomorphismus an.
+  <details><summary>Antwort</summary><div><p>Ja: $\dim_{\mathbb R}\mathbb C=2$ mit Basis $1,i$. Die Koordinatenabbildung $a+bi\mapsto(a,b)$ ist ein Isomorphismus (Beweis D (b)). Als komplexer Vektorraum hat $\mathbb C$ Dimension $1$ und ist isomorph zu $\mathbb C^1$, nicht zu $\mathbb C^2$.</p></div></details></li>
+</ol></div>
+
+<h2 id="exercises">Übungen</h2>
+<p>Jede Lösung lässt sich direkt unter ihrer Übung aufklappen. Für Serie 7, Serie 8 und die alten Prüfungen ausschliesslich zur Linearen Algebra I gibt es in unserer Bibliothek keine offiziellen Lösungen: Diese Antworten wurden zweimal von Hand geprüft, und das ist jeweils angegeben.</p>
+
+<h3 id="ex-1">Übung 1 (Serie 7, Aufgabe 31)</h3>
+<p>Sei $A=(\alpha_{ki})$ eine $k\times m$-Matrix und seien $B=(\beta_{ij})$, $C=(\gamma_{ij})$ zwei $m\times n$-Matrizen über $K$. Zeige $A(B+C)=AB+AC$, (a) eintragsweise und (b), wie die Vorlesung vorschlägt, aus der Gleichung von Abbildungen $\psi\circ(\varphi_1+\varphi_2)=\psi\circ\varphi_1+\psi\circ\varphi_2$.</p>
+<details class="hint"><summary>Hinweis</summary><div><p>(a) Berechne den Eintrag $(l,j)$ auf beiden Seiten. (b) Werte beide Abbildungen an einem Vektor $x$ aus; wo brauchst du die Linearität von $\psi$?</p></div></details>
+<details><summary>Lösung</summary><div>
+<p><strong>Rahmen:</strong> (a) Zwei Matrizen sind gleich, wenn alle Einträge gleich sind; (b) zwei Abbildungen sind gleich, wenn alle Werte gleich sind, dann die Matrizen mithilfe von Beweis A bilden. (Zweimal geprüft, keine offizielle Lösung.)</p>
+<p>(a) Der Eintrag $(l,j)$ von $A(B+C)$ ist $\sum_{i=1}^m\alpha_{li}(\beta_{ij}+\gamma_{ij})$ $=\sum_i\alpha_{li}\beta_{ij}+\sum_i\alpha_{li}\gamma_{ij}$ (Distributivität in $K$ und Aufteilen einer endlichen Summe), also der Eintrag $(l,j)$ von $AB+AC$.</p>
+<p>(b) Seien $\varphi_1=m_B$, $\varphi_2=m_C:K^n\to K^m$ und $\psi=m_A:K^m\to K^k$ mit Standardmatrizen $B$, $C$, $A$. Für $x\in K^n$ gilt: $\big(\psi\circ(\varphi_1+\varphi_2)\big)(x)=\psi\big(\varphi_1(x)+\varphi_2(x)\big)$ $=\psi(\varphi_1(x))+\psi(\varphi_2(x))$ (hier ist $\psi$ linear) $=\big(\psi\circ\varphi_1+\psi\circ\varphi_2\big)(x)$. Die Abbildungen sind also gleich. Bilde die Standardmatrizen mit Beweis A und „Die Matrix einer Summe ist die Summe der Matrizen“ (<a class="xl" href="linalg-11.html">Lektion 11</a>, Beweis F; Serie 7, Aufgabe 30): $A(B+C)=AB+AC$.</p>
+</div></details>
+
+<h3 id="ex-2">Übung 2 (Serie 7, Aufgabe 32, und Skript Aufgabe 3.3.26 (1))</h3>
+<p>(a) Zeige, dass $M_{n\times n}(K)$ mit Matrizenaddition und Matrizenmultiplikation ein Ring ist. (b) Zeige, dass dieser Ring nur für $n=1$ kommutativ ist. (c) Zeige $(AB)^T=B^TA^T$ für $A\in M_{m\times n}(K)$, $B\in M_{n\times p}(K)$, wobei $A^T=(a_{ji})$.</p>
+<details class="hint"><summary>Hinweis</summary><div><p>(a) Liste die Ringaxiome auf und verweise für jedes auf Beweis B. (b) Verwende für $n\ge2$ die Matrizen $E_{11}$ und $E_{12}$, mit Nullen ergänzt. (c) Vergleiche die Einträge $(i,j)$; denke daran, dass $K$ kommutativ ist.</p></div></details>
+<details><summary>Lösung</summary><div>
+<p><strong>Rahmen:</strong> (a) Die Ring-Checkliste: abelsche Gruppe bezüglich $+$, assoziative Multiplikation, Distributivgesetze, ein Einselement; (b) ein Gegenbeispiel für $n\ge2$ und ein Beweis für $n=1$; (c) gleiche Einträge. (Zweimal geprüft, keine offizielle Lösung.)</p>
+<p>(a) $(M_{n\times n}(K),+)$ ist eine abelsche Gruppe: Es ist ein Vektorraum mit eintragsweisen Operationen (Nullmatrix, $-A=(-a_{ij})$). Das Produkt zweier $n\times n$-Matrizen ist eine $n\times n$-Matrix; das Produkt ist assoziativ und von beiden Seiten distributiv nach Beweis B (1), (2), und $I_n$ ist ein Einselement (Beweis B (3)). Also ist $M_{n\times n}(K)$ ein Ring mit Eins. (Im Sinne der Vorlesung, in der ein Ring immer ein Einselement hat, ist genau dies erforderlich.)</p>
+<p>(b) Für $n=1$ ist $M_{1\times1}(K)$ der Körper $K$ mit seinen eigenen Operationen, der kommutativ ist. Für $n\ge2$ seien $E_{11}$, $E_{12}$ Matrizen mit einer einzelnen $1$ an den Stellen $(1,1)$, $(1,2)$. Der Eintrag $(i,j)$ von $E_{ab}E_{cd}$ ist $\sum_k\delta_{ia}\delta_{kb}\delta_{kc}\delta_{jd}$, was genau dann gleich $1$ ist, wenn $i=a$, $b=c$, $j=d$; also $E_{ab}E_{cd}=\delta_{bc}E_{ad}$. Folglich $E_{11}E_{12}=E_{12}$, aber $E_{12}E_{11}=0$, und $E_{12}\ne0$. Nicht kommutativ.</p>
+<p>(c) Der Eintrag $(i,j)$ von $(AB)^T$ ist der Eintrag $(j,i)$ von $AB$, also $\sum_ka_{jk}b_{ki}$. Der Eintrag $(i,j)$ von $B^TA^T$ ist $\sum_k(B^T)_{ik}(A^T)_{kj}=\sum_kb_{ki}a_{jk}$. Diese stimmen überein, weil $K$ kommutativ ist. ($A^TB^T$ ist im Allgemeinen gar nicht definiert: Dafür müsste $m=p$ gelten.)</p>
+</div></details>
+
+<h3 id="ex-3">Übung 3 (Serie 8, Aufgabe 33)</h3>
