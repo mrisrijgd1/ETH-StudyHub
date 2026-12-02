@@ -17,7 +17,7 @@ Everything Mridul has decided that your tasks depend on. Read this with `AGENTS.
 - No study-hours budgets or wellbeing advice in site texts unless a task asks for it.
 
 ## Standing approval and its limits
-- You may start and do your tasks without waiting (standing approval, 2 Dec). Mridul's StudyHub Claude checks and merges your PRs. Don't merge yourself.
+- You may start and do your tasks without waiting (standing approval, 2 Dec). Mridul's StudyHub Claude checks and merges your PRs. **Merge rule (Mridul, 2 Dec 19:45):** you may merge only when Rachel explicitly asks AND CI is green on the PR's final head commit; then post the PR, SHA, CI links, deploy result and post-merge checks on #363. Otherwise mark `ready: #N`.
 - **Still needs an explicit OK from Mridul (via this thread):** making official material public, secrets or credentials, real student data or tests against production, deleting anyone's work or branches, anything that costs money, pushes rewriting old history, changes to live infrastructure/workflow secrets.
 - Never merge or post on #177 or Rachel's #33. Never push to `claude/project-thread-xd2m9h`. Security details stay private (generic PR titles, no problem descriptions in public text).
 
