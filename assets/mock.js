@@ -27,10 +27,23 @@
     return (neg ? '+' : '') + (h ? h + ':' : '') + (h && m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
   function when(t) { try { return new Date(t).toLocaleString(DE ? 'de-CH' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return t; } }
 
+  // Tell the shared navigation which exam is actually selected or in progress.
+  // Keep the current URL shareable; do not change the saved exam or its timer.
+  function publishMockContext(subject) {
+    if (!['analysis','physics','linalg','informatik'].includes(subject)) return;
+    var target = new URL(location.href);
+    if (target.searchParams.get('s') !== subject) {
+      target.searchParams.set('s', subject);
+      history.replaceState(history.state, '', target.href);
+    }
+    window.dispatchEvent(new Event('sh-mock-context'));
+  }
+
   function pick() {
     clearInterval(tick); root.oninput = null;
-    var qs = (location.search.match(/[?&]s=(analysis|physics|linalg|informatik)\b/) || [])[1]; if (qs && !pick.done) { put('sh-mock-subj', qs); pick.done = 1; }
+    var qs = (location.search.match(/[?&]s=(analysis|physics|linalg|informatik)\b/) || [])[1]; if (!pick.done) { if (qs) put('sh-mock-subj', qs); pick.done = 1; }
     var subj = get('sh-mock-subj', 'analysis'), mins = get('sh-mock-min', 120);
+    publishMockContext(subj);
     var opts = EX.filter(function (e) { return e.s === subj; }).map(function (e) {
       return '<option value="' + esc(e.id) + '">' + esc(e.t) + (e.sol ? (e.inl ? L(' · solutions in the same PDF', ' · Lösungen im selben PDF') : e.own ? L(' · StudyHub worked solution + marking scheme', ' · StudyHub-Musterlösung + Punkteschema') : L(' · official solutions', ' · offizielle Lösungen')) : '') + '</option>'; }).join('');
     root.innerHTML = '<h2 id="start">' + L('Start a mock', 'Probeprüfung starten') + '</h2>' +
@@ -59,6 +72,7 @@
 
   function run() {
     var R = get('sh-mock-run', null), e = R && exam(R.id); if (!e) { put('sh-mock-run', null); return pick(); }
+    publishMockContext(e.s);
     var end = R.start + R.min * 60000;
     root.innerHTML = '<div class="clock" id="mk-clock"><div><div class="mk-n">' + esc(e.t) + '</div><div class="time" id="mk-t"></div></div>' +
       '<div class="btns" style="margin:0"><button class="main" id="mk-done">' + L("I'm done, mark it", 'Fertig, korrigieren') + '</button><button id="mk-quit">' + L('Cancel', 'Abbrechen') + '</button></div></div>' +
@@ -76,6 +90,7 @@
   function mark() {
     clearInterval(tick);
     var R = get('sh-mock-run', null), e = R && exam(R.id); if (!e) return pick();
+    publishMockContext(e.s);
     var used = Math.round(((R.stop || Date.now()) - R.start) / 60000);
     var rows = R.tasks || (e.tasks ? e.tasks.map(function (t) { return { lab: t[0], got: '', max: t[1] }; }) : [{ got: '', max: '' }, { got: '', max: '' }, { got: '', max: '' }]);
     function table() { return '<table><tr><th>' + L('Task', 'Aufgabe') + '</th><th>' + L('Your points', 'Deine Punkte') + '</th><th>' + L('Max', 'Max') + '</th></tr>' +

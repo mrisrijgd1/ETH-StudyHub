@@ -16,6 +16,19 @@ test('Informatik cards cover lessons 1 to 14', () => {
   assert.ok(page.includes('<option value="i">Informatik</option>'));
 });
 
-test('#i hashes stay on flashcards.html', () => {
-  assert.ok(js.includes("/^#[pi]\\d/.test(location.hash)"));
+test('#i hashes stay on flashcards.html in both languages', () => {
+  const helpers = js.slice(js.indexOf('// BEGIN SUBJECT ROUTING'), js.indexOf('// END SUBJECT ROUTING'));
+  const guard = js.match(/const physCards = ([^;]+);/);
+  assert.ok(guard, 'legacy card redirect guard');
+  const legacyRoute = new Function('path', 'hash', 'search', 'returnHash',
+    helpers + '\n' +
+    "const fcApp = false, file = 'flashcards.html', fcAppPath = 'FlashcardsAnalysis_designspace/Analysis_Lerplatform/';" +
+    "const subject = resolveStudySubject(path, hash, search, returnHash);" +
+    'return {subject, keep: ' + guard[1] + '};');
+  for (const query of ['', '?lang=de']) {
+    assert.deepEqual(legacyRoute('flashcards.html', '#i1-14', query, ''), {subject:'informatik', keep:true});
+    assert.deepEqual(legacyRoute('flashcards.html', '#p1-16', query, ''), {subject:'physics', keep:true});
+    assert.deepEqual(legacyRoute('flashcards.html', '#access_token=synthetic', query, '#i1-14'), {subject:'informatik', keep:true});
+    assert.deepEqual(legacyRoute('flashcards.html', '', query, ''), {subject:'analysis', keep:false});
+  }
 });
