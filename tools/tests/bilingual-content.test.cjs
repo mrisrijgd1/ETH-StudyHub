@@ -40,3 +40,14 @@ test('provenance requires explicit matching source and detects source/translatio
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 test('invalid metadata is never current',()=>assert.equal(freshness({},'a','b'),'invalid'));
+
+test('proof scaffolding, scoring, short labels and paragraph omissions',()=>{
+  const a=wrap('en','<h2 id="x">Theory</h2><div class="frame"><p>Given the condition, prove the result.</p></div><p><strong>Scoring yourself:</strong> 10 of 15.</p><details><summary>Answer</summary><p>Yes.</p></details>');
+  const b=wrap('de','<h2 id="x">Theorie</h2><div class="frame"><p>Unter der Voraussetzung zeige die Behauptung.</p></div><p><strong>Selbstbewertung:</strong> 10 von 15.</p><details><summary>Antwort</summary><p>Ja.</p></details>');
+  const check=x=>compare(inspect(a,page),inspect(x,'de/'+page));
+  assert.deepEqual(check(b),[]);
+  for(const [from,to,code] of [['class="frame"','class="box"','PROOF_STRUCTURE'],['10 von 15','9 von 15','SCORING'],['Antwort','Answer','ENGLISH_LABEL'],['<p>Unter der Voraussetzung zeige die Behauptung.</p>','','PARAGRAPHS']]){
+    assert.ok(check(b.replace(from,to)).some(i=>i.code===code));
+  }
+});
+test('empty glossary entry is reported',()=>assert.ok(check(de.replace('>Vektor<','><')).some(i=>i.code==='GLOSSARY_EMPTY')));
