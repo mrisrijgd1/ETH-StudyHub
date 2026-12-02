@@ -1,0 +1,5 @@
+# Independent control translation — lesson 11
+
+Pinned source 9a63c12fbe964a1addc9456878c8bdbee28faa36. Complete assembled independent draft, stored as non-live review artifact. Source fragments retained. No first-pass German file accessed. German quotation marks and Swiss spelling normalized outside protected blocks; terminology harmonized with lesson 10. Corrections to grammar in basis-generation, proof C, and learning objectives.
+
+Structural verification: {"math":true,"mathBlocks":1820,"dollarSigns":3680,"ids":true,"idCount":45,"scriptBodies":true,"svgBodies":true,"preBodies":true,"codeBodies":true,"styleBodies":true,"sharpS":0,"guillemets":0,"checkerEquivalent":true}. The check_page_de.py counts and language checks were reproduced in JavaScript because repository execution is unavailable through the connector; actual Python checker and mobile browser test still pending. No change to formulas, IDs, scripts, CSS, SVGs or code/pre bodies. English glossary column intentionally retained. See uploaded-source-audit.md for source cross-reference. Further calculation audit and semantic review pending; not release ready.
