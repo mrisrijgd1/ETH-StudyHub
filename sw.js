@@ -29,7 +29,7 @@ async function netFirst(req, name, page, revalidate = false) {
     return res;
   } catch (e) {
     const alt = new URL(req.url); alt.search = ''; if (alt.pathname.endsWith('/')) alt.pathname += 'index.html';
-    const hit = (await c.match(req, { ignoreSearch: true })) || (await caches.match(req, { ignoreSearch: true })) || (await caches.match(alt.href));
+    const hit = (await c.match(req)) || (await c.match(req, { ignoreSearch: true })) || (await caches.match(req, { ignoreSearch: true })) || (await caches.match(alt.href));
     if (hit) return hit;
     return page ? (await caches.match('offline.html', { ignoreSearch: true })) : new Response('', { status: 504 });
   }
@@ -52,7 +52,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(req.url);
   if (u.origin === location.origin) {
     if (skip(u)) return;
-    // versioned files (?v=...) never change: saved copy first; everything else: network first, so new pages never meet old scripts
+    // Shared UI must be current online even when a lesson still references an old version token.
     e.respondWith(isPage(req, u) ? netFirst(req, PAGES, true) : sharedUI(u) ? netFirst(req, FILES, false, true) : /[?&]v=/.test(u.search) ? fileSWR(req, FILES) : netFirst(req, FILES, false));
   } else if (extOk(u)) {
     e.respondWith(fileSWR(req, EXT));
