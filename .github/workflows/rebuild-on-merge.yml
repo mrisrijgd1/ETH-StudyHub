@@ -1,0 +1,157 @@
+# Rebuilds what is made from the pages, after every merge to main (Mridul, 2 Dec 2026: "do this, it shouldn't cost much").
+#
+#  site   : sitemap.xml (+ canonical/hreflang tags), offline-list.json and the lesson PDFs in pdf/ (only pages whose
+#           <main> changed). Committed back to main by github-actions, then the Infomaniak deploy is started for that
+#           commit (a push made by the workflow token starts no workflows by itself).
+#  kindle : the Kindle books, only for courses whose lessons changed.
+#           - public, lesson-only edition -> study-hub.ch/ebooks/<course>.pdf + ebooks/index.json
+#             (uploaded straight to the server, not committed: each book is about 30 MB and would bloat the repo)
+#           - signed-in edition with the official script pages -> studyhub-data/ebooks/ on the server, OUTSIDE the
+#             website; only api/doc.php?f=ebooks/<course>.pdf serves it, to SWITCH edu-ID logins. It is never committed,
+#             never uploaded as a workflow artifact and never printed to the log.
+#
+# Cost: a merge that changes no lesson is about 2 minutes (sitemap + hash checks). A changed lesson adds one PDF
+# per language and the rebuild of that one course's books (about 3 to 5 minutes).
+# "Run workflow" by hand with "force" rebuilds every Kindle book.
+# Needs the repository secret INFOMANIAK_SSH_KEY (the same deploy key as deploy-infomaniak.yml).
+name: Rebuild PDFs, sitemap and Kindle books
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild every Kindle book, even unchanged ones"
+        type: boolean
+        default: false
+
+concurrency:
+  group: rebuild-on-merge
+  cancel-in-progress: false
+
+env:
+  DEPLOY_HOST: 2r672z.ftp.infomaniak.com
+  DEPLOY_USER: 2r672z_deploy
+  SITE_PATH: sites/study-hub.ch
+  PLAYWRIGHT_VERSION: 1.63.0
+
+jobs:
+  site:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-24.04  # playwright --with-deps fails on newer runners (see mobile-layout.yml, #378)
+    environment: production
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sitemap and offline list
+        run: |
+          python3 tools/make_sitemap.py
+          python3 tools/make_offline_list.py
+      - name: Which lesson PDFs are out of date
+        id: stale
+        run: |
+          n=$(node tools/make_pdfs.js --count)
+          echo "PDFs to make or remove: $n"
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+      - name: Install the browser
+        if: steps.stale.outputs.count != '0'
+        run: |
+          npm install --no-save --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          npx playwright install --with-deps chromium
+      - name: Lesson PDFs
+        if: steps.stale.outputs.count != '0'
+        run: node tools/make_pdfs.js
+      - name: Commit to main
+        id: commit
+        run: |
+          git add -A -- sitemap.xml offline-list.json pdf '*.html'
+          if git diff --cached --quiet; then echo "Nothing changed."; echo "pushed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Rebuild sitemap, offline list and lesson PDFs after ${GITHUB_SHA::7}"
+          for i in 1 2 3 4; do
+            git push origin HEAD:main && { echo "pushed=true" >> "$GITHUB_OUTPUT"; exit 0; }
+            sleep $((i * 5)); git pull --rebase -q origin main
+          done
+          exit 1
+      - name: Deploy the rebuilt files to study-hub.ch
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-infomaniak.yml --ref main -f dry_run=false
+
+  kindle:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up the SSH key
+        env:
+          SSH_KEY: ${{ secrets.INFOMANIAK_SSH_KEY }}
+        run: |
+          test -n "$SSH_KEY" || { echo "::error::Add the repository secret INFOMANIAK_SSH_KEY first."; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          echo "E=ssh -i $HOME/.ssh/deploy_key -o BatchMode=yes" >> "$GITHUB_ENV"
+      - name: Get the current book list from the server
+        run: |
+          mkdir -p ebooks
+          rsync -q -e "$E" "$DEPLOY_USER@$DEPLOY_HOST:$SITE_PATH/ebooks/index.json" ebooks/index.json 2>/dev/null \
+            && echo "Server list found." || echo "No books on the server yet: building all."
+          # The hash check needs the PDF to exist locally; mark every listed book as present.
+          node -e "const fs=require('fs');for(const b of JSON.parse(fs.readFileSync('ebooks/index.json','utf8')))fs.writeFileSync(b.file,'')" 2>/dev/null || true
+      - name: Install the browser and fonts
+        run: |
+          npm install --no-save --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y -qq fonts-lmodern >/dev/null
+          pip install -q "pypdf==6.17.0"
+      - name: Public books (lesson-only)
+        id: public
+        run: node tools/make_kindle.js ${{ inputs.force && '--force' || '' }}
+      - name: Upload the public books
+        if: steps.public.outputs.rebuilt != ''
+        run: |
+          $E "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p $SITE_PATH/ebooks"
+          for c in ${{ steps.public.outputs.rebuilt }}; do
+            test -s "ebooks/$c.pdf" && rsync -z -e "$E" "ebooks/$c.pdf" "$DEPLOY_USER@$DEPLOY_HOST:$SITE_PATH/ebooks/$c.pdf"
+          done
+          # the list last, so it never points at a book that is not there yet
+          rsync -z -e "$E" ebooks/index.json "$DEPLOY_USER@$DEPLOY_HOST:$SITE_PATH/ebooks/index.json"
+      - name: Signed-in books (with script pages, private)
+        if: steps.public.outputs.rebuilt != ''
+        run: |
+          WANT=$(echo "${{ steps.public.outputs.rebuilt }}" | tr ' ' '\n' | grep -E '^(analysis-1|physics-1|linear-algebra)$' | tr '\n' ' ')
+          test -n "$WANT" || { echo "No signed-in book to rebuild."; exit 0; }
+          S="$RUNNER_TEMP/scripts"; P="$RUNNER_TEMP/private"; mkdir -p "$S" "$P"
+          for f in script.pdf phys-script.pdf linalg-script.pdf; do
+            rsync -q -e "$E" "$DEPLOY_USER@$DEPLOY_HOST:studyhub-data/library/site-official/$f" "$S/$f" || echo "::warning::$f is not on the server"
+          done
+          node tools/make_kindle.js --private --force --scripts "$S" --out "$P" $WANT
+          $E "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p studyhub-data/ebooks && chmod 700 studyhub-data studyhub-data/ebooks"
+          for c in $WANT; do
+            test -s "$P/$c.pdf" && rsync -q -z -e "$E" "$P/$c.pdf" "$DEPLOY_USER@$DEPLOY_HOST:studyhub-data/ebooks/$c.pdf"
+          done
+          rm -rf "$S" "$P"
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
