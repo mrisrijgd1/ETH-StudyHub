@@ -41,7 +41,7 @@
 
   function pick() {
     clearInterval(tick); root.oninput = null;
-    var qs = (location.search.match(/[?&]s=(analysis|physics|linalg|informatik)\b/) || [])[1]; if (qs && !pick.done) { put('sh-mock-subj', qs); pick.done = 1; }
+    var qs = (location.search.match(/[?&]s=(analysis|physics|linalg|informatik)\b/) || [])[1]; if (!pick.done) { if (qs) put('sh-mock-subj', qs); pick.done = 1; }
     var subj = get('sh-mock-subj', 'analysis'), mins = get('sh-mock-min', 120);
     publishMockContext(subj);
     var opts = EX.filter(function (e) { return e.s === subj; }).map(function (e) {
