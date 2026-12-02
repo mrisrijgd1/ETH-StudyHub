@@ -1,0 +1,46 @@
+# Linear Algebra 10–21 completion ledger — 2 December 2026
+
+This branch is a consolidation/review branch, never merge or deploy before the owner runs the external mathematical control and the maintainer approves. No private source PDFs are included.
+
+## Source pins (original English, before repairs and supplemental practice)
+
+| Lesson | Blob SHA | Prior primary/review branch imported |
+| --- | --- | --- |
+| 10 | 8527e5e99a9d8034441d5c721035f0d3da183139 | rachel/de-linalg-10-12-strict |
+| 11 | ecbbcbf615b16756c91a795752267dbf2451d91c | rachel/linalg-11-bilingual-strict |
+| 12 | 8173e795456aee759a0e720789893c01d2d5ad80 | rachel/linalg-12-bilingual-strict |
+| 13 | 94c820fd8b26115cf6e6f092757345bd7d44eaf0 | rachel/linalg-13-14-bilingual-audit |
+| 14 | 85239e92f20f3e77b13da4491d663614c74bb0bc | rachel/linalg-13-14-bilingual-audit |
+| 15 | 1dfecfc164930f45a25378caa4ca2b0d3b405973 | rachel/linalg-15-16-bilingual-repair |
+| 16 | 672f5967874beb7caca4870ac77e6ed59685e745 | rachel/linalg-15-16-bilingual-repair |
+| 17 | 158bf82ecb26fa4bf66b43975da5d4bad0959d6c | not yet translated |
+| 18 | 00a2164a6e6bca7e8340fec6f01ea34f4065614b | not yet translated |
+| 19 | 855267f7e29e38565338be478648d4b9bbf64a9c | not yet translated |
+| 20 | aceef63e3336fe0cc5dcf819c10e85e9d21934b1 | not yet translated |
+| 21 | d88546a9ce132fe59b795c5ebb99444b66650594 | not yet translated |
+
+## Accomplished in initial continuation
+
+- Read STANDARD.md, AGENTS.md, .claude/skills/studyhub-german-page/SKILL.md.
+- All 12 EN pages have one new optional extra-practice question with solution, written by StudyHub based on topics in the supplied sources; see handoff/linalg-10-21-extra-practice.md for matched bilingual wording and source pointers. Existing exam points and proof pass conditions remain unchanged. Previous English corrections and examples from the named prior branches for 11–16 have been preserved by copying the corrected EN counterparts, not overwritten by the main snapshot. Lesson 19 additionally qualifies the half-even statement in headings and learning objectives by n >= 2.
+- Seven DE draft pages (10–16) imported together with their corresponding revised EN pages. These are prior drafts, not fresh double translations in this run. Each has the new German practice section. All 7 pairs pass exact ordered static formula equality (L10: 1866 with scripts/styles excluded), ordered ID equality, equal details count, Swiss spelling check outside script/style, and presence of optional practice. L10 whole-file dollar-delimited regex also scans localized JS, so it differs in that section; review interactive strings and functionality separately. L11–16 whole-file formula regex matched as well. Actual native checker and browser tests not run.
+- Exact SymPy checks on 9 computational exercise groups passed: 10, 12, 13, 16, 17, 18, 19, 20, 21. Remaining proof/linearity groups 11, 14, 15 need further mathematical review along with the rest of the lessons.
+- First practice bank commit ae1113bdbc5f8139b33445e7031f9b4a9bee2dd3; corrected bank f264542b8198b463473dad836a7786cc5adb6d3c. Consolidation through lesson 16: 5cdbc19e481604f98aaddf38f0b8eef82e4dde99.
+- No merged/deployed work. Shared registry, sitemap, offline manifest and course-plan integration deliberately not changed yet. Existing independent PRs untouched.
+
+## Source hierarchy and boundaries
+
+1. User-supplied 48_tag_2.pdf (current HS26 Vorlesungsnotizen Lin Alg I, through KW 48 Tag 2) is the priority for notation, definitions and methods. It includes section 6 Der Dualraum, section 9 Der Bidualraum und die duale Abbildung, and the final KW 48 material about linear systems. Do not claim current lecture coverage of determinants/eigenvalues beyond this document.
+2. User-supplied Lineare_Algebra.pdf (Rajasegar, ETH Zürich, HS24/FS25, version 20.04.2025) supplies §§4.1–4.8, 6.1–6.5, 8.1–8.6, 10.1–10.5 as appropriate. Distinguish its printed page numbers from the English script's printed page numbers, which are preserved.
+3. User-supplied Prüfungstraining Lineare Algebra.pdf (Michaels/Liechti Band I, 2022) supplies practice topics §2.2–2.4, §3.2–3.5, §5.3, §6.5, §7.1–7.2, §§8.1–8.4, §§9.1–9.3. The supplied volume does not directly cover duality; exercises for L10/L14 instead use lecture/script theory plus matrix/coordinate skills from the book. Newly authored exercises are not falsely attributed to the book; do not upload or copy verbatim private source text to public repository.
+4. Existing EN lesson sources are pinned above. User expressly authorises EN correction when needed, but log all mathematical/source changes separately from translation.
+
+## Remaining stages (no false completion)
+
+- 10: compare primary to frozen independent control branch control/linalg-de-10-12-20261202, confirm completeness/semantic equivalence, repair both EN and DE as needed.
+- 11–12: prior PRs #395/#396 describe strict comparison using a frozen independent draft, not a fresh second blind pass. Reuse that evidence where complete; verify actual content and source references, and if the user's two-pass requirement is unmet perform a distinct full second pass.
+- 13–14: inspect strict branch rachel/de-linalg-13-14-strict, control branch rachel/control-de-linalg-13-14 and audit branch. The direct path de/linalg-13.html was NOT found on the control branch; locate actual control file paths, check freeze and full coverage, do not assume control is complete. If missing, produce new independent translation from pinned EN.
+- 15–16: #387 primary and #389 bilingual corrections; independent second pass still required unless separately evidenced. Check against pinned original first, then reconcile documented source corrections.
+- 17–21: create complete primary and distinct second translation of each pinned original EN lesson, in separate draft-only paths or branches, preserving exact source structure, then compare and reconcile line by line. Apply English correction log and optional German extra practice from bank only after strict baseline is frozen. L19 sync the qualified claim to DE. The original EN blobs are available through fetch_blob. For large lessons, translate bounded nonoverlapping chunks preserving original line indices, formula strings and tags; commit completed chunks as durable artifacts before ending the run. Do not publish partially translated pages. Never merely review the branch and stop.
+- After both passes and comparison for each lesson, verify all proofs (seven parts), exercise points, story, definitions, examples, references, IDs, code, SVG, scripts, and visible localized JS labels without altering runtime behavior. Check source mathematics and math expression parity; report any differences. Add registry entries and reciprocal hreflang, sitemap, offline list, course hub/plan links; do not change other shared logic. Reconcile concurrent PR changes and follow maintainer coordination. Run native checker, language tests, offline generator, link and browser checks if available; report failures/limitations accurately.
+- Open/update a single draft PR for this consolidated branch; no merge/deploy. Mark each lesson independently in this ledger with first-pass SHA, second-pass SHA, comparison and final EN/DE blob SHAs, source sections, checks and unresolved flags. User wants a single notification only when all 12 are complete and ready for their higher-effort mathematical control, not when merely translated or drafted.
