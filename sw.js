@@ -1,9 +1,9 @@
 /* StudyHub service worker: makes visited pages (and, on request, all lessons) work offline.
    - Pages (HTML): network first, saved copy when offline, offline.html as last resort.
-   - Versioned files (?v=): the saved copy at once. Other files: network first, saved copy offline.
+   - Shared UI assets: revalidate online, saved copy offline. Other versioned files: saved copy first.
    - MathJax (jsDelivr) and Google Fonts: saved on first use.
    - Never saved: PDFs and the docs/ folder (too big), /api/ (signed-in data and official PDFs), Supabase (accounts), analytics. */
-const VERSION = 'sw-2026-11-27-api-never-cached';
+const VERSION = 'sw-2026-12-02-ui-refresh';
 const PAGES = 'sh-pages', FILES = 'sh-files', EXT = 'sh-ext';
 const CORE = ['./', 'index.html', 'offline.html', 'manifest.webmanifest', 'assets/icons/icon-192.png'];
 
@@ -18,15 +18,18 @@ const skip = u => /\/api\//.test(u.pathname) ||/\.pdf($|\?)/i.test(u.pathname) |
 const isPage = (req, u) => req.mode === 'navigate' || /\.html$|\/$/.test(u.pathname);
 const extOk = u => /(^|\.)cdn\.jsdelivr\.net$/.test(u.hostname) && /mathjax/.test(u.pathname);
 
-async function netFirst(req, name, page) {
+// Shared UI is released independently of existing lesson HTML, whose ?v= can stay unchanged.
+const sharedUI = u => /\/assets\/(?:studyhub\.(?:js|css)|account\.js|my\.js|account-hub\.(?:js|css)|appearance\.css|learning-app\.css|overlay\.js)$/.test(u.pathname);
+
+async function netFirst(req, name, page, revalidate = false) {
   const c = await caches.open(name);
   try {
-    const res = await fetch(req);
-    if (res && res.ok) c.put(req, res.clone());
+    const res = await fetch(req, revalidate ? { cache: 'no-cache' } : undefined);
+    if (res && res.ok) await c.put(req, res.clone()).catch(() => {});
     return res;
   } catch (e) {
     const alt = new URL(req.url); alt.search = ''; if (alt.pathname.endsWith('/')) alt.pathname += 'index.html';
-    const hit = (await c.match(req, { ignoreSearch: true })) || (await caches.match(req, { ignoreSearch: true })) || (await caches.match(alt.href));
+    const hit = (await c.match(req)) || (await c.match(req, { ignoreSearch: true })) || (await caches.match(req, { ignoreSearch: true })) || (await caches.match(alt.href));
     if (hit) return hit;
     return page ? (await caches.match('offline.html', { ignoreSearch: true })) : new Response('', { status: 504 });
   }
@@ -49,8 +52,8 @@ self.addEventListener('fetch', e => {
   const u = new URL(req.url);
   if (u.origin === location.origin) {
     if (skip(u)) return;
-    // versioned files (?v=...) never change: saved copy first; everything else: network first, so new pages never meet old scripts
-    e.respondWith(isPage(req, u) ? netFirst(req, PAGES, true) : /[?&]v=/.test(u.search) ? fileSWR(req, FILES) : netFirst(req, FILES, false));
+    // Shared UI must be current online even when a lesson still references an old version token.
+    e.respondWith(isPage(req, u) ? netFirst(req, PAGES, true) : sharedUI(u) ? netFirst(req, FILES, false, true) : /[?&]v=/.test(u.search) ? fileSWR(req, FILES) : netFirst(req, FILES, false));
   } else if (extOk(u)) {
     e.respondWith(fileSWR(req, EXT));
   }
