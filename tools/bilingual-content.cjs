@@ -23,9 +23,9 @@ function inspect(html,page){
   const plain=n=>typeof n==='string'?n:['script','style'].includes(n.tag)?'':n.children.map(plain).join('');
   const mathRe=/(?<!\\)\$\$([\s\S]*?)(?<!\\)\$\$|(?<![\\$])\$(?!\$)([\s\S]*?)(?<![\\$])\$(?!\$)|\\\[([\s\S]*?)\\\]|\\\(([\s\S]*?)\\\)/g;
   const math=s=>Array.from(s.matchAll(mathRe),m=>[m[1]!==undefined||m[3]!==undefined?'display':'inline',clean(m[1]??m[2]??m[3]??m[4])]);
-  const headings=[],ids=[],sections=Object.create(null),glossary=[],prose=[];
+  const headings=[],ids=[],sections=Object.create(null),glossary=[],prose=[],englishLabels=[];
   let section='@start',pendingGlossary=false,glossaryTable;
-  const get=()=>sections[section]??={math:[],code:[],details:[],links:[],points:[]};get();
+  const get=()=>sections[section]??={math:[],code:[],details:[],links:[],points:[],structure:[],scoring:[],paragraphs:0};get();
   function link(href){
     if(!href)return href;
     let h=href.replace(/^https?:\/\/study-hub\.ch(?=\/|$)/i,'');
@@ -44,6 +44,15 @@ function inspect(html,page){
     if(typeof n==='string')return;const {tag,a}=n;if(skip.includes(tag))return;
     if(/^h[1-6]$/.test(tag)){const key=a.id||tag+':'+headings.length;headings.push([tag,key]);section=key;get();pendingGlossary=/glossary|fachbegriffe|words-for-this-lesson/i.test(a.id||'');}
     if(a.id)ids.push(a.id);
+    for(const c of ['frame','ladder','exam','task','story','sol','hint'])if(cls(n,c))get().structure.push(c);
+    if(tag==='p')get().paragraphs++;
+    if((tag==='summary'||cls(n,'label'))&&!inGlossary){
+      const label=clean(plain(n));
+      if(/^(contents|answer(s)?|solution(s)?|hint(\s+\d+)?|check|the proof in one piece|the program in one piece|the derivation in one piece|what the definitions force(?: \(before any idea\))?|what the contract forces(?: \(before any idea\))?)$/i.test(label))englishLabels.push({section,text:label});
+    }
+    if(tag==='p'&&/^(scoring yourself|selbstbewertung|selbstbeurteilung|eigene bewertung)\s*:/i.test(clean(plain(n)))){
+      get().scoring.push(Array.from(plain(n).matchAll(/\d+(?:[.,]\d+)?/g),m=>m[0].replace(',','.')));
+    }
     if(tag==='table'&&pendingGlossary){glossaryTable=n;pendingGlossary=false;}
     inGlossary=inGlossary||n===glossaryTable;
     if(n===glossaryTable){
@@ -68,7 +77,7 @@ function inspect(html,page){
     }
     for(const child of n.children)walk(child,inGlossary,inCode);
   }
-  walk(scope);return {lang:all.find(n=>n.tag==='html')?.a.lang,headings,ids,sections,glossary,prose};
+  walk(scope);return {lang:all.find(n=>n.tag==='html')?.a.lang,headings,ids,sections,glossary,prose,englishLabels};
 }
 
 function compare(en,de){
@@ -78,13 +87,16 @@ function compare(en,de){
   if(!same(en.ids,de.ids))add('error','IDS','@page','Missing, added or reordered content IDs');
   for(const id of new Set([...Object.keys(en.sections),...Object.keys(de.sections)])){
     const a=en.sections[id],b=de.sections[id];if(!a||!b){add('error','SECTION',id,'Section absent in one language');continue;}
-    for(const k of ['math','code','details','links','points']){
+    for(const k of ['math','code','details','links','points','structure','scoring']){
       if(same(a[k],b[k]))continue;let i=0;while(i<Math.min(a[k].length,b[k].length)&&same(a[k][i],b[k][i]))i++;
-      const code={math:'FORMULA',code:'CODE',details:'FOLD_OR_SOLUTION',links:'LINK',points:'POINTS'}[k];
-      add(k==='points'?'warning':'error',code,id,`${k}: EN ${a[k].length}, DE ${b[k].length}; first difference at item ${i+1}: ${JSON.stringify(a[k][i]??null).slice(0,180)} -> ${JSON.stringify(b[k][i]??null).slice(0,180)}`);
+      const code={math:'FORMULA',code:'CODE',details:'FOLD_OR_SOLUTION',links:'LINK',points:'POINTS',structure:'PROOF_STRUCTURE',scoring:'SCORING'}[k];
+      add(['points','scoring'].includes(k)?'warning':'error',code,id,`${k}: EN ${a[k].length}, DE ${b[k].length}; first difference at item ${i+1}: ${JSON.stringify(a[k][i]??null).slice(0,180)} -> ${JSON.stringify(b[k][i]??null).slice(0,180)}`);
     }
+    if(a.paragraphs!==b.paragraphs)add('warning','PARAGRAPHS',id,'Paragraph count: EN '+a.paragraphs+', DE '+b.paragraphs);
   }
-  if(!same(en.glossary,de.glossary))add('warning','GLOSSARY','@glossary','Missing, reordered, changed or unrecognised bilingual glossary rows');
+  for(const p of de.englishLabels)add('warning','ENGLISH_LABEL',p.section,p.text);
+  for(const [term,german] of de.glossary)if(!term||!german)add('warning','GLOSSARY_EMPTY','@glossary','Empty glossary cell: '+term+' | '+german);
+  if(!same(en.glossary,de.glossary))add('warning','GLOSSARY','@glossary','Missing, reordered, changed or unrecognised bilingual glossary rows (EN '+en.glossary.length+', DE '+de.glossary.length+')');
   const original=new Set(en.prose.map(p=>p.text.toLowerCase())),seen=new Set();
   for(const p of de.prose){const s=p.text.toLowerCase();if(original.has(s)&&!seen.has(s)){seen.add(s);add('warning','UNCHANGED_PROSE',p.section,p.text.slice(0,150));}}
   return issues;
