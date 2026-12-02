@@ -4,6 +4,8 @@
 // The files live outside the website in studyhub-data/library/site-official/ (copied there from the private
 // library repo); there is no public URL for them. Allowed: SWITCH edu-ID logins (ETH only, checked by SWITCH)
 // and team admins. Google logins and visitors without a login get nothing.
+// Also the signed-in Kindle books (ebooks/<course>.pdf, with official script pages), which the
+// rebuild-on-merge workflow puts in studyhub-data/ebooks/.
 declare(strict_types=1);
 ini_set('display_errors', '0');
 require_once __DIR__ . '/lib/shdb.php';
@@ -27,7 +29,7 @@ function doc_fail(int $code, string $msg): void {
     exit;
 }
 
-const DOC_PATH = '~^(docs/[a-z0-9-]+\.pdf|lernblatt/[a-z0-9-]+\.pdf|script\.pdf|phys-script\.pdf|linalg-script\.pdf)$~';
+const DOC_PATH = '~^(docs/[a-z0-9-]+\.pdf|lernblatt/[a-z0-9-]+\.pdf|script\.pdf|phys-script\.pdf|linalg-script\.pdf|ebooks/(?:analysis-1|physics-1|linear-algebra)\.pdf)$~';
 
 try {
     $f = (string)($_GET['f'] ?? '');
@@ -39,7 +41,9 @@ try {
     if (($user['provider'] ?? '') !== 'custom:eduid' && !sh_is_admin(sh_pdo(), $user)) {
         doc_fail(403, 'Official files need the ETH login. Sign in with SWITCH edu-ID.');
     }
-    $file = sh_data_dir('library') . '/site-official/' . $f;
+    $file = strncmp($f, 'ebooks/', 7) === 0
+        ? sh_data_dir('ebooks') . '/' . substr($f, 7)
+        : sh_data_dir('library') . '/site-official/' . $f;
     if (!is_file($file)) { doc_fail(404, 'This file is not on the server yet.'); }
     header('Content-Type: application/pdf');
     header('Content-Disposition: inline; filename="' . basename($f) . '"');
