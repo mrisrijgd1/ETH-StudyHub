@@ -50,6 +50,52 @@
  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);addEventListener('hashchange',queue);
  main.addEventListener('toggle',queue,true);
  let printState=[];addEventListener('beforeprint',()=>{printState=[toc,...main.querySelectorAll('.reader-source')].map(el=>[el,el.open]);printState.forEach(([el])=>el.open=true);});addEventListener('afterprint',()=>printState.forEach(([el,open])=>el.open=open));
- if(window.MathJax?.typesetPromise&&/\$|\\\(/.test(rail.textContent))window.MathJax.typesetPromise([rail]).catch(()=>{});
+ // Wait for the site's real MathJax engine, including equations in folded answers.
+ // For unusually wide equations use their intrinsic size instead of crushing
+ // fractions and subscripts. Each scrollable equation is keyboard reachable.
+ let mathQueued=false;
+ function fitEquations(){
+  mathQueued=false;
+  for(const m of main.querySelectorAll('mjx-container[jax="SVG"]')){
+   const svg=m.querySelector(':scope > svg');
+   if(!svg||!m.getClientRects().length)continue;
+   const display=m.getAttribute('display')==='true';
+   let p=m.parentElement;
+   while(p&&p!==main&&(!p.clientWidth||getComputedStyle(p).display==='inline'))p=p.parentElement;
+   if(!p)continue;
+   const cs=getComputedStyle(p), available=p.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0);
+   // SVG's width attribute is MathJax's intrinsic ex measure, unaffected by CSS max-width.
+   const natural=svg.width?.baseVal?.value || svg.getBoundingClientRect().width;
+   const wide=available>0&&natural>available+1;
+   m.classList.toggle('reader-math-scroll',wide&&!display);
+   m.classList.toggle('reader-math-wide',wide);
+   if(wide){
+    m.setAttribute('tabindex','0');
+    m.setAttribute('title',L('Scroll to read the complete equation','Scrollen, um die ganze Formel zu lesen'));
+   }else if(m.classList.contains('reader-math-managed')){
+    m.removeAttribute('tabindex');m.removeAttribute('title');
+   }
+   if(wide)m.classList.add('reader-math-managed');
+  }
+ }
+ function queueMath(){if(!mathQueued){mathQueued=true;requestAnimationFrame(fitEquations);}}
+ addEventListener('resize',queueMath,{passive:true});
+ main.addEventListener('toggle',queueMath,true);
+ document.addEventListener('sh-appearance',queueMath);
+ const rootObserver=new MutationObserver(queueMath);
+ rootObserver.observe(document.documentElement,{attributes:true,attributeFilter:['style','data-theme','data-appearance-theme','data-appearance-palette']});
+ function finishMath(){
+  if(!window.MathJax?.startup?.promise){main.dataset.readerMath='unavailable';return;}
+  MathJax.startup.promise.then(async()=>{
+   // The rail may have been copied just before or just after typesetting.
+   // MathJax skips already-rendered containers, and processes any raw TeX.
+   if(/\$|\\\(/.test(rail.textContent))await MathJax.typesetPromise([rail]);
+   await document.fonts.ready;
+   queueMath();queue();
+   main.dataset.readerMath='ready';
+  }).catch(()=>{main.dataset.readerMath='error';});
+ }
+ if(window.MathJax?.startup?.promise)finishMath();
+ else addEventListener('load',finishMath,{once:true});
  queue();
 })();
