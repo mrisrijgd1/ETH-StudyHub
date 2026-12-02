@@ -184,6 +184,7 @@ def audit_account(browser, root):
                         assert page.locator('#my-design details').get_attribute('open') is not None
                         if state!='guest':
                             page.goto(origin+'/'+path+'#my-notes',wait_until='domcontentloaded')
+                            page.reload(wait_until='domcontentloaded')
                             wait_account(page,state)
                             page.wait_for_selector('#my-notes-in',timeout=15000)
                             assert 'Offline regression note' in page.locator('#my-notes').inner_text(),'saved note lost after reload'
