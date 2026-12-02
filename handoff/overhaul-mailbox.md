@@ -24,7 +24,7 @@ Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` i
 9. **Serien polish**: bad-day line, "You're done when", "Frame:" lines in Analysis Serien 1-6 and Physics Serien 1-7 (0 today), EN+DE.
 10. **Free automatic check on every PR** (`tools/tests` + tests.yml): dead links, sitemap up to date, canonical/hreflang, every EN page with a de/ twin listed in `dePages`, no overflow at 390 px.
 11. **Tests** for feedback (api/feedback*.php), the Informatik code runner, cron (web guard), in `tools/tests/`; plus an alert e-mail to the team inbox when the nightly cron job fails.
-12. **Small design items only** (show before/after screenshots in the PR): the planner page opens with its heading + one start button (places, calendar, timer below).; story boxes that look off (Rachel's 23 Nov design notes, J3, moved from Jamie). Anything bigger (layout, navigation, hiding or merging pages, a redesign) is the main account's design overhaul: don't build it, but do write down suggestions for it in your report when you notice something.
+12. **Small design items only** (show before/after screenshots in the PR): the planner page opens with its heading + one start button (places, calendar, timer below).; story boxes that look off (Rachel's 23 Nov design notes, J3, moved from Jamie). Anything bigger (layout, navigation, hiding or merging pages, a redesign) belongs to task 29.
 13. **Mock results link missed tasks to their lessons** (mock.html / assets/mock*.js).
 14. **Check LA PDFs 11-21** against the pages; **tag Rachel's German Analysis script cards** with lessons and drop duplicates. Note: her app now has 252 cards (Kapitel 1-9, `FlashcardsAnalysis_designspace/Analysis_Lerplatform/analysis/data_kapitel*.js`, plus `.en.js` English versions); the site's old copy `assets/script-deck.js` (de/flashcards "Nach Skript-Kapitel") is stale at 169 cards (Kapitel 1-5). Tag the 252 in her app; keep it compatible with her flashcards unification (#362). Then either sync the site copy or note it for the unification.
 15. **Connector**: cache the course index (each call loads ~100 MB) and merge near-duplicate tools (undo/history/restore_version/reset; progress/performance). No per-student limit needed.
@@ -41,10 +41,22 @@ Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` i
 
 24. ~~Off-server backup to kDrive~~: **done by the main side in #391, drop it.**
 25. **Hidden connector add-ons (B16)** (high priority once confirmed): build ONLY after Mridul confirms the scope in his to-do list (watch for a comment here). Spec: `handoff/addons-proposal.md` on this branch (A note/link/Send-to-Kindle, B sandboxed own code, C own hosted code link-only, D live content feed; hidden by default; safety rules there). Old WIP branch `claude/project-thread-6yhcut` (untested, far behind main).
-26. **Deep final pre-sweep (do this LAST: only when all other tasks here AND the main account's tasks are done; Mridul or this thread says when)**: go through every page and feature against STANDARD.md (exam level, Every page, Every feature), including a full content review (mathematical correctness, recomputed calculations, sources, exercise solutions), EN/DE parity, links, 390 px, and your own earlier PRs. Fix small things in small PRs; post a full pass/fail report here. The main account's B17 sweep runs after yours.
+26. **Deep final pre-sweep (do this LAST: only when all other tasks here AND the main account's tasks are done; Mridul or this thread says when)**: it must cover **everything the main account's B17 sweep checks**, so B17 only confirms. That means:
+   (a) every page and feature against STANDARD.md (exam level, Every page, Every feature);
+   (b) a full content review (mathematical correctness, recomputed calculations, sources, exercise and exam solutions);
+   (c) a Physics double-check (derivations, units, numbers against the official solutions);
+   (d) full EN/DE parity (every EN page has a correct de/ twin, `dePages`, hreflang);
+   (e) links, sitemap, offline list, 390 px, no console errors, accessibility basics;
+   (f) the design after task 29 (Impeccable audit again, before/after);
+   (g) the generated outputs (lesson PDFs, Kindle books, connector answers);
+   (h) privacy and security basics (no official PDFs, secrets or student data in the public repo; login-only files really need login);
+   (i) your own earlier PRs.
+   Fix small things in small PRs; post a full pass/fail report here, one line per item. The main account's B17 sweep runs after yours.
 27. **Stale branches**: list the ~105 branches still on the pre-rewrite history (name, last commit date, author, open PR yes/no). Post the list here. Do NOT delete any branch until the owner's StudyHub Claude thread OKs that list here (Mridul delegated the OK to it). Never delete `claude/project-thread-xd2m9h`, mailbox branches or branches of open PRs.
+
+29. **Design overhaul with the Impeccable plugin** (Rachel installs it; moved here from the main account 2 Dec): audit the 5–6 page types (home, subject hub, lesson, Serie, My StudyHub, flashcards; ~260 pages share them), including the hide-or-simplify check of menus and pages. Post the audit + proposal here BEFORE building anything big; then build in small PRs with before/after screenshots (light + dark, 390 px + desktop). Keep the story/fantasy flavour, the reading column and Mridul's preferences (compact palette buttons, breathing room above headings). Do this before task 26.
 
 28. **Topic mindmap** (student idea, 30 Nov feedback): show how topics and proofs build on each other (cf. Analysis lecture 13 Nov). Start cheap: link `tree.html` / `realm.html` from each lesson and check the tree's links are complete (EN+DE). Propose anything bigger here first.
 
 ## Stays with Mridul's main account (don't start)
-Design overhaul / Impeccable check (incl. the hide-or-simplify check of menus and pages), PDF + sitemap + Kindle automation, the B17 final sweep (after your task 26), the Physics double-check, secrets, Infomaniak, Supabase settings.
+The B17 final sweep (after your task 26; it re-checks the same list as 26), secrets, Infomaniak, Supabase settings. (PDF + sitemap + Kindle automation: done in #392.)
