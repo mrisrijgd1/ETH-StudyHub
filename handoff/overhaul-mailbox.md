@@ -23,7 +23,7 @@ Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` i
 9. **Serien polish**: bad-day line, "You're done when", "Frame:" lines in Analysis Serien 1-6 and Physics Serien 1-7 (0 today), EN+DE.
 10. **Free automatic check on every PR** (`tools/tests` + tests.yml): dead links, sitemap up to date, canonical/hreflang, every EN page with a de/ twin listed in `dePages`, no overflow at 390 px.
 11. **Tests** for feedback (api/feedback*.php), the Informatik code runner, cron (web guard), in `tools/tests/`; plus an alert e-mail to the team inbox when the nightly cron job fails.
-12. **Small design items only** (show before/after screenshots in the PR): the planner page opens with its heading + one start button (places, calendar, timer below); story boxes that look off (Rachel's 23 Nov notes). Anything bigger (layout, navigation, hiding or merging pages, a redesign) is the main account's design overhaul: don't start it.
+12. **Small design items only** (show before/after screenshots in the PR): the planner page opens with its heading + one start button (places, calendar, timer below). (The story-box notes from 23 Nov stay with Jamie as J3.) Anything bigger (layout, navigation, hiding or merging pages, a redesign) is the main account's design overhaul: don't start it.
 13. **Mock results link missed tasks to their lessons** (mock.html / assets/mock*.js).
 14. **Check LA PDFs 11-21** against the pages; **tag Rachel's 169 German script cards** with lessons, drop duplicates.
 15. **Connector**: cache the course index (each call loads ~100 MB) and merge near-duplicate tools (undo/history/restore_version/reset; progress/performance). No per-student limit needed.
