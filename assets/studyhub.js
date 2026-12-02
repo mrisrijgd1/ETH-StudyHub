@@ -871,6 +871,40 @@
       return { href: new URL(fcDeck('analysis') + value.hash, base).href, at: value.at };
     } catch (_) { return null; }
   }
+  // A resume record belongs to a lesson, not to its last-opened language.
+  // Resolve titles from the actual public lesson, without rewriting the student's record.
+  const resumeLessonMetadata = new Map();
+  function resumeLessonTarget(kind, target) {
+    const stem = ({'analysis-lesson':'lesson', 'physics-lesson':'phys',
+      'linalg-lesson':'linalg', 'informatik-lesson':'inf'})[kind];
+    if (!stem) return null;
+    const rel = target.pathname.slice(base.pathname.length);
+    const match = new RegExp('^(?:de/)?(' + stem + '-(\\d{2})\\.html)$').exec(rel);
+    if (!match) return null;
+    const file = match[1], german = de && dePages.has(file);
+    const href = new URL((german ? 'de/' : '') + file, base);
+    const fallback = L('Lektion ' + Number(match[2]) + (german ? '' : ' (auf Englisch)'), 'Lesson ' + Number(match[2]));
+    return { href, fallback };
+  }
+  function readResumeLessonMetadata(href) {
+    const key = href.href;
+    if (!resumeLessonMetadata.has(key)) {
+      const pending = fetch(key).then(response => {
+        if (!response.ok || response.url !== key) throw new Error('Lesson unavailable');
+        return response.text();
+      }).then(html => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const title = doc.querySelector('main h1')?.textContent.trim();
+        if (!title) throw new Error('Lesson title unavailable');
+        return { title, anchors: new Set(Array.from(doc.querySelectorAll('[id]'), el => el.id)) };
+      }).catch(() => {
+        resumeLessonMetadata.delete(key);
+        return null;
+      });
+      resumeLessonMetadata.set(key, pending);
+    }
+    return resumeLessonMetadata.get(key);
+  }
   function renderContinue() {
     if (!continueSection.isConnected) return;
     const available = continueKinds.map(kind => ({ kind, entry: window.SH?.resume?.read(kind) || (kind === 'analysis-cards' ? analysisFlashcardResume() : null) })).filter(item => item.entry?.href);
@@ -880,13 +914,33 @@
       const target = new URL(entry.href, base);
       if (target.origin !== base.origin || !target.pathname.startsWith(base.pathname)) return;
       const item = document.createElement('a');
-      item.href = target.href;
+      const lesson = resumeLessonTarget(kind, target);
+      const destination = lesson ? new URL(lesson.href) : target;
+      if (lesson) {
+        // Keep the original query and fragment until the destination's anchors are known.
+        destination.search = target.search;
+        destination.searchParams.delete('lang');
+        if (de && !dePages.has(lesson.href.pathname.split('/').pop())) destination.searchParams.set('lang', 'de');
+        destination.hash = target.hash;
+      }
+      item.href = destination.href;
       const label = document.createElement('strong');
       label.textContent = continueLabels[kind];
       const title = document.createElement('span');
-      title.textContent = entry.title || L('Fortsetzen', 'Resume');
+      title.textContent = lesson ? lesson.fallback : entry.title || L('Fortsetzen', 'Resume');
       item.append(label, title);
       continueList.append(item);
+      if (lesson) readResumeLessonMetadata(lesson.href).then(metadata => {
+        if (!metadata || !item.isConnected) return;
+        title.textContent = metadata.title + (de && !dePages.has(lesson.href.pathname.split('/').pop()) ? ' (auf Englisch)' : '');
+        // Translations usually share anchors. If they differ, open the correct lesson at its beginning.
+        if (destination.hash) {
+          let anchor = destination.hash.slice(1);
+          try { anchor = decodeURIComponent(anchor); } catch (_) {}
+          if (!metadata.anchors.has(anchor)) destination.hash = '';
+        }
+        item.href = destination.href;
+      });
     });
     continueSection.hidden = !continueList.childElementCount;
   }
