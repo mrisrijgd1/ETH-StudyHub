@@ -290,7 +290,7 @@ function mcp_related_official(array $c, string $t, ?string $subject): array {
     if (!$keys) { return []; }
     $out = [];
     foreach ($c['pdfs'] as $d) {
-        if (!empty($d['duplicate_of']) || !empty($d['library']) || ($d['type'] ?? '') !== 'exam') { continue; }
+        if (!empty($d['duplicate_of']) || !empty($d['library']) || !empty($d['solution_of']) || ($d['type'] ?? '') !== 'exam') { continue; }
         if ($subject && !empty($d['subject']) && $d['subject'] !== $subject) { continue; }
         $hit = false; foreach ($keys as $k => $_) { if (strpos($d['id'], $k) !== false) { $hit = true; break; } }
         if (!$hit) { continue; }
