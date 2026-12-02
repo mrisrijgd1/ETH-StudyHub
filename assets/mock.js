@@ -126,7 +126,8 @@
     if (!Array.isArray(h.missed) || !h.missed.length) return '';
     var e = exam(h.id), maps = { analysis: 'exam-map.html', physics: 'phys-plan.html', linalg: 'linalg-exams.html', informatik: 'informatik.html' };
     var map = maps[h.s], unmapped = false;
-    function href(file) { return (DE ? '../' : '') + file + (DE ? '?lang=de' : ''); }
+    // German twins live next to de/mock.html; other pages are shared English pages shown with ?lang=de.
+    function href(file) { return !DE ? file : /^((lesson|phys)-\d{2}|exam-map|phys-plan|informatik)\.html$/.test(file) ? file : '../' + file + '?lang=de'; }
     var rows = h.missed.map(function (label) {
       var links = e && e.review && e.review[label];
       links = Array.isArray(links) ? links.filter(function (file) { return /^(lesson|phys|linalg|inf)-\d{2}\.html$/.test(file); }) : [];
