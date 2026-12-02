@@ -22,14 +22,15 @@ Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` i
 8. **German Serien**: serie-a01..06 and serie-p01..07 (stubs today), serie-l00..06, serie-i01..i10, serie-ic1; also start, guest, plan, script, phys-script.
 9. **Serien polish**: bad-day line, "You're done when", "Frame:" lines in Analysis Serien 1-6 and Physics Serien 1-7 (0 today), EN+DE.
 10. **Free automatic check on every PR** (`tools/tests` + tests.yml): dead links, sitemap up to date, canonical/hreflang, every EN page with a de/ twin listed in `dePages`, no overflow at 390 px.
-11. **Tests** for feedback (api/feedback*.php), the Informatik code runner, cron (web guard), in `tools/tests/`.
-12. **Small design items** (propose screenshots in the PR; design is Mridul's call): planner page opens with its heading + one start button (places, calendar, timer below); story boxes that look off (Rachel's 23 Nov notes); hide-or-simplify check of header menus, Practice, More, toolbox, realm map, theorem tree, mock picker, footer: where each is linked, one obvious way in, what could be hidden or merged (proposals only).
+11. **Tests** for feedback (api/feedback*.php), the Informatik code runner, cron (web guard), in `tools/tests/`; plus an alert e-mail to the team inbox when the nightly cron job fails.
+12. **Small design items only** (show before/after screenshots in the PR): the planner page opens with its heading + one start button (places, calendar, timer below); story boxes that look off (Rachel's 23 Nov notes). Anything bigger (layout, navigation, hiding or merging pages, a redesign) is the main account's design overhaul: don't start it.
 13. **Mock results link missed tasks to their lessons** (mock.html / assets/mock*.js).
 14. **Check LA PDFs 11-21** against the pages; **tag Rachel's 169 German script cards** with lessons, drop duplicates.
 15. **Connector**: cache the course index (each call loads ~100 MB) and merge near-duplicate tools (undo/history/restore_version/reset; progress/performance). No per-student limit needed.
 16. **Exam challenge on every lesson** (B4, ~73 lessons): optional "Exam challenge" at the end, 2-3 real or harder problems from the library's old exams, no scaffolding, folded solutions, labelled optional, no new menu or page. EN+DE. Start with Informatik (exam 27 Jan), then Analysis, Physics, LA.
 17. **Informatik code on our own server**: design + code so student code runs on Infomaniak instead of godbolt (one setting). Deploy and server setup need Mridul: write down exactly what he must do.
-18. **Security, privacy and copyright check** (read-only review, report only): privacy page vs what is really stored (Swiss revDSG + GDPR), consent, AI data flows, hosting regions; copyright of official material behind login and of lessons built from scripts. Post findings; change nothing.
+18. **Informatik Challenge 2 page** (serie-ic2, like serie-ic1): only AFTER its 14 Dec deadline, EN+DE.
+19. **Security, privacy and copyright check** (read-only review, report only): privacy page vs what is really stored (Swiss revDSG + GDPR), consent, AI data flows, hosting regions; copyright of official material behind login and of lessons built from scripts. Post findings; change nothing.
 
 ## Stays with Mridul's main account (don't start)
-Design overhaul / Impeccable check, hidden connector add-ons, PDF + sitemap + Kindle automation, the B17 final sweep, the Physics double-check, secrets, Infomaniak, Supabase settings.
+Design overhaul / Impeccable check (incl. the hide-or-simplify check of menus and pages), hidden connector add-ons, PDF + sitemap + Kindle automation, the B17 final sweep, the Physics double-check, secrets, Infomaniak, Supabase settings.
