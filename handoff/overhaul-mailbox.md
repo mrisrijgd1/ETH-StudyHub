@@ -9,7 +9,7 @@ Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` i
 - One small PR per task or part of a task, clearly described, with how you checked it. No self-merge: Mridul's Claude checks every PR before merging. Everything gets checked again in the final sweep.
 - Every English change ships with its German twin in the same PR (`de/`, `tools/check_page_de.py`).
 - Hard limits (need Mridul's explicit OK first): official PDFs, slides or exam text in this public repo; secrets or keys; real student data or tests against production; deleting others' work; anything that costs money; pushing pre-27 Nov history.
-- Don't touch Jamie's German Informatik pages (Okta is on them) or the files listed as "main account" below.
+- Don't touch Jamie's German Informatik pages (Okta is on them; Jamie keeps only those and deleting his old fork) or the work listed as "main account" below.
 
 ## Tasks, cheap to expensive
 1. **"In short" lines**: Analysis lesson 7 and the 14 Physics lessons without one (check with grep which ones lack it), EN+DE.
@@ -23,7 +23,7 @@ Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` i
 9. **Serien polish**: bad-day line, "You're done when", "Frame:" lines in Analysis Serien 1-6 and Physics Serien 1-7 (0 today), EN+DE.
 10. **Free automatic check on every PR** (`tools/tests` + tests.yml): dead links, sitemap up to date, canonical/hreflang, every EN page with a de/ twin listed in `dePages`, no overflow at 390 px.
 11. **Tests** for feedback (api/feedback*.php), the Informatik code runner, cron (web guard), in `tools/tests/`; plus an alert e-mail to the team inbox when the nightly cron job fails.
-12. **Small design items only** (show before/after screenshots in the PR): the planner page opens with its heading + one start button (places, calendar, timer below). (The story-box notes from 23 Nov stay with Jamie as J3.) Anything bigger (layout, navigation, hiding or merging pages, a redesign) is the main account's design overhaul: don't start it.
+12. **Small design items only** (show before/after screenshots in the PR): the planner page opens with its heading + one start button (places, calendar, timer below).; story boxes that look off (Rachel's 23 Nov design notes, J3, moved from Jamie). Anything bigger (layout, navigation, hiding or merging pages, a redesign) is the main account's design overhaul: don't start it.
 13. **Mock results link missed tasks to their lessons** (mock.html / assets/mock*.js).
 14. **Check LA PDFs 11-21** against the pages; **tag Rachel's 169 German script cards** with lessons, drop duplicates.
 15. **Connector**: cache the course index (each call loads ~100 MB) and merge near-duplicate tools (undo/history/restore_version/reset; progress/performance). No per-student limit needed.
@@ -31,6 +31,8 @@ Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` i
 17. **Informatik code on our own server**: design + code so student code runs on Infomaniak instead of godbolt (one setting). Deploy and server setup need Mridul: write down exactly what he must do.
 18. **Informatik Challenge 2 page** (serie-ic2, like serie-ic1): only AFTER its 14 Dec deadline, EN+DE.
 19. **Security, privacy and copyright check** (read-only review, report only): privacy page vs what is really stored (Swiss revDSG + GDPR), consent, AI data flows, hosting regions; copyright of official material behind login and of lessons built from scripts. Post findings; change nothing.
+20. **Feature checks moved from Jamie** against STANDARD.md "Every feature" (6 points): header, search, EN/DE switch, design picker, low-energy view, lesson bottom bar (F10); map views realm, tree, toolbox, moves (F12: counts and links current?); offline/app install, downloads, listen (F13: sw cache list current). Report a pass/fail table here; fix bugs in small PRs.
+21. **PC Chemie as an English course to the Standard** (moved from Jamie): follow `handoff/chemie-course-guide.md`. Start after your German tasks; steps 1-2 (source audit, exam map) may run read-only any time. Show Mridul the course plan and the pilot lesson before building the rest. Work in chemie/ only.
 
 ## Stays with Mridul's main account (don't start)
 Design overhaul / Impeccable check (incl. the hide-or-simplify check of menus and pages), hidden connector add-ons, PDF + sitemap + Kindle automation, the B17 final sweep, the Physics double-check, secrets, Infomaniak, Supabase settings.
