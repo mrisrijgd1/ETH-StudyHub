@@ -833,17 +833,14 @@
       continueList.append(item);
       if (lesson) readResumeLessonMetadata(lesson.href).then(metadata => {
         if (!metadata || !item.isConnected) return;
-        const updated = item.cloneNode(true);
-        updated.querySelector('span').textContent = metadata.title;
+        title.textContent = metadata.title + (de && !dePages.has(lesson.href.pathname.split('/').pop()) ? ' (auf Englisch)' : '');
         // Translations usually share anchors. If they differ, open the correct lesson at its beginning.
         if (destination.hash) {
           let anchor = destination.hash.slice(1);
           try { anchor = decodeURIComponent(anchor); } catch (_) {}
           if (!metadata.anchors.has(anchor)) destination.hash = '';
         }
-        updated.href = destination.href;
-        // Replace the row so the existing cockpit's child-list observer updates both primary and recent links.
-        item.replaceWith(updated);
+        item.href = destination.href;
       });
     });
     continueSection.hidden = !continueList.childElementCount;
