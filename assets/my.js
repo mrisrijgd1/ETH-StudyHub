@@ -62,6 +62,21 @@
       details.addEventListener('toggle',function(){if(details.open) openSections.add(section.id); else openSections.delete(section.id);});
     });
     root.replaceChildren(workspace,settings);
+    root.querySelectorAll('input[type=text],textarea,select').forEach(function (control) {
+      if (control.labels && control.labels.length) return;
+      var names = {'my-plan-t':L('Notes on the plan','Notizen zum Plan'),'my-hk':L('Type of saved record','Art des gespeicherten Eintrags'),'my-hk2':L('Specific record (optional)','Bestimmter Eintrag (optional)'),'my-sugf':L('Suggestion status','Status des Vorschlags')};
+      var name = names[control.id] || control.getAttribute('placeholder');
+      if (!name) return;
+      var label = document.createElement('label'), caption = document.createElement('span');
+      label.className = 'account-input-label'; caption.textContent = name;
+      control.before(label); label.append(caption,control);
+    });
+    root.querySelectorAll('[data-q]').forEach(function (control) { control.setAttribute('aria-label',L('Mark question as answered','Frage als beantwortet markieren')); });
+    root.querySelectorAll('.st').forEach(function (message) { message.setAttribute('role','status'); });
+    root.querySelectorAll('[data-add]').forEach(function (button) {
+      var key = button.getAttribute('data-add');
+      button.textContent = ({notes:L('Add note','Notiz hinzufügen'),questions:L('Add question','Frage hinzufügen'),memory:L('Save preference','Präferenz speichern')})[key] || button.textContent;
+    });
     root.dispatchEvent(new Event('sh-account-content',{bubbles:true}));
   }
   function workspaceError() {
