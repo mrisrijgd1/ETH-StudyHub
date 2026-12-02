@@ -498,20 +498,20 @@ a.subject:hover strong { text-decoration: underline; }
     m=t.match(/^(-?)(\d{0,3})\.(\d{1,2})$/);if(m){var k=Math.pow(10,m[3].length);return Q((m[1]?-1:1)*((+m[2]||0)*k+ +m[3]),k);}return null;}
   function V(v){return '('+v.map(fmt).join(', ')+')';}
   var ex=[['-3','6','-1','1','1','-2','2','3','2','-4','5','8'],['1','2','3','4','2','4','6','8','3','6','9','12'],['11','12','13','14','21','22','23','24','31','32','33','34'],['1','0','2','1','0','1','1','1','1','1','3','2'],['0','2','4','2','1','1','1','1','2','0','1','3']],ei=0;
-  var msg=['Script Example 2.3.33 (Worked example 1).','Rank 1: every row is a multiple of (1, 2, 3, 4), and so every column is a multiple of (1, 2, 3).','The first three rows of HS17, problem 3 (c): rank 2 (Worked example 2).','Column 3 = 2·column 1 + column 2 and column 4 = column 1 + column 2: rank 2.','Full rank 3: the column space is all of ℝ³, and the kernel is a line.'];
+  var msg=['Skript Beispiel 2.3.33 (Rechenbeispiel 1).','Rang 1: Jede Zeile ist ein Vielfaches von (1, 2, 3, 4), und jede Spalte ist ein Vielfaches von (1, 2, 3).','Die ersten drei Zeilen aus HS17, Aufgabe 3 (c): Rang 2 (Rechenbeispiel 2).','Spalte 3 = 2·Spalte 1 + Spalte 2 und Spalte 4 = Spalte 1 + Spalte 2: Rang 2.','Voller Rang 3: Der Spaltenraum ist ganz ℝ³, und der Kern ist eine Gerade.'];
   var A=null,steps=[],k=0;
   function read(){var M=[],i,j;for(i=0;i<3;i++){M.push([]);for(j=0;j<4;j++){var x=parse(document.getElementById('ge-'+i+j).value);if(x===null)return null;M[i].push(x);}}return M;}
   function plan(M0){
-    var M=M0.map(function(r){return r.slice();}),S=[{M:M.map(function(r){return r.slice();}),op:'Start: the matrix A.'}],row=0,piv=[],i,c;
+    var M=M0.map(function(r){return r.slice();}),S=[{M:M.map(function(r){return r.slice();}),op:'Start: die Matrix A.'}],row=0,piv=[],i,c;
     function snap(op){S.push({M:M.map(function(r){return r.slice();}),op:op});}
     for(c=0;c<4&&row<3;c++){
       var p=-1;for(i=row;i<3;i++)if(!isz(M[i][c])){p=i;break;}
       if(p<0)continue;
-      if(p!==row){var t=M[row];M[row]=M[p];M[p]=t;snap('Swap: L'+(row+1)+' ↔ L'+(p+1)+' (bring a nonzero entry to the pivot position in column '+(c+1)+').');}
+      if(p!==row){var t=M[row];M[row]=M[p];M[p]=t;snap('Vertauschen: L'+(row+1)+' ↔ L'+(p+1)+' (bringe einen von null verschiedenen Eintrag an die Pivotposition in Spalte '+(c+1)+').');}
       var pv=M[row][c];
-      if(!one(pv)){M[row]=M[row].map(function(x){return div(x,pv);});snap('Scale: '+fmt(div(Q(1,1),pv))+'·L'+(row+1)+' → L'+(row+1)+' (make the pivot 1).');}
+      if(!one(pv)){M[row]=M[row].map(function(x){return div(x,pv);});snap('Skalieren: '+fmt(div(Q(1,1),pv))+'·L'+(row+1)+' → L'+(row+1)+' (mache das Pivotelement zu 1).');}
       for(i=0;i<3;i++)if(i!==row&&!isz(M[i][c])){var f=M[i][c];M[i]=M[i].map(function(x,q){return sub(x,mul(f,M[row][q]));});
-        var nf=Q(-f.n,f.d);snap('Eliminate: L'+(i+1)+(nf.n<0?' − '+fmt(Q(f.n,f.d)):' + '+fmt(nf))+'·L'+(row+1)+' → L'+(i+1)+' (clear column '+(c+1)+').');}
+        var nf=Q(-f.n,f.d);snap('Eliminieren: L'+(i+1)+(nf.n<0?' − '+fmt(Q(f.n,f.d)):' + '+fmt(nf))+'·L'+(row+1)+' → L'+(i+1)+' (eliminiere die übrigen Einträge in Spalte '+(c+1)+').');}
       piv.push(c);row++;}
     return {S:S,piv:piv,R:M};
   }
@@ -521,24 +521,24 @@ a.subject:hover strong { text-decoration: underline; }
     return h+'</table>';}
   function show(){
     var m=document.getElementById('ge-m'),out=document.getElementById('ge-out');
-    if(!A){m.innerHTML='';out.innerHTML='<p><strong>Please type numbers</strong> (integers, fractions like 1/2, or decimals).</p>';return;}
+    if(!A){m.innerHTML='';out.innerHTML='<p><strong>Bitte gib Zahlen ein</strong> (ganze Zahlen, Brüche wie 1/2 oder Dezimalzahlen mit Punkt).</p>';return;}
     var st=P.S[k],last=k===P.S.length-1;
     m.innerHTML=table(st.M,P.piv,last);
-    var s='<p><strong>Step '+k+' of '+(P.S.length-1)+'.</strong> '+st.op+(last?' This is the reduced row echelon form.':'')+'</p>';
+    var s='<p><strong>Schritt '+k+' von '+(P.S.length-1)+'.</strong> '+st.op+(last?' Dies ist die reduzierte Zeilenstufenform.':'')+'</p>';
     if(last){
       var r=P.piv.length,R=P.R,free=[0,1,2,3].filter(function(c){return P.piv.indexOf(c)<0;});
-      s+='<p><strong>Row space</strong> (nonzero rows above, Proof B): '+(r?'basis '+R.slice(0,r).map(V).join(', '):'{0}')+'; row rank '+r+'.</p>';
-      s+='<p><strong>Column space</strong> (pivot columns '+(r?P.piv.map(function(c){return c+1;}).join(', '):'none')+' of the original A, Proof C): '+(r?'basis '+P.piv.map(function(c){return V([A[0][c],A[1][c],A[2][c]]);}).join(', '):'{0}')+'; column rank '+r+'. Row rank = column rank ✓.</p>';
+      s+='<p><strong>Zeilenraum</strong> (Nichtnullzeilen oben, Beweis B): '+(r?'Basis '+R.slice(0,r).map(V).join(', '):'{0}')+'; Zeilenrang '+r+'.</p>';
+      s+='<p><strong>Spaltenraum</strong> (Pivotspalten '+(r?P.piv.map(function(c){return c+1;}).join(', '):'keine')+' der ursprünglichen Matrix A, Beweis C): '+(r?'Basis '+P.piv.map(function(c){return V([A[0][c],A[1][c],A[2][c]]);}).join(', '):'{0}')+'; Spaltenrang '+r+'. Zeilenrang = Spaltenrang ✓.</p>';
       var rel=[],ok=true;
       free.forEach(function(fc){var v=[Q(0,1),Q(0,1),Q(0,1),Q(0,1)];v[fc]=Q(1,1);var parts=[];
-        P.piv.forEach(function(pc,ri){v[pc]=Q(-R[ri][fc].n,R[ri][fc].d);if(!isz(R[ri][fc]))parts.push(fmt(R[ri][fc])+'·col '+(pc+1));});
+        P.piv.forEach(function(pc,ri){v[pc]=Q(-R[ri][fc].n,R[ri][fc].d);if(!isz(R[ri][fc]))parts.push(fmt(R[ri][fc])+'·Spalte '+(pc+1));});
         for(var i=0;i<3;i++){var t=Q(0,1);for(var j=0;j<4;j++)t=add(t,mul(A[i][j],v[j]));if(!isz(t))ok=false;}
-        rel.push({v:v,txt:'col '+(fc+1)+' = '+(parts.length?parts.join(' + ').replace(/\+ −/g,'− '):'0')});});
-      s+='<p><strong>Kernel</strong> (free variables '+(free.length?free.map(function(f){return 'x'+(f+1);}).join(', '):'none')+'): '+(rel.length?'basis '+rel.map(function(o){return V(o.v);}).join(', '):'{0}')+'; dimension '+free.length+' = 4 − '+r+' ✓.</p>';
-      if(rel.length)s+='<p><strong>Column relations in A</strong> (read off the echelon form, Proof C (1)): '+rel.map(function(o){return o.txt;}).join('; ')+'. Checked in the original A: '+(ok?'✓':'✗')+'</p>';
+        rel.push({v:v,txt:'Spalte '+(fc+1)+' = '+(parts.length?parts.join(' + ').replace(/\+ −/g,'− '):'0')});});
+      s+='<p><strong>Kern</strong> (freie Variablen '+(free.length?free.map(function(f){return 'x'+(f+1);}).join(', '):'keine')+'): '+(rel.length?'Basis '+rel.map(function(o){return V(o.v);}).join(', '):'{0}')+'; Dimension '+free.length+' = 4 − '+r+' ✓.</p>';
+      if(rel.length)s+='<p><strong>Spaltenrelationen in A</strong> (aus der Zeilenstufenform abgelesen, Beweis C (1)): '+rel.map(function(o){return o.txt;}).join('; ')+'. In der ursprünglichen Matrix A überprüft: '+(ok?'✓':'✗')+'</p>';
       var cur=[];for(var i=0;i<3;i++)for(var j=0;j<4;j++)cur.push(document.getElementById('ge-'+i+j).value.trim());cur=cur.join(',');
       ex.forEach(function(e,q){if(e.join(',')===cur)s+='<p class="small">'+msg[q]+'</p>';});
-    } else s+='<p class="small">Press Next step.</p>';
+    } else s+='<p class="small">Klicke auf Nächster Schritt.</p>';
     out.innerHTML=s;
   }
   function reset(){A=read();if(A)P=plan(A);k=0;show();}
