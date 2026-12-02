@@ -43,6 +43,24 @@ INSPECT = r"""() => {
     if(e.closest('mjx-container'))continue;
     check(getComputedStyle(e).fontFamily===font,'mixed reading font: '+e.tagName+'.'+e.className+' '+e.textContent.slice(0,45));
   }
+  const recap = main.querySelector('#recap-of-lesson-10-5')?.closest('.box');
+  check(!!recap,'recap spacing reference missing');
+  if(recap){
+    const reference=parseFloat(getComputedStyle(recap).paddingLeft);
+    check(reference>=16,'recap padding below 16px');
+    for(const box of main.querySelectorAll('dl.meta,.box,.story,.frame,.exam,.ladder,.check,.badday,.sp-formal')){
+      if(!visible(box))continue;
+      const c=getComputedStyle(box);
+      for(const edge of ['paddingLeft','paddingRight','paddingTop','paddingBottom']){
+        check(Math.abs(parseFloat(c[edge])-reference)<.5,'box spacing differs from recap: '+box.className+' '+edge+' '+c[edge]+' vs '+reference);
+      }
+    }
+    for(const el of main.querySelectorAll('details:not(.reader-toc):not(.reader-source)>summary,details:not(.reader-toc):not(.reader-source)>div')){
+      if(!visible(el))continue;
+      check(Math.abs(parseFloat(getComputedStyle(el).paddingLeft)-reference)<.5,'disclosure spacing differs from recap');
+      check(Math.abs(parseFloat(getComputedStyle(el).paddingRight)-reference)<.5,'disclosure spacing differs from recap');
+    }
+  }
   const pageWidth=document.documentElement.clientWidth;
   check(Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)<=pageWidth+1,'document overflow');
   let wide=0;
