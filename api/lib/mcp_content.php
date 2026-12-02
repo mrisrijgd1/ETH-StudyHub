@@ -98,7 +98,7 @@ function mcp_cache_publish(string $dir, string $path, array $c): bool {
     $tmp = @tempnam($dir, '.mcp-index-');
     if ($tmp === false) { return false; }
     try {
-        if (dirname($tmp) !== $dir || !@chmod($tmp, 0600)) { return false; }
+        if (dirname($tmp) !== (realpath($dir) ?: $dir) || !@chmod($tmp, 0600)) { return false; }
         $bytes = serialize($c);
         if (@file_put_contents($tmp, $bytes, LOCK_EX) !== strlen($bytes)) { return false; }
         return @rename($tmp, $path);
