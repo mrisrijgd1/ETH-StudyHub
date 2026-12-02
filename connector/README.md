@@ -19,4 +19,4 @@ Setup guide for students: `connect.html`. Personal page: `my.html`.
 
 Rules enforced in the server: exercise solutions are cut out of every page and only returned after `submit_attempt`; hints one at a time (`get_hint` counts);
 official solution files and pages with inline solutions stay locked until an attempt on that exam or a submitted mock; library files only through the signed-in connector.
-Personal data (my_items, progress) is versioned into `my_versions` (undo / history / restore / reset).
+Personal data (my_items, progress) is versioned into `my_versions` (`versions`: history / undo / restore / confirmed reset). The `progress` tool also provides an `overview` action for marks and mocks. Legacy tool names remain callable for existing clients, but are no longer advertised.

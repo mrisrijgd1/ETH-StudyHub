@@ -187,6 +187,32 @@ function exercise_list(array $all, string $page): array {
 }
 
 function mcp_tool(string $name, array $a): array {
+    // Preserve old names for already connected clients; advertise only the consolidated tools.
+    if ($name === 'versions') {
+        $action = $a['action'] ?? null;
+        if (!in_array($action, ['history', 'undo', 'restore', 'reset'], true)) {
+            return mcp_err('Choose history, undo, restore or reset.');
+        }
+        if ($action === 'restore') {
+            $vid = $a['version_id'] ?? null;
+            if (!is_int($vid) || $vid < 1) { return mcp_err('Choose a version_id from history.'); }
+            return mcp_tool('restore_version', ['version_id' => $vid]);
+        }
+        $key = $a['key'] ?? null;
+        if (!is_string($key) || !(in_array($key, ['plan', 'notes', 'questions', 'flashcards', 'design', 'memory'], true)
+            || preg_match('/^progress:[a-z0-9-]{3,40}(?:\.html)?$/D', $key))) {
+            return mcp_err('Choose a personal item key or progress:<page>.');
+        }
+        if ($action === 'reset' && ($a['confirm'] ?? false) !== true) {
+            return mcp_err('Ask the student to confirm resetting this item first.');
+        }
+        return mcp_tool($action, ['key' => $key, 'limit' => max(1, min(50, (int)($a['limit'] ?? 10)))]);
+    }
+    if ($name === 'progress') {
+        $action = $a['action'] ?? 'get';
+        if ($action === 'overview') { return mcp_tool('performance', []); }
+        if (!in_array($action, ['get', 'set'], true)) { return mcp_err('Choose get, set or overview.'); }
+    }
     switch ($name) {
         case 'search': {
             $hits = mcp_search(C(), (string)($a['query'] ?? ''), $a['subject'] ?? null, $a['type'] ?? null, min((int)($a['limit'] ?? 0) ?: 8, 20));
@@ -353,12 +379,12 @@ function mcp_personal(string $name, array $a): array {
                 if (count($list) >= 100) { return mcp_err('Memory is full (100 entries). Remove an old entry first.'); }
                 $e = ['id' => substr(sh_uuid4(), 0, 8), 'created' => now_iso(), 'kind' => $kind ?? 'fact', 'text' => $text];
                 $list[] = $e; put_item('memory', $list);
-                return mcp_text("Remembered (id {$e['id']}). The student can see and delete it on My StudyHub; undo('memory') reverts.");
+                return mcp_text("Remembered (id {$e['id']}). The student can see and delete it on My StudyHub; versions (undo, memory) reverts.");
             }
             foreach ($list as $i => $x) {
                 if (($x['id'] ?? null) !== ($a['id'] ?? null)) { continue; }
                 if ($action === 'update') { if ($text !== '') { $list[$i]['text'] = $text; } if ($kind) { $list[$i]['kind'] = $kind; } put_item('memory', $list); return mcp_text('Updated.'); }
-                if ($action === 'remove') { array_splice($list, $i, 1); put_item('memory', $list); return mcp_text("Forgotten (undo('memory') brings it back)."); }
+                if ($action === 'remove') { array_splice($list, $i, 1); put_item('memory', $list); return mcp_text("Forgotten (versions (undo, memory) brings it back)."); }
             }
             return in_array($action, ['update', 'remove'], true) ? mcp_err('No memory entry with that id.') : mcp_err('action must be get, add, update or remove.');
         }
@@ -376,7 +402,7 @@ function mcp_personal(string $name, array $a): array {
                 $cur = (string)(get_item('plan')['content']['text'] ?? '');
                 $t = $action === 'set' ? (string)($a['text'] ?? '') : ($cur !== '' ? $cur . "\n" : '') . (string)($a['text'] ?? '');
                 put_item('plan', ['text' => mb_substr($t, 0, 50000)]);
-                return mcp_text("Plan saved (a version was stored; undo('plan') reverts it).");
+                return mcp_text("Plan saved (a version was stored; versions (undo, plan) reverts it).");
             }
             $list = get_item($sec)['content'] ?? [];
             if (!is_array($list)) { $list = []; }
@@ -399,7 +425,7 @@ function mcp_personal(string $name, array $a): array {
                 $left = array_values(array_filter($list, fn($x) => ($x['id'] ?? null) !== ($a['id'] ?? null)));
                 if (count($left) === count($list)) { return mcp_err('No item with that id.'); }
                 put_item($sec, $left);
-                return mcp_text("Removed (undo('$sec') brings it back).");
+                return mcp_text("Removed (versions (undo, $sec) brings it back).");
             }
             return mcp_err('action must be get, add, update or remove (plan: set or add).');
         }
@@ -422,7 +448,7 @@ function mcp_personal(string $name, array $a): array {
             if ($name === 'reset') {
                 if (str_starts_with($key, 'progress:')) { db(['t' => 'progress', 'op' => 'delete', 'f' => [['page', 'eq', substr($key, 9)]]]); }
                 else { db(['t' => 'my_items', 'op' => 'delete', 'f' => [['key', 'eq', $key]]]); }
-                return mcp_text("$key reset to the original (empty) state. The old content stays in history, so restore_version can bring it back.");
+                return mcp_text("$key reset to the original (empty) state. The old content stays in history, so versions (restore) can bring it back.");
             }
             $r = db(['rpc' => 'my_restore_version', 'a' => ['p_id' => $vid]]);
             $v = db(['t' => 'my_versions', 'cols' => 'key,created_at', 'f' => [['id', 'eq', $vid]], 'one' => 'maybe']);
@@ -439,7 +465,7 @@ function mcp_personal(string $name, array $a): array {
             $row = ['page' => $page, 'done' => $a['done'] ?? $cur['done'] ?? false, 'rating' => $a['rating'] ?? $cur['rating'] ?? null, 'note' => $a['note'] ?? $cur['note'] ?? null, 'updated_at' => now_iso()];
             if ($row['rating'] !== null && !($row['rating'] >= 1 && $row['rating'] <= 5)) { return mcp_err('rating is 1 (easy) to 5 (hard).'); }
             db(['t' => 'progress', 'op' => 'upsert', 'v' => $row]);
-            return mcp_text('Saved progress for ' . page_id($page) . ". It shows on the site (ticks, Your progress box) after a reload; history('progress:" . page_id($page) . "') lists its versions.");
+            return mcp_text('Saved progress for ' . page_id($page) . ". It shows on the site (ticks, Your progress box) after a reload; versions (history, progress:" . page_id($page) . ") lists its versions.");
         }
         case 'save_result': {
             $mistakes = array_map(fn($m) => ['type' => in_array($m['type'] ?? null, MCP_MISTAKES, true) ? $m['type'] : 'other', 'topic' => mb_substr((string)($m['topic'] ?? ''), 0, 80), 'note' => mb_substr((string)($m['note'] ?? ''), 0, 300)],
@@ -472,7 +498,7 @@ function mcp_personal(string $name, array $a): array {
                 return mcp_text(J(['design' => get_item('design')['content'] ?? new stdClass(), 'options' => ['theme' => ['light', 'dark', 'auto'], 'palette' => 'a Design picker palette name (the site shows the list); light/dark only',
                     'colours' => 'accent, background, text, box as #rrggbb', 'font' => MCP_FONTS, 'size' => '80-150 (%)', 'density' => ['compact', 'normal', 'airy'], 'width' => ['narrow', 'normal', 'wide'], 'hide' => MCP_HIDE]]));
             }
-            if ($action === 'reset') { db(['t' => 'my_items', 'op' => 'delete', 'f' => [['key', 'eq', 'design']]]); return mcp_text("Design reset to the StudyHub default (undo('design') brings it back)."); }
+            if ($action === 'reset') { db(['t' => 'my_items', 'op' => 'delete', 'f' => [['key', 'eq', 'design']]]); return mcp_text("Design reset to the StudyHub default (versions (undo, design) brings it back)."); }
             $cur = get_item('design')['content'] ?? [];
             $next = clean_design(array_merge(is_array($cur) ? $cur : [], is_array($a['tokens'] ?? null) ? $a['tokens'] : []));
             put_item('design', $next ?: new stdClass());

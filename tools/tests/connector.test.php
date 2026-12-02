@@ -62,7 +62,7 @@ ok(($r['result']['serverInfo']['name'] ?? '') === 'studyhub' && str_contains($r[
 ok(isset(rpc('tok-a', 'ping')['result']), 'ping');
 ok(($r = rpc('tok-a', 'nope'))['error']['code'] === -32601, 'unknown method -> JSON-RPC error');
 $tools = rpc('tok-a', 'tools/list')['result']['tools'] ?? [];
-ok(count($tools) === 24, 'tools/list: 24 tools (' . count($tools) . ')');
+ok(count($tools) === 20, 'tools/list: 20 tools (' . count($tools) . ')');
 foreach ($tools as $t) { ok(!empty($t['name']) && !empty($t['description']) && isset($t['inputSchema']), 'tool is complete: ' . ($t['name'] ?? '?')); }
 [$e, $t] = tool('tok-a', 'no_such_tool'); ok($e && str_contains($t, 'Unknown tool'), 'unknown tool is an error result');
 
@@ -123,6 +123,22 @@ ok(!$e && str_contains($t, 'Monday: limits') && !str_contains($t, 'Tuesday'), 'u
 [$e, $t] = tool('tok-a', 'review_suggestions', []); ok($e && str_contains($t, 'Only the site owner'), 'review_suggestions is for the owner only');
 [$e] = tool('tok-a', 'suggest', ['page' => 'lesson-99', 'text' => 'Typo in the second line.']); ok(!$e, 'file a suggestion');
 [, $t] = tool('tok-b', 'suggest', ['action' => 'list']); ok(!str_contains($t, 'Typo'), "B does not see A's suggestions");
+
+// Consolidated tools use the same ownership checks and keep legacy names callable.
+$names = array_column($tools, 'name');
+ok(in_array('versions', $names, true) && !array_intersect($names, ['history','undo','restore_version','reset','performance']), 'only consolidated tools advertised');
+[$e, $t] = tool('tok-a', 'progress', ['action' => 'overview']); ok(!$e && str_contains($t, '"average_percent": 75'), 'progress overview delegates to performance');
+[$e, $t] = tool('tok-b', 'progress', ['action' => 'overview']); ok(!$e && !str_contains($t, 'lesson-99/ex1'), 'overview remains isolated');
+tool('tok-a', 'my_studyhub', ['action' => 'set', 'section' => 'plan', 'text' => 'new plan']);
+[$e, $t] = tool('tok-a', 'versions', ['action' => 'history', 'key' => 'plan']); $versions = json_decode($t, true);
+ok(!$e && !empty($versions[0]['version_id']), 'versions history returns IDs');
+[$e] = tool('tok-a', 'versions', ['action' => 'reset', 'key' => 'plan']); ok($e, 'reset requires confirmation');
+[, $t] = tool('tok-a', 'my_studyhub', ['action' => 'get', 'section' => 'plan']); ok(str_contains($t, 'new plan'), 'unconfirmed reset does not change plan');
+[$e] = tool('tok-b', 'versions', ['action' => 'restore', 'version_id' => (int)$versions[0]['version_id']]); ok($e, 'cannot restore another student version');
+[$e] = tool('tok-a', 'versions', ['action' => 'reset', 'key' => 'plan', 'confirm' => true]); ok(!$e, 'confirmed reset');
+[$e] = tool('tok-a', 'versions', ['action' => 'restore', 'version_id' => (int)$versions[0]['version_id']]); ok(!$e, 'restore own version');
+[, $t] = tool('tok-a', 'my_studyhub', ['action' => 'get', 'section' => 'plan']); ok(str_contains($t, 'new plan'), 'restore returns previous plan');
+[$e] = tool('tok-a', 'progress', ['action' => 'invalid']); ok($e, 'unknown progress action rejected');
 
 // Official files: SWITCH edu-ID only, like api/doc.php. A Google login still gets the StudyHub-written lessons.
 [$e, $t] = tool('tok-g', 'read', ['id' => 'lesson-99']); ok(!$e && str_contains($t, 'arbitrarily close'), 'Google login reads a lesson');
