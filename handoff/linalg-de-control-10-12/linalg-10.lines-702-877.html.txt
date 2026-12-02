@@ -1,0 +1,176 @@
+  <label>Körper <select id="du-k" aria-label="field"><option value="0">ℝ (exakte Brüche)</option><option value="5">𝔽₅</option><option value="3">𝔽₃</option></select></label>
+  <button type="button" id="du-r">Beispiel</button>
+</div>
+<div class="ex-nav" style="flex-wrap:wrap">
+  <label style="white-space:nowrap">$b_1$ = (<input id="du-p" type="text" value="1" style="width:2.8em" aria-label="b1 first entry">, <input id="du-q" type="text" value="2" style="width:2.8em" aria-label="b1 second entry">)</label>
+  <label style="white-space:nowrap">$b_2$ = (<input id="du-r1" type="text" value="3" style="width:2.8em" aria-label="b2 first entry">, <input id="du-s" type="text" value="4" style="width:2.8em" aria-label="b2 second entry">)</label>
+</div>
+<div class="ex-nav" style="flex-wrap:wrap">
+  <label style="white-space:nowrap">$v$ = (<input id="du-x" type="text" value="5" style="width:2.8em" aria-label="v first entry">, <input id="du-y" type="text" value="6" style="width:2.8em" aria-label="v second entry">)</label>
+  <label style="white-space:nowrap">$f$ = Zeilenvektor (<input id="du-u" type="text" value="1" style="width:2.8em" aria-label="f first entry">, <input id="du-w" type="text" value="1" style="width:2.8em" aria-label="f second entry">)</label>
+</div>
+<svg id="du-svg" viewBox="-150 -150 300 300" width="100%" style="max-width:330px;display:block;margin:0 auto;font-family:var(--font-util)" role="img" aria-label="The basis, the grid of the dual basis and the vector v"></svg>
+<div id="du-out" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+  var ids=['p','q','r1','s','x','y','u','w'],E={};ids.forEach(function(k){E[k]=document.getElementById('du-'+k);});
+  var KS=document.getElementById('du-k');if(!KS)return;
+  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
+  function Q(n,d){if(d<0){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
+  var R={zero:Q(0,1),one:Q(1,1),add:function(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);},sub:function(a,b){return Q(a.n*b.d-b.n*a.d,a.d*b.d);},
+    mul:function(a,b){return Q(a.n*b.n,a.d*b.d);},div:function(a,b){return Q(a.n*b.d,a.d*b.n);},isz:function(a){return a.n===0;},eq:function(a,b){return a.n===b.n&&a.d===b.d;},
+    fmt:function(a){var s=a.d===1?String(Math.abs(a.n)):Math.abs(a.n)+'/'+a.d;return (a.n<0?'−':'')+s;},num:function(a){return a.n/a.d;},
+    parse:function(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,6})(?:\/(\d{1,6}))?$/);if(m){var d=m[2]?+m[2]:1;if(d===0)return null;return Q(+m[1],d);}
+      m=t.match(/^(-?)(\d{0,5})\.(\d{1,4})$/);if(m){var k=Math.pow(10,m[3].length);return Q((m[1]?-1:1)*((+m[2]||0)*k+ +m[3]),k);}return null;}};
+  function F(p){function md(a){return ((a%p)+p)%p;}function inv(a){for(var i=1;i<p;i++)if(md(a*i)===1)return i;return 0;}
+    return {zero:0,one:1,add:function(a,b){return md(a+b);},sub:function(a,b){return md(a-b);},mul:function(a,b){return md(a*b);},div:function(a,b){return md(a*inv(b));},
+      isz:function(a){return a===0;},eq:function(a,b){return a===b;},fmt:function(a){return String(a);},num:function(a){return a;},
+      parse:function(t){t=String(t).replace(/\s+/g,'').replace('−','-');if(!/^-?\d{1,6}$/.test(t))return null;return md(+t);}};}
+  function row(K,a,b){return '('+K.fmt(a)+', '+K.fmt(b)+')';}
+  function lin(K,a,b){var s='';if(!K.isz(a))s+=(K.eq(a,K.one)?'':K.fmt(a)+'·')+'x₁';if(!K.isz(b)){var fb=K.fmt(b),neg=s&&fb.charAt(0)==='−';if(neg)fb=fb.slice(1);var t=(fb==='1'?'':fb+'·')+'x₂';s+=s?(neg?' − ':' + ')+t:t;}return s||'0';}
+  var CA='var(--k-c)',CB='var(--k-eps)';
+  function draw(){
+    var p=+KS.value,K=p?F(p):R,v={},bad=[];
+    ids.forEach(function(k){v[k]=K.parse(E[k].value);if(v[k]===null)bad.push(k);});
+    var out=document.getElementById('du-out'),svg=document.getElementById('du-svg');
+    if(bad.length){out.innerHTML='<p><strong>Please type numbers</strong> '+(p?'(integers; they are reduced mod '+p+')':'(integers, fractions like 3/2, or decimals)')+'.</p>';svg.innerHTML='';return;}
+    var D=K.sub(K.mul(v.p,v.s),K.mul(v.q,v.r1)),h='';
+    if(K.isz(D)){
+      out.innerHTML='<p><strong>Not a basis.</strong> b₁ = '+row(K,v.p,v.q)+' and b₂ = '+row(K,v.r1,v.s)+' are linearly dependent (p·s − q·r = '+K.fmt(v.p)+'·'+K.fmt(v.s)+' − '+K.fmt(v.q)+'·'+K.fmt(v.r1)+' = 0), so they do not span the plane. There is no dual basis: a functional with b₁*(b₁) = 1 and b₁*(b₂) = 0 cannot exist, because b₂ is a multiple of b₁ (or b₁ = 0), and a functional must respect that relation (Proof C needs a basis). Change one entry.</p>';
+    } else {
+      var c11=K.div(v.s,D),c12=K.div(K.sub(K.zero,v.r1),D),c21=K.div(K.sub(K.zero,v.q),D),c22=K.div(v.p,D);
+      function ev(a,b,x,y){return K.add(K.mul(a,x),K.mul(b,y));}
+      var al=ev(c11,c12,v.x,v.y),be=ev(c21,c22,v.x,v.y),fx=ev(v.u,v.w,v.p,v.q),fy=ev(v.u,v.w,v.r1,v.s);
+      var rx=K.add(K.mul(al,v.p),K.mul(be,v.r1)),ry=K.add(K.mul(al,v.q),K.mul(be,v.s));
+      var gx=K.add(K.mul(fx,c11),K.mul(fy,c21)),gy=K.add(K.mul(fx,c12),K.mul(fy,c22));
+      var t='<p><strong>Dual basis</strong>'+(p?' over 𝔽'+p:'')+': b₁* = row '+row(K,c11,c12)+', i.e. b₁*(x) = '+lin(K,c11,c12)+'; &nbsp; b₂* = row '+row(K,c21,c22)+', i.e. b₂*(x) = '+lin(K,c21,c22)+'.</p>';
+      t+='<p><strong>Check the deltas:</strong> b₁*(b₁) = '+K.fmt(ev(c11,c12,v.p,v.q))+', b₁*(b₂) = '+K.fmt(ev(c11,c12,v.r1,v.s))+', b₂*(b₁) = '+K.fmt(ev(c21,c22,v.p,v.q))+', b₂*(b₂) = '+K.fmt(ev(c21,c22,v.r1,v.s))+'.</p>';
+      t+='<p><strong>Coordinates of v</strong> = '+row(K,v.x,v.y)+': b₁*(v) = '+K.fmt(al)+', b₂*(v) = '+K.fmt(be)+'. Check: '+K.fmt(al)+'·b₁ + '+K.fmt(be)+'·b₂ = '+row(K,rx,ry)+(K.eq(rx,v.x)&&K.eq(ry,v.y)?' = v ✓':' ≠ v')+'.</p>';
+      t+='<p><strong>Coordinates of f</strong> = row '+row(K,v.u,v.w)+' in the dual basis: f(b₁) = '+K.fmt(fx)+', f(b₂) = '+K.fmt(fy)+'. Check: '+K.fmt(fx)+'·b₁* + '+K.fmt(fy)+'·b₂* = row '+row(K,gx,gy)+(K.eq(gx,v.u)&&K.eq(gy,v.w)?' = f ✓':' ≠ f')+'.</p>';
+      out.innerHTML=t;
+    }
+    if(!p){
+      var S=18,P=[R.num(v.p),R.num(v.q)],B2=[R.num(v.r1),R.num(v.s)],V=[R.num(v.x),R.num(v.y)];
+      function X(a){return (a*S).toFixed(1);}function Y(a){return (-a*S).toFixed(1);}
+      function ln(o,d,col,w,op){var L=Math.hypot(d[0],d[1])||1,k=40/L;return '<line x1="'+X(o[0]-k*d[0])+'" y1="'+Y(o[1]-k*d[1])+'" x2="'+X(o[0]+k*d[0])+'" y2="'+Y(o[1]+k*d[1])+'" style="stroke:'+col+'" stroke-width="'+w+'" opacity="'+op+'"/>';}
+      function arrow(a,col,lab){var ang=Math.atan2(-a[1],a[0]),tx=+X(a[0]),ty=+Y(a[1]);return '<line x1="0" y1="0" x2="'+tx+'" y2="'+ty+'" style="stroke:'+col+'" stroke-width="3"/><path d="M'+tx+' '+ty+' L'+(tx-10*Math.cos(ang)+5*Math.sin(ang)).toFixed(1)+' '+(ty-10*Math.sin(ang)-5*Math.cos(ang)).toFixed(1)+' L'+(tx-10*Math.cos(ang)-5*Math.sin(ang)).toFixed(1)+' '+(ty-10*Math.sin(ang)+5*Math.cos(ang)).toFixed(1)+' Z" style="fill:'+col+'"/><text x="'+(tx+6)+'" y="'+(ty-6)+'" font-size="13" style="fill:'+col+'">'+lab+'</text>';}
+      h+='<line x1="-150" y1="0" x2="150" y2="0" style="stroke:var(--rule)"/><line x1="0" y1="-150" x2="0" y2="150" style="stroke:var(--rule)"/>';
+      if(!R.isz(D)&&Math.hypot(P[0],P[1])>0.15&&Math.hypot(B2[0],B2[1])>0.15){
+        for(var k=-12;k<=12;k++){h+=ln([k*P[0],k*P[1]],B2,CA,1,k===0?.0:.25);h+=ln([k*B2[0],k*B2[1]],P,CB,1,k===0?.0:.25);}
+        var al2=R.num(al),be2=R.num(be);
+        h+='<line x1="0" y1="0" x2="'+X(al2*P[0])+'" y2="'+Y(al2*P[1])+'" style="stroke:'+CA+'" stroke-dasharray="4 3" stroke-width="2"/><line x1="'+X(al2*P[0])+'" y1="'+Y(al2*P[1])+'" x2="'+X(V[0])+'" y2="'+Y(V[1])+'" style="stroke:'+CB+'" stroke-dasharray="4 3" stroke-width="2"/>';
+      }
+      h+=arrow(P,CA,'b₁')+arrow(B2,CB,'b₂')+'<circle cx="'+X(V[0])+'" cy="'+Y(V[1])+'" r="4.5" style="fill:currentColor"/><text x="'+(+X(V[0])+7)+'" y="'+(+Y(V[1])+15)+'" font-size="13" style="fill:currentColor">v</text>';
+    } else {
+      var st=260/p,o=-130+st/2;function cx(i){return (o+i*st).toFixed(1);}function cy(j){return (130-st/2-j*st).toFixed(1);}
+      for(var i=0;i<p;i++)for(var j=0;j<p;j++){var isb1=(i===v.p&&j===v.q),isb2=(i===v.r1&&j===v.s),isv=(i===v.x&&j===v.y);
+        var col=isb1?CA:isb2?CB:isv?'currentColor':'var(--rule)';h+='<circle cx="'+cx(i)+'" cy="'+cy(j)+'" r="'+(isb1||isb2||isv?9:5)+'" style="fill:'+col+'"/>';
+        if(isb1||isb2||isv)h+='<text x="'+(+cx(i)+11)+'" y="'+(+cy(j)-9)+'" font-size="13" style="fill:'+col+'">'+(isb1?'b₁':isb2?'b₂':'v')+'</text>';}
+      h+='<text x="-140" y="146" font-size="11" style="fill:var(--muted)">the '+(p*p)+' vectors of 𝔽'+p+'², first entry → right, second ↑</text>';
+    }
+    svg.innerHTML=h;
+  }
+  ids.forEach(function(k){E[k].addEventListener('input',draw);});KS.addEventListener('change',draw);
+  var ex=[['1','2','3','4','5','6','1','1'],['1','0','1','1','3','5','2','-1'],['2','1','1','3','1/2','2','0','1'],['1','2','2','4','1','1','1','0']],ei=0;
+  document.getElementById('du-r').addEventListener('click',function(){ei=(ei+1)%ex.length;ids.forEach(function(k,i){E[k].value=ex[ei][i];});draw();});
+  draw();
+})();
+</script>
+<p class="small">Was du ausprobieren kannst: die Basis des Skripts $(1,2),(3,4)$ (die Startwerte); $(1,0),(1,1)$ aus Bemerkung 10.2.2; ein linear abhängiges Paar wie $(1,2),(2,4)$ (die Schaltfläche „Beispiel“ wechselt zwischen diesen Beispielen); und dieselben Zahlen über $\mathbb F_5$, wo $\frac1{-2}$ zu $2$ wird, weil $-2\cdot2=-4=1$ in $\mathbb F_5$.</p>
+
+<h2 id="s7-infinite-dimension-the-dual-set">7. Unendliche Dimension: Die duale Familie ist keine Basis</h2>
+<p>Alles Bisherige verwendete eine <em>endliche</em> Basis. Zwei Dinge bleiben in unendlicher Dimension erhalten, eines nicht.</p>
+<div class="box">
+<p><strong>Der Raum $c_{00}$ (Vorlesung §6; Serie 6, Aufgabe 27; Skript, Beispiel 10.1.3, <a class="pl" href="linalg-script.html#p314">S. 314</a>).</strong> $c_{00}=c_{00}(K)$ ist die Menge der Folgen $(a_1,a_2,a_3,\dots)$ in $K$ mit nur endlich vielen von null verschiedenen Gliedern (endlichem <strong>Träger</strong>). Er ist ein Unterraum des Folgenraums $K^\infty$ (<a class="xl" href="linalg-05.html">Lektion 5</a>), und die Einheitsfolgen $e_1,e_2,\dots$ bilden eine Basis davon: Eine Folge mit Träger in $\{1,\dots,N\}$ ist $\sum_{i\le N}a_ie_i$, eine <em>endliche</em> Linearkombination, und die $e_i$ sind linear unabhängig. (Das Skript nennt diesen Raum $\mathrm{Sp}(e_1,e_2,\dots)\subseteq K^\infty$; Übung 3 unten ist der Beweis, dass $e_1,e_2,\dots$ eine Basis ist.) Aber $e_1,e_2,\dots$ ist <strong>keine</strong> Basis von $K^\infty$: $(1,1,1,\dots)$ ist keine endliche Linearkombination dieser Folgen.</p>
+<p><strong>Was erhalten bleibt (Proposition 10.1.1, <a class="pl" href="linalg-script.html#p314">S. 314</a>; ohne Beweis angegeben).</strong> Ist $(b_i)_{i\in I}$ eine beliebige Basis von $V$, funktionieren die Beweise B und C mit endlichen Linearkombinationen Wort für Wort: Ein Funktional ist durch seine Werte $f(b_i)$ bestimmt, und jede Familie von Werten $(a_i)_{i\in I}$ wird von genau einem Funktional angenommen. Also ist $f\mapsto(f(b_i))_{i\in I}$ eine Bijektion $V^*\to K^I$, die Menge <em>aller</em> Familien. Für $c_{00}$ mit $I=\{1,2,3,\dots\}$: $c_{00}^*$ entspricht <strong>allen</strong> Folgen $K^\infty$, (Beispiel 10.1.3), während $c_{00}$ selbst nur aus Folgen mit endlichem Träger besteht.</p></div>
+
+<h3 id="proof-g">Beweis G: In unendlicher Dimension ist die duale Familie linear unabhängig, erzeugt aber nicht $V^*$ (Proposition 10.2.5 (2), <a class="pl" href="linalg-script.html#p317">S. 317</a>; Serie 6, Aufgabe 27 (c))</h3>
+<div class="box"><p><strong>Behauptung.</strong> Sei $(b_i)_{i\in I}$ eine Basis von $V$ mit unendlichem $I$, und $(b_i^*)_{i\in I}$ ihre duale Familie. Dann gilt: (a) Die duale Familie ist linear unabhängig; (b) jedes Funktional in $\mathrm{Sp}\big((b_i^*)_{i\in I}\big)$ verschwindet auf allen bis auf endlich viele $b_j$; (c) das Funktional $s$ mit $s(b_j)=1$ für alle $j\in I$ liegt nicht in diesem Erzeugnis. Also ist die duale Familie <strong>keine</strong> Basis von $V^*$.</p></div>
+<p><strong>Die Idee.</strong> Ein Erzeugnis enthält nur <em>endliche</em> Linearkombinationen. Eine endliche Linearkombination $\sum_{i\in T}\lambda_ib_i^*$ „sieht“ nur die endlich vielen Basisvektoren $b_i$ mit $i\in T$; auf allen anderen ist sie $0$. Ein Funktional kann aber auf jedem Basisvektor zugleich den Wert $1$ annehmen (auf $c_{00}$: die Summe aller Einträge). Dieses ist zu gross für jedes endliche Team. Die lineare Unabhängigkeit bleibt unberührt, da das Prüfen einer endlichen Linearkombination an $b_j$ wie zuvor funktioniert.</p>
+<div class="frame"><span class="label">Was die Definitionen erzwingen (noch vor jeder Idee)</span>
+<ul>
+  <li><strong>(a) Erste Zeile:</strong> „Sei $T\subseteq I$ endlich und $\sum_{i\in T}\lambda_ib_i^*=0$.“ <strong>Letzte Zeile:</strong> „Also $\lambda_j=0$ für alle $j\in T$.“</li>
+  <li><strong>(b) Erste Zeile:</strong> „Sei $g\in\mathrm{Sp}((b_i^*)_{i\in I})$, also $g=\sum_{i\in T}\lambda_ib_i^*$ mit endlichem $T$.“ <strong>Letzte Zeile:</strong> „Also $g(b_j)=0$ für alle $j\notin T$.“</li>
+  <li><strong>(c) Erste Zeile:</strong> „Nehmen wir im Widerspruch dazu an, dass $s\in\mathrm{Sp}((b_i^*)_{i\in I})$.“ <strong>Letzte Zeile:</strong> ein Widerspruch.</li>
+  <li><strong>Die Lücke:</strong> Werte an einem Basisvektor aus; wähle für (c) ein $j\notin T$, das existiert, da $I$ unendlich ist.</li>
+</ul></div>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Geschichte</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Ein endliches Team von Strassenvermessern, das überall $0$ misst: Auf jeder Strasse des Teams spricht nur der Vermesser dieser Strasse.</p></div><div class="sp-formal"><p>(a) Sei $T\subseteq I$ endlich mit $\sum_{i\in T}\lambda_ib_i^*=0$. Für $j\in T$ gilt: $0=\sum_{i\in T}\lambda_ib_i^*(b_j)$ $=\sum_{i\in T}\lambda_i\delta_{ij}$ $=\lambda_j$. Also ist jede endliche Teilfamilie linear unabhängig, d. h. die duale Familie ist linear unabhängig.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>Ein endliches Team schweigt auf jeder Strasse, auf der keines seiner Mitglieder arbeitet.</p></div><div class="sp-formal"><p>(b) Sei $g=\sum_{i\in T}\lambda_ib_i^*$ mit endlichem $T$. Für $j\in I\setminus T$ gilt: $g(b_j)$ $=\sum_{i\in T}\lambda_i\delta_{ij}$ $=0$, da $i\ne j$ für alle $i\in T$ gilt.</p></div></div>
+<div class="sp-row"><div class="sp-story"><p>Der Vermesser, der jedes Haus zählt, misst auf jeder Strasse $1$, also kann kein endliches Team ihn nachahmen: Es gibt immer eine Strasse, die das Team ignoriert.</p></div><div class="sp-formal"><p>(c) $s$ existiert nach dem Prinzip der linearen Fortsetzung für die Basis $(b_i)_{i\in I}$. Nehmen wir an, $s=\sum_{i\in T}\lambda_ib_i^*$ mit endlichem $T$. Da $I$ unendlich ist, gibt es $j\in I\setminus T$. Nach (b) gilt $s(b_j)=0$, aber $s(b_j)=1$: ein Widerspruch. Also $s\notin\mathrm{Sp}((b_i^*)_{i\in I})$, und die duale Familie erzeugt nicht $V^*$. <span class="qed">∎</span></p></div></div>
+</div>
+<p class="moves">Verwendete Beweistechniken: <a class="mvl" href="linalg-moves.html#m-la_delta">auf einen Basisvektor anwenden: Das Delta wählt einen Summanden aus</a> <a class="mvl" href="linalg-moves.html#m-la_contradiction">das Gegenteil annehmen</a> <a class="mvl" href="linalg-moves.html#m-la_witness">einen Zeugen angeben</a></p>
+<details><summary>Der Beweis am Stück</summary><div>
+<p>(a) Sei $T\subseteq I$ endlich und $\sum_{i\in T}\lambda_ib_i^*=0$. Die Auswertung an $b_j$ für $j\in T$ ergibt $0$ $=\sum_{i\in T}\lambda_i\delta_{ij}$ $=\lambda_j$. Folglich ist die duale Familie linear unabhängig.</p>
+<p>(b) Jedes $g$ im Erzeugnis ist eine endliche Linearkombination $g=\sum_{i\in T}\lambda_ib_i^*$, und für $j\notin T$ erhalten wir $g(b_j)$ $=\sum_{i\in T}\lambda_i\delta_{ij}$ $=0$.</p>
+<p>(c) Sei $s\in V^*$ das Funktional mit $s(b_j)=1$ für alle $j$, das nach dem Prinzip der linearen Fortsetzung existiert. Läge $s$ im Erzeugnis, so gäbe es nach (b) eine endliche Menge $T$ mit $s(b_j)=0$ für alle $j\notin T$; da $I$ unendlich ist, existiert ein solches $j$, und $s(b_j)=1\ne0$. Dieser Widerspruch zeigt, dass die duale Familie $V^*$ nicht erzeugt und somit keine Basis ist.<span class="qed">∎</span></p>
+</div></details>
+<div class="ladder"><span class="label">Jetzt bist du dran: die Beweisleiter</span>
+<ol>
+  <li><strong>Stufe 1.</strong> Wie lautet für $V=c_{00}(\mathbb F_2)$ mit Basis $e_1,e_2,\dots$ das Funktional $s$ explizit, und warum ist es auch ohne das Prinzip der linearen Fortsetzung linear?
+  <details><summary>Antwort</summary><div><p>$s(a)=\sum_na_n$, die Parität der Anzahl der $1$-Einträge. Die Summe ist endlich, weil $a$ endlichen Träger hat; und $\sum(a_n+b_n)=\sum a_n+\sum b_n$, $\sum\lambda a_n=\lambda\sum a_n$ für endliche Summen. Dies ist das $f_{\mathbb N}$ der offiziellen Lösung.</p></div></details></li>
+  <li><strong>Stufe 2.</strong> Welche Funktionale auf $c_{00}$ liegen in $\mathrm{Sp}(e_1^*,e_2^*,\dots)$? Beschreibe sie anhand ihrer Folge $(f(e_1),f(e_2),\dots)$.
+  <details><summary>Antwort</summary><div><p>Genau diejenigen mit nur endlich vielen von null verschiedenen Werten $f(e_j)$: Gilt $f(e_j)=0$ für $j\notin T$ ($T$ endlich), dann stimmen $f$ und $\sum_{i\in T}f(e_i)e_i^*$ auf der Basis überein und sind folglich gleich. Unter der Bijektion $c_{00}^*\to K^\infty$ entspricht das Erzeugnis der dualen Familie $c_{00}$ innerhalb von $K^\infty$.</p></div></details></li>
+  <li><strong>Stufe 3.</strong> Schreibe Beweis G allein anhand des Rahmens.</li>
+</ol></div>
+<div class="exam"><span class="label">So reproduzierst du den Beweis unter Prüfungsdruck</span>
+<ol>
+<li>(a) Eine endliche Relation $\sum_{i\in T}\lambda_ib_i^*=0$: Werte an $b_j$, $j\in T$, aus, um $\lambda_j=0$ zu erhalten.</li>
+<li>(b) Eine endliche Linearkombination $g$ verschwindet an jedem $b_j$ mit $j\notin T$.</li>
+<li>(c) Definiere $s$ durch $s(b_i)=1$ für alle $i$ (Prinzip der linearen Fortsetzung). Wäre $s$ eine endliche Linearkombination, ergäbe (b) $s(b_j)=0$ für ein $j$ ausserhalb der endlichen Menge $T$ (ein solches existiert, weil $I$ unendlich ist): Widerspruch.</li>
+</ol>
+<p><strong>Kurz gesagt:</strong> Werte an Basisvektoren aus; ein endliches Team schweigt ausserhalb seiner endlichen Menge.</p></div>
+
+<div class="box"><h3 id="over-what-is-proved-and">$\dim c_{00}&lt;\dim c_{00}^*$ über $\mathbb F_2$: Was bewiesen und was nur festgestellt wird (Vorlesung; Serie 6, Aufgabe 27, Bemerkung)</h3>
+<p>Für unendlichdimensionale Räume bezeichnet „Dimension“ die Grösse (Kardinalität, <a class="xl" href="linalg-03.html">Lektion 3</a>) einer Basis. In der Vorlesung wird $\dim c_{00}&lt;\dim c_{00}^*$ für $K=\mathbb F_2$ festgestellt. Hier ist das Argument in drei Schritten, jeweils mit Angabe seines Status.</p>
+<ol>
+  <li><strong>$c_{00}(\mathbb F_2)$ hat eine abzählbare Basis</strong>, nämlich $e_1,e_2,\dots$ (bewiesen: Übung 3 (a)). Also ist $c_{00}(\mathbb F_2)$ selbst abzählbar: Jedes Element ist eine endliche Summe $\sum_{i\in T}e_i$, bestimmt durch die endliche Menge $T$, und die endlichen Teilmengen von $\mathbb N$ bilden eine abzählbare Menge (in der offiziellen Lösung bewiesen: Bilde $\{m_1,\dots,m_k\}$ auf das Produkt der $m_1$-ten, …, $m_k$-ten Primzahl ab; dies ist wegen der eindeutigen Primfaktorzerlegung injektiv).</li>
+  <li><strong>$c_{00}(\mathbb F_2)^*$ ist überabzählbar</strong> (bewiesen). Für $S\subseteq\mathbb N$ sei $f_S(a):=\sum_{n\in S}a_n$ (eine endliche Summe; linear wie in Stufe 1). Falls $S\ne S'$, wähle $j$ in genau einer der beiden Mengen; dann $f_S(e_j)\ne f_{S'}(e_j)$. Also ist $S\mapsto f_S$ eine injektive Abbildung $\mathcal P(\mathbb N)\to c_{00}^*$, und $\mathcal P(\mathbb N)$ ist nach dem Satz von Cantor überabzählbar (<a class="xl" href="linalg-03.html">Lektion 3</a>).</li>
+  <li><strong>Somit ist jede Basis von $c_{00}^*$ überabzählbar</strong> (bewiesen, sofern eine existiert). Ein Vektorraum über $\mathbb F_2$ mit abzählbarer Basis ist nach dem Argument von Schritt 1 abzählbar. Hätte $c_{00}^*$ eine abzählbare Basis, wäre der Raum abzählbar, im Widerspruch zu Schritt 2.</li>
+</ol>
+<p><strong>Hier nur festgestellt, nicht bewiesen:</strong> Dass $c_{00}^*$ überhaupt eine Basis <em>hat</em> (jeder Vektorraum hat eine, doch in unendlicher Dimension braucht man dafür das Auswahlaxiom; niemand kann eine hinschreiben, <a class="xl" href="linalg-06.html">Lektion 6</a>), und die allgemeine Theorie zum Vergleich unendlicher Kardinalitäten. Ebenfalls nur festgestellt: die Version des Skripts für beliebige Körper (Beispiel 10.1.3 und seine Fussnote: $\dim K^\infty$ ist überabzählbar). Für die Prüfung zählen Beweis G und seine Aussage: <strong>$\dim V^*=\dim V$ und „die duale Basis ist eine Basis“ sind endlichdimensionale Resultate.</strong></p></div>
+<p class="small">In der Vorlesung dient dieses Beispiel als Warnung, dass Satz 6.2 in unendlicher Dimension nicht gilt; Serie 6, Aufgabe 28 (Übung 4 unten) liefert ein zweites Beispiel aus der Analysis: Das Integral über Treppenfunktionen ist ein Funktional, das keine endliche Linearkombination der dualen Familie erreicht.</p>
+
+<div class="box"><h3 id="why-it-s-cool">Warum das faszinierend ist</h3>
+<p>Wähle $n+1$ verschiedene Zahlen $t_0,\dots,t_n\in\mathbb R$ und die $n+1$ Auswertungsfunktionale $\mathrm{ev}_{t_i}(p)=p(t_i)$ auf $V=\mathbb R[x]_{\le n}$. Sie sind linear unabhängig: Das Polynom $q_j(x)=\prod_{k\ne j}(x-t_k)$ hat Grad $n$, verschwindet an jedem $t_k$ mit $k\ne j$ und nicht an $t_j$, sodass die Anwendung von $\sum_i\lambda_i\mathrm{ev}_{t_i}=0$ auf $q_j$ die Gleichung $\lambda_jq_j(t_j)=0$ liefert, also $\lambda_j=0$. Da $\dim V^*=n+1$ (Beweis E), <strong>bilden die Auswertungen eine Basis von $V^*$</strong>. Zu welcher Basis von $V$ ist sie dual? Wir brauchen Polynome $L_j$ mit $L_j(t_i)=\delta_{ij}$, und $L_j=q_j/q_j(t_j)$ erfüllt dies:</p>
+<span class="math-display" style="display:block">$$L_j(x)=\prod_{k\ne j}\frac{x-t_k}{t_j-t_k}.$$</span>
+<p>Dies sind die <strong>Lagrange-Polynome</strong>, und die Koordinatenformel aus Beweis F, $p=\sum_j\mathrm{ev}_{t_j}(p)\,L_j$, lautet</p>
+<span class="math-display" style="display:block">$$p(x)=\sum_{j=0}^n p(t_j)\,L_j(x).$$</span>
+<p>Das ist die <strong>Lagrange-Interpolation</strong>: Ein Polynom vom Grad $\le n$ ist durch seine Werte an $n+1$ Stellen bestimmt, und hier ist die Formel, die es rekonstruiert. Halbeisen zeigt dies in §7 mit Mathematica (Lektion 12). Heute siehst du, warum es funktioniert: Es ist „ein Paar dualer Basen“, mehr nicht.</p></div>
+
+<div class="box"><h3 id="for-wonder-the-dual-is">Zum Staunen: In unendlicher Dimension ist der Dualraum stets grösser (optional, 5 Min.)</h3>
+<p>In endlicher Dimension haben $V$ und $V^*$ dieselbe Dimension, sind also „von gleicher Gestalt“ (isomorph), doch man braucht eine Basis, um sie einander zuzuordnen: Die Zuordnung $b_i\leftrightarrow b_i^*$ ändert sich, wenn sich die Basis ändert (Bemerkung 10.2.2). Der Bidualraum $V^{**}$ ist besser: Lektion 14 zeigt, dass $V\to V^{**}$, $v\mapsto(f\mapsto f(v))$, gar keine Wahl benötigt. Das Skript verwendet dafür ein schönes Bild (<a class="pl" href="linalg-script.html#p322">S. 322</a>): Funktionale sind <em>Lineale</em>; es gibt kein kanonisches Lineal für einen Raum, aber eine kanonische Art, Lineale zu messen, nämlich danach, was sie über Vektoren aussagen.</p>
+<p>In unendlicher Dimension ist der Dualraum nicht nur anders, sondern <em>echt grösser</em>, immer. Der Satz von Erdős–Kaplansky besagt: Hat $V$ eine unendliche Basis, dann gilt $\dim V^*=|K|^{\dim V}$, die Anzahl aller Familien $(a_i)_{i\in I}$ in $K$. Nach dem Satz von Cantor (<a class="xl" href="linalg-03.html">Lektion 3</a>) ist dies stets grösser als $\dim V$. Für $c_{00}(\mathbb F_2)$ ergibt sich $\dim c_{00}^*=2^{\aleph_0}$, die Grösse von $\mathbb R$, gegenüber $\dim c_{00}=\aleph_0$. Also ist kein unendlichdimensionaler Raum zu seinem Dualraum isomorph, und $V\to V^{**}$ ist in unendlicher Dimension nie surjektiv. Die Analysis behebt dies auf ihre eigene Weise: Sie lässt nur <em>stetige</em> Funktionale zu, und dann ist der Dualraum für schöne Räume (Hilberträume) wieder „derselbe“ wie der Raum. Das ist der Rieszsche Darstellungssatz, den das Skript auf <a class="pl" href="linalg-script.html#p313">S. 313</a> erwähnt.</p></div>
+
+<h2 id="worked-examples-a-mixed-set">Rechenbeispiele: Gemischte Beispiele vor den Übungen</h2>
+<p>Versuche jedes im Kopf, bevor du die Antworten öffnest. Beide sind Prüfungsaufgaben.</p>
+
+<div class="box"><h3 id="we-5">Rechenbeispiel 5: Drei Funktionale auf $\mathbb R_2[X]$ (HS17, Aufgabe 4 (a) und (b), 11 Punkte)</h3>
+<p>$V=\mathbb R_2[X]$, die reellen Polynome vom Grad höchstens $2$. Für $p\in V$ seien $\varphi_1(p)=\int_0^1p(t)\,dt$, $\varphi_2(p)=p'(0)$, $\varphi_3(p)=p(0)$. (a) Zeige, dass $(\varphi_1,\varphi_2,\varphi_3)$ eine Basis von $V^*$ ist. (b) Bestimme die Basis $B$ von $V$, zu der $(\varphi_1,\varphi_2,\varphi_3)$ die duale Basis ist. (Teil (c), eine Matrix von $p\mapsto p'$, folgt in Lektion 11.)</p>
+<ol class="gq">
+  <li>Warum liegen $\varphi_1,\varphi_2,\varphi_3$ in $V^*$, und warum genügt es in (a), die lineare Unabhängigkeit zu zeigen?
+  <details><summary>Antwort</summary><div><p>Integration, Differentiation und Auswertung sind linear, also ist jedes $\varphi_i$ ein Funktional. $\dim V=3$, also $\dim V^*=3$ (die duale Basis ist eine Basis). Drei linear unabhängige Vektoren in einem $3$-dimensionalen Raum bilden eine Basis (<a class="xl" href="linalg-07.html">Lektion 7</a>).</p></div></details></li>
+  <li>Berechne die Tabelle $\varphi_i(X^k)$ für $k=0,1,2$.
+  <details><summary>Antwort</summary><div><p>$\varphi_1$: $1,\ \frac12,\ \frac13$ (die Integrale von $1,t,t^2$ über $[0,1]$). $\varphi_2$: $0,\ 1,\ 0$. $\varphi_3$: $1,\ 0,\ 0$. Allgemein gilt $\varphi_1(c+bX+aX^2)$ $=c+\frac b2+\frac a3$, $\varphi_2(\cdot)=b$, $\varphi_3(\cdot)=c$.</p></div></details></li>
+  <li>(a) Sei $\lambda_1\varphi_1+\lambda_2\varphi_2+\lambda_3\varphi_3$ $=0$. Werte an $1$, $X$, $X^2$ aus.
+  <details><summary>Antwort</summary><div><p>An $X^2$: $\frac{\lambda_1}3=0$, also $\lambda_1=0$. An $X$: $\frac{\lambda_1}2+\lambda_2=0$, also $\lambda_2=0$. An $1$: $\lambda_1+\lambda_3=0$, also $\lambda_3=0$. Linear unabhängig, somit eine Basis von $V^*$.</p></div></details></li>
+  <li>(b) Wir brauchen $p_1,p_2,p_3$ mit $\varphi_i(p_j)=\delta_{ij}$. Bestimme $p_1=c+bX+aX^2$ aus $\varphi_1(p_1)=1$, $\varphi_2(p_1)=0$, $\varphi_3(p_1)=0$.
+  <details><summary>Antwort</summary><div><p>$\varphi_3(p_1)=c=0$, $\varphi_2(p_1)=b=0$ und $\varphi_1(p_1)=\frac a3=1$, also $a=3$: $p_1=3X^2$.</p></div></details></li>
+  <li>Dasselbe für $p_2$ und $p_3$, mit Probe.
+  <details><summary>Antwort</summary><div><p>$p_2$: $c=0$, $b=1$, $\frac12+\frac a3=0$, also $a=-\frac32$: $p_2=X-\frac32X^2$. $p_3$: $c=1$, $b=0$, $1+\frac a3=0$, also $a=-3$: $p_3=1-3X^2$. Prüfe die Integrale ausserhalb der Diagonale: $\int_0^1(t-\frac32t^2)\,dt$ $=\frac12-\frac12=0$, $\int_0^1(1-3t^2)\,dt=1-1=0$. Also <strong>$B=(3X^2,\ X-\tfrac32X^2,\ 1-3X^2)$</strong>.</p></div></details></li>
+  <li>Ist $B$ wirklich eine Basis von $V$? (In der Prüfung wird ein Satz erwartet.)
+  <details><summary>Antwort</summary><div><p>Ja: Gilt $\mu_1p_1+\mu_2p_2+\mu_3p_3=0$, ergibt die Anwendung von $\varphi_i$ die Gleichung $\mu_i=0$ (das Delta wählt einen Summanden aus). Drei linear unabhängige Vektoren im $3$-dimensionalen $V$ bilden eine Basis. Dann erfüllt $(\varphi_1,\varphi_2,\varphi_3)$ die definierenden Gleichungen der dualen Basis von $B$, also <em>ist</em> sie die duale Basis (Eindeutigkeit im Prinzip der linearen Fortsetzung).</p></div></details></li>
+</ol></div>
+
+<div class="box"><h3 id="we-6">Rechenbeispiel 6: Drei kurze Prüfungsaufgaben (HS24, 3.A3; FS25, MC6; Probeprüfung HS20, 2 (d))</h3>
+<ol class="gq">
+  <li>HS24, 3.A3: Schreibe auf $V=\mathbb R[x]_{\le2}$ mit $B=(1,x,x^2)$ das Funktional $L(p)$ $=\frac12\int_{-1}^1\big(p(t)+p'(t)\big)\,dt$ als Linearkombination der dualen Basis $B^*=(1^*,x^*,(x^2)^*)$.
+  <details><summary>Antwort</summary><div><p>Nach Beweis F sind die Koeffizienten die Werte auf $B$. $L(1)=\frac12\int_{-1}^1 1\,dt=1$. $L(x)=\frac12\int_{-1}^1(t+1)\,dt$ $=\frac12(0+2)=1$. $L(x^2)$ $=\frac12\int_{-1}^1(t^2+2t)\,dt$ $=\frac12\cdot\frac23=\frac13$. Also <strong>$L=1^*+x^*+\frac13(x^2)^*$</strong>.</p></div></details></li>
+  <li>FS25, MC6: Auf $\mathbb C[x]_{\le2}$, $g(p)$ $=\int_0^2\big(p''(x)\,x+2p(0)+p'(1)\,x\big)\,dx$. Koordinatenvektor von $g$ bezüglich $B^*$? Optionen: (A) $(4,\frac12,16)$, (B) $(4,2,8)$, (C) $(8,1,2)$, (D) $(2,4,8)$.
+  <details><summary>Antwort</summary><div><p>Werte auf $1,x,x^2$ aus. $p=1$: $\int_0^2 2\,dx=4$. $p=x$: $p''=0$, $p(0)=0$, $p'(1)=1$, also $\int_0^2x\,dx=2$. $p=x^2$: $p''=2$, $p(0)=0$, $p'(1)=2$, also $\int_0^2(2x+2x)\,dx=8$. <strong>(B) $(4,2,8)$.</strong></p></div></details></li>
+  <li>Probeprüfung HS20, 2 (d): $\dim\mathrm{Hom}(M_{3\times4}(\mathbb F_5),\mathbb F_5)$ über $\mathbb F_5$?
+  <details><summary>Antwort</summary><div><p>$\mathrm{Hom}(V,\mathbb F_5)$ ist der Dualraum $V^*$ von $V=M_{3\times4}(\mathbb F_5)$, und $\dim V=3\cdot4=12$ (die $12$ Matrizen mit einem einzigen Eintrag $1$ bilden eine Basis). Also $\dim V^*=$ <strong>$12$</strong>, wie in der offiziellen Lösung. (Der Körper $\mathbb F_5$ spielt für die Dimension keine Rolle.)</p></div></details></li>
+</ol></div>
+
