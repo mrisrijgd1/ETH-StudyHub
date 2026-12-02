@@ -373,7 +373,8 @@ const nodes=[
     "page": 379,
     "rank": -1,
     "proof": [
-      "rolle"
+      "rolle",
+      "regeln"
     ],
     "defs": [
       "stetig",
@@ -382,7 +383,8 @@ const nodes=[
     "intuition": "Die Rolle-Konstruktion vergleicht die Änderungen zweier Funktionen.",
     "hypotheses": [],
     "reasons": {
-      "rolle": "Die Hilfsfunktion hat gleiche Randwerte; bei nirgends verschwindender g′ erzwingt Rolle zudem g(a) ≠ g(b)."
+      "rolle": "Die Hilfsfunktion hat gleiche Randwerte; bei nirgends verschwindender g′ erzwingt Rolle zudem g(a) ≠ g(b).",
+      "regeln": "Implizit: Die Differenz skalarer Vielfacher differenzierbarer Funktionen wird abgeleitet."
     },
     "chapter": 8,
     "chapterPage": 25,
@@ -426,7 +428,7 @@ const nodes=[
     "intuition": "Zwischen einer Menge und einer zweiten Menge, die oberhalb der ersten liegt, gibt es eine reelle Trennzahl.",
     "hypotheses": [],
     "reasons": {},
-    "sourceStatus": "page-range-review-pending"
+    "sourceStatus": "primary-text-inspected"
   },
   {
     "id": "maximum",
@@ -482,7 +484,7 @@ const nodes=[
   {
     "id": "komposition",
     "ref": "Proposition 3.52",
-    "title": "Verknüpfung stetiger Funktionen",
+    "title": "Stetigkeit unter Verknüpfung",
     "chapter": 3,
     "chapterPage": 30,
     "chapterEnd": 30,
