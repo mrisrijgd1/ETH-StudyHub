@@ -1,6 +1,6 @@
 <?php
-// php tools/tests/offsite-backup.test.php — encrypted off-server backup to kDrive (api/lib/offsite-backup.php),
-// against a fake WebDAV server on 127.0.0.1 (php -S). No real kDrive, no real data.
+// php tools/tests/offsite-backup.test.php — encrypted off-server backup to a WebDAV folder (Polybox) (api/lib/offsite-backup.php),
+// against a fake WebDAV server on 127.0.0.1 (php -S). No real Polybox, no real data.
 declare(strict_types=1);
 require __DIR__ . '/../../api/lib/offsite-backup.php';
 $fail = 0; $n = 0;
@@ -68,9 +68,9 @@ ok($out === $plain, 'tools/decrypt-backup.php restores the file');
 
 // Failures throw (so the nightly alert e-mail goes out)
 touch("$store/fail-next");
-ok(throws(fn() => sh_offsite_upload($c, 'studyhub-db-2026-12-03.json.gz', $plain, $now)), 'server error (full kDrive) fails loudly');
+ok(throws(fn() => sh_offsite_upload($c, 'studyhub-db-2026-12-03.json.gz', $plain, $now)), 'server error (full off-server folder) fails loudly');
 ok(throws(fn() => sh_offsite_upload(['pass' => 'nope'] + $c, 'studyhub-db-2026-12-03.json.gz', $plain, $now)), 'wrong app password fails loudly');
-ok(throws(fn() => sh_offsite_upload(['url' => 'http://127.0.0.1:1'] + $c, 'studyhub-db-2026-12-03.json.gz', $plain, $now)), 'unreachable kDrive fails loudly');
+ok(throws(fn() => sh_offsite_upload(['url' => 'http://127.0.0.1:1'] + $c, 'studyhub-db-2026-12-03.json.gz', $plain, $now)), 'unreachable off-server folder fails loudly');
 
 echo ($fail ? "$fail of $n failed\n" : "all $n off-server backup checks passed\n");
 exit($fail ? 1 : 0);

@@ -1,16 +1,17 @@
 <?php
-// Off-server copy of the nightly database backup to Infomaniak kDrive (WebDAV), encrypted before it leaves the server.
+// Off-server copy of the nightly database backup to a WebDAV folder (today: ETH Polybox), encrypted before it leaves the server.
+// (kDrive WebDAV is not available on kSuite Standard, so Polybox replaced it on 2 Dec 2026; any WebDAV folder works.)
 // Used by api/cron.php. Settings live only in <home>/studyhub-data/backup-config.php (made by hand, never in GitHub):
-//   <?php return ['url' => 'https://<kDrive-ID>.connect.kdrive.infomaniak.com/<folder>', 'user' => '<kDrive login e-mail>',
-//                 'pass' => '<kDrive app password>', 'passphrase' => '<long random passphrase, kept in the password manager>'];
+//   <?php return ['url' => 'https://polybox.ethz.ch/remote.php/dav/files/<ETH username>/<folder>', 'user' => '<ETH username>',
+//                 'pass' => '<Polybox app password>', 'passphrase' => '<long random passphrase, kept in the password manager>'];
 // Restore: php tools/decrypt-backup.php <file.enc> > backup.json.gz  (asks for the passphrase).
 declare(strict_types=1);
 
 const SH_OFFSITE_MAGIC = "SHBK1\0";
-const SH_OFFSITE_DAYS = 30;          // copies older than this are deleted on kDrive
+const SH_OFFSITE_DAYS = 30;          // copies older than this are deleted in the off-server folder
 const SH_OFFSITE_KDF_ROUNDS = 200000;
 
-/** The off-server settings, or null when kDrive is not set up yet (then the nightly job just skips this step). */
+/** The off-server settings, or null when the off-server folder is not set up yet (then the nightly job just skips this step). */
 function sh_offsite_config(string $dataDir): ?array {
     $f = $dataDir . '/backup-config.php';
     if (!is_file($f)) { return null; }
@@ -66,11 +67,11 @@ function sh_offsite_upload(array $c, string $baseName, string $plain, ?int $now 
     $now ??= time();
     $name = $baseName . '.enc';
     $code = sh_offsite_request($c, 'PUT', $name, sh_offsite_encrypt($plain, $c['passphrase']));
-    if (!in_array($code, [200, 201, 204], true)) { throw new RuntimeException('kDrive upload failed (HTTP ' . $code . ')'); }
+    if (!in_array($code, [200, 201, 204], true)) { throw new RuntimeException('Off-server upload failed (HTTP ' . $code . ')'); }
     for ($d = SH_OFFSITE_DAYS + 1; $d <= SH_OFFSITE_DAYS + 14; $d++) {
         $old = 'studyhub-db-' . gmdate('Y-m-d', $now - $d * 86400) . '.json.gz.enc';
         $code = sh_offsite_request($c, 'DELETE', $old);
-        if (!in_array($code, [200, 204, 404], true)) { throw new RuntimeException('kDrive clean-up failed (HTTP ' . $code . ')'); }
+        if (!in_array($code, [200, 204, 404], true)) { throw new RuntimeException('Off-server clean-up of old copies failed (HTTP ' . $code . ')'); }
     }
     return $name;
 }

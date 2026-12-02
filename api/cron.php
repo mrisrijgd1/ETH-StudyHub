@@ -6,7 +6,8 @@
 // 2. Backup: a full copy of the database into studyhub-data/backups/ (outside the website), kept 30 days.
 //    Nothing goes to GitHub.
 // 3. Off-server copy: once studyhub-data/backup-config.php exists, the backup is encrypted on the server and copied
-//    to Infomaniak kDrive (Switzerland), kept 30 days there too (api/lib/offsite-backup.php). Skipped until then.
+//    to a WebDAV folder (ETH Polybox, Switzerland), kept 30 days there too (api/lib/offsite-backup.php). Skipped until then.
+//    If only this step fails, a separate alert says so: the local backup above is then already safe.
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 $stage = 'initialisation';
@@ -69,14 +70,33 @@ foreach (glob($dir . '/studyhub-*.json.gz') ?: [] as $f) {
 echo 'Backup: ' . basename($name) . ' (' . filesize($name) . " bytes)\n";
 foreach ($out['tables'] as $t => $rows) { echo str_pad($t, 15) . ' ' . count($rows) . "\n"; }
 
-// 3. Off-server copy (encrypted) to kDrive
+// 3. Off-server copy (encrypted) to the WebDAV folder (ETH Polybox). Own alert: the local backup is already done here.
 $stage = 'off-server backup';
-require_once __DIR__ . '/lib/offsite-backup.php';
-$offsite = sh_offsite_config(sh_data_dir());
-if ($offsite === null) {
-    echo "Off-server backup: not set up yet (no studyhub-data/backup-config.php)\n";
-} else {
-    echo 'Off-server backup: ' . sh_offsite_upload($offsite, basename($name), $bytes) . " copied to kDrive\n";
+try {
+    require_once __DIR__ . '/lib/offsite-backup.php';
+    $offsite = sh_offsite_config(sh_data_dir());
+    if ($offsite === null) {
+        echo "Off-server backup: not set up yet (no studyhub-data/backup-config.php)\n";
+    } else {
+        $where = (string)parse_url($offsite['url'], PHP_URL_HOST);
+        echo 'Off-server backup: ' . sh_offsite_upload($offsite, basename($name), $bytes) . " copied to $where\n";
+    }
+} catch (Throwable $e) {
+    // Only our own fixed messages (step + HTTP status, or which setting is wrong) are shown; never credentials or data.
+    $why = preg_match('/^(Off-server (upload|clean-up of old copies) failed \(HTTP \d+\)|backup-config\.php[ :][\w ():\/.+-]*)$/', $e->getMessage())
+        ? $e->getMessage() : 'unexpected error (encryption or PHP setup)';
+    fwrite(STDERR, 'StudyHub off-server backup failed: ' . $why . '. The local backup ' . basename($name) . " is fine.\n");
+    try {
+        if (!function_exists('fb_mail')) { require_once __DIR__ . '/lib/feedback-lib.php'; }
+        $sent = fb_mail(FB_TEAM, 'StudyHub off-server backup failed',
+            'Only the encrypted off-server copy failed at ' . gmdate('c') . ': ' . $why .
+            '. The local backup ' . basename($name) . ' on the server was made. HTTP 401 = check the user and app password, 403 = no WebDAV access to the folder, 404 = check the folder address, 0 = server not reachable. No student data is included.',
+            '', 'StudyHub operations');
+        if (!$sent) { fwrite(STDERR, "Failure alert not sent; check server mail configuration.\n"); }
+    } catch (Throwable $mailError) {
+        fwrite(STDERR, "Failure alert not sent; check server mail configuration.\n");
+    }
+    exit(1);
 }
  } catch (Throwable $e) {
     // Never put exception messages, SQL, backup contents, or student records into email or cron output.
