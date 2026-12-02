@@ -8,7 +8,7 @@ site-official/ folder (docs/, script.pdf, phys-script.pdf); the deploy workflow 
 Writes <out>/content.json and, with --images, <out>/pages/<doc>/<n>.jpg (one greyscale JPEG per PDF page).
 Needs: beautifulsoup4, poppler-utils (pdftotext, pdftoppm).
 """
-import json, os, re, subprocess, sys, unicodedata
+import hashlib, json, os, re, subprocess, sys, unicodedata
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 ROOT, OUT = sys.argv[1], sys.argv[2]
@@ -195,6 +195,9 @@ for did, d in pdfdocs.items():
     if inline_solutions(did):
         d['inline_solutions'] = True
 for did, d in pdfdocs.items():
+    if d['subject'] == 'informatik' and (d['type'] == 'exam' or d.get('solution_of')):
+        with open(d['file'], 'rb') as f:
+            d['sha256'] = hashlib.sha256(f.read()).hexdigest()
     pages = pdf_pages(d.pop('file') if False else d['file'])
     locked = bool(d.get('solution_of') or d.get('inline_solutions'))
     d['locked'] = locked
