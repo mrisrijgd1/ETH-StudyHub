@@ -30,4 +30,4 @@ check_dedupe(str_contains(mcp_read($c,'lib-inf-old@1',null,fn()=>false)['text'],
 check_dedupe(str_contains(mcp_read($c,'lib-inf-sol@1',null,fn()=>true)['text'],'answer'), 'unlocked solution alias readable');
 $hidden = mcp_hide_official($c);
 check_dedupe(isset($hidden['_hidden']['lib-inf-old']) && isset($hidden['_hidden']['lib-inf-sol']) && !$hidden['pdfs'], 'non-edu-ID users cannot read aliases');
-check_dedupe(count(mcp_related_official($c,'HS25','informatik')) === 2, 'related official results exclude aliases');
+check_dedupe(count(mcp_related_official($c,'HS25','informatik')) === 1, 'related official results exclude aliases and solutions');
