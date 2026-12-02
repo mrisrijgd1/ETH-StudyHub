@@ -1,0 +1,35 @@
+# Overhaul mailbox: work for Rachel's agent (2 Dec 2026)
+
+This draft PR is the mailbox for the overhaul work below. **Do not merge it.** It closes when the overhaul is complete (before the final sweep, 4-8 Jan). Post progress and questions as comments on this PR. #177 stays the general mailbox.
+
+Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` in the private library (mrisrijgd1/ETH-StudyHub-library) for where every file is.
+
+## How to work
+- **Do as much as you can, not everything if you can't.** When you stop, post a list of what is unfinished (task number, what's left, why).
+- One small PR per task or part of a task, clearly described, with how you checked it. No self-merge: Mridul's Claude checks every PR before merging. Everything gets checked again in the final sweep.
+- Every English change ships with its German twin in the same PR (`de/`, `tools/check_page_de.py`).
+- Hard limits (need Mridul's explicit OK first): official PDFs, slides or exam text in this public repo; secrets or keys; real student data or tests against production; deleting others' work; anything that costs money; pushing pre-27 Nov history.
+- Don't touch Jamie's German Informatik pages (Okta is on them) or the files listed as "main account" below.
+
+## Tasks, cheap to expensive
+1. **"In short" lines**: Analysis lesson 7 and the 14 Physics lessons without one (check with grep which ones lack it), EN+DE.
+2. **German checker**: make `tools/check_page_de.py` pass on de/phys-13 and de/phys-16.
+3. **Connector**: list the Informatik exams only once (official copy + older library copy appear twice); label the LA mock documents (subject `linalg`, solutions "StudyHub") in `connector/build/build_content.py`.
+4. **Deploy workflow**: pin the Infomaniak host key in known_hosts instead of `ssh-keyscan` on every run (`.github/workflows/`). Do not touch secrets. (Deleting old fake Dive rows needs the live DB: list the SQL for Mridul instead.)
+5. **Contrast**: two spots below 4.5:1: links in tinted `<p>` inside recap boxes (lesson-11 "lesson 10" link, linalg-11 "lesson 4") in Sky & mint light; inline `code` in the blue box in inf-05. Fix in `assets/studyhub.css`.
+6. **PR template** `.github/pull_request_template.md` with the STANDARD.md checklist.
+7. **German Linear Algebra 10-21** (de/linalg-10..21) from the exam-level English pages (#345-#349), plus the LA hub pages (board, exams, moves, plan, recipes, script). About 5 pages per PR.
+8. **German Serien**: serie-a01..06 and serie-p01..07 (stubs today), serie-l00..06, serie-i01..i10, serie-ic1; also start, guest, plan, script, phys-script.
+9. **Serien polish**: bad-day line, "You're done when", "Frame:" lines in Analysis Serien 1-6 and Physics Serien 1-7 (0 today), EN+DE.
+10. **Free automatic check on every PR** (`tools/tests` + tests.yml): dead links, sitemap up to date, canonical/hreflang, every EN page with a de/ twin listed in `dePages`, no overflow at 390 px.
+11. **Tests** for feedback (api/feedback*.php), the Informatik code runner, cron (web guard), in `tools/tests/`.
+12. **Small design items** (propose screenshots in the PR; design is Mridul's call): planner page opens with its heading + one start button (places, calendar, timer below); story boxes that look off (Rachel's 23 Nov notes); hide-or-simplify check of header menus, Practice, More, toolbox, realm map, theorem tree, mock picker, footer: where each is linked, one obvious way in, what could be hidden or merged (proposals only).
+13. **Mock results link missed tasks to their lessons** (mock.html / assets/mock*.js).
+14. **Check LA PDFs 11-21** against the pages; **tag Rachel's 169 German script cards** with lessons, drop duplicates.
+15. **Connector**: cache the course index (each call loads ~100 MB) and merge near-duplicate tools (undo/history/restore_version/reset; progress/performance). No per-student limit needed.
+16. **Exam challenge on every lesson** (B4, ~73 lessons): optional "Exam challenge" at the end, 2-3 real or harder problems from the library's old exams, no scaffolding, folded solutions, labelled optional, no new menu or page. EN+DE. Start with Informatik (exam 27 Jan), then Analysis, Physics, LA.
+17. **Informatik code on our own server**: design + code so student code runs on Infomaniak instead of godbolt (one setting). Deploy and server setup need Mridul: write down exactly what he must do.
+18. **Security, privacy and copyright check** (read-only review, report only): privacy page vs what is really stored (Swiss revDSG + GDPR), consent, AI data flows, hosting regions; copyright of official material behind login and of lessons built from scripts. Post findings; change nothing.
+
+## Stays with Mridul's main account (don't start)
+Design overhaul / Impeccable check, hidden connector add-ons, PDF + sitemap + Kindle automation, the B17 final sweep, the Physics double-check, secrets, Infomaniak, Supabase settings.
