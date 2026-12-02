@@ -1,0 +1,19 @@
+# Isolated Informatik runner — operator review prototype
+
+**Disabled; not deployed or exposed by this PR.** Current Godbolt behavior is unchanged. Never run arbitrary C++ in PHP, the shared StudyHub hosting account, the database VM, or a CI job with repository secrets. Containers are not a complete security boundary. This prototype is for a separate disposable VM, with no production credentials or data, and requires a security review before exposure.
+
+## Contract
+- The existing editor already accepts a Compiler Explorer-style endpoint/compiler override. A future same-origin gateway accepts the existing request format, extracts only source and stdin, checks bounds and admission, and relays those two fields to an authenticated private worker.
+- `runner.py` is the worker-side single-job CLI; no listener. It validates input, uses a preinstalled digest-pinned compiler image and fixed compiler arguments, runs compile and execution in different rootless containers with separate resource limits, no network, read-only filesystem and no extra capabilities. Compiler output and execution output are bounded; wall-clock/output limits stop the job, then the container is forcibly removed.
+- Only a fresh job directory is shared, and the run container cannot write the build directory. No account IDs, tokens, cookies, arbitrary flags, URLs, paths, environment variables or user-selected images cross the boundary.
+- Its output matches the editor's expected buildResult/didExecute/stdout/stderr/code/timedOut structure. Output-limit stops currently use timedOut too; improve the UI distinction when integrating.
+- No automatic fallback to an external service on a worker error.
+
+## Owner prerequisites / release gates
+1. Confirm Infomaniak offers a separate VM or equivalent sandbox hosting, rootless Podman, user namespaces, cgroups v2 CPU/memory/PID enforcement and a maintained kernel. Shared web hosting alone is **not** sufficient. Obtain explicit cost approval if needed.
+2. Provision dedicated non-root runner account, dedicated capped scratch filesystem, no shared filesystem, no production secrets, no network routes to the app/database/metadata services. Deny outbound traffic at the VM/firewall layer too. Maintain seccomp/LSM, patching and a fixed image by digest; verify GCC 14.2 and C++20 behavior.
+3. Build an authenticated private job service and same-origin gateway with bounded queue, concurrency, request size, admission/rate limit, timeouts, cancellation and cleanup verification. Do not expose Podman or the CLI directly. On cleanup failure stop accepting work and recycle the worker. Never log student source/stdin or raw compiler output.
+4. Run `python3 tools/runner/test_protocol.py` (pure validation/command tests). On the isolated disposable test VM only, test ordinary examples, compilation errors, nonzero exit, infinite loops, memory/fork/output/disk limits, attempts at reading other jobs or accessing network, timeout cleanup and concurrent jobs. Use synthetic data only. Test existing Run/Check/Stop/Reset on both languages and 390/1280. No access to production.
+5. Have the maintainer approve security, privacy, capacity, retention, host costs and rollback. Update the bilingual runner note and privacy page before switching any traffic; source AND stdin are currently sent to Compiler Explorer. Keep the guest path explicit. The final single setting is the existing endpoint/compiler override after gateway deployment and verification; rollback restores that setting with clear user notice.
+
+This PR implements only the isolated worker prototype and protocol tests, not the gateway, queue, VM provisioning, privacy changes or cutover. No container execution is claimed; the environment here has not established Podman isolation. Do not enable the prototype on the web host.
