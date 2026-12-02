@@ -55,3 +55,5 @@ This branch is a consolidation/review branch, never merge or deploy before the o
 - L17 A checkpoint: lines 287–311, commit 6e61a69e89ab3bba1abad3fabc7d1d7330df1e83, artifact `handoff/linalg-translation/17/pass-a/0287-0311.json`, pinned blob 158bf82ecb26fa4bf66b43975da5d4bad0959d6c; exact tags and math validated, bilingual glossary retained. Next line 312. PDF verification remains outstanding.
 
 - L17 A checkpoint: lines 312–348, commit 794fd02b8a243a81255f2f369639944dbabbc536, artifact `handoff/linalg-translation/17/pass-a/0312-0348.json`, pinned blob 158bf82ecb26fa4bf66b43975da5d4bad0959d6c; exact tags and math validated (156 tags, 79 formulas). Definition and proof A through exam summary. Next line 349. PDF verification outstanding.
+
+- L17 A checkpoint: lines 349–356, commit 1c58c21b06a64f19950e39e54fb7531022a13390, artifact `handoff/linalg-translation/17/pass-a/0349-0356.json`, pinned blob 158bf82ecb26fa4bf66b43975da5d4bad0959d6c; exact tags and math validated. Proof A practice ladder. Next line 357. PDF verification remains outstanding.
