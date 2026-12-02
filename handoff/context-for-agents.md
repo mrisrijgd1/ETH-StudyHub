@@ -13,7 +13,7 @@ Everything Mridul has decided that your tasks depend on. Read this with `AGENTS.
 - **Sources:** official material ranks first (script, exams, official solutions). Lectures and course material decide content and notation. Real exams decide the exam level. Flag disagreements instead of guessing. Timed mocks use real official exams only.
 - **The lesson format stays:** the full story (the fantasy flavour is Mridul's own and stays), the proof repetition (Mridul rereads lessons for revision), one counted exam-size proof per lesson, and Einsiedler-style true/false MC where it fits.
 - **Design preferences:** the palette picker uses compact buttons with a round two-colour dot (no big stripe tiles). Headings need clear breathing room above content. Lessons use one reading column (48rem) for text, boxes and formulas. The ✦ brand glyph stays. Guest and signed-in views must look alike and be up to date.
-- No refresher units for Physics, Linear Algebra or Informatik until Mridul has tried the Analysis ones. German twins of the Analysis refreshers are fine.
+- Rachel’s agent owns task 30: repair existing refreshers and create missing ones in all five subjects, English and German, to STANDARD.md. Complete task 30 before task 26, the last overhaul task. The main account runs B17 afterwards.
 - No study-hours budgets or wellbeing advice in site texts unless a task asks for it.
 
 ## Standing approval and its limits

@@ -43,6 +43,14 @@ Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` i
 
 24. ~~Off-server backup to kDrive~~: **done by the main side in #391, drop it.**
 25. **Hidden connector add-ons (B16)** (high priority once confirmed): build ONLY after Mridul confirms the scope in his to-do list (watch for a comment here). Spec: `handoff/addons-proposal.md` on this branch (A note/link/Send-to-Kindle, B sandboxed own code, C own hosted code link-only, D live content feed; hidden by default; safety rules there). Old WIP branch `claude/project-thread-6yhcut` (untested, far behind main).
+27. **Stale branches**: list the ~105 branches still on the pre-rewrite history (name, last commit date, author, open PR yes/no). Post the list here. Do NOT delete any branch until the owner's StudyHub Claude thread OKs that list here (Mridul delegated the OK to it). Never delete `claude/project-thread-xd2m9h`, mailbox branches or branches of open PRs.
+
+29. **Design overhaul with the Impeccable plugin** (Rachel installs it; moved here from the main account 2 Dec): audit the 5–6 page types (home, subject hub, lesson, Serie, My StudyHub, flashcards; ~260 pages share them), including the hide-or-simplify check of menus and pages. Post the audit + proposal here BEFORE building anything big; then build in small PRs with before/after screenshots (light + dark, 390 px + desktop). Keep the story/fantasy flavour, the reading column and Mridul's preferences (compact palette buttons, breathing room above headings). Do this before task 26.
+
+28. **Topic mindmap** (student idea, 30 Nov feedback): show how topics and proofs build on each other (cf. Analysis lecture 13 Nov). Start cheap: link `tree.html` / `realm.html` from each lesson and check the tree's links are complete (EN+DE). Propose anything bigger here first.
+
+30. **Bilingual refresher units for every subject (Rachel’s agent).** Audit the existing Analysis I units and any other existing refreshers, fix gaps, and create missing units for Analysis I, Physics I, Linear Algebra I, Informatik and PC Chemie. Deliver English and German together. Use STANDARD.md and each course’s official sources for coverage, notation and German terminology. Recompute examples and exercise answers, verify equivalent exercises and feedback in both languages, and check navigation and readability at 390 px. Keep private source material out of the public repo. Report coverage and checks per subject on #363.
+
 26. **Deep final pre-sweep (do this LAST: only when all other tasks here AND the main account's tasks are done; Mridul or this thread says when)**: it must cover **everything the main account's B17 sweep checks**, so B17 only confirms. That means:
    (a) every page and feature against STANDARD.md (exam level, Every page, Every feature);
    (b) a full content review (mathematical correctness, recomputed calculations, sources, exercise and exam solutions);
@@ -53,13 +61,8 @@ Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` i
    (g) the generated outputs (lesson PDFs, Kindle books, connector answers);
    (h) privacy and security basics (no official PDFs, secrets or student data in the public repo; login-only files really need login);
    (i) **every feature**, working end to end: connector, hidden add-ons (task 25), Kindle books (public + signed-in), the rebuild-on-merge automation (#392), the kDrive backup code (#391; code paths and tests only, no live data), planner, flashcards, mocks, sign-in gate, offline save;
-   (j) your own earlier PRs.
+   (j) your own earlier PRs, including all five bilingual refresher sets (task 30).
    Fix small things in small PRs; post a full pass/fail report here, one line per item. The main account's B17 sweep runs after yours.
-27. **Stale branches**: list the ~105 branches still on the pre-rewrite history (name, last commit date, author, open PR yes/no). Post the list here. Do NOT delete any branch until the owner's StudyHub Claude thread OKs that list here (Mridul delegated the OK to it). Never delete `claude/project-thread-xd2m9h`, mailbox branches or branches of open PRs.
-
-29. **Design overhaul with the Impeccable plugin** (Rachel installs it; moved here from the main account 2 Dec): audit the 5–6 page types (home, subject hub, lesson, Serie, My StudyHub, flashcards; ~260 pages share them), including the hide-or-simplify check of menus and pages. Post the audit + proposal here BEFORE building anything big; then build in small PRs with before/after screenshots (light + dark, 390 px + desktop). Keep the story/fantasy flavour, the reading column and Mridul's preferences (compact palette buttons, breathing room above headings). Do this before task 26.
-
-28. **Topic mindmap** (student idea, 30 Nov feedback): show how topics and proofs build on each other (cf. Analysis lecture 13 Nov). Start cheap: link `tree.html` / `realm.html` from each lesson and check the tree's links are complete (EN+DE). Propose anything bigger here first.
 
 ## Stays with Mridul's main account (don't start)
 The B17 final sweep (after your task 26; it re-checks the same list as 26), secrets, Infomaniak, Supabase settings. (PDF + sitemap + Kindle automation: done in #392.)
