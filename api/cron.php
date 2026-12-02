@@ -4,7 +4,9 @@
 // 1. Privacy rule: people who have not used StudyHub for 2 years lose all their data (admins are kept).
 //    "Used" = any signed-in visit or connector call (users.last_seen is updated on every request).
 // 2. Backup: a full copy of the database into studyhub-data/backups/ (outside the website), kept 30 days.
-//    Everything stays on the server; nothing goes to GitHub or anywhere else.
+//    Nothing goes to GitHub.
+// 3. Off-server copy: once studyhub-data/backup-config.php exists, the backup is encrypted on the server and copied
+//    to Infomaniak kDrive (Switzerland), kept 30 days there too (api/lib/offsite-backup.php). Skipped until then.
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 $stage = 'initialisation';
@@ -66,6 +68,16 @@ foreach (glob($dir . '/studyhub-*.json.gz') ?: [] as $f) {
 }
 echo 'Backup: ' . basename($name) . ' (' . filesize($name) . " bytes)\n";
 foreach ($out['tables'] as $t => $rows) { echo str_pad($t, 15) . ' ' . count($rows) . "\n"; }
+
+// 3. Off-server copy (encrypted) to kDrive
+$stage = 'off-server backup';
+require_once __DIR__ . '/lib/offsite-backup.php';
+$offsite = sh_offsite_config(sh_data_dir());
+if ($offsite === null) {
+    echo "Off-server backup: not set up yet (no studyhub-data/backup-config.php)\n";
+} else {
+    echo 'Off-server backup: ' . sh_offsite_upload($offsite, basename($name), $bytes) . " copied to kDrive\n";
+}
  } catch (Throwable $e) {
     // Never put exception messages, SQL, backup contents, or student records into email or cron output.
     fwrite(STDERR, 'StudyHub nightly job failed during ' . $stage . " (UTC " . gmdate('c') . ").\n");
