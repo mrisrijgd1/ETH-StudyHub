@@ -24,3 +24,18 @@ test('lesson 11 explorer computes large rational products exactly in both langua
     assert.ok(elements['lm-svg'].innerHTML.includes('<path'));
   }
 });
+
+test('lesson 11 explorer preserves kernel, image and distinct fibre geometry', () => {
+  for (const folder of ['', 'de/']) {
+    const html=fs.readFileSync(path.join(__dirname,'../..',folder+'linalg-11.html'),'utf8');
+    const script=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes("var ids=['a','b','c','d','x','y']"))[1];
+    const elements={}; 'abcdxy'.split('').forEach((k,i)=>elements['lm-'+k]={value:['1','2','2','4','1','1'][i],addEventListener(){}});
+    for(const k of ['out','svg','r'])elements['lm-'+k]={innerHTML:'',addEventListener(){}};
+    vm.runInNewContext(script,{document:{getElementById:id=>elements[id]}},{timeout:3000});
+    const lines=[...elements['lm-svg'].innerHTML.matchAll(/<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)" style="stroke:(var\(--muted\)|currentColor|var\(--k-eps\))" stroke-width="(?:2|1.5|1)"[^>]*>/g)];
+    const slope=m=>(+m[4]-+m[2])/(+m[3]-+m[1]);
+    assert.ok(Math.abs(slope(lines[0])-.5)<.01 && Math.abs(slope(lines[1])-.5)<.01 && Math.abs(slope(lines[2])+2)<.01);
+    assert.notEqual(lines[0][2],lines[1][2]);
+    assert.match(elements['lm-out'].innerHTML,folder?/Kern/:/Kernel/);
+  }
+});
