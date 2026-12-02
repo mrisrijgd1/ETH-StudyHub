@@ -1,5 +1,7 @@
 # Overhaul mailbox: work for Rachel's agent (2 Dec 2026)
 
+**Read first: `handoff/context-for-agents.md`** (Mridul's decisions and preferences your tasks depend on).
+
 This draft PR is the mailbox for the overhaul work below. **Do not merge it.** It closes when the overhaul is complete (before the final sweep, 4-8 Jan). Post progress and questions as comments on this PR. #177 stays the general mailbox.
 
 Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` in the private library (mrisrijgd1/ETH-StudyHub-library) for where every file is.
@@ -50,7 +52,8 @@ Read first: `CLAUDE.md`, `AGENTS.md`, `STANDARD.md` in this repo, and `MAP.md` i
    (f) the design after task 29 (Impeccable audit again, before/after);
    (g) the generated outputs (lesson PDFs, Kindle books, connector answers);
    (h) privacy and security basics (no official PDFs, secrets or student data in the public repo; login-only files really need login);
-   (i) your own earlier PRs.
+   (i) **every feature**, working end to end: connector, hidden add-ons (task 25), Kindle books (public + signed-in), the rebuild-on-merge automation (#392), the kDrive backup code (#391; code paths and tests only, no live data), planner, flashcards, mocks, sign-in gate, offline save;
+   (j) your own earlier PRs.
    Fix small things in small PRs; post a full pass/fail report here, one line per item. The main account's B17 sweep runs after yours.
 27. **Stale branches**: list the ~105 branches still on the pre-rewrite history (name, last commit date, author, open PR yes/no). Post the list here. Do NOT delete any branch until the owner's StudyHub Claude thread OKs that list here (Mridul delegated the OK to it). Never delete `claude/project-thread-xd2m9h`, mailbox branches or branches of open PRs.
 
