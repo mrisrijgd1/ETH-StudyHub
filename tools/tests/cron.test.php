@@ -31,6 +31,7 @@ function cron(): array { exec('SH_HOME=' . escapeshellarg(getenv('SH_HOME')) . '
 $cnt = fn(string $sql, array $p = []) => (function () use ($pdo, $sql, $p) { $s = $pdo->prepare($sql); $s->execute($p); return (int)$s->fetchColumn(); })();
 [$rc, $out] = cron();
 ok($rc === 0, "cron.php exits 0 ($rc): $out");
+ok(strpos($out, 'Off-server backup: not set up yet') !== false, 'off-server step is skipped until backup-config.php exists');
 ok($cnt('SELECT COUNT(*) FROM users WHERE id = ?', [$old]) === 0, 'user inactive for 2 years is deleted');
 ok($cnt('SELECT COUNT(*) FROM progress WHERE user_id = ?', [$old]) === 0 && $cnt('SELECT COUNT(*) FROM my_items WHERE user_id = ?', [$old]) === 0, 'and so is all their data');
 ok($cnt('SELECT COUNT(*) FROM users WHERE id = ?', [$active]) === 1 && $cnt('SELECT COUNT(*) FROM progress WHERE user_id = ?', [$active]) === 1, 'active user and their data stay');
