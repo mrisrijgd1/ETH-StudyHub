@@ -19,7 +19,7 @@ Fertig bist du, wenn du Folgendes kannst:
 - a5 — Rahmen: Beginne mit der Elementdefinition von Bild oder Urbild. Zeige für jede wahre Aussage eine Äquivalenz; gib für jede falsche Aussage eine Abbildung und Mengen an, für die sich die beiden Seiten unterscheiden.
 - a6 — Rahmen: Überprüfe in jedem Teil den erforderlichen Startindex. Setze die Aussage für den aktuellen Index voraus und leite sie für den nächsten Index her, indem du den neuen Summanden oder Faktor isolierst.
 
-- a6, alternative Lösung: Rahmen: Beginne mit der Produktungleichung aus Teil 3. Nutze die ersten beiden Faktoren als Basis und schätze dann die Auswirkung der Multiplikation mit jedem weiteren positiven Faktor ab.
+- a6, alternative Lösung: Rahmen: Beginne mit der alternierenden Summe aus Teil 2. Schreibe sie als volle harmonische Summe minus dem Doppelten der geraden Terme und kürze dann das Anfangsstück, um die verlangte Summe zu erhalten.
 
 ## Übungsblatt 2
 
@@ -68,7 +68,7 @@ Fertig bist du, wenn du Folgendes kannst:
 - a1 — Rahmen: Bestimme für jedes Beispiel, welche Voraussetzung des Beschränktheitssatzes fehlt. Gib eine Funktion auf dem gesamten angegebenen Intervall an und überprüfe Stetigkeit und Unbeschränktheit.
 - a2 — Rahmen: Beginne mit der quantifizierten Stetigkeitsdefinition. Negiere sie, um eine feste positive Toleranz und für jede Umgebung einen verletzenden Punkt zu erhalten, und gib solche Punkte an der Sprungstelle an.
 - a3 — Rahmen: Zähle für jede Identität dieselbe Menge von Auswahlmöglichkeiten auf zwei Arten und beachte die Randkonventionen. Schliesse mit der Gleichheit beider Anzahlen.
-- a4 — Rahmen: Verwende Division mit Rest und behandle den Nulldivisor separat. Nutze nach der Verkettung die Teilbarkeit und den Grad, um zu zeigen, dass der Rest verschwindet.
+- a4 — Rahmen: Verwende Division mit Rest und behandle das Nullpolynom als Divisor separat. Nutze nach der Verkettung die Teilbarkeit und den Grad, um zu zeigen, dass der Rest verschwindet.
 - a5 — Rahmen: Beweise einen Kreis von Implikationen zwischen den drei Bedingungen. Beginne je nach Richtung mit offenen Umgebungen oder einer abgeschlossenen Obermenge und nutze das Komplement einer abgeschlossenen Menge, um den Kreis zu schliessen.
 - a6 — Rahmen: Nutze an einer beliebigen Stelle die Monotonie, um benachbarte Werte abzuschätzen, und die Zwischenwerteigenschaft, um Sprünge auszuschliessen, auch einseitig an Randpunkten. Prüfe für das Gegenbeispiel die Zwischenwerteigenschaft und die fehlende Stetigkeit.
 
