@@ -287,6 +287,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <li><a href="#ex-4">Exercise 4 (true or false) · 4 points</a></li>
 <li><a href="#ex-5">Exercise 5 (exam task at the computer: a class Averager, Informatik exam summer 2012, task 6) · 8 points</a></li>
 </ol></li>
+<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Const member access</a></li><li><a href="#exam-challenge-2">Problem 2: A class with a preserved invariant</a></li></ol></li>
 <li><a href="#summary">Summary: what to keep from lesson 10</a>
 </li>
 <li><a href="#for-wonder">For wonder: the 125-million-dollar unit <span class="small">(optional, 5 min)</span></a>
@@ -1334,6 +1335,53 @@ r.set_denominator(4);           <span class="tk-c">// (2)</span>
 }</code></pre>
 <pre class="out"><code>1.76</code></pre>
 <p><strong>Marking (8 points):</strong> 2 for the data members (private, a sum and a count), 2 for the constructor, 2 for <code>add_value</code>, 1 for <code>average_value</code> (<code>sum / count</code> is a <code>double</code> divided by an <code>int</code>, so it is a <code>double</code> division), 1 for <code>const</code> on <code>average_value</code> and not on <code>add_value</code>. The test program reads the average through a <code>const Averager&amp;</code> in <code>show</code>, so a missing <code>const</code> does not compile. Storing every value in a vector also works, but it uses memory that the task does not need. The exam marks that down.</p>
+</div></details>
+
+<h2 id="exam-challenge">Exam challenge (optional)</h2>
+<p>Independent exam-style practice, written by StudyHub. These points do not count towards the lesson score or completion. Try each problem without help, then open its solution.</p>
+<h3 id="exam-challenge-1">Problem 1: Const member access · 6 points</h3>
+<p>For each line A–D independently, starting with the declarations shown, state whether it compiles. If it compiles, give the value of the expression assigned to x, if any. Explain each rejection.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>class Counter {
+  int n;
+public:
+  Counter(int k) : n(k) {}
+  int get() const { return n; }
+  void add(int k) { n += k; }
+};
+// in main:
+Counter a(4);
+const Counter b(7);
+// A: int x = b.get();
+// B: b.add(2);
+// C: int x = a.n;
+// D: a.add(b.get()); int x = a.get();</code></pre>
+<details><summary>Solution (6 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Check access control, const qualification and then the value of each valid call.</p>
+<p>A compiles, x=7. B fails: non-const member on a const object. C fails: n is private. D compiles, x=11. (1.5 points per line with reason/value.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+<h3 id="exam-challenge-2">Problem 2: A class with a preserved invariant · 8 points</h3>
+<p>Define a class Wallet. Constructor takes an int initial in [0,1000]. Public operations: int balance() const; bool spend(int amount) (PRE: amount&gt;0, returns false without changing state if amount exceeds the balance); bool credit(int amount) (PRE: amount&gt;0, returns false unchanged if the new balance would exceed 1000). Store only a private int. Explain why all calls satisfying PRE preserve 0&lt;=balance&lt;=1000, including very large positive int amounts.</p>
+<details><summary>Solution (8 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Constructor establishes the invariant; both mutators check feasibility before modifying the private balance.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>class Wallet {
+  int n;
+public:
+  Wallet(int initial) : n(initial) {}
+  int balance() const { return n; }
+  bool spend(int amount) {
+    if (amount &gt; n) return false;
+    n -= amount;
+    return true;
+  }
+  bool credit(int amount) {
+    if (amount &gt; 1000 - n) return false;
+    n += amount;
+    return true;
+  }
+};</code></pre>
+<p>The constructor sets the bounded value. spend subtracts only an affordable positive amount. credit compares against remaining capacity before addition, avoiding overflow even for INT_MAX. Rejected operations do not mutate. (2 points constructor/private state; 1 const accessor; 2 spend; 2 credit; 1 invariant/overflow.)</p>
+<p class="small">Written by StudyHub.</p>
 </div></details>
 
 <h2 id="summary">Summary: what to keep from lesson 10</h2>
