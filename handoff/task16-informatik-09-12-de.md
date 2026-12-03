@@ -52,6 +52,34 @@ Weder der strikte Tagesvergleich noch der Minutenvergleich ist für denselben Ze
 
 Von StudyHub erstellt.
 
+### Aufgabe 3: Einen eigenen Rechentyp implementieren und prüfen · 10 Punkte
+
+Gegeben sei struct Reading { int low, high; }; beide Komponenten liegen in [-1000,1000] und low<=high. Definiere operator+ für zwei Readings, operator* mit einem int k in [-10,10] links und Reading rechts sowie operator==. Die Summe hat die Endpunkte low+low und high+high; die Skalierung beschreibt das Intervall aller k*x für x aus dem Ausgangsintervall. Verändere keine Operanden. Berechne -3 * (Reading{-2,4} + Reading{1,2}) und begründe, warum jede Rechenoperation low<=high erhält. Die Komponentenschranke gilt für die Eingabeoperanden jeder Operation und ist im Beispiel erfüllt.
+
+**Lösung (10 Punkte)**
+
+Rahmen: Berechne Endpunkte aus const-Referenzen; ein negativer Faktor kehrt ihre Reihenfolge um.
+
+```cpp
+Reading operator+(const Reading& a,
+                  const Reading& b) {
+  return {a.low+b.low,a.high+b.high};
+}
+Reading operator*(int k,
+                  const Reading& a) {
+  if (k>=0) return {k*a.low,k*a.high};
+  return {k*a.high,k*a.low};
+}
+bool operator==(const Reading& a,
+                const Reading& b) {
+  return a.low==b.low && a.high==b.high;
+}
+```
+
+Addition erhält die Ordnung, da die Summe unterer Grenzen die Summe oberer Grenzen nicht übersteigt. Nichtnegative Skalierung erhält die Ordnung; negative kehrt sie um, daher vertausche die Endpunktrollen. Gleichheit vergleicht beide Endpunkte. Das Zwischenintervall ist [-1,6], danach [-18,3]. Alle angegebenen Zwischenprodukte passen in einen 32-Bit-int. (3 Punkte Addition; 4 Skalierung; 1 Gleichheit; 2 Beispiel und Invariante.)
+
+StudyHub-Aufgabe, verwandt mit IFMP Januar 2016, Aufgabe 6.
+
 ## Lektion 10
 
 ### Aufgabe 1: Zugriff auf konstante Objekte · 6 Punkte
@@ -114,6 +142,38 @@ Der Konstruktor setzt den beschränkten Wert. spend subtrahiert nur einen bezahl
 
 Von StudyHub erstellt.
 
+### Aufgabe 3: Eine beschränkte Transaktionsklasse entwerfen · 10 Punkte
+
+Entwirf eine Klasse Meter mit privaten int-Feldern total und accepted. Ein Standardobjekt startet mit beiden Werten null. bool record(int x) akzeptiert x genau dann, wenn x in [1,100] liegt und die neue Summe höchstens 1000 ist; abgelehnte Aufrufe lassen beide Felder unverändert. Eine undo-Funktion ist NICHT erforderlich. Gib const-Beobachter int sum(), int count() und double mean() an (0.0 bei leerem Zustand). Begründe die Invariante und berechne die drei Beobachter nach record(20), record(0), record(81), record(101), record(4). Keine öffentlichen Datenfelder.
+
+**Lösung (10 Punkte)**
+
+Rahmen: Prüfe vor der Änderung; erhalte Summe und Anzahl akzeptierter Eingaben und berechne den Mittelwert in double.
+
+```cpp
+class Meter {
+  int total, accepted;
+public:
+  Meter():total(0),accepted(0) {}
+  bool record(int x) {
+    if (x<1 || x>100) return false;
+    if (x>1000-total) return false;
+    total+=x; ++accepted;
+    return true;
+  }
+  int sum() const { return total; }
+  int count() const { return accepted; }
+  double mean() const {
+    if (accepted==0) return 0.0;
+    return double(total)/accepted;
+  }
+};
+```
+
+Anfangs sind beide Felder null. Ein gültiger Aufruf erhöht total um 1..100 und accepted um eins; die Schrankenprüfung erhält total<=1000. Also 0<=accepted<=total<=1000; kein Überlauf, da x zuerst geprüft wird. Ungültige Aufrufe ändern nichts. Nur 20,81,4 werden akzeptiert: sum=105, count=3, mean=35,0. (2 Punkte Initialisierung/privater Zustand; 3 Prüfung und Änderungen; 2 Beobachter; 1 Gleitkommamittel/leerer Fall; 2 Invariante/Beispiel.)
+
+StudyHub-Aufgabe, verwandt mit IFMP August 2015, Aufgabe 7.
+
 ## Lektion 11
 
 ### Aufgabe 1: Iteratorgültigkeit und Referenzsemantik · 6 Punkte
@@ -166,6 +226,37 @@ Der leere Bereich liefert vor dem Dereferenzieren 0. In einem sortierten Bereich
 
 Von StudyHub erstellt.
 
+### Aufgabe 3: Sortierte Iteratorbereiche ohne Duplikate vereinigen · 11 Punkte
+
+Schreibe std::list<int> unite(It a, It ae, It b, It be), wobei It für std::list<int>::const_iterator steht. Beide halboffenen Bereiche sind gültig und nicht absteigend sortiert. Liefere ihre sortierte Vereinigung, jeden Wert genau einmal. Keine Indizes, Sortierung, Mengen oder weiteren Container außer dem Ergebnis. Jeder Eingabeiterator darf sich nur vorwärts bewegen. Begründe Invariante, Komplexität und leere Fälle; berechne das Ergebnis für [1,1,4,8] und [1,3,3,8,9].
+
+**Lösung (11 Punkte)**
+
+Rahmen: Wähle das kleinere nächste Element und hänge es nur an, wenn es vom letzten Ergebniselement verschieden ist.
+
+```cpp
+using It=std::list<int>::const_iterator;
+std::list<int> unite(It a,It ae,
+                     It b,It be) {
+  std::list<int> out;
+  while (a!=ae || b!=be) {
+    int x;
+    if (b==be || (a!=ae && *a<=*b)) {
+      x=*a; ++a;
+    } else {
+      x=*b; ++b;
+    }
+    if (out.empty() || out.back()!=x)
+      out.push_back(x);
+  }
+  return out;
+}
+```
+
+Der gewählte Wert ist der kleinste unbearbeitete Wert beider Eingaben. Das Ergebnis bleibt sortiert; gleiche Werte folgen aufeinander, nur der erste wird angehängt. Mindestens ein Iterator wird pro Durchlauf erhöht; kein Enditerator wird dereferenziert. Das Beispiel ergibt [1,3,4,8,9]; zwei leere Bereiche ergeben ein leeres Ergebnis. Zeit O(n+m), O(1) Zusatzspeicher außer Ergebnis. (3 Punkte sichere Auswahl; 3 Duplikate/Fortschritt; 2 Randfälle; 2 Beweis/Komplexität; 1 Beispiel.)
+
+StudyHub-Aufgabe, verwandt mit Informatik Sommer 2019, Aufgabe 9.
+
 ## Lektion 12
 
 ### Aufgabe 1: Zeiger-Aliase und Lebensdauer · 6 Punkte
@@ -214,3 +305,39 @@ Node* reverse(Node* head) {
 Speichere next vor dem Umleiten der aktuellen Verknüpfung, dann verschiebe beide Zeiger. Die Invariante gilt anfangs und nach jedem Durchlauf; das Suffix verliert einen Knoten, also terminiert die Schleife. Am Ende ist die ganze Liste umgekehrt und endet mit nullptr. Null liefert null; ein einzelner Knoten bleibt unverändert. (2 Punkte next sichern; 2 umverknüpfen; 2 Invariante/Terminierung; 2 Rückgabe und Randfälle.)
 
 Von StudyHub erstellt.
+
+### Aufgabe 3: Einen Knoten zwischen sortierten Listen verschieben · 10 Punkte
+
+Gegeben sei struct Node { int value; Node* next; }; schreibe bool transfer(Node*& src, Node*& dst, int key). PRE: src und dst referenzieren verschiedene Kopfzeigervariablen für disjunkte, endliche, azyklische, nicht absteigend sortierte Listen. Verschiebe den ersten Knoten mit Wert key aus src nach dst vor den ersten Zielknoten mit Wert >=key, sonst ans Ende. Liefere false unverändert, falls kein solcher Quellknoten existiert. Keine Allokation, Löschung oder Kopie von Knoten. Begründe Kopf- und Leerfälle; verfolge src=[1,3,3,7], dst=[2,3,6], key=3.
+
+**Lösung (10 Punkte)**
+
+Rahmen: Finde den Quellvorgänger (falls vorhanden), löse einen Knoten heraus und aktualisiere dann Zielvorgänger oder Kopf.
+
+```cpp
+bool transfer(Node*& src,Node*& dst,
+              int key) {
+  Node* before=nullptr;
+  Node* p=src;
+  while (p && p->value<key) {
+    before=p; p=p->next;
+  }
+  if (!p || p->value!=key) return false;
+  if (before) before->next=p->next;
+  else src=p->next;
+  Node* prev=nullptr;
+  Node* q=dst;
+  while (q && q->value<key) {
+    prev=q; q=q->next;
+  }
+  p->next=q;
+  if (prev) prev->next=p;
+  else dst=p;
+  return true;
+}
+```
+
+Die Suche stoppt beim ersten Kandidaten >=key oder null. Ohne Treffer Rückgabe vor jeder Änderung. Sonst überspringe den gewählten Knoten in src und füge ihn vor dem ersten Zielwert >=key ein. Ein Nullvorgänger bedeutet eine Änderung des Kopfzeigers. Listen bleiben sortiert und disjunkt; kein Knoten geht verloren, weil der verschobene Knoten bis zum Einfügen über p erreichbar bleibt. Beispiel: src=[1,3,7], dst=[2,3,3,6], true. Lineare Zeit, konstanter Zusatzspeicher. (3 Punkte Suche/Fehlen; 2 Herauslösen; 3 Einfügen; 2 Beweis/Beispiel.)
+
+StudyHub-Aufgabe, verwandt mit IFMP Januar 2017, Aufgabe 8.
+

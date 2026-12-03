@@ -287,7 +287,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <li><a href="#ex-4">Exercise 4 (true or false) · 4 points</a></li>
 <li><a href="#ex-5">Exercise 5 (exam task at the computer: a class Averager, Informatik exam summer 2012, task 6) · 8 points</a></li>
 </ol></li>
-<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Const member access</a></li><li><a href="#exam-challenge-2">Problem 2: A class with a preserved invariant</a></li></ol></li>
+<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Const member access</a></li><li><a href="#exam-challenge-2">Problem 2: A class with a preserved invariant</a></li><li><a href="#exam-challenge-3">Problem 3: Design a bounded transaction class</a></li></ol></li>
 <li><a href="#summary">Summary: what to keep from lesson 10</a>
 </li>
 <li><a href="#for-wonder">For wonder: the 125-million-dollar unit <span class="small">(optional, 5 min)</span></a>
@@ -1382,6 +1382,31 @@ public:
 };</code></pre>
 <p>The constructor sets the bounded value. spend subtracts only an affordable positive amount. credit compares against remaining capacity before addition, avoiding overflow even for INT_MAX. Rejected operations do not mutate. (2 points constructor/private state; 1 const accessor; 2 spend; 2 credit; 1 invariant/overflow.)</p>
 <p class="small">Written by StudyHub.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Problem 3: Design a bounded transaction class · 10 points</h3>
+<p>Design a class Meter with private int total and int accepted. A default object starts with both zero. bool record(int x) accepts x exactly if x is in [1,100] and the resulting total is at most 1000; rejected calls must leave both fields unchanged. bool undo(int x) is NOT required. Provide const observers int sum(), int count(), and double mean() (0.0 when empty). Explain the invariant and compute the three observers after record(20), record(0), record(81), record(101), record(4). No public data fields.</p>
+<details><summary>Solution (10 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Validate before mutation; maintain both sum and count of accepted inputs, then compute the mean in double.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>class Meter {
+  int total, accepted;
+public:
+  Meter():total(0),accepted(0) {}
+  bool record(int x) {
+    if (x&lt;1 || x&gt;100) return false;
+    if (x&gt;1000-total) return false;
+    total+=x; ++accepted;
+    return true;
+  }
+  int sum() const { return total; }
+  int count() const { return accepted; }
+  double mean() const {
+    if (accepted==0) return 0.0;
+    return double(total)/accepted;
+  }
+};</code></pre>
+<p>Initially both fields are zero. A valid call increases total by 1..100 and count by one, and the capacity check maintains total&lt;=1000. Thus 0&lt;=accepted&lt;=total&lt;=1000; no arithmetic overflows because x is checked first. Invalid calls do not modify either field. Only 20,81,4 are accepted: sum=105, count=3, mean=35.0. (2 points initialization/private state; 3 validation and updates; 2 observers; 1 floating mean/empty; 2 invariant/example.)</p>
+<p class="small">StudyHub problem, related to IFMP August 2015, task 7.</p>
 </div></details>
 
 <h2 id="summary">Summary: what to keep from lesson 10</h2>
