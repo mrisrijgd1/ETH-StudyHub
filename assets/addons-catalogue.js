@@ -29,11 +29,11 @@
   }
   function select(value,ctx){
     if(!ctx||!value||!Array.isArray(value.items)||value.items.length>30)return [];
-    const seen=new Set();return value.items.filter(a=>{if(!valid(a)||seen.has(a.id))return false;seen.add(a.id);return ctx.account||(a.on&&(a.pages.includes('*')||a.pages.includes(ctx.page)));});
+    const seen=new Set();return value.items.filter(a=>{if(!valid(a)||seen.has(a.id))return false;seen.add(a.id);return ctx.account||(a.on&&((a.pages.includes('*')&&/^(lesson|phys|linalg|inf|chemie)-\d+$/.test(ctx.page))||a.pages.includes(ctx.page)));});
   }
   function books(index,course){
     if(!Array.isArray(index))return [];
-    return index.filter(b=>b&&courses.includes(b.course)&&(!course||b.course===course)&&b.edition==='public'&&(b.file==='ebooks/'+b.course+'.pdf'||b.file==='ebooks/'+b.course+'.epub')&&str(b.title,160)).slice(0,4);
+    return index.filter(b=>b&&courses.includes(b.course)&&(!course||b.course===course)&&b.edition==='public'&&!b.signed_in&&(b.file==='ebooks/'+b.course+'.pdf'||b.file==='ebooks/'+b.course+'.epub')&&str(b.title,160)).slice(0,4);
   }
   const macros=new Set('frac sqrt sum prod int lim sin cos tan log ln exp min max sup inf infty pi theta alpha beta gamma delta epsilon varepsilon lambda mu sigma phi omega mathbb mathrm mathbf cdot times div pm mp le leq ge geq ne neq approx equiv to rightarrow leftarrow iff implies in notin subset subseteq cup cap forall exists neg land lor partial nabla overline vec hat bar left right ldots cdots dots'.split(' '));
   function safeMath(s){
@@ -48,8 +48,8 @@
   function start(w){
     const d=w.document,ctx=context(w.location.pathname);if(!ctx||w.SHAddonCatalogueStarted)return;w.SHAddonCatalogueStarted=true;
     const L=(en,de)=>d.documentElement.lang==='de'?de:en;
-    let generation=0,owner=null,active=false,panel=null,pending=false,style=null;
-    function current(){const s=w.SH;return s&&!s.authPending&&!s.accountDataPending&&s.sb&&s.user?s:null;}
+    let generation=0,owner=null,active=false,panel=null,pending=false,style=null,suspended=false;
+    function current(){const s=w.SH;return !suspended&&s&&!s.authPending&&!s.accountDataPending&&s.sb&&s.user?s:null;}
     function live(id,epoch){const s=current();return !!s&&s.user.id===id&&owner===id&&generation===epoch;}
     function el(tag,text,cls){const e=d.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
     function clear(){if(panel)panel.remove();panel=null;}
@@ -67,7 +67,7 @@
         else if(token.charCodeAt(0)===96)p.appendChild(el('code',token.slice(1,-1)));
         else{
           const tex=token.slice(1,-1),span=el('span',undefined,'cat-math');span.appendChild(el('code',token));p.appendChild(span);
-          if(safeMath(tex))Promise.resolve().then(()=>{
+          if(safeMath(tex))Promise.resolve(w.MathJax?.startup?.promise).then(()=>{
             if(!live(id,epoch)||!span.isConnected||!w.MathJax||typeof w.MathJax.tex2svgPromise!=='function')return null;
             return w.MathJax.tex2svgPromise(tex,{display:false});
           }).then(node=>{if(node&&live(id,epoch)&&span.isConnected)span.replaceChildren(node);}).catch(()=>{});
@@ -109,7 +109,10 @@
       items.forEach(a=>{
         const box=el('details');box.appendChild(el('summary',a.name));
         if(ctx.account)box.appendChild(el('p',L('Pages: ','Seiten: ')+a.pages.join(', ')+' · '+(a.on?L('On','An'):L('Off','Aus')),'cat-meta'));
-        if(a.on){if(a.type==='note')box.appendChild(el('p',a.text));if(a.type==='link')box.appendChild(link(L('Open link','Link öffnen'),url(a.url),false));if(a.type==='kindle')kindle(box,id,epoch);if(a.type==='page')markdown(box,a.markdown,id,epoch);if(a.type==='deck')deck(box,a.cards,id,epoch);}
+        if(a.on)box.addEventListener('toggle',function open(){
+          if(!box.open||!live(id,epoch))return;box.removeEventListener('toggle',open);
+          if(a.type==='note')box.appendChild(el('p',a.text));if(a.type==='link')box.appendChild(link(L('Open link','Link öffnen'),url(a.url),false));if(a.type==='kindle')kindle(box,id,epoch);if(a.type==='page')markdown(box,a.markdown,id,epoch);if(a.type==='deck')deck(box,a.cards,id,epoch);
+        });
         panel.appendChild(box);
       });target.appendChild(panel);
     }
@@ -122,7 +125,8 @@
         if(!live(id,epoch))return;pending=false;if(r.error){cleanup();return;}active=true;const items=select(r.data&&r.data.content,ctx);if(!items.length){cleanup();return;}render(items,id,epoch);
       }).catch(()=>{if(live(id,epoch)){pending=false;cleanup();}});
     }
-    d.addEventListener('sh-auth',()=>load(false));d.addEventListener('visibilitychange',()=>{if(d.visibilityState==='visible')load(true);});
+    d.addEventListener('sh-addons-reset',()=>{suspended=true;generation++;owner=null;active=false;pending=false;cleanup();});
+    d.addEventListener('sh-auth',()=>{suspended=false;load(false);});d.addEventListener('visibilitychange',()=>{if(d.visibilityState==='visible')load(true);});
     w.addEventListener('pagehide',()=>{generation++;owner=null;active=false;pending=false;cleanup();});w.addEventListener('pageshow',e=>{if(e.persisted)load(true);});load(false);
   }
   return {context,url,select,books,safeMath,start};

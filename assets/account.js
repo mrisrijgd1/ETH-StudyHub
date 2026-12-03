@@ -122,6 +122,8 @@
         studySetupSkipped = false;
         authPending = false;
         accountDataPending = !!user;
+        // Clear personal catalogue immediately, before deferred auth publication.
+        document.dispatchEvent(new Event('sh-addons-reset'));
         setTimeout(function () { publishAccount(); afterAuth(); }, 0); // Supabase calls must run outside the auth callback.
       });
       return afterAuth();
