@@ -62,7 +62,7 @@ ok(($r['result']['serverInfo']['name'] ?? '') === 'studyhub' && str_contains($r[
 ok(isset(rpc('tok-a', 'ping')['result']), 'ping');
 ok(($r = rpc('tok-a', 'nope'))['error']['code'] === -32601, 'unknown method -> JSON-RPC error');
 $tools = rpc('tok-a', 'tools/list')['result']['tools'] ?? [];
-ok(count($tools) === 20, 'tools/list: 20 tools (' . count($tools) . ')');
+ok(count($tools) === 21, 'tools/list: 21 tools (' . count($tools) . ')');
 foreach ($tools as $t) { ok(!empty($t['name']) && !empty($t['description']) && isset($t['inputSchema']), 'tool is complete: ' . ($t['name'] ?? '?')); }
 [$e, $t] = tool('tok-a', 'no_such_tool'); ok($e && str_contains($t, 'Unknown tool'), 'unknown tool is an error result');
 
@@ -147,6 +147,29 @@ ok(!$e && !empty($versions[0]['version_id']), 'versions history returns IDs');
 [$e, $t] = tool('tok-g', 'get_page_image', ['doc' => 'exam-1', 'page' => 1]); ok($e && str_contains($t, 'edu-ID'), 'nor its page image');
 [, $t] = tool('tok-g', 'list_exams'); ok(!str_contains($t, 'exam-1'), 'official exams are not listed for a Google login');
 [$e, $t] = tool('tok-a', 'read', ['id' => 'exam-1']); ok(!$e && str_contains($t, 'Compute the limit'), 'edu-ID login still reads the exam');
+
+
+// Fixed personal catalogue, through actual connector HTTP calls with two synthetic accounts.
+$addon = ['id'=>'sample-note','type'=>'note','name'=>'Synthetic','on'=>true,'pages'=>['lesson-01'],'text'=>'catalogue-test-marker'];
+[$e,$t] = tool('tok-a','addons',['action'=>'types']); ok(!$e && json_decode($t,true)['types'] === ['note','link','kindle','page','deck'],'catalogue has exactly five types');
+[$e] = tool('tok-a','addons',['action'=>'add','item'=>$addon]); ok($e,'unconfirmed catalogue write rejected');
+[$e] = tool('tok-a','addons',['action'=>'add','item'=>$addon,'confirm'=>true]); ok(!$e,'confirmed catalogue add');
+[$e,$t] = tool('tok-a','addons',['action'=>'list']); ok(!$e && str_contains($t,'catalogue-test-marker'),'A reads own catalogue');
+[$e,$t] = tool('tok-b','addons',['action'=>'list']); ok(!$e && !str_contains($t,'catalogue-test-marker'),'B cannot read A catalogue');
+[$e] = tool('tok-b','addons',['action'=>'remove','id'=>'sample-note','confirm'=>true]); ok($e,'B cannot remove A item');
+[$e] = tool('tok-b','addons',['action'=>'update','id'=>'sample-note','item'=>$addon,'confirm'=>true]); ok($e,'B cannot update A item');
+[$e] = tool('tok-a','addons',['action'=>'add','item'=>$addon,'confirm'=>true]); ok($e,'duplicate ID rejected');
+[$e] = tool('tok-a','addons',['action'=>'update','id'=>'sample-note','item'=>array_merge($addon,['type'=>'code']),'confirm'=>true]); ok($e,'executable type rejected');
+[$e] = tool('tok-a','addons',['action'=>'update','id'=>'sample-note','item'=>array_merge($addon,['text'=>'catalogue-test-updated']),'confirm'=>true]); ok(!$e,'owner updates catalogue');
+[$e,$t] = tool('tok-a','versions',['action'=>'history','key'=>'addons']); $history = json_decode($t,true);
+ok(!$e && count($history ?? []) >= 2 && !empty($history[1]['version_id']),'catalogue versions recorded');
+if (!empty($history[1]['version_id'])) {
+    [$e] = tool('tok-b','versions',['action'=>'restore','version_id'=>(int)$history[1]['version_id']]); ok($e,'B cannot restore A catalogue');
+    [$e] = tool('tok-a','versions',['action'=>'restore','version_id'=>(int)$history[1]['version_id']]); ok(!$e,'A restores own catalogue');
+    [$e,$t] = tool('tok-a','addons',['action'=>'list']); ok(!$e && str_contains($t,'catalogue-test-marker'),'restored catalogue content');
+}
+[$e] = tool('tok-a','addons',['action'=>'remove','id'=>'sample-note','confirm'=>true]); ok(!$e,'owner removes catalogue item');
+[$e,$t] = tool('tok-a','addons',['action'=>'list']); ok(!$e && (json_decode($t,true)['items'] ?? null) === [],'empty catalogue');
 
 echo ($fail ? "$fail of $n failed\n" : "all $n connector checks passed\n");
 exit($fail ? 1 : 0);
