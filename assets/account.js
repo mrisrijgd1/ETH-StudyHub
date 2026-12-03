@@ -122,6 +122,8 @@
         studySetupSkipped = false;
         authPending = false;
         accountDataPending = !!user;
+        // Remove personal add-on DOM immediately, before the deferred auth publish.
+        document.dispatchEvent(new Event('sh-addons-reset'));
         setTimeout(function () { publishAccount(); afterAuth(); }, 0); // Supabase calls must run outside the auth callback.
       });
       return afterAuth();
@@ -727,6 +729,7 @@
   }
 
   function render() { banner(); refreshPanel(); ticks(); accountPage(); forumPage(); leaderboardPage(); publishAccount(); }
+  var addonsRequested = false;
   function publishAccount() {
     window.SH = { sb: sb, user: user, profile: profile, authPending: authPending, accountDataPending: accountDataPending, signIn: signIn, loginLabel: loginLabel, ethLogin: ethLogin, sdk: sdk, L: L, esc: esc,
       updateProfile: updateProfile, signOut: function () { return sb.auth.signOut(); },
@@ -734,7 +737,16 @@
       resume: { read: readResume, write: writeResume }, courseProgress: load, saveCourseProgress: function(entries) {
       var p=load(), changed=[]; Object.keys(entries).forEach(function(k){if(!/^chemie-\d+\.html$/.test(k))return;var v=entries[k];if(!p[k] || !!p[k].done!==!!v.done){p[k]=Object.assign(p[k]||{},v,{t:Date.now()});changed.push(k)}});store(p);
       if(sb&&user&&changed.length)sb.from('progress').upsert(changed.map(row)).then(function(r){if(r.error)status(L('Could not sync, saved in this browser.','Sync fehlgeschlagen, im Browser gespeichert.'))});
-    } }; try { document.dispatchEvent(new Event('sh-auth')); } catch (e) {} }
+    } }; try { document.dispatchEvent(new Event('sh-auth')); } catch (e) {}
+    // No catalogue request, DOM or extra script for a guest.
+    if (user && sb && !authPending && !addonsRequested) {
+      addonsRequested = true;
+      var personal = document.createElement('script');
+      personal.src = BASE + 'addons-catalogue.js?v=20261203a';
+      personal.onerror = function () { addonsRequested = false; };
+      document.head.appendChild(personal);
+    }
+  }
 
   /* ---------- styles ---------- */
   var css = document.createElement('style');
