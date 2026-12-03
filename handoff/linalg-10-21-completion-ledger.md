@@ -63,3 +63,5 @@ This branch is a consolidation/review branch, never merge or deploy before the o
 - L17 A checkpoint: lines 391–416, commit e0e5fb0e5d898809efb56824ca6fc85078d5bdcb, artifact `handoff/linalg-translation/17/pass-a/0391-0416.json`; exact per-line tags and math validated. Next line 417. PDF verification outstanding; linguistic review pending.
 
 - L17 A checkpoint: lines 417–444, commit d13ee7af7d5f19783b266faa36dbd4b3ca88600d, artifact `handoff/linalg-translation/17/pass-a/0417-0444.json`, pinned blob 158bf82ecb26fa4bf66b43975da5d4bad0959d6c; exact per-line tags and math validated. Proof C and practice ladder. Next line 445. PDF verification outstanding; linguistic review pending.
+
+- L17 A checkpoint: lines 445–480, commit ff13b7dc3d7d2452cd2fe71a54da6643c7ff2ac1, artifact `handoff/linalg-translation/17/pass-a/0445-0480.json`; exact per-line tags and math validated. Elementary matrices and Proof D through continuous proof. Next line 481. Review numeric examples over arbitrary fields.
