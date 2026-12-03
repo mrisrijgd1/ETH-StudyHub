@@ -50,6 +50,40 @@ Jedes beibehaltene Element wird einmal nach w<=r kopiert; ungelesene Elemente we
 
 Von StudyHub erstellt.
 
+### Aufgabe 3: Zwei sortierte Bestände vergleichen · 11 Punkte
+
+Schreibe void compare(const std::vector<int>& a, const std::vector<int>& b, std::size_t& onlyA, std::size_t& onlyB, std::size_t& both). PRE: a,b sind nicht absteigend sortiert; die drei Ausgabereferenzen bezeichnen verschiedene Objekte. Ordne gleiche Einträge paarweise zu, auch Duplikate. Liefere über die Referenzen die Anzahlen der ungepaarten Einträge von a, ungepaarten Einträge von b und der Paare. Lineare Laufzeit, konstanter Zusatzspeicher; beide Vektoren bleiben unverändert. Begründe Korrektheit und berechne die Ausgaben für a=[1,1,3,5], b=[1,2,3,3].
+
+**Lösung (11 Punkte)**
+
+Rahmen: Die beiden Indizes teilen jeden Vektor in klassifizierte Präfixe und unbearbeitete Suffixe.
+
+```cpp
+void compare(const std::vector<int>& a,
+             const std::vector<int>& b,
+             std::size_t& onlyA,
+             std::size_t& onlyB,
+             std::size_t& both) {
+  std::size_t i=0,j=0;
+  onlyA=onlyB=both=0;
+  while (i<a.size() && j<b.size()) {
+    if (a[i]==b[j]) {
+      ++both; ++i; ++j;
+    } else if (a[i]<b[j]) {
+      ++onlyA; ++i;
+    } else {
+      ++onlyB; ++j;
+    }
+  }
+  onlyA += a.size()-i;
+  onlyB += b.size()-j;
+}
+```
+
+Sind die ersten unklassifizierten Einträge gleich, bilde ein Paar und erhöhe beide Indizes. Falls a[i]<b[j], kann kein späterer b-Eintrag zu a[i] passen; zähle ihn und erhöhe i; symmetrisch für b. Reste sind ungepaart. Jeder Durchlauf erhöht mindestens einen Index; daher O(a.size()+b.size()) Zeit und O(1) Zusatzspeicher. Das Beispiel liefert onlyA=2, onlyB=2, both=2. Leere Eingaben werden durch die Restzählung erfasst. (2 Punkte Initialisierung/Signatur; 4 Fälle; 2 Reste; 2 Beweis/Komplexität; 1 Beispiel.)
+
+StudyHub-Aufgabe, verwandt mit Informatik Sommer 2019, Aufgabe 9.
+
 ## Lektion 6
 
 ### Aufgabe 1: Textveränderung verfolgen · 5 Punkte
@@ -98,6 +132,40 @@ Bei einer Abweichung setze run zurück; sonst verlängere ihn und aktualisiere b
 
 Von StudyHub erstellt.
 
+### Aufgabe 3: Einen Text in einem Durchlauf umformen · 10 Punkte
+
+Implementiere std::string mask(const std::string& s). Gehe von ASCII aus. Ersetze jeden maximalen nichtleeren Ziffernblock durch genau ein '#'; vertausche Groß- und Kleinschreibung; alle anderen Zeichen bleiben gleich. Verändere s nicht. Ein Durchlauf, keine Bibliotheksfunktionen zur Zeichenkonversion. Gib das Ergebnis für "Ab12-003z9" an und begründe die korrekte Behandlung aufeinanderfolgender Ziffern.
+
+**Lösung (10 Punkte)**
+
+Rahmen: Nach jedem bearbeiteten Zeichen entspricht die Ausgabe der Transformation des Präfixes; inRun gibt an, ob dieses mit einer Ziffer endet.
+
+```cpp
+std::string mask(const std::string& s) {
+  std::string out;
+  bool inRun=false;
+  for (std::size_t i=0;i<s.size();++i) {
+    char c=s[i];
+    if (c>='0' && c<='9') {
+      if (!inRun) out += '#';
+      inRun=true;
+    } else {
+      inRun=false;
+      if (c>='A' && c<='Z')
+        out += char('a'+c-'A');
+      else if (c>='a' && c<='z')
+        out += char('A'+c-'a');
+      else out += c;
+    }
+  }
+  return out;
+}
+```
+
+Eine Ziffer erzeugt nur dann eine Markierung, wenn das vorherige Zeichen keine Ziffer war. Ein anderes Zeichen setzt den Zustand zurück und wird mit dem ASCII-Abstand umgewandelt oder kopiert. Leere Zeichenketten bleiben leer. Das Beispiel ergibt aB#-#Z#. Jedes Eingabezeichen wird einmal untersucht; zusätzlich zum Ergebnis genügt O(1) Speicher. (3 Punkte Blockzustand; 3 Groß-/Kleinschreibung; 1 übrige Zeichen; 1 Beispiel; 2 Beweis/leerer Fall.)
+
+StudyHub-Aufgabe, verwandt mit Informatik Sommer 2019, Aufgabe 6.
+
 ## Lektion 7
 
 ### Aufgabe 1: Rekursives Ergebnis und Aufrufzahl · 6 Punkte
@@ -139,6 +207,29 @@ Für n>=10 ist n/10 echt kleiner. Dessen letzte Ziffer muss <= n%10 sein; die Re
 
 Von StudyHub erstellt.
 
+### Aufgabe 3: Rekursive Verträge und Aufrufzahlen herleiten · 10 Punkte
+
+Für nichtnegatives n<=1000 berechne f(13), g(5) und die Anzahl der Aufrufe jeder Auswertung einschließlich der Basisfälle. Gib für beide Funktionen eine genaue Nachbedingung für alle erlaubten n an und beweise sie durch Induktion. Gib für g zusätzlich eine Formel für die Gesamtzahl der Aufrufe bei n>=1 an.
+
+```cpp
+int f(int n) {
+  if (n==0) return 0;
+  return n%2 + f(n/2);
+}
+int g(int n) {
+  if (n<2) return n;
+  return g(n/2) + g(n-n/2);
+}
+```
+
+**Lösung (10 Punkte)**
+
+Rahmen: Bei f wird das niederwertigste Binärbit entfernt; bei g sind beide positiven Teilargumente kleiner und ergeben zusammen n.
+
+f(13)=3 (binär 1101); die Argumente 13,6,3,1,0 ergeben 5 Aufrufe. POST f zählt die gesetzten Bits von n; Basisfall 0, n%2 liefert das entfernte Bit. g(5)=5; mit starker Induktion gilt g(n)=n, da beide kleineren Argumente n ergeben, mit Basisfällen 0 und 1. Für n>=1 gilt T(n)=2n-1: T(1)=1; T(n)=1+2floor(n/2)-1+2(n-floor(n/2))-1=2n-1. Also 9 Aufrufe für g(5). Kleinere Argumente sichern Terminierung. (2 Punkte Ergebnisse/Aufrufzahlen; 3 f Vertrag/Beweis; 3 g Vertrag/Beweis; 2 Formel/Terminierung.)
+
+StudyHub-Aufgabe, verwandt mit IFMP Januar 2017, Aufgabe 6.
+
 ## Lektion 8
 
 ### Aufgabe 1: Rundung in einem kleinen Binärformat · 6 Punkte
@@ -178,3 +269,16 @@ int parseOctal(unsigned int digits) {
 Jeder Durchlauf verbraucht die letzte Dezimalziffer und erhöht ihr oktales Gewicht. Eine ungültige Ziffer macht die ganze Darstellung ungültig. 0→0, 127→87, 708→-1. Höchstens sieben Ziffern; alle Zwischenwerte passen in einen 32-Bit-int. (2 Punkte Extraktion; 2 Prüfung; 2 Gewichte; 1 Randfall.)
 
 Von StudyHub erstellt.
+
+### Aufgabe 3: Zahlensysteme und darstellbare Nachbarn · 10 Punkte
+
+(a) Wandle hexadezimal 0x2D und binär 0b11010 in Dezimalzahlen und zur Basis 5 um. (b) Ein positives normalisiertes Binärformat hat vier signifikante Bits einschließlich der führenden 1, Exponenten -2..3, keine Subnormalzahlen. Entscheide, ob 11/8, 19/8 und 1/8 darstellbar sind. Gib die genaue normalisierte Form oder Begründung an. (c) Bestimme die unmittelbar benachbarten darstellbaren Zahlen zu 19/8, runde zur nächsten Zahl mit ties-to-even und gib den absoluten Fehler an.
+
+**Lösung (10 Punkte)**
+
+Rahmen: Wandle mit Stellenwerten um, normalisiere und beachte sowohl Präzision als auch Exponentengrenzen.
+
+(a) 0x2D=45=140(Basis 5); 0b11010=26=101(Basis 5). (b) 11/8=1.011₂×2^0 ist exakt. 19/8=1.0011₂×2^1 benötigt fünf signifikante Bits, nicht exakt. 1/8=1.000₂×2^-3 hat einen zu kleinen Exponenten. (c) Nachbarn: 1.001₂×2^1=9/4 und 1.010₂×2^1=5/2. 19/8 ist der Mittelpunkt; der zweite Nachbar hat ein gerades letztes Bit, also wird 5/2 gewählt und der absolute Fehler ist 1/8. (4 Punkte Umwandlungen; 3 Darstellbarkeit; 3 Nachbarn/Rundung/Fehler.)
+
+StudyHub-Aufgabe, verwandt mit Informatik Winter 2018/19, Aufgabe 3.
+
