@@ -31,8 +31,9 @@ INSPECT = r"""expected => {
   const visible = e => e.getClientRects().length > 0;
   const fail = [], check = (ok, why) => {if(!ok&&fail.length<25)fail.push(why)};
   const formulas = [...main.querySelectorAll('mjx-container[jax="SVG"]')];
-  check(formulas.length >= expected.tex, 'missing equation containers: '+formulas.length+' / '+expected.tex);
-  check(formulas.filter(m=>m.getAttribute('display')==='true').length >= expected.display, 'missing display equations');
+  const staticFormulas = expected.explorer ? formulas.filter(m=>!m.closest('#ss-verdict')) : formulas;
+  check(staticFormulas.length >= expected.tex, 'missing static equation containers: '+staticFormulas.length+' / '+expected.tex);
+  check(staticFormulas.filter(m=>m.getAttribute('display')==='true').length >= expected.display, 'missing display equations');
   check(!main.querySelector('[data-mml-node="merror"],mjx-merror,[data-mjx-error]'), 'MathJax error in lesson');
   check(!outline.querySelector('[data-mml-node="merror"],mjx-merror,[data-mjx-error]'), 'MathJax error in outline');
   const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
@@ -142,7 +143,21 @@ MATRIX = r"""async full => {
    await document.fonts.ready;await frame();await frame();
    check(app.get().palette===palette&&app.get().theme===theme,'appearance not applied');
    const w=document.documentElement.clientWidth;
-   check(Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)<=w+1,'document overflow');
+   const scroll=Math.max(document.documentElement.scrollWidth,document.body.scrollWidth);
+   let overflow='document overflow: '+scroll+'px / '+w+'px';
+   if(scroll>w+1){
+     const offenders=[...document.querySelectorAll('body *')].filter(e=>{
+       const b=e.getBoundingClientRect();
+       if(!b.width||b.right<=w+1)return false;
+       for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){
+         if(/^(auto|scroll|hidden|clip)$/.test(getComputedStyle(p).overflowX)&&p.getBoundingClientRect().right<=w+1)return false;
+       }
+       return true;
+     }).map(e=>[e.tagName,e.id,e.getAttribute('class'),Math.round(e.getBoundingClientRect().right),e.clientWidth,e.scrollWidth])
+       .sort((a,b)=>b[3]-a[3]).slice(0,8);
+     overflow+=' '+JSON.stringify(offenders);
+   }
+   check(scroll<=w+1,overflow);
    const font=getComputedStyle(main).fontFamily;
    for(const e of samples){
      if(!e.getClientRects().length)continue;
@@ -154,6 +169,27 @@ MATRIX = r"""async full => {
  }
  return {scenarios,checks,min,failures};
 }"""
+
+
+def audit_subspace_explorer(page):
+    select = page.locator("#ss-set")
+    verdict = page.locator("#ss-verdict")
+    counts = (7, 4, 3, 1, 3, 2, 1, 4)
+    assert select.locator("option").count() == len(counts)
+    original = select.input_value()
+    rendered = r"""expected => {
+        const panel = document.querySelector("#ss-verdict");
+        return panel.querySelectorAll('mjx-container[jax="SVG"] > svg').length === expected &&
+               !panel.querySelector('[data-mml-node="merror"],mjx-merror,[data-mjx-error]') &&
+               !/\$[^$]+\$/.test(panel.textContent);
+    }"""
+    for index, count in enumerate(counts):
+        select.select_option(str(index))
+        page.wait_for_function(rendered, arg=count, timeout=10000)
+        assert verdict.is_visible()
+    select.select_option(original)
+    page.wait_for_function(rendered, arg=counts[int(original)], timeout=10000)
+    print(f"Subspace explorer: {len(counts)}/{len(counts)} formula states rendered.", flush=True)
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -177,8 +213,12 @@ def audit_lesson_reader(browser, root, screenshots=None):
             source=(root/path).read_text(encoding="utf-8")
             body=re.search(r"<main\b[^>]*>[\s\S]*?</main>",source).group()
             toc=re.search(r'<details\b[^>]*class="[^"]*\btoc\b[^"]*"[^>]*>[\s\S]*?</details>',body).group()
-            expected={"tex":len(re.findall(r"\$\$[\s\S]*?\$\$|\$[^$\n]+\$",body)),
-                      "display":len(re.findall(r"\$\$[\s\S]*?\$\$",body)),
+            # Raw script strings do not all render as static lesson text.
+            # The Lesson 5 explorer is tested separately for every option.
+            static_body=re.sub(r"<(script|style)\b[^>]*>[\s\S]*?</\1>|<!--[\s\S]*?-->", "", body, flags=re.I)
+            expected={"tex":len(re.findall(r"\$\$[\s\S]*?\$\$|\$[^$\n]+\$",static_body)),
+                      "display":len(re.findall(r"\$\$[\s\S]*?\$\$",static_body)),
+                      "explorer":path.endswith("linalg-05.html"),
                       "links":len(re.findall(r'href="#[^"]+"',toc)),
                       "proofs":len(re.findall(r'id="proof-[^"]+"',body)),
                       "exercises":len(re.findall(r'id="ex-[^"]+"',body))}
@@ -212,6 +252,8 @@ def audit_lesson_reader(browser, root, screenshots=None):
                     # All hints, solutions, proof repetitions and source links must render too.
                     page.evaluate("()=>document.querySelectorAll('main.reader-prototype details:not(.reader-toc)').forEach(d=>d.open=true)")
                     page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+                    if expected["explorer"]:
+                        audit_subspace_explorer(page)
                     result=page.evaluate(INSPECT,expected)
                     failures.extend(tag+": "+s for s in result["fail"])
                     print(f"Reader {tag}: {result['formulas']} equations, {result['display']} displays, {result['wide']} wide equations, {result['wideTables']} wide tables; {len(result['fail'])} content/layout findings.",flush=True)
