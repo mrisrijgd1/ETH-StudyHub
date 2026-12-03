@@ -42,9 +42,9 @@ DE Lösung: Rahmen: Vergleiche beide Kompositionen auf einem beliebigen Polynom 
 ## 13 — Basis change / Basiswechsel
 Reference: Michaels–Liechti §§6.5, 8.3; previous-year script §4.5.
 
-EN: Let $T(x,y)=(2x+y,x+2y)$ and $B=((1,1)^T,(1,-1)^T)$. Find the matrix of $T$ with respect to $B$ in both domain and codomain. Find the coordinate vector of $(5,1)^T$ in $B$ and compute its image using only the new coordinates.
+EN: Work over $\mathbb R$. Let $T(x,y)=(2x+y,x+2y)$ and $B=((1,1)^T,(1,-1)^T)$. Find the matrix of $T$ with respect to $B$ in both domain and codomain. Find the coordinate vector of $(5,1)^T$ in $B$ and compute its image using only the new coordinates.
 
-DE: Sei $T(x,y)=(2x+y,x+2y)$ und $B=((1,1)^T,(1,-1)^T)$. Bestimme die Darstellungsmatrix von $T$, wenn im Definitions- und Zielraum jeweils $B$ verwendet wird. Bestimme den Koordinatenvektor von $(5,1)^T$ bezüglich $B$ und berechne sein Bild ausschliesslich in den neuen Koordinaten.
+DE: Arbeite über $\mathbb R$. Sei $T(x,y)=(2x+y,x+2y)$ und $B=((1,1)^T,(1,-1)^T)$. Bestimme die Darstellungsmatrix von $T$, wenn im Definitions- und Zielraum jeweils $B$ verwendet wird. Bestimme den Koordinatenvektor von $(5,1)^T$ bezüglich $B$ und berechne sein Bild ausschliesslich in den neuen Koordinaten.
 
 EN solution: Frame: write $T(b_i)$ and the given vector as linear combinations of the new basis. The equations $a+b=0$ and $a-b=0$ force $a=b=0$, so $B$ is a basis. Direct substitution gives $T(b_1)=3b_1$, $T(b_2)=b_2$. Thus $[T]_B=\begin{pmatrix}3&0\\0&1\end{pmatrix}$. The equations $a+b=5$, $a-b=1$ give $[(5,1)^T]_B=(3,2)^T$. Multiplication yields $(9,2)^T$ in $B$, and hence the original coordinates $(11,7)^T$.
 
@@ -75,9 +75,9 @@ DE Lösung: Rahmen: Schränke $T$ auf $\mathrm{im}(S)$ ein und wende den Dimensi
 ## 16 — Row and column spaces / Zeilen- und Spaltenräume
 Reference: Michaels–Liechti §2.3; previous-year script §3.6.
 
-EN: For $A=\begin{pmatrix}1&2&-1&3\\2&4&0&8\\-1&-2&3&-1\end{pmatrix}$, compute bases of the row space, column space and kernel. Explain why using the pivot columns of the reduced matrix as vectors in the original column space is not justified.
+EN: Work over $\mathbb R$. For $A=\begin{pmatrix}1&2&-1&3\\2&4&0&8\\-1&-2&3&-1\end{pmatrix}$, compute bases of the row space, column space and kernel. Explain why using the pivot columns of the reduced matrix as vectors in the original column space is not justified.
 
-DE: Bestimme für $A=\begin{pmatrix}1&2&-1&3\\2&4&0&8\\-1&-2&3&-1\end{pmatrix}$ je eine Basis des Zeilenraums, des Spaltenraums und des Kerns. Erkläre, weshalb es nicht gerechtfertigt ist, die Pivotspalten der reduzierten Matrix als Vektoren des ursprünglichen Spaltenraums zu verwenden.
+DE: Arbeite über $\mathbb R$. Bestimme für $A=\begin{pmatrix}1&2&-1&3\\2&4&0&8\\-1&-2&3&-1\end{pmatrix}$ je eine Basis des Zeilenraums, des Spaltenraums und des Kerns. Erkläre, weshalb es nicht gerechtfertigt ist, die Pivotspalten der reduzierten Matrix als Vektoren des ursprünglichen Spaltenraums zu verwenden.
 
 EN solution: Frame: row reduce, select the corresponding original pivot columns, then solve the homogeneous system. Subtract twice the first row from the second and add the first row to the third. Both become $(0,0,2,2)$; subtract the new second from the third, divide the second by $2$ and add it to the first. This yields $\begin{pmatrix}1&2&0&4\\0&0&1&1\\0&0&0&0\end{pmatrix}$. The nonzero rows give a basis of the row space. The original columns 1 and 3, $(1,2,-1)^T$ and $(-1,0,3)^T$, form a basis of the column space, because elementary row operations preserve all column relations. From $x_1=-2x_2-4x_4$, $x_3=-x_4$ we get the kernel basis $(-2,1,0,0)^T,(-4,0,-1,1)^T$. Row operations apply an invertible map to the column space; they do not necessarily leave its vectors unchanged.
 
@@ -97,9 +97,9 @@ DE Lösung: Rahmen: Eliminiere mithilfe der ersten Gleichung und unterscheide, o
 ## 18 — Determinant by elimination / Determinante durch Zeilenumformungen
 Reference: Michaels–Liechti §3.2; previous-year script §§8.3–8.5.
 
-EN: Compute the determinant of $A(t)=\begin{pmatrix}2&1&3\\4&t+2&7\\-2&1&t\end{pmatrix}$ by row additions. For which real $t$ is the matrix invertible?
+EN: Compute the determinant of $A(t)=\begin{pmatrix}2&1&3\\4&t+2&7\\-2&1&t\end{pmatrix}$ by row additions, using a row swap if needed. For which real $t$ is the matrix invertible?
 
-DE: Berechne die Determinante von $A(t)=\begin{pmatrix}2&1&3\\4&t+2&7\\-2&1&t\end{pmatrix}$ durch Zeilenadditionen. Für welche reellen $t$ ist die Matrix invertierbar?
+DE: Berechne die Determinante von $A(t)=\begin{pmatrix}2&1&3\\4&t+2&7\\-2&1&t\end{pmatrix}$ durch Zeilenadditionen; vertausche bei Bedarf zwei Zeilen. Für welche reellen $t$ ist die Matrix invertierbar?
 
 EN solution: Frame: use determinant-preserving row additions, avoiding division by a parameter that may vanish. Subtract twice row 1 from row 2 and add row 1 to row 3. This gives $\begin{pmatrix}2&1&3\\0&t&1\\0&2&t+3\end{pmatrix}$. If $t\ne0$, subtract $2/t$ times row 2 from row 3. The upper triangular determinant is $2t(t+3-2/t)=2(t^2+3t-2)$. If $t=0$, swap rows 2 and 3; the resulting triangular matrix has determinant $4$, so the original determinant is $-4$, also given by the same polynomial. By the determinant criterion, $A(t)$ is invertible exactly when $t\ne(-3+\sqrt{17})/2$ and $t\ne(-3-\sqrt{17})/2$.
 
