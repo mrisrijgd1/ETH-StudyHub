@@ -444,8 +444,8 @@ a.subject:hover strong { text-decoration: underline; }
 <ol>
   <li><strong>Rung 1.</strong> $A\in M_{4\times4}(\mathbb R)$ has two equal rows. Is $A$ invertible?
   <details><summary>Answer</summary><div><p>No: the rows are dependent, so (4) fails, so (1) fails.</p></div></details></li>
-  <li><strong>Rung 2.</strong> Which of the seven items fail for a non-square $A\in M_{m\times n}(K)$, $m\ne n$, even if $\mathrm{rank}(A)=\min(m,n)$?
-  <details><summary>Answer</summary><div><p>Injective and surjective cannot both hold (<a class="xl" href="linalg-15.html">lesson 15</a>, Proof C: too small or too big), so (1), (5), (6), (7) fail, and exactly one of (2), (3) can hold.</p></div></details></li>
+  <li><strong>Rung 2.</strong> For a non-square $A\in M_{m\times n}(K)$, $m\ne n$, when is the associated linear map injective or surjective if $\mathrm{rank}(A)=\min(m,n)$? Which conclusion from the square case no longer holds?
+  <details><summary>Answer</summary><div><p>If the codomain has higher dimension, rank–nullity gives injectivity but not surjectivity. If the domain has higher dimension, the map is surjective but not injective (<a class="xl" href="linalg-15.html">lesson 15</a>, Proof C). Thus (2) and (3) are no longer equivalent, and the map is not invertible.</p></div></details></li>
   <li><strong>Rung 3.</strong> Write Proof C from the frame alone.</li>
 </ol></div>
 
@@ -586,14 +586,14 @@ a.subject:hover strong { text-decoration: underline; }
 <script>
 (function(){
   var N=document.getElementById('gj-n');if(!N)return;
-  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
-  function Q(n,d){if(d<0){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
+  function gcd(a,b){if(a<0n)a=-a;if(b<0n)b=-b;while(b!==0n){var t=a%b;a=b;b=t;}return a||1n;}
+  function Q(n,d){n=BigInt(n);d=BigInt(d);if(d<0n){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
   function add(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);}function sub(a,b){return Q(a.n*b.d-b.n*a.d,a.d*b.d);}
-  function mul(a,b){return Q(a.n*b.n,a.d*b.d);}function div(a,b){return Q(a.n*b.d,a.d*b.n);}function isz(a){return a.n===0;}
-  function one(a){return a.n===1&&a.d===1;}
-  function fmt(a){var s=a.d===1?String(Math.abs(a.n)):Math.abs(a.n)+'/'+a.d;return (a.n<0?'−':'')+s;}
-  function parse(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,4})(?:\/(\d{1,4}))?$/);if(m){var d=m[2]?+m[2]:1;if(d===0)return null;return Q(+m[1],d);}
-    m=t.match(/^(-?)(\d{0,3})\.(\d{1,2})$/);if(m){var k=Math.pow(10,m[3].length);return Q((m[1]?-1:1)*((+m[2]||0)*k+ +m[3]),k);}return null;}
+  function mul(a,b){return Q(a.n*b.n,a.d*b.d);}function div(a,b){return Q(a.n*b.d,a.d*b.n);}function isz(a){return a.n===0n;}
+  function one(a){return a.n===1n&&a.d===1n;}
+  function fmt(a){var n=a.n<0n?-a.n:a.n;return (a.n<0n?'−':'')+n+(a.d===1n?'':'/'+a.d);}
+  function parse(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,4})(?:\/(\d{1,4}))?$/);if(m){var d=m[2]?BigInt(m[2]):1n;if(d===0n)return null;return Q(BigInt(m[1]),d);}
+    m=t.match(/^(-?)(\d{0,3})\.(\d{1,2})$/);if(m){var k=10n**BigInt(m[3].length);return Q((m[1]?-1n:1n)*(BigInt(m[2]||'0')*k+BigInt(m[3])),k);}return null;}
   var ex=[['1','2','0','2','4','1','2','1','0'],['1','2','0','3','7','0','0','0','1'],['2','1','1','1','2','1','1','1','2'],['1','2','3','4','5','6','7','8','9'],['0','1','0','1','0','0','0','0','1']],ei=0;
   var msg=['Script Example 3.6.22 (Worked example 1).','A 2×2 block (Rung 1 of Proof F) inside a 3×3 matrix.','A symmetric matrix: its inverse is symmetric too.','Rank 2: the left half gets a zero row, so A is not invertible.','A permutation matrix: it is its own inverse.'];
   var A=null,P=null,k=0;
@@ -608,7 +608,7 @@ a.subject:hover strong { text-decoration: underline; }
       var pv=M[row][c];
       if(!one(pv)){var iv=div(Q(1,1),pv);M[row]=M[row].map(function(x){return div(x,pv);});snap(fmt(iv)+'·L'+(row+1)+' → L'+(row+1)+': multiply by S'+(row+1)+'('+fmt(iv)+').');}
       for(i=0;i<3;i++)if(i!==row&&!isz(M[i][c])){var f=M[i][c];M[i]=M[i].map(function(x,q){return sub(x,mul(f,M[row][q]));});
-        var nf=Q(-f.n,f.d);snap('L'+(i+1)+(nf.n<0?' − '+fmt(f):' + '+fmt(nf))+'·L'+(row+1)+' → L'+(i+1)+': multiply by Q'+(i+1)+','+(row+1)+'('+fmt(nf)+').');}
+        var nf=Q(-f.n,f.d);snap('L'+(i+1)+(nf.n<0n?' − '+fmt(f):' + '+fmt(nf))+'·L'+(row+1)+' → L'+(i+1)+': multiply by Q'+(i+1)+','+(row+1)+'('+fmt(nf)+').');}
       row++;piv++;}
     return {S:S,r:piv,R:M};
   }
@@ -622,7 +622,7 @@ a.subject:hover strong { text-decoration: underline; }
     var s='<p><strong>Step '+k+' of '+(P.S.length-1)+'.</strong> '+st.op+'</p>';
     if(last){
       if(P.r===3){var B=P.R.map(function(r){return r.slice(3);}),ok=true;
-        for(var i=0;i<3;i++)for(var j=0;j<3;j++){var t=Q(0,1);for(var q=0;q<3;q++)t=add(t,mul(A[i][q],B[q][j]));if(!(t.n===(i===j?1:0)&&t.d===1))ok=false;}
+        for(var i=0;i<3;i++)for(var j=0;j<3;j++){var t=Q(0,1);for(var q=0;q<3;q++)t=add(t,mul(A[i][q],B[q][j]));if(!(t.n===(i===j?1n:0n)&&t.d===1n))ok=false;}
         s+='<p><strong>The left half is I₃</strong>, so A is invertible (Proof F) and A⁻¹ is the right half: rows '+B.map(function(r){return '('+r.map(fmt).join(', ')+')';}).join(', ')+'. Check A·A⁻¹ = I₃: '+(ok?'✓':'✗')+'</p>';
         s+=(P.S.length===2?'<p class="small">A⁻¹ is the single elementary matrix used (Proof E).</p>':'<p class="small">A⁻¹ is the product of the '+(P.S.length-1)+' elementary matrices above, the last one on the left (Proof E).</p>');
       } else s+='<p><strong>The left half has only '+P.r+' pivot'+(P.r===1?'':'s')+'</strong> and a zero row: A is not row equivalent to I₃, so A is not invertible (rank '+P.r+' &lt; 3, Proof C).</p>';
