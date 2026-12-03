@@ -77,6 +77,16 @@
   for(const m of main.querySelectorAll('mjx-container[jax="SVG"]')){
    const svg=m.querySelector(':scope > svg');
    if(!svg||!m.getClientRects().length)continue;
+   // A mathematical table is a single scroll region. Never create a nested
+   // equation scroller or compress a formula inside a table cell.
+   if(m.closest('.table-wrap')){
+    m.classList.remove('reader-math-scroll','reader-math-wide');
+    if(m.classList.contains('reader-math-managed')){
+     m.removeAttribute('tabindex');m.removeAttribute('title');
+     m.classList.remove('reader-math-managed');
+    }
+    continue;
+   }
    const display=m.getAttribute('display')==='true';
    let p=m.parentElement;
    while(p&&p!==main&&(!p.clientWidth||getComputedStyle(p).display==='inline'))p=p.parentElement;
@@ -94,6 +104,26 @@
     m.removeAttribute('tabindex');m.removeAttribute('title');
    }
    if(wide)m.classList.add('reader-math-managed');
+  }
+  for(const table of main.querySelectorAll('.table-wrap')){
+   if(!table.getClientRects().length)continue;
+   const wide=table.scrollWidth>table.clientWidth+1;
+   table.classList.toggle('reader-table-wide',wide);
+   if(wide){
+    if(!table.hasAttribute('tabindex')){
+     table.setAttribute('tabindex','0');
+     table.dataset.readerTableManaged='true';
+    }
+    if(!table.hasAttribute('aria-label')){
+     const label=L('Table — scroll horizontally to read all columns','Tabelle – horizontal scrollen, um alle Spalten zu lesen');
+     table.setAttribute('aria-label',label);
+     table.setAttribute('role','region');
+     table.dataset.readerTableLabel='true';
+    }
+   }else{
+    if(table.dataset.readerTableManaged){table.removeAttribute('tabindex');delete table.dataset.readerTableManaged;}
+    if(table.dataset.readerTableLabel){table.removeAttribute('aria-label');table.removeAttribute('role');delete table.dataset.readerTableLabel;}
+   }
   }
  }
  function queueMath(){if(!mathQueued){mathQueued=true;requestAnimationFrame(fitEquations);}}
