@@ -716,20 +716,22 @@ a.subject:hover strong { text-decoration: underline; }
   <label style="white-space:nowrap">$v$ = (<input id="du-x" type="text" value="5" style="width:2.8em" aria-label="v erster Eintrag">, <input id="du-y" type="text" value="6" style="width:2.8em" aria-label="v zweiter Eintrag">)</label>
 <label style="white-space:nowrap">$f$ = Zeile (<input id="du-u" type="text" value="1" style="width:2.8em" aria-label="f erster Eintrag">, <input id="du-w" type="text" value="1" style="width:2.8em" aria-label="f zweiter Eintrag">)</label>
 </div>
-<svg id="du-svg" viewBox="-150 -150 300 300" width="100%" style="max-width:330px;display:block;margin:0 auto;font-family:var(--font-util)" role="img" aria-label="The basis, the grid of the dual basis and the vector v"></svg>
+<svg id="du-svg" viewBox="-150 -150 300 300" width="100%" style="max-width:330px;display:block;margin:0 auto;font-family:var(--font-util)" role="img" aria-label="Basis, Gitter der dualen Basis und Vektor v"></svg>
 <div id="du-out" aria-live="polite"></div>
 </div>
 <script>
 (function(){
   var ids=['p','q','r1','s','x','y','u','w'],E={};ids.forEach(function(k){E[k]=document.getElementById('du-'+k);});
   var KS=document.getElementById('du-k');if(!KS)return;
-  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
-  function Q(n,d){if(d<0){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
-  var R={zero:Q(0,1),one:Q(1,1),add:function(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);},sub:function(a,b){return Q(a.n*b.d-b.n*a.d,a.d*b.d);},
-    mul:function(a,b){return Q(a.n*b.n,a.d*b.d);},div:function(a,b){return Q(a.n*b.d,a.d*b.n);},isz:function(a){return a.n===0;},eq:function(a,b){return a.n===b.n&&a.d===b.d;},
-    fmt:function(a){var s=a.d===1?String(Math.abs(a.n)):Math.abs(a.n)+'/'+a.d;return (a.n<0?'−':'')+s;},num:function(a){return a.n/a.d;},
-    parse:function(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,6})(?:\/(\d{1,6}))?$/);if(m){var d=m[2]?+m[2]:1;if(d===0)return null;return Q(+m[1],d);}
-      m=t.match(/^(-?)(\d{0,5})\.(\d{1,4})$/);if(m){var k=Math.pow(10,m[3].length);return Q((m[1]?-1:1)*((+m[2]||0)*k+ +m[3]),k);}return null;}};
+  // Rational arithmetic stays exact; only the SVG uses Number coordinates.
+  function abs(a){return a<0n?-a:a;}
+  function gcd(a,b){a=abs(a);b=abs(b);while(b){var t=a%b;a=b;b=t;}return a||1n;}
+  function Q(n,d){if(d<0n){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
+  var R={zero:Q(0n,1n),one:Q(1n,1n),add:function(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);},sub:function(a,b){return Q(a.n*b.d-b.n*a.d,a.d*b.d);},
+    mul:function(a,b){return Q(a.n*b.n,a.d*b.d);},div:function(a,b){return Q(a.n*b.d,a.d*b.n);},isz:function(a){return a.n===0n;},eq:function(a,b){return a.n===b.n&&a.d===b.d;},
+    fmt:function(a){var s=a.d===1n?String(abs(a.n)):abs(a.n)+'/'+a.d;return (a.n<0n?'−':'')+s;},num:function(a){return Number(a.n)/Number(a.d);},
+    parse:function(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,6})(?:\/(\d{1,6}))?$/);if(m){var d=m[2]?BigInt(m[2]):1n;if(d===0n)return null;return Q(BigInt(m[1]),d);}
+      m=t.match(/^(-?)(\d{0,5})\.(\d{1,4})$/);if(m){var k=10n**BigInt(m[3].length);return Q((m[1]?-1n:1n)*(BigInt(m[2]||'0')*k+BigInt(m[3])),k);}return null;}};
   function F(p){function md(a){return ((a%p)+p)%p;}function inv(a){for(var i=1;i<p;i++)if(md(a*i)===1)return i;return 0;}
     return {zero:0,one:1,add:function(a,b){return md(a+b);},sub:function(a,b){return md(a-b);},mul:function(a,b){return md(a*b);},div:function(a,b){return md(a*inv(b));},
       isz:function(a){return a===0;},eq:function(a,b){return a===b;},fmt:function(a){return String(a);},num:function(a){return a;},
@@ -741,20 +743,20 @@ a.subject:hover strong { text-decoration: underline; }
     var p=+KS.value,K=p?F(p):R,v={},bad=[];
     ids.forEach(function(k){v[k]=K.parse(E[k].value);if(v[k]===null)bad.push(k);});
     var out=document.getElementById('du-out'),svg=document.getElementById('du-svg');
-    if(bad.length){out.innerHTML='<p><strong>Please type numbers</strong> '+(p?'(integers; they are reduced mod '+p+')':'(integers, fractions like 3/2, or decimals)')+'.</p>';svg.innerHTML='';return;}
+    if(bad.length){out.innerHTML='<p><strong>Bitte gib Zahlen ein</strong> '+(p?'(ganze Zahlen; sie werden modulo '+p+' reduziert)':'(ganze Zahlen, Brüche wie 3/2 oder Dezimalzahlen mit Punkt)')+'.</p>';svg.innerHTML='';return;}
     var D=K.sub(K.mul(v.p,v.s),K.mul(v.q,v.r1)),h='';
     if(K.isz(D)){
-      out.innerHTML='<p><strong>Not a basis.</strong> b₁ = '+row(K,v.p,v.q)+' and b₂ = '+row(K,v.r1,v.s)+' are linearly dependent (p·s − q·r = '+K.fmt(v.p)+'·'+K.fmt(v.s)+' − '+K.fmt(v.q)+'·'+K.fmt(v.r1)+' = 0), so they do not span the plane. There is no dual basis: a functional with b₁*(b₁) = 1 and b₁*(b₂) = 0 cannot exist, because b₂ is a multiple of b₁ (or b₁ = 0), and a functional must respect that relation (Proof C needs a basis). Change one entry.</p>';
+      out.innerHTML='<p><strong>Keine Basis.</strong> b₁ = '+row(K,v.p,v.q)+' und b₂ = '+row(K,v.r1,v.s)+' sind linear abhängig (p·s − q·r = '+K.fmt(v.p)+'·'+K.fmt(v.s)+' − '+K.fmt(v.q)+'·'+K.fmt(v.r1)+' = 0), also spannen sie die Ebene nicht auf. Es gibt keine duale Basis. Die Vektoren erfüllen eine Beziehung a·b₁ + b·b₂ = 0, in der a und b nicht beide null sind. Wenden wir die beiden geforderten dualen Funktionale auf diese Beziehung an, erhalten wir a = 0 und b = 0, ein Widerspruch. Versuche, die Vektoren zu ändern.</p>';
     } else {
       var c11=K.div(v.s,D),c12=K.div(K.sub(K.zero,v.r1),D),c21=K.div(K.sub(K.zero,v.q),D),c22=K.div(v.p,D);
       function ev(a,b,x,y){return K.add(K.mul(a,x),K.mul(b,y));}
       var al=ev(c11,c12,v.x,v.y),be=ev(c21,c22,v.x,v.y),fx=ev(v.u,v.w,v.p,v.q),fy=ev(v.u,v.w,v.r1,v.s);
       var rx=K.add(K.mul(al,v.p),K.mul(be,v.r1)),ry=K.add(K.mul(al,v.q),K.mul(be,v.s));
       var gx=K.add(K.mul(fx,c11),K.mul(fy,c21)),gy=K.add(K.mul(fx,c12),K.mul(fy,c22));
-      var t='<p><strong>Dual basis</strong>'+(p?' over 𝔽'+p:'')+': b₁* = row '+row(K,c11,c12)+', i.e. b₁*(x) = '+lin(K,c11,c12)+'; &nbsp; b₂* = row '+row(K,c21,c22)+', i.e. b₂*(x) = '+lin(K,c21,c22)+'.</p>';
-      t+='<p><strong>Check the deltas:</strong> b₁*(b₁) = '+K.fmt(ev(c11,c12,v.p,v.q))+', b₁*(b₂) = '+K.fmt(ev(c11,c12,v.r1,v.s))+', b₂*(b₁) = '+K.fmt(ev(c21,c22,v.p,v.q))+', b₂*(b₂) = '+K.fmt(ev(c21,c22,v.r1,v.s))+'.</p>';
-      t+='<p><strong>Coordinates of v</strong> = '+row(K,v.x,v.y)+': b₁*(v) = '+K.fmt(al)+', b₂*(v) = '+K.fmt(be)+'. Check: '+K.fmt(al)+'·b₁ + '+K.fmt(be)+'·b₂ = '+row(K,rx,ry)+(K.eq(rx,v.x)&&K.eq(ry,v.y)?' = v ✓':' ≠ v')+'.</p>';
-      t+='<p><strong>Coordinates of f</strong> = row '+row(K,v.u,v.w)+' in the dual basis: f(b₁) = '+K.fmt(fx)+', f(b₂) = '+K.fmt(fy)+'. Check: '+K.fmt(fx)+'·b₁* + '+K.fmt(fy)+'·b₂* = row '+row(K,gx,gy)+(K.eq(gx,v.u)&&K.eq(gy,v.w)?' = f ✓':' ≠ f')+'.</p>';
+      var t='<p><strong>Duale Basis</strong>'+(p?' über 𝔽'+p:'')+': b₁* = Zeile '+row(K,c11,c12)+', also b₁*(x) = '+lin(K,c11,c12)+'; &nbsp; b₂* = Zeile '+row(K,c21,c22)+', also b₂*(x) = '+lin(K,c21,c22)+'.</p>';
+      t+='<p><strong>Prüfe die Kronecker-Deltas:</strong> b₁*(b₁) = '+K.fmt(ev(c11,c12,v.p,v.q))+', b₁*(b₂) = '+K.fmt(ev(c11,c12,v.r1,v.s))+', b₂*(b₁) = '+K.fmt(ev(c21,c22,v.p,v.q))+', b₂*(b₂) = '+K.fmt(ev(c21,c22,v.r1,v.s))+'.</p>';
+      t+='<p><strong>Koordinaten von v</strong> = '+row(K,v.x,v.y)+': b₁*(v) = '+K.fmt(al)+', b₂*(v) = '+K.fmt(be)+'. Probe: '+K.fmt(al)+'·b₁ + '+K.fmt(be)+'·b₂ = '+row(K,rx,ry)+(K.eq(rx,v.x)&&K.eq(ry,v.y)?' = v ✓':' ≠ v')+'.</p>';
+      t+='<p><strong>Koordinaten von f</strong> in der dualen Basis: f(b₁) = '+K.fmt(fx)+', f(b₂) = '+K.fmt(fy)+'. Probe: '+K.fmt(fx)+'·b₁* + '+K.fmt(fy)+'·b₂* = Zeile '+row(K,gx,gy)+(K.eq(gx,v.u)&&K.eq(gy,v.w)?' = f ✓':' ≠ f')+'.</p>';
       out.innerHTML=t;
     }
     if(!p){
@@ -774,7 +776,7 @@ a.subject:hover strong { text-decoration: underline; }
       for(var i=0;i<p;i++)for(var j=0;j<p;j++){var isb1=(i===v.p&&j===v.q),isb2=(i===v.r1&&j===v.s),isv=(i===v.x&&j===v.y);
         var col=isb1?CA:isb2?CB:isv?'currentColor':'var(--rule)';h+='<circle cx="'+cx(i)+'" cy="'+cy(j)+'" r="'+(isb1||isb2||isv?9:5)+'" style="fill:'+col+'"/>';
         if(isb1||isb2||isv)h+='<text x="'+(+cx(i)+11)+'" y="'+(+cy(j)-9)+'" font-size="13" style="fill:'+col+'">'+(isb1?'b₁':isb2?'b₂':'v')+'</text>';}
-      h+='<text x="-140" y="146" font-size="11" style="fill:var(--muted)">the '+(p*p)+' vectors of 𝔽'+p+'², first entry → right, second ↑</text>';
+      h+='<text x="-140" y="146" font-size="11" style="fill:var(--muted)">Die '+(p*p)+' Vektoren von 𝔽'+p+'², erster Eintrag → rechts, zweiter ↑</text>';
     }
     svg.innerHTML=h;
   }

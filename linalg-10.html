@@ -722,13 +722,15 @@ a.subject:hover strong { text-decoration: underline; }
 (function(){
   var ids=['p','q','r1','s','x','y','u','w'],E={};ids.forEach(function(k){E[k]=document.getElementById('du-'+k);});
   var KS=document.getElementById('du-k');if(!KS)return;
-  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
-  function Q(n,d){if(d<0){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
-  var R={zero:Q(0,1),one:Q(1,1),add:function(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);},sub:function(a,b){return Q(a.n*b.d-b.n*a.d,a.d*b.d);},
-    mul:function(a,b){return Q(a.n*b.n,a.d*b.d);},div:function(a,b){return Q(a.n*b.d,a.d*b.n);},isz:function(a){return a.n===0;},eq:function(a,b){return a.n===b.n&&a.d===b.d;},
-    fmt:function(a){var s=a.d===1?String(Math.abs(a.n)):Math.abs(a.n)+'/'+a.d;return (a.n<0?'−':'')+s;},num:function(a){return a.n/a.d;},
-    parse:function(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,6})(?:\/(\d{1,6}))?$/);if(m){var d=m[2]?+m[2]:1;if(d===0)return null;return Q(+m[1],d);}
-      m=t.match(/^(-?)(\d{0,5})\.(\d{1,4})$/);if(m){var k=Math.pow(10,m[3].length);return Q((m[1]?-1:1)*((+m[2]||0)*k+ +m[3]),k);}return null;}};
+  // Rational arithmetic stays exact; only the SVG uses Number coordinates.
+  function abs(a){return a<0n?-a:a;}
+  function gcd(a,b){a=abs(a);b=abs(b);while(b){var t=a%b;a=b;b=t;}return a||1n;}
+  function Q(n,d){if(d<0n){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
+  var R={zero:Q(0n,1n),one:Q(1n,1n),add:function(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);},sub:function(a,b){return Q(a.n*b.d-b.n*a.d,a.d*b.d);},
+    mul:function(a,b){return Q(a.n*b.n,a.d*b.d);},div:function(a,b){return Q(a.n*b.d,a.d*b.n);},isz:function(a){return a.n===0n;},eq:function(a,b){return a.n===b.n&&a.d===b.d;},
+    fmt:function(a){var s=a.d===1n?String(abs(a.n)):abs(a.n)+'/'+a.d;return (a.n<0n?'−':'')+s;},num:function(a){return Number(a.n)/Number(a.d);},
+    parse:function(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,6})(?:\/(\d{1,6}))?$/);if(m){var d=m[2]?BigInt(m[2]):1n;if(d===0n)return null;return Q(BigInt(m[1]),d);}
+      m=t.match(/^(-?)(\d{0,5})\.(\d{1,4})$/);if(m){var k=10n**BigInt(m[3].length);return Q((m[1]?-1n:1n)*(BigInt(m[2]||'0')*k+BigInt(m[3])),k);}return null;}};
   function F(p){function md(a){return ((a%p)+p)%p;}function inv(a){for(var i=1;i<p;i++)if(md(a*i)===1)return i;return 0;}
     return {zero:0,one:1,add:function(a,b){return md(a+b);},sub:function(a,b){return md(a-b);},mul:function(a,b){return md(a*b);},div:function(a,b){return md(a*inv(b));},
       isz:function(a){return a===0;},eq:function(a,b){return a===b;},fmt:function(a){return String(a);},num:function(a){return a;},
@@ -743,7 +745,7 @@ a.subject:hover strong { text-decoration: underline; }
     if(bad.length){out.innerHTML='<p><strong>Please type numbers</strong> '+(p?'(integers; they are reduced mod '+p+')':'(integers, fractions like 3/2, or decimals)')+'.</p>';svg.innerHTML='';return;}
     var D=K.sub(K.mul(v.p,v.s),K.mul(v.q,v.r1)),h='';
     if(K.isz(D)){
-      out.innerHTML='<p><strong>Not a basis.</strong> b₁ = '+row(K,v.p,v.q)+' and b₂ = '+row(K,v.r1,v.s)+' are linearly dependent (p·s − q·r = '+K.fmt(v.p)+'·'+K.fmt(v.s)+' − '+K.fmt(v.q)+'·'+K.fmt(v.r1)+' = 0), so they do not span the plane. There is no dual basis: a functional with b₁*(b₁) = 1 and b₁*(b₂) = 0 cannot exist, because b₂ is a multiple of b₁ (or b₁ = 0), and a functional must respect that relation (Proof C needs a basis). Change one entry.</p>';
+      out.innerHTML='<p><strong>Not a basis.</strong> b₁ = '+row(K,v.p,v.q)+' and b₂ = '+row(K,v.r1,v.s)+' are linearly dependent (p·s − q·r = '+K.fmt(v.p)+'·'+K.fmt(v.s)+' − '+K.fmt(v.q)+'·'+K.fmt(v.r1)+' = 0), so they do not span the plane. There is no dual basis. The vectors satisfy a relation a·b₁ + b·b₂ = 0 with a and b not both zero. Applying each of the two required dual functionals would give a = 0 and b = 0, a contradiction. Try changing the vectors.</p>';
     } else {
       var c11=K.div(v.s,D),c12=K.div(K.sub(K.zero,v.r1),D),c21=K.div(K.sub(K.zero,v.q),D),c22=K.div(v.p,D);
       function ev(a,b,x,y){return K.add(K.mul(a,x),K.mul(b,y));}
@@ -753,7 +755,7 @@ a.subject:hover strong { text-decoration: underline; }
       var t='<p><strong>Dual basis</strong>'+(p?' over 𝔽'+p:'')+': b₁* = row '+row(K,c11,c12)+', i.e. b₁*(x) = '+lin(K,c11,c12)+'; &nbsp; b₂* = row '+row(K,c21,c22)+', i.e. b₂*(x) = '+lin(K,c21,c22)+'.</p>';
       t+='<p><strong>Check the deltas:</strong> b₁*(b₁) = '+K.fmt(ev(c11,c12,v.p,v.q))+', b₁*(b₂) = '+K.fmt(ev(c11,c12,v.r1,v.s))+', b₂*(b₁) = '+K.fmt(ev(c21,c22,v.p,v.q))+', b₂*(b₂) = '+K.fmt(ev(c21,c22,v.r1,v.s))+'.</p>';
       t+='<p><strong>Coordinates of v</strong> = '+row(K,v.x,v.y)+': b₁*(v) = '+K.fmt(al)+', b₂*(v) = '+K.fmt(be)+'. Check: '+K.fmt(al)+'·b₁ + '+K.fmt(be)+'·b₂ = '+row(K,rx,ry)+(K.eq(rx,v.x)&&K.eq(ry,v.y)?' = v ✓':' ≠ v')+'.</p>';
-      t+='<p><strong>Coordinates of f</strong> = row '+row(K,v.u,v.w)+' in the dual basis: f(b₁) = '+K.fmt(fx)+', f(b₂) = '+K.fmt(fy)+'. Check: '+K.fmt(fx)+'·b₁* + '+K.fmt(fy)+'·b₂* = row '+row(K,gx,gy)+(K.eq(gx,v.u)&&K.eq(gy,v.w)?' = f ✓':' ≠ f')+'.</p>';
+      t+='<p><strong>Coordinates of f</strong> in the dual basis: f(b₁) = '+K.fmt(fx)+', f(b₂) = '+K.fmt(fy)+'. Check: '+K.fmt(fx)+'·b₁* + '+K.fmt(fy)+'·b₂* = row '+row(K,gx,gy)+(K.eq(gx,v.u)&&K.eq(gy,v.w)?' = f ✓':' ≠ f')+'.</p>';
       out.innerHTML=t;
     }
     if(!p){

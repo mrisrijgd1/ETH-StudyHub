@@ -91,3 +91,9 @@ This branch is a consolidation/review branch, never merge or deploy before the o
 - **L13–14:** independent frozen HTML, comparisons and reconciled outputs exist on `rachel/control-de-linalg-13-14` under `handoff/control-linalg-13-14/`; the older missing-file note above referred only to the wrong path. Evidence retained by consolidated #399-based pages.
 - **L15–16:** both optional exercises and solutions are present and structurally and mathematically checked; no complete independent second translation located for these lessons. L19–21 remain deferred behind readiness of 10–18.
 - **Remaining before calling this batch ready:** finish 17/18 semantic comparison and proof/source sign-off, complete 10/11/12 final reconciliation and independent 15/16 passes, then integration on a fresh current-main review branch and real Chromium checks. Shared language registry, sitemap and offline links intentionally not changed here. No merge, publication, or change to existing review PRs.
+
+
+### Follow-up reconciliation checks
+
+- L10's bilingual explorer uses exact integer arithmetic for rational calculations. The earlier large-denominator failing case now gives diagonal evaluations of 1 and off-diagonal evaluations of 0; denominator-zero, dependent pairs and finite-field cases checked using the extracted scripts. German result labels and diagram labels are localised. The full L10 text comparison is still separate.
+- L17's column-operation explanation now distinguishes possible block mixing from failure of the common-left-multiplication argument; L18 distinguishes zero-row scaling from elementary scaling, isolates the nonzero-diagonal argument, and uses real-field exam assumptions or field-independent examples where required. Both pairs still match in ordered visible formula tokens. German footer labels and the fallback for missing German skip-list anchors were checked.
