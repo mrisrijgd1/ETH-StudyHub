@@ -433,18 +433,20 @@ a.subject:hover strong { text-decoration: underline; }
   <button type="button" id="rk-r">Beispiel</button>
 </div>
 <svg id="rk-svg" viewBox="0 0 300 70" width="100%" style="max-width:340px;display:block;margin:0 auto;font-family:var(--font-util)" role="img" aria-label="Balken: Dimension des Kerns plus Rang gleich 3"></svg>
-<div id="rk-out" aria-live="polite"></div>
+<div id="rk-out" aria-live="polite" style="overflow-wrap:anywhere"></div>
 </div>
 <script>
 (function(){
   var R=document.getElementById('rk-r');if(!R)return;
-  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
-  function Q(n,d){if(d<0){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
+  // Cross-products can exceed Number's exact-integer range even for four-digit inputs.
+  function abs(a){return a<0n?-a:a;}
+  function gcd(a,b){a=abs(a);b=abs(b);while(b){var t=a%b;a=b;b=t;}return a||1n;}
+  function Q(n,d){if(d<0n){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
   function add(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);}function sub(a,b){return Q(a.n*b.d-b.n*a.d,a.d*b.d);}
-  function mul(a,b){return Q(a.n*b.n,a.d*b.d);}function div(a,b){return Q(a.n*b.d,a.d*b.n);}function isz(a){return a.n===0;}
-  function fmt(a){var s=a.d===1?String(Math.abs(a.n)):Math.abs(a.n)+'/'+a.d;return (a.n<0?'−':'')+s;}
-  function parse(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,4})(?:\/(\d{1,4}))?$/);if(m){var d=m[2]?+m[2]:1;if(d===0)return null;return Q(+m[1],d);}
-    m=t.match(/^(-?)(\d{0,3})\.(\d{1,2})$/);if(m){var k=Math.pow(10,m[3].length);return Q((m[1]?-1:1)*((+m[2]||0)*k+ +m[3]),k);}return null;}
+  function mul(a,b){return Q(a.n*b.n,a.d*b.d);}function div(a,b){return Q(a.n*b.d,a.d*b.n);}function isz(a){return a.n===0n;}
+  function fmt(a){var s=a.d===1n?String(abs(a.n)):abs(a.n)+'/'+a.d;return (a.n<0n?'−':'')+s;}
+  function parse(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,4})(?:\/(\d{1,4}))?$/);if(m){var d=m[2]?BigInt(m[2]):1n;if(d===0n)return null;return Q(BigInt(m[1]),d);}
+    m=t.match(/^(-?)(\d{0,3})[,.](\d{1,2})$/);if(m){var k=10n**BigInt(m[3].length);return Q((m[1]?-1n:1n)*(BigInt(m[2]||'0')*k+BigInt(m[3])),k);}return null;}
   function V(v){return '('+v.map(fmt).join(', ')+')';}
   var ex=[['1','2','3','4','5','6','7','8','9'],['1','0','0','0','1','0','0','0','1'],['1','2','3','2','4','6','3','6','9'],['0','0','0','0','0','0','0','0','0'],['0','1','0','0','0','1','0','0','0'],['1','2','0','0','1','2','2','0','1']],ei=0;
   var msg=['Eine bekannte Matrix vom Rang 2: Die mittlere Zeile ist der Mittelwert der anderen, also geht eine Dimension verloren.','Die Einheitsmatrix: Nichts geht verloren, das Bild ist der ganze Raum.','Rang 1: Alle Spalten sind Vielfache von (1, 2, 3); zwei Dimensionen verschwinden im Kern.','Die Nullabbildung: Alles geht verloren.','Die Verschiebung e₂ ↦ e₁, e₃ ↦ e₂, e₁ ↦ 0: Rang 2, ihr Quadrat hat Rang 1 (Übung 7).','Invertierbar (Rang 3): Keine Spalte ist eine Linearkombination der anderen beiden, also geht nichts verloren.'];
@@ -452,14 +454,14 @@ a.subject:hover strong { text-decoration: underline; }
     var A=[],bad=false,i,j;
     for(i=0;i<3;i++){A.push([]);for(j=0;j<3;j++){var x=parse(document.getElementById('rk-'+i+j).value);if(x===null)bad=true;A[i].push(x);}}
     var out=document.getElementById('rk-out'),svg=document.getElementById('rk-svg');
-    if(bad){out.innerHTML='<p><strong>Bitte gib Zahlen ein</strong> (ganze Zahlen, Brüche wie 1/2 oder Dezimalzahlen mit Punkt).</p>';svg.innerHTML='';return;}
+    if(bad){out.innerHTML='<p><strong>Bitte gib Zahlen ein</strong> (ganze Zahlen, Brüche wie 1/2 oder Dezimalzahlen mit Komma oder Punkt).</p>';svg.innerHTML='';return;}
     var M=A.map(function(r){return r.slice();}),piv=[],row=0;
     for(var c=0;c<3&&row<3;c++){var p=-1;for(i=row;i<3;i++)if(!isz(M[i][c])){p=i;break;}if(p<0)continue;
       var t=M[row];M[row]=M[p];M[p]=t;var pv=M[row][c];M[row]=M[row].map(function(x){return div(x,pv);});
       for(i=0;i<3;i++)if(i!==row&&!isz(M[i][c])){var f=M[i][c];M[i]=M[i].map(function(x,k){return sub(x,mul(f,M[row][k]));});}
       piv.push(c);row++;}
     var r=piv.length,free=[0,1,2].filter(function(c){return piv.indexOf(c)<0;}),ker=[];
-    free.forEach(function(fc){var v=[Q(0,1),Q(0,1),Q(0,1)];v[fc]=Q(1,1);piv.forEach(function(pc,ri){v[pc]=Q(-M[ri][fc].n,M[ri][fc].d);});ker.push(v);});
+    free.forEach(function(fc){var v=[Q(0n,1n),Q(0n,1n),Q(0n,1n)];v[fc]=Q(1n,1n);piv.forEach(function(pc,ri){v[pc]=Q(-M[ri][fc].n,M[ri][fc].d);});ker.push(v);});
     var cols=piv.map(function(c){return [A[0][c],A[1][c],A[2][c]];});
     var s='<p><strong>Ker(m_A)</strong>: '+(ker.length?'Basis '+ker.map(V).join(', ')+' (freie Variablen x'+free.map(function(f){return ['₁','₂','₃'][f];}).join(', x')+'), also dim Ker = '+ker.length:'nur 0, also dim Ker = 0: m_A ist injektiv')+'.</p>';
     s+='<p><strong>Im(m_A)</strong> = von den Spalten aufgespannter Raum: '+(r?'Basis '+cols.map(V).join(', ')+' (Spalten '+piv.map(function(c){return c+1;}).join(', ')+'), also Rang = '+r:'{0}, Rang 0')+'.</p>';

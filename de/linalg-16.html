@@ -487,19 +487,21 @@ a.subject:hover strong { text-decoration: underline; }
 </div>
 <div class="ex-nav"><button type="button" id="ge-n">Nächster Schritt</button> <button type="button" id="ge-s">Neu starten</button> <button type="button" id="ge-r">Beispiel</button></div>
 <div id="ge-m" style="overflow-x:auto"></div>
-<div id="ge-out" aria-live="polite"></div>
+<div id="ge-out" aria-live="polite" style="overflow-wrap:anywhere"></div>
 </div>
 <script>
 (function(){
   var N=document.getElementById('ge-n');if(!N)return;
-  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
-  function Q(n,d){if(d<0){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
+  // Cross-products can exceed Number's exact-integer range even for four-digit inputs.
+  function abs(a){return a<0n?-a:a;}
+  function gcd(a,b){a=abs(a);b=abs(b);while(b){var t=a%b;a=b;b=t;}return a||1n;}
+  function Q(n,d){if(d<0n){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
   function add(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);}function sub(a,b){return Q(a.n*b.d-b.n*a.d,a.d*b.d);}
-  function mul(a,b){return Q(a.n*b.n,a.d*b.d);}function div(a,b){return Q(a.n*b.d,a.d*b.n);}function isz(a){return a.n===0;}
-  function one(a){return a.n===1&&a.d===1;}
-  function fmt(a){var s=a.d===1?String(Math.abs(a.n)):Math.abs(a.n)+'/'+a.d;return (a.n<0?'−':'')+s;}
-  function parse(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,4})(?:\/(\d{1,4}))?$/);if(m){var d=m[2]?+m[2]:1;if(d===0)return null;return Q(+m[1],d);}
-    m=t.match(/^(-?)(\d{0,3})\.(\d{1,2})$/);if(m){var k=Math.pow(10,m[3].length);return Q((m[1]?-1:1)*((+m[2]||0)*k+ +m[3]),k);}return null;}
+  function mul(a,b){return Q(a.n*b.n,a.d*b.d);}function div(a,b){return Q(a.n*b.d,a.d*b.n);}function isz(a){return a.n===0n;}
+  function one(a){return a.n===1n&&a.d===1n;}
+  function fmt(a){var s=a.d===1n?String(abs(a.n)):abs(a.n)+'/'+a.d;return (a.n<0n?'−':'')+s;}
+  function parse(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,4})(?:\/(\d{1,4}))?$/);if(m){var d=m[2]?BigInt(m[2]):1n;if(d===0n)return null;return Q(BigInt(m[1]),d);}
+    m=t.match(/^(-?)(\d{0,3})[,.](\d{1,2})$/);if(m){var k=10n**BigInt(m[3].length);return Q((m[1]?-1n:1n)*(BigInt(m[2]||'0')*k+BigInt(m[3])),k);}return null;}
   function V(v){return '('+v.map(fmt).join(', ')+')';}
   var ex=[['-3','6','-1','1','1','-2','2','3','2','-4','5','8'],['1','2','3','4','2','4','6','8','3','6','9','12'],['11','12','13','14','21','22','23','24','31','32','33','34'],['1','0','2','1','0','1','1','1','1','1','3','2'],['0','2','4','2','1','1','1','1','2','0','1','3']],ei=0;
   var msg=['Skript Beispiel 2.3.33 (Rechenbeispiel 1).','Rang 1: Jede Zeile ist ein Vielfaches von (1, 2, 3, 4), und jede Spalte ist ein Vielfaches von (1, 2, 3).','Die ersten drei Zeilen aus HS17, Aufgabe 3 (c): Rang 2 (Rechenbeispiel 2).','Spalte 3 = 2·Spalte 1 + Spalte 2 und Spalte 4 = Spalte 1 + Spalte 2: Rang 2.','Voller Rang 3: Der Spaltenraum ist ganz ℝ³, und der Kern ist eine Gerade.'];
@@ -513,9 +515,9 @@ a.subject:hover strong { text-decoration: underline; }
       if(p<0)continue;
       if(p!==row){var t=M[row];M[row]=M[p];M[p]=t;snap('Vertauschen: L'+(row+1)+' ↔ L'+(p+1)+' (bringe einen von null verschiedenen Eintrag an die Pivotposition in Spalte '+(c+1)+').');}
       var pv=M[row][c];
-      if(!one(pv)){M[row]=M[row].map(function(x){return div(x,pv);});snap('Skalieren: '+fmt(div(Q(1,1),pv))+'·L'+(row+1)+' → L'+(row+1)+' (mache das Pivotelement zu 1).');}
+      if(!one(pv)){M[row]=M[row].map(function(x){return div(x,pv);});snap('Skalieren: '+fmt(div(Q(1n,1n),pv))+'·L'+(row+1)+' → L'+(row+1)+' (mache das Pivotelement zu 1).');}
       for(i=0;i<3;i++)if(i!==row&&!isz(M[i][c])){var f=M[i][c];M[i]=M[i].map(function(x,q){return sub(x,mul(f,M[row][q]));});
-        var nf=Q(-f.n,f.d);snap('Eliminieren: L'+(i+1)+(nf.n<0?' − '+fmt(Q(f.n,f.d)):' + '+fmt(nf))+'·L'+(row+1)+' → L'+(i+1)+' (eliminiere die übrigen Einträge in Spalte '+(c+1)+').');}
+        var nf=Q(-f.n,f.d);snap('Eliminieren: L'+(i+1)+(nf.n<0n?' − '+fmt(Q(f.n,f.d)):' + '+fmt(nf))+'·L'+(row+1)+' → L'+(i+1)+' (eliminiere die übrigen Einträge in Spalte '+(c+1)+').');}
       piv.push(c);row++;}
     return {S:S,piv:piv,R:M};
   }
@@ -525,7 +527,7 @@ a.subject:hover strong { text-decoration: underline; }
     return h+'</table>';}
   function show(){
     var m=document.getElementById('ge-m'),out=document.getElementById('ge-out');
-    if(!A){m.innerHTML='';out.innerHTML='<p><strong>Bitte gib Zahlen ein</strong> (ganze Zahlen, Brüche wie 1/2 oder Dezimalzahlen mit Punkt).</p>';return;}
+    if(!A){m.innerHTML='';out.innerHTML='<p><strong>Bitte gib Zahlen ein</strong> (ganze Zahlen, Brüche wie 1/2 oder Dezimalzahlen mit Komma oder Punkt).</p>';return;}
     var st=P.S[k],last=k===P.S.length-1;
     m.innerHTML=table(st.M,P.piv,last);
     var s='<p><strong>Schritt '+k+' von '+(P.S.length-1)+'.</strong> '+st.op+(last?' Dies ist die reduzierte Zeilenstufenform.':'')+'</p>';
@@ -534,9 +536,9 @@ a.subject:hover strong { text-decoration: underline; }
       s+='<p><strong>Zeilenraum</strong> (Nichtnullzeilen oben, Beweis B): '+(r?'Basis '+R.slice(0,r).map(V).join(', '):'{0}')+'; Zeilenrang '+r+'.</p>';
       s+='<p><strong>Spaltenraum</strong> (Pivotspalten '+(r?P.piv.map(function(c){return c+1;}).join(', '):'keine')+' der ursprünglichen Matrix A, Beweis C): '+(r?'Basis '+P.piv.map(function(c){return V([A[0][c],A[1][c],A[2][c]]);}).join(', '):'{0}')+'; Spaltenrang '+r+'. Zeilenrang = Spaltenrang ✓.</p>';
       var rel=[],ok=true;
-      free.forEach(function(fc){var v=[Q(0,1),Q(0,1),Q(0,1),Q(0,1)];v[fc]=Q(1,1);var parts=[];
+      free.forEach(function(fc){var v=[Q(0n,1n),Q(0n,1n),Q(0n,1n),Q(0n,1n)];v[fc]=Q(1n,1n);var parts=[];
         P.piv.forEach(function(pc,ri){v[pc]=Q(-R[ri][fc].n,R[ri][fc].d);if(!isz(R[ri][fc]))parts.push(fmt(R[ri][fc])+'·Spalte '+(pc+1));});
-        for(var i=0;i<3;i++){var t=Q(0,1);for(var j=0;j<4;j++)t=add(t,mul(A[i][j],v[j]));if(!isz(t))ok=false;}
+        for(var i=0;i<3;i++){var t=Q(0n,1n);for(var j=0;j<4;j++)t=add(t,mul(A[i][j],v[j]));if(!isz(t))ok=false;}
         rel.push({v:v,txt:'Spalte '+(fc+1)+' = '+(parts.length?parts.join(' + ').replace(/\+ −/g,'− '):'0')});});
       s+='<p><strong>Kern</strong> (freie Variablen '+(free.length?free.map(function(f){return 'x'+(f+1);}).join(', '):'keine')+'): '+(rel.length?'Basis '+rel.map(function(o){return V(o.v);}).join(', '):'{0}')+'; Dimension '+free.length+' = 4 − '+r+' ✓.</p>';
       if(rel.length)s+='<p><strong>Spaltenrelationen in A</strong> (aus der Zeilenstufenform abgelesen, Beweis C (1)): '+rel.map(function(o){return o.txt;}).join('; ')+'. In der ursprünglichen Matrix A überprüft: '+(ok?'✓':'✗')+'</p>';
