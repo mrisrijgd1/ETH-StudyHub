@@ -5,6 +5,7 @@ This is deliberately a metadata projection, not the connector content index.
 Never read accounts, API data, a private library, PDFs, or lesson bodies.
 """
 import argparse
+from collections import Counter
 import json
 import re
 import subprocess
@@ -98,17 +99,15 @@ def public_record(root, path):
     source = root / path
     if not source.is_file() or source.is_symlink() or any(p.is_symlink() for p in source.parents if p != root and root in p.parents):
         raise ValueError(f'Unsafe or missing public source: {path}')
-    # Read only the head, not the body or the connector index. The bounded head
-    # must end before any record is created; fail closed if metadata is malformed.
+    # Feed the bounded prefix once, not line by line: incremental raw-text
+    # parsing can leave a script/style end tag buffered (observed on de/linalg.html).
+    # Head ignores all events after the head/body boundary; no body data is exported.
+    # Finalize explicitly so the parser flushes buffered input. If the boundary
+    # is still absent, fail closed rather than accepting incomplete metadata.
     parser = Head()
     with source.open(encoding='utf-8') as f:
-        remaining = 65536
-        while remaining and not parser.done:
-            line = f.readline(remaining)
-            if not line:
-                break
-            remaining -= len(line)
-            parser.feed(line)
+        parser.feed(f.read(65536))
+    parser.close()
     if parser.noindex or parser.redirect:
         return None
     if not parser.done or parser.lang != lang or parser.title_count != 1:
@@ -158,7 +157,12 @@ def main():
     p.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
     p.add_argument('--out', required=True, type=Path, help='Fresh output directory; never overwrites existing content.')
     args = p.parse_args()
-    print(f'{build(args.root, args.out)} public metadata records generated.')
+    total = build(args.root, args.out)
+    index = json.loads((args.out / 'index.json').read_text(encoding='utf-8'))
+    counts = Counter((r['course'], r['language']) for r in index['items'])
+    print(f'{total} public metadata records generated.')
+    for course in COURSE_NAMES:
+        print(f'{course}: en={counts[course, "en"]} de={counts[course, "de"]}')
 
 
 if __name__ == '__main__':
