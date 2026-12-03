@@ -285,7 +285,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <li><a href="#ex-5">Exercise 5 (true or false) · 4 points</a></li>
 <li><a href="#ex-6">Exercise 6 (exam task at the computer: a search tree that cleans up, IFMP August 2017, task 8, extended) · 8 points</a></li>
 </ol></li>
-<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Shared ownership trace</a></li><li><a href="#exam-challenge-2">Problem 2: Deep assignment with self-assignment</a></li></ol></li>
+<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Shared ownership trace</a></li><li><a href="#exam-challenge-2">Problem 2: Deep assignment with self-assignment</a></li><li><a href="#exam-challenge-3">Problem 3: Implement reference-counted shared state</a></li></ol></li>
 <li><a href="#summary">Summary: what to keep from lesson 13</a>
 </li>
 <li><a href="#for-wonder">For wonder: a whole language built on this chapter <span class="small">(optional, 5 min)</span></a>
@@ -1831,6 +1831,36 @@ q.reset();</code></pre>
 }</code></pre>
 <p>On self-assignment nothing changes. Otherwise new copies rhs's value into fresh storage before the old allocation is deleted. If allocation fails, no state has changed. rhs retains its own independent allocation; the next destructor releases the replacement. Returning *this supports chaining. (2 points self/alias; 2 deep copy; 2 release/order; 2 return and exception reasoning.)</p>
 <p class="small">Written by StudyHub.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Problem 3: Implement reference-counted shared state · 11 points</h3>
+<p>Implement class SharedValue. Each object has a private pointer to a State containing an int value and unsigned owner count. Construction creates one state with count 1; copy construction and assignment share the state (not a deep copy); destruction releases it and deletes it exactly when the last owner leaves. Provide get() const and set(int). Handle self-assignment and assignment between already-sharing objects. Assume allocation succeeds and counts never overflow. Trace the values and owner counts after SharedValue a(3); SharedValue b=a; SharedValue c(9); c=b; b.set(7); a=c; and explain what happens when the objects are destroyed.</p>
+<details><summary>Solution (11 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Each live object contributes exactly one count to its state; increment the incoming state before releasing the old state.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>class SharedValue {
+  struct State { int value; unsigned owners; };
+  State* p;
+  void release() {
+    if (--p-&gt;owners==0) delete p;
+  }
+public:
+  SharedValue(int v):p(new State{v,1}) {}
+  SharedValue(const SharedValue&amp; rhs):p(rhs.p) {
+    ++p-&gt;owners;
+  }
+  ~SharedValue() { release(); }
+  SharedValue&amp; operator=(const SharedValue&amp; rhs) {
+    State* next=rhs.p;
+    ++next-&gt;owners;
+    release();
+    p=next;
+    return *this;
+  }
+  int get() const { return p-&gt;value; }
+  void set(int v) { p-&gt;value=v; }
+};</code></pre>
+<p>The constructor and copy constructor establish or increment ownership. release decrements once and deletes only at zero. Assignment first increments rhs's count, then releases the current state, so even when both pointers are equal the state remains alive. It returns *this for chaining. Initially a and b share value 3 with count 2; c owns 9 with count 1. c=b deletes the state holding 9 and makes count 3. b.set(7) changes the common value; a=c leaves count 3. All three get() calls return 7. On destruction counts go 2,1,0, then the remaining state is deleted exactly once. (2 points construction/copy; 3 release/destruction; 3 assignment; 1 observers; 2 trace/invariant.)</p>
+<p class="small">StudyHub problem, related to Informatik summer 2019, task 8.</p>
 </div></details>
 
 <h2 id="summary">Summary: what to keep from lesson 13</h2>

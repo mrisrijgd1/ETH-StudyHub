@@ -284,7 +284,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <li><a href="#ex-4">Exercise 4 (IFMP exam August 2016, task 8 (a) and (b), old exam) · 6 points</a></li>
 <li><a href="#ex-5">Exercise 5 (exam task at the computer: reverse an array with two pointers, Informatik exam winter 2010/11, task 6) · 8 points</a></li>
 </ol></li>
-<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Growth and copy count</a></li><li><a href="#exam-challenge-2">Problem 2: Remove duplicates in a pointer range</a></li></ol></li>
+<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Growth and copy count</a></li><li><a href="#exam-challenge-2">Problem 2: Remove duplicates in a pointer range</a></li><li><a href="#exam-challenge-3">Problem 3: Insert into a growing dynamic array</a></li></ol></li>
 <li><a href="#summary">Summary: what to keep from lesson 14</a>
 </li>
 <li><a href="#for-wonder">For wonder: why exactly double? <span class="small">(optional, 5 min)</span></a>
@@ -1312,6 +1312,29 @@ our_vector&amp; our_vector::<span class="tk-k">operator</span>=(<span class="tk-
 }</code></pre>
 <p>An empty range returns immediately. The first value stays. At each later element, compare with the last retained value; copy only on change. Sorted order makes duplicates adjacent. At every write out&lt;=it&lt;last; out-1 names an already written value, and it is never dereferenced at last. Return out, possibly equal to last. [1,1,3,3,4] becomes prefix [1,3,4] with logical length 3. (2 points empty/initial; 3 comparison and compaction; 2 safety/invariant; 1 return/complexity.)</p>
 <p class="small">Written by StudyHub.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Problem 3: Insert into a growing dynamic array · 11 points</h3>
+<p>A class Buffer owns an array int* data allocated with new int[cap], with std::size_t len,cap and 0&lt;=len&lt;=cap, 1&lt;=cap&lt;=1000000. Implement its member void insert(std::size_t pos,int value). PRE: pos&lt;=len, len&lt;1000000. POST: insert value at pos, shift the old suffix right, preserve all other values, increase len by one. If full, double cap before insertion; otherwise do not allocate. Assume allocation succeeds. Use delete[] correctly. Explain how insertion avoids overwriting unread elements, and trace starting capacity 3 and values [2,4,6]: insert(1,9), then insert(4,8).</p>
+<details><summary>Solution (11 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Ensure one free slot first; shift the occupied suffix from right to left before writing the new value.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>void Buffer::insert(std::size_t pos,int value) {
+  if (len==cap) {
+    std::size_t nextCap=2*cap;
+    int* next=new int[nextCap];
+    for (std::size_t i=0;i&lt;len;++i)
+      next[i]=data[i];
+    delete[] data;
+    data=next;
+    cap=nextCap;
+  }
+  for (std::size_t i=len;i&gt;pos;--i)
+    data[i]=data[i-1];
+  data[pos]=value;
+  ++len;
+}</code></pre>
+<p>If full, allocate 2*cap slots, copy the len old elements, release the old array with delete[], and update data and cap. Since len&lt;1000000, doubling when full is safe for std::size_t on ordinary 32- or 64-bit platforms. In the shift, data[i-1] is read before any later step can overwrite it; i starts at len&lt;cap and stops above pos. At pos=len no shift occurs. Finally write value and increase len. The first insertion gives [2,9,4,6], cap=6, len=4. The second appends 8, giving [2,9,4,6,8], cap=6, len=5. (3 points growth and copy; 2 ownership/capacity; 3 safe shift; 1 length/value; 2 argument/trace.)</p>
+<p class="small">StudyHub problem, related to Informatik winter 2018/19, task 6.</p>
 </div></details>
 
 <h2 id="summary">Summary: what to keep from lesson 14</h2>
