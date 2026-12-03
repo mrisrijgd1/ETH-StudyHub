@@ -41,12 +41,18 @@ $kind    = FB_KINDS[$kindKey] ?? 'Other';
 $message = fb_clean_text((string)($_POST['message'] ?? ''));
 $page    = one_line((string)($_POST['page'] ?? ''), 200);
 $email   = one_line((string)($_POST['email'] ?? ''), 200);
+$rating  = (int)($_POST['rating'] ?? 0);          // optional 1-5 stars; anything else means "no rating"
+if ($rating < 1 || $rating > 5) { $rating = 0; }
 
 if ($message === '') { back($lang, 'empty'); }
 if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) { $email = ''; }
 if ($page !== '' && !preg_match('~^/[A-Za-z0-9_./%#?=&-]*$~', $page)) { $page = ''; }
 
 if (!fb_rate_ok()) { back($lang, 'limit'); }
+
+// The rating travels as the first line of the message, so the inbox and the private link show it
+// without a database change.
+if ($rating > 0) { $message = 'Rating: ' . $rating . '/5 ' . str_repeat('★', $rating) . str_repeat('☆', 5 - $rating) . "\n\n" . $message; }
 
 $time  = gmdate('c');
 $token = null;
@@ -67,7 +73,7 @@ if (!$saved) {   // fallback: private file outside the website folder
         json_encode($entry, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX) !== false;
 }
 
-$subject = 'StudyHub feedback: ' . $kind . ($page !== '' ? ' (' . one_line($page, 60) . ')' : '');
+$subject = 'StudyHub feedback: ' . $kind . ($rating > 0 ? ' [' . $rating . '/5]' : '') . ($page !== '' ? ' (' . one_line($page, 60) . ')' : '');
 $body = "Kind: $kind\nPage: " . ($page ?: '-') . "\nLanguage: $lang\nE-mail: " . ($email ?: '(none, anonymous)') .
         "\nTime (UTC): $time\n\n$message\n\n" .
         ($token !== null ? "Reply on the site (the student sees it on their private link):\n" . fb_inbox_link($threadId) . "\n" .
