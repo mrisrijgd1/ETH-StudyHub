@@ -461,13 +461,13 @@ a.subject:hover strong { text-decoration: underline; }
 <script>
 (function(){
   var N=document.getElementById('de-n');if(!N)return;
-  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
-  function Q(n,d){if(d<0){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
+  function gcd(a,b){if(a<0n)a=-a;if(b<0n)b=-b;while(b!==0n){var t=a%b;a=b;b=t;}return a||1n;}
+  function Q(n,d){n=BigInt(n);d=BigInt(d);if(d<0n){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
   function sub(a,b){return Q(a.n*b.d-b.n*a.d,a.d*b.d);}function add(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);}
-  function mul(a,b){return Q(a.n*b.n,a.d*b.d);}function div(a,b){return Q(a.n*b.d,a.d*b.n);}function isz(a){return a.n===0;}
-  function fmt(a){var s=a.d===1?String(Math.abs(a.n)):Math.abs(a.n)+'/'+a.d;return (a.n<0?'−':'')+s;}
-  function parse(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,4})(?:\/(\d{1,4}))?$/);if(m){var d=m[2]?+m[2]:1;if(d===0)return null;return Q(+m[1],d);}
-    m=t.match(/^(-?)(\d{0,3})\.(\d{1,2})$/);if(m){var k=Math.pow(10,m[3].length);return Q((m[1]?-1:1)*((+m[2]||0)*k+ +m[3]),k);}return null;}
+  function mul(a,b){return Q(a.n*b.n,a.d*b.d);}function div(a,b){return Q(a.n*b.d,a.d*b.n);}function isz(a){return a.n===0n;}
+  function fmt(a){var n=a.n<0n?-a.n:a.n;return (a.n<0n?'−':'')+n+(a.d===1n?'':'/'+a.d);}
+  function parse(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,4})(?:\/(\d{1,4}))?$/);if(m){var d=m[2]?BigInt(m[2]):1n;if(d===0n)return null;return Q(BigInt(m[1]),d);}
+    m=t.match(/^(-?)(\d{0,3})\.(\d{1,2})$/);if(m){var k=10n**BigInt(m[3].length);return Q((m[1]?-1n:1n)*(BigInt(m[2]||'0')*k+BigInt(m[3])),k);}return null;}
   var ex=[['0','1','2','3','-2','0','4','1','4'],['1','2','-3','-1','2','3','1','-2','3'],['2','1','1','1','2','1','1','1','2'],['1','2','3','4','5','6','7','8','9'],['0','0','1','0','1','0','1','0','0']],ei=0;
   var msg=['Script Example 4.2.7 (Worked example 1): det = 10.','FS20, multiple choice (IX) (Worked example 2): det = 24.','The matrix of FS20, problem 6 (a) for n = 3, a = 2: (a − 1)²(a + 2) = 4 (Exercise 3).','Rank 2: a zero appears on the diagonal, det = 0 (Proof C).','The swap P₁,₃: one swap, det = −1.'];
   var A=null,P=null,k=0;
@@ -477,7 +477,7 @@ a.subject:hover strong { text-decoration: underline; }
     for(c=0;c<2;c++){var p=-1;for(i=c;i<3;i++)if(!isz(M[i][c])){p=i;break;}
       if(p<0){snap('Column '+(c+1)+' has no nonzero entry on or below the diagonal: nothing to do; the diagonal entry stays 0.');continue;}
       if(p!==c){var t=M[c];M[c]=M[p];M[p]=t;sg=Q(-sg.n,sg.d);snap('L'+(c+1)+' ↔ L'+(p+1)+': a swap flips the sign (D6). Running factor '+fmt(sg)+'.');}
-      for(i=c+1;i<3;i++)if(!isz(M[i][c])){var f=div(M[i][c],M[c][c]);M[i]=M[i].map(function(x,q){return sub(x,mul(f,M[c][q]));});snap('L'+(i+1)+(f.n>0?' − '+fmt(f):' + '+fmt(Q(-f.n,f.d)))+'·L'+(c+1)+' → L'+(i+1)+': no change (D7). Running factor '+fmt(sg)+'.');}}
+      for(i=c+1;i<3;i++)if(!isz(M[i][c])){var f=div(M[i][c],M[c][c]);M[i]=M[i].map(function(x,q){return sub(x,mul(f,M[c][q]));});snap('L'+(i+1)+(f.n>0n?' − '+fmt(f):' + '+fmt(Q(-f.n,f.d)))+'·L'+(c+1)+' → L'+(i+1)+': no change (D7). Running factor '+fmt(sg)+'.');}}
     return {S:S,R:M,sg:sg};}
   function table(M){var h='<table style="border-collapse:collapse;margin:.6em auto;font-family:var(--font-util)">';for(var i=0;i<3;i++){h+='<tr>';for(var j=0;j<3;j++)h+='<td style="padding:.15em .55em;text-align:right;border-left:'+(j===0?'2px solid currentColor':'0')+';border-right:'+(j===2?'2px solid currentColor':'0')+(i===j?';font-weight:700;color:var(--k-c)':'')+'">'+fmt(M[i][j])+'</td>';h+='</tr>';}return h+'</table>';}
   function show(){var m=document.getElementById('de-m'),out=document.getElementById('de-out');

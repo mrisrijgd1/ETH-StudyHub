@@ -586,14 +586,14 @@ a.subject:hover strong { text-decoration: underline; }
 <script>
 (function(){
   var N=document.getElementById('gj-n');if(!N)return;
-  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
-  function Q(n,d){if(d<0){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
+  function gcd(a,b){if(a<0n)a=-a;if(b<0n)b=-b;while(b!==0n){var t=a%b;a=b;b=t;}return a||1n;}
+  function Q(n,d){n=BigInt(n);d=BigInt(d);if(d<0n){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
   function add(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);}function sub(a,b){return Q(a.n*b.d-b.n*a.d,a.d*b.d);}
-  function mul(a,b){return Q(a.n*b.n,a.d*b.d);}function div(a,b){return Q(a.n*b.d,a.d*b.n);}function isz(a){return a.n===0;}
-  function one(a){return a.n===1&&a.d===1;}
-  function fmt(a){var s=a.d===1?String(Math.abs(a.n)):Math.abs(a.n)+'/'+a.d;return (a.n<0?'−':'')+s;}
-  function parse(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,4})(?:\/(\d{1,4}))?$/);if(m){var d=m[2]?+m[2]:1;if(d===0)return null;return Q(+m[1],d);}
-    m=t.match(/^(-?)(\d{0,3})\.(\d{1,2})$/);if(m){var k=Math.pow(10,m[3].length);return Q((m[1]?-1:1)*((+m[2]||0)*k+ +m[3]),k);}return null;}
+  function mul(a,b){return Q(a.n*b.n,a.d*b.d);}function div(a,b){return Q(a.n*b.d,a.d*b.n);}function isz(a){return a.n===0n;}
+  function one(a){return a.n===1n&&a.d===1n;}
+  function fmt(a){var n=a.n<0n?-a.n:a.n;return (a.n<0n?'−':'')+n+(a.d===1n?'':'/'+a.d);}
+  function parse(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,4})(?:\/(\d{1,4}))?$/);if(m){var d=m[2]?BigInt(m[2]):1n;if(d===0n)return null;return Q(BigInt(m[1]),d);}
+    m=t.match(/^(-?)(\d{0,3})\.(\d{1,2})$/);if(m){var k=10n**BigInt(m[3].length);return Q((m[1]?-1n:1n)*(BigInt(m[2]||'0')*k+BigInt(m[3])),k);}return null;}
   var ex=[['1','2','0','2','4','1','2','1','0'],['1','2','0','3','7','0','0','0','1'],['2','1','1','1','2','1','1','1','2'],['1','2','3','4','5','6','7','8','9'],['0','1','0','1','0','0','0','0','1']],ei=0;
   var msg=['Skriptbeispiel 3.6.22 (Beispiel 1).','Ein 2×2-Block (Stufe 1 von Beweis F) in einer 3×3-Matrix.','Auch die Inverse dieser symmetrischen Matrix ist symmetrisch.','Rang 2: Links entsteht eine Nullzeile, daher ist A nicht invertierbar.','Diese Permutationsmatrix ist ihre eigene Inverse.'];
   var A=null,P=null,k=0;
@@ -608,7 +608,7 @@ a.subject:hover strong { text-decoration: underline; }
       var pv=M[row][c];
       if(!one(pv)){var iv=div(Q(1,1),pv);M[row]=M[row].map(function(x){return div(x,pv);});snap(fmt(iv)+'·L'+(row+1)+' → L'+(row+1)+': multipliziere mit S'+(row+1)+'('+fmt(iv)+').');}
       for(i=0;i<3;i++)if(i!==row&&!isz(M[i][c])){var f=M[i][c];M[i]=M[i].map(function(x,q){return sub(x,mul(f,M[row][q]));});
-        var nf=Q(-f.n,f.d);snap('L'+(i+1)+(nf.n<0?' − '+fmt(f):' + '+fmt(nf))+'·L'+(row+1)+' → L'+(i+1)+': multipliziere mit Q'+(i+1)+','+(row+1)+'('+fmt(nf)+').');}
+        var nf=Q(-f.n,f.d);snap('L'+(i+1)+(nf.n<0n?' − '+fmt(f):' + '+fmt(nf))+'·L'+(row+1)+' → L'+(i+1)+': multipliziere mit Q'+(i+1)+','+(row+1)+'('+fmt(nf)+').');}
       row++;piv++;}
     return {S:S,r:piv,R:M};
   }
@@ -622,7 +622,7 @@ a.subject:hover strong { text-decoration: underline; }
     var s='<p><strong>Schritt '+k+' von '+(P.S.length-1)+'.</strong> '+st.op+'</p>';
     if(last){
       if(P.r===3){var B=P.R.map(function(r){return r.slice(3);}),ok=true;
-        for(var i=0;i<3;i++)for(var j=0;j<3;j++){var t=Q(0,1);for(var q=0;q<3;q++)t=add(t,mul(A[i][q],B[q][j]));if(!(t.n===(i===j?1:0)&&t.d===1))ok=false;}
+        for(var i=0;i<3;i++)for(var j=0;j<3;j++){var t=Q(0,1);for(var q=0;q<3;q++)t=add(t,mul(A[i][q],B[q][j]));if(!(t.n===(i===j?1n:0n)&&t.d===1n))ok=false;}
         s+='<p><strong>Die linke Hälfte ist I₃</strong>, also ist A invertierbar (Beweis F), und rechts steht A⁻¹ mit den Zeilen '+B.map(function(r){return '('+r.map(fmt).join(', ')+')';}).join(', ')+'. Kontrolle A·A⁻¹ = I₃: '+(ok?'✓':'✗')+'</p>';
         s+=(P.S.length===2?'<p class="small">A⁻¹ ist die einzige verwendete Elementarmatrix (Beweis E).</p>':'<p class="small">A⁻¹ ist das Produkt der '+(P.S.length-1)+' obigen Elementarmatrizen, die zuletzt verwendete steht links (Beweis E).</p>');
       } else s+='<p><strong>Die linke Hälfte hat nur '+P.r+' Pivot'+(P.r===1?'element':'elemente')+'</strong> und eine Nullzeile. A ist nicht zeilenäquivalent zu I₃ und somit nicht invertierbar (Rang '+P.r+' &lt; 3, Beweis C).</p>';
