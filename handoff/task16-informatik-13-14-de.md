@@ -131,7 +131,7 @@ Von StudyHub erstellt.
 
 ### Aufgabe 3: In ein wachsendes dynamisches Array einfügen · 11 Punkte
 
-Eine Klasse Buffer besitzt ein mit new int[cap] allokiertes Array int* data, mit std::size_t len,cap und 0<=len<=cap, 1<=cap<=1000000. Implementiere die Methode void insert(std::size_t pos,int value). PRE: pos<=len, len<1000000. POST: Füge value an pos ein, verschiebe den alten Suffix nach rechts, erhalte alle übrigen Werte und erhöhe len um eins. Bei vollem Array verdopple cap vor dem Einfügen; sonst keine Allokation. Allokation gelingt. Verwende delete[] korrekt. Erkläre, wie das Überschreiben ungelesener Elemente vermieden wird, und verfolge ausgehend von Kapazität 3 und Werten [2,4,6]: insert(1,9), dann insert(4,8).
+Eine Klasse Buffer besitzt ein mit new int[cap] allokiertes Array int* data, mit std::size_t len,cap und 0<=len<=cap, 1<=cap<=2000000. Implementiere die Methode void insert(std::size_t pos,int value). PRE: pos<=len, len<1000000. POST: Füge value an pos ein, verschiebe den alten Suffix nach rechts, erhalte alle übrigen Werte und erhöhe len um eins. Bei vollem Array verdopple cap vor dem Einfügen; sonst keine Allokation. Allokation gelingt. Verwende delete[] korrekt. Erkläre, wie das Überschreiben ungelesener Elemente vermieden wird, und verfolge ausgehend von Kapazität 3 und Werten [2,4,6]: insert(1,9), dann insert(4,8).
 
 **Lösung (11 Punkte)**
 
