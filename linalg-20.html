@@ -437,16 +437,17 @@ a.subject:hover strong { text-decoration: underline; }
   <label style="white-space:nowrap">row 3: <input id="la-20" type="text" value="2" style="width:2.2em" aria-label="a31"> <input id="la-21" type="text" value="4" style="width:2.2em" aria-label="a32"> <input id="la-22" type="text" value="5" style="width:2.2em" aria-label="a33"></label>
 </div>
 <div class="ex-nav" style="flex-wrap:wrap"><label style="white-space:nowrap">Expand along <select id="la-s" aria-label="row or column"><option value="r0">row 1</option><option value="r1">row 2</option><option value="r2">row 3</option><option value="c0">column 1</option><option value="c1">column 2</option><option value="c2" selected>column 3</option></select></label> <button type="button" id="la-r">Example</button></div>
-<div id="la-out" aria-live="polite"></div>
+<div id="la-out" aria-live="polite" style="min-width:0;overflow-wrap:anywhere"></div>
 </div>
 <script>
 (function(){
   var S=document.getElementById('la-s');if(!S)return;
-  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
-  function Q(n,d){if(d<0){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
+  function abs(a){return a<0n?-a:a;}
+  function gcd(a,b){a=abs(a);b=abs(b);while(b){var t=a%b;a=b;b=t;}return a||1n;}
+  function Q(n,d){n=BigInt(n);d=BigInt(d);if(d<0n){n=-n;d=-d;}var g=gcd(n,d);return {n:n/g,d:d/g};}
   function add(a,b){return Q(a.n*b.d+b.n*a.d,a.d*b.d);}function sub(a,b){return Q(a.n*b.d-b.n*a.d,a.d*b.d);}function mul(a,b){return Q(a.n*b.n,a.d*b.d);}
-  function fmt(a){var s=a.d===1?String(Math.abs(a.n)):Math.abs(a.n)+'/'+a.d;return (a.n<0?'−':'')+s;}
-  function parse(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,4})(?:\/(\d{1,4}))?$/);if(m){var d=m[2]?+m[2]:1;if(d===0)return null;return Q(+m[1],d);}return null;}
+  function fmt(a){var s=a.d===1n?String(abs(a.n)):abs(a.n)+'/'+a.d;return (a.n<0n?'−':'')+s;}
+  function parse(t){t=String(t).replace(/\s+/g,'').replace('−','-');var m=t.match(/^(-?\d{1,4})(?:\/(\d{1,4}))?$/);if(m){var d=m[2]?BigInt(m[2]):1n;if(d===0n)return null;return Q(BigInt(m[1]),d);}return null;}
   var ex=[['7','6','1','5','6','6','2','4','5','c2'],['1','2','3','0','4','5','0','0','6','c0'],['2','1','1','1','2','1','1','1','2','r0'],['0','1','2','3','-2','0','4','1','4','r1']],ei=0;
   var msg=['HS20, problem 2 (c) (Worked example 1): det = −28.','A triangular matrix: expanding along column 1 leaves one term (Proof C, Rung 1).','The matrix of Exercise 7: det = 4.','Script Example 4.2.7, expanded along row 2: det = 10.'];
   function read(){var M=[],i,j;for(i=0;i<3;i++){M.push([]);for(j=0;j<3;j++){var x=parse(document.getElementById('la-'+i+j).value);if(x===null)return null;M[i].push(x);}}return M;}
@@ -456,7 +457,7 @@ a.subject:hover strong { text-decoration: underline; }
     if(!M){out.innerHTML='<p><strong>Please type numbers</strong> (integers or fractions like 1/2).</p>';return;}
     var v=S.value,isRow=v[0]==='r',l=+v[1],tot=Q(0,1),h='<p><strong>Expanding along '+(isRow?'row ':'column ')+(l+1)+':</strong></p><ul>';
     for(var k=0;k<3;k++){var i=isRow?l:k,j=isRow?k:l,sg=(i+j)%2===0?1:-1,mi=minor(M,i,j),dm=d2(mi),term=mul(Q(sg,1),mul(M[i][j],dm));tot=add(tot,term);
-      h+='<li>'+(sg>0?'+':'−')+' a'+(i+1)+(j+1)+' · det A'+(i+1)+(j+1)+' = '+(sg>0?'+':'−')+'('+fmt(M[i][j])+') · ('+fmt(mi[0][0])+'·'+fmt(mi[1][1])+' − '+fmt(mi[0][1])+'·'+fmt(mi[1][0])+') = '+fmt(term)+(M[i][j].n===0?' (a zero entry: nothing to compute)':'')+'</li>';}
+      h+='<li>'+(sg>0?'+':'−')+' a'+(i+1)+(j+1)+' · det A'+(i+1)+(j+1)+' = '+(sg>0?'+':'−')+'('+fmt(M[i][j])+') · ('+fmt(mi[0][0])+'·'+fmt(mi[1][1])+' − '+fmt(mi[0][1])+'·'+fmt(mi[1][0])+') = '+fmt(term)+(M[i][j].n===0n?' (a zero entry: nothing to compute)':'')+'</li>';}
     h+='</ul>';
     var a=M,sar=sub(add(add(mul(mul(a[0][0],a[1][1]),a[2][2]),mul(mul(a[0][1],a[1][2]),a[2][0])),mul(mul(a[0][2],a[1][0]),a[2][1])),add(add(mul(mul(a[0][2],a[1][1]),a[2][0]),mul(mul(a[0][1],a[1][0]),a[2][2])),mul(mul(a[0][0],a[1][2]),a[2][1])));
     h+='<p>Sum: det A = <strong>'+fmt(tot)+'</strong>. Rule of Sarrus (lesson 19): '+fmt(sar)+' '+((sar.n===tot.n&&sar.d===tot.d)?'✓':'✗')+'</p>';
@@ -543,7 +544,7 @@ a.subject:hover strong { text-decoration: underline; }
 </ol></div>
 
 <div class="box"><h3 id="why-it-s-cool">Why it's cool</h3>
-<p>Cramer's rule says that the solution of $Ax=b$ is a quotient of two polynomials in the entries. So small changes of the data give small changes of the solution, as long as $\det A$ stays away from $0$. Engineers use exactly this to judge whether a system is safe to solve numerically: when $\det A$ is tiny compared to the entries, the system is “ill-conditioned” and rounding errors explode. The adjugate also proves FS26's surprise in one line: an integer matrix with determinant $\pm1$ has an integer inverse, which is the reason such matrices are the symmetries of a crystal lattice.</p></div>
+<p>Cramer's rule says that the solution of $Ax=b$ is a quotient of two polynomials in the entries. So small changes of the data give small changes of the solution, as long as $\det A$ stays away from $0$. For numerical work, sensitivity to rounding is assessed using the condition number, not the determinant alone: multiplying a matrix by a nonzero scalar changes the determinant but not its norm-based condition number. The adjugate also proves FS26's surprise in one line: an integer matrix with determinant $\pm1$ has an integer inverse, which is the reason such matrices are the symmetries of a crystal lattice.</p></div>
 
 <div class="box"><h3 id="for-wonder-the-tridiagonal-and-fibonacci">For wonder: tridiagonal determinants count tilings (optional, 5 min)</h3>
 <p>Let $T_n$ be the $n\times n$ tridiagonal matrix with $1$ on the diagonal, $1$ above and $-1$ below. Expanding along the first row gives $\det T_n=\det T_{n-1}+\det T_{n-2}$: the Fibonacci numbers $1,2,3,5,8,\dots$. They count the ways to tile a strip of length $n$ with squares and dominoes. Each tiling is a surviving term of the Leibniz formula: a square is a diagonal entry, a domino a swap of two neighbours, and the sign $-1$ of the swap is cancelled by the product $1\cdot(-1)$ of its two entries.</p></div>
@@ -643,7 +644,7 @@ a.subject:hover strong { text-decoration: underline; }
 <h2 id="what-we-skipped">What we skipped</h2>
 <p>All of this is also on the <a class="xl" href="skipped.html#linalg-20">skip list</a>.</p>
 <ul>
-  <li><strong>Determinants over a ring</strong> (script <a class="pl" href="linalg-script.html#p143">p. 143</a>, e.g. matrices whose entries are matrices): used only in Linear Algebra II; for integer matrices see Exercise 3. <em>Priority: Low.</em></li>
+  <li><strong>Determinants over a ring</strong> (script <a class="pl" href="linalg-script.html#p143">p. 143</a>, for matrices over a commutative ring): used only in Linear Algebra II; for integer matrices see Exercise 3. <em>Priority: Low.</em></li>
   <li><strong>Note 4.4.4</strong> (the word “adjoint” means something else in Linear Algebra II): be careful with the name; we say adjugate. <em>Priority: Low.</em></li>
 </ul>
 <p><strong>Next:</strong> <a class="xl" href="linalg-21.html">lesson 21</a>: eigenvalues and eigenvectors, the characteristic polynomial, and the first steps towards diagonalisation.</p>
