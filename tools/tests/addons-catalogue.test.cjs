@@ -9,3 +9,14 @@ test('bounded maths subset',()=>{for(const s of ['x^2+1','\\frac{1}{2}','\\sqrt{
 test('guest never queries data or modifies DOM',()=>{let calls=0;const w={location:{pathname:'/lesson-01.html'},SH:{user:null,authPending:false,sb:{from(){calls++;}}},document:{documentElement:{lang:'en'},addEventListener(){},querySelector(){throw Error('guest DOM');}},addEventListener(){}};A.start(w);assert.equal(calls,0);});
 
 test('wildcard targets lessons only and never returns a signed-in book',()=>{const a=make('note',{text:'Synthetic',pages:['*']});assert.equal(A.select({items:[a]},A.context('/lesson-01.html')).length,1);assert.equal(A.select({items:[a]},A.context('/analysis.html')).length,0);assert.equal(A.select({items:[a]},A.context('/serie-a01.html')).length,0);assert.deepEqual(A.books([{course:'analysis-1',file:'ebooks/analysis-1.pdf',edition:'public',signed_in:true,title:'Synthetic'}],'analysis-1'),[]);});
+
+test('auth reset invalidates outstanding owner response before deferred auth publish',async()=>{
+  const note=make('note',{text:'Synthetic previous-owner marker'});const events={},requests=[];let dom=0;
+  const w={location:{pathname:'/lesson-01.html'},SH:{user:{id:'synthetic-A'},authPending:false,accountDataPending:false,sb:{from(){const q={select(){return q},eq(){return q},maybeSingle(){return new Promise(resolve=>requests.push(resolve));}};return q;}}},
+    document:{documentElement:{lang:'en'},visibilityState:'visible',addEventListener(k,fn){events[k]=fn;},querySelector(){dom++;throw Error('unexpected mount');}},addEventListener(k,fn){events[k]=fn;}};
+  A.start(w);assert.equal(requests.length,1);
+  events['sh-addons-reset']();events.visibilitychange();assert.equal(requests.length,1);
+  requests[0]({data:{content:{items:[note]}},error:null});await Promise.resolve();await Promise.resolve();assert.equal(dom,0);
+  w.SH.user={id:'synthetic-B'};events['sh-auth']();assert.equal(requests.length,2);
+  requests[1]({data:{content:{items:[]}},error:null});await Promise.resolve();await Promise.resolve();assert.equal(dom,0);
+});
