@@ -1,4 +1,4 @@
-"""Check all Analysis I reading pages in real Chromium, offline.
+"""Check Analysis I and Linear Algebra I reading pages in real Chromium, offline.
 
 Uses the actual checked-in lesson, CSS, MathJax SVG engine, fonts and shell.
 No production traffic, login, stored records or account writes.
@@ -14,7 +14,16 @@ import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-PATHS = tuple(f"{prefix}lesson-{n:02d}.html" for n in range(1,23) for prefix in ("","de/"))
+ANALYSIS_PATHS = tuple(f"{prefix}lesson-{n:02d}.html" for n in range(1,23) for prefix in ("","de/"))
+LINALG_PATHS = tuple(f"linalg-{n:02d}.html" for n in range(1,22))
+FULL_PALETTE_PATHS = {"lesson-11.html", "de/lesson-11.html", "linalg-11.html", "de/linalg-11.html"}
+
+
+def reader_paths(root):
+    # German Linear Algebra is translated separately. Once a lesson is added,
+    # require the same reader and browser gates rather than silently skipping it.
+    return (*ANALYSIS_PATHS, *LINALG_PATHS,
+            *(f"de/{path}" for path in LINALG_PATHS if (root/"de"/path).is_file()))
 
 INSPECT = r"""expected => {
   const main = document.querySelector('main.reader-prototype');
@@ -162,8 +171,9 @@ def audit_lesson_reader(browser, root, screenshots=None):
     minimum = float("inf")
     if screenshots:
         screenshots.mkdir(parents=True, exist_ok=True)
+    paths = reader_paths(root)
     try:
-        for path in PATHS:
+        for path in paths:
             source=(root/path).read_text(encoding="utf-8")
             body=re.search(r"<main\b[^>]*>[\s\S]*?</main>",source).group()
             toc=re.search(r'<details\b[^>]*class="[^"]*\btoc\b[^"]*"[^>]*>[\s\S]*?</details>',body).group()
@@ -212,7 +222,7 @@ def audit_lesson_reader(browser, root, screenshots=None):
                             for anchor in ("proof-a","proof-b","proof-c","proof-d","ex-8"):
                                 page.locator("#"+anchor).scroll_into_view_if_needed()
                                 page.screenshot(path=str(screenshots/f"reader-{width}-{'de' if path.startswith('de/') else 'en'}-{theme}-{anchor}.png"))
-                    m=page.evaluate(MATRIX,path.endswith('lesson-11.html'))
+                    m=page.evaluate(MATRIX,path in FULL_PALETTE_PATHS)
                     scenarios+=m["scenarios"];checks+=m["checks"];minimum=min(minimum,m["min"])
                     failures.extend(tag+": "+s for s in m["failures"])
                     journeys+=1
@@ -224,7 +234,7 @@ def audit_lesson_reader(browser, root, screenshots=None):
                     context.close()
     finally:
         server.shutdown();server.server_close();worker.join()
-    print(f"Reader totals: {journeys}/{len(PATHS)*2} full-page journeys; {scenarios} appearances; {checks} checks; minimum contrast {minimum:.3f}:1; {len(failures)} findings.",flush=True)
+    print(f"Reader totals: {journeys}/{len(paths)*2} full-page journeys; {scenarios} appearances; {checks} checks; minimum contrast {minimum:.3f}:1; {len(failures)} findings.",flush=True)
     for failure in failures:print("READER FAIL: "+failure,flush=True)
     return bool(failures)
 
