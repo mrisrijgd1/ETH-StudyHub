@@ -47,6 +47,45 @@ Quadriere jede Summe einmal. Die Faktoren 3 und 2 werden durch wiederholtes Addi
 
 Von StudyHub erstellt.
 
+### Aufgabe 3: Drei Programme verfolgen und eine Zuweisung korrigieren · 10 Punkte
+
+Jedes Fragment beginnt unabhängig mit int x=6, y=2, z=9. Gib die genaue Ausgabe und alle Endwerte für A, B und C an. Korrigiere D mit einem zusätzlichen int, sodass x und y ihre Werte tauschen und z unverändert bleibt. Erkläre den ursprünglichen Fehler.
+
+```cpp
+// A
+z = x - y;
+x = y + z;
+y = x - z;
+std::cout << x << "," << y << "," << z;
+// B
+z = z - x;
+x = z + y;
+y = x + z;
+std::cout << z << ":" << y;
+// C
+x = x + y;
+y = x - y;
+x = x - y;
+std::cout << x << y;
+// D
+x = y;
+y = x;
+```
+
+**Lösung (10 Punkte)**
+
+Rahmen: Werte jede Anweisung mit dem unmittelbar vorherigen Zustand aus; sichere einen Wert vor dem Überschreiben.
+
+```cpp
+int saved = x;
+x = y;
+y = saved;
+```
+
+A: (x,y,z)=(6,2,4), Ausgabe 6,2,4. B: (5,8,3), Ausgabe 3:8. C: (2,6,9), Ausgabe 26. D verliert beim ersten Schritt den alten Wert x=6, sodass beide 2 werden. Sichere zuerst x, weise x den Wert von y und y den gesicherten Wert zu. (Je 2 Punkte für Zustand/Ausgabe A–C, 3 Korrektur, 1 Erklärung.)
+
+StudyHub-Aufgabe, verwandt mit IFMP August 2017, Aufgabe 4.
+
 ## Lektion 2
 
 ### Aufgabe 1: Typ, Wert und Seiteneffekte · 6 Punkte
@@ -85,6 +124,27 @@ bool admit = ban == 0 &&
 Der Besucher wird nicht zugelassen: Der linke Operand von && ist false. Alter 12/Tickets 2/Sperre 0 und Alter 18/Tickets 1/Sperre 0 werden zugelassen. (Je 2 Punkte für die beiden Alternativen und die globale Sperrbedingung.)
 
 Von StudyHub erstellt.
+
+### Aufgabe 3: Sechs Ausdrücke unter Klausurbedingungen · 9 Punkte
+
+Für jeden Ausdruck unabhängig gelte int a=-9, b=4; unsigned int u=6; double d=2.5; bool t=false. Gib den genauen C++-Typ und Wert an. Gehe von 32-Bit-int und unsigned int sowie IEEE-754-double aus. Kein Ausdruck hat undefiniertes Verhalten.
+
+```cpp
+(a / b) * b + a % b
+u + a
+d + b / 3
+!t && a < -b
+(a < b) + (d > b)
+u - 8u
+```
+
+**Lösung (9 Punkte)**
+
+Rahmen: Bestimme Operandentypen und Konversionen vor der Auswertung jedes Ausdrucks.
+
+(a) int, -9: Division ergibt -2, Rest -1. (b) unsigned int, 4294967293: -9 wird modulo 2^32 konvertiert, dann Addition von 6 modulo 2^32. (c) double, 3,5: b/3 ist ganzzahlig 1. (d) bool, true: !t und -9<-4. (e) int, 1: beide bool werden zu int konvertiert (1+0). (f) unsigned int, 4294967294: Subtraktion modulo 2^32. (Je 0,5 Punkte Typ, 1 Punkt Wert.)
+
+StudyHub-Aufgabe, verwandt mit IFMP Januar 2017, Aufgabe 1.
 
 ## Lektion 3
 
@@ -137,6 +197,42 @@ Beginne bei d=2; d<=n/d genügt. Ein Paar liefert zwei Teiler, außer d==n/d. n=
 
 Von StudyHub erstellt.
 
+### Aufgabe 3: Schleifenausgabe und Terminierung · 10 Punkte
+
+Gib für A und B die genaue Ausgabe und Anzahl ausgeführter Ausgabeanweisungen an. Entscheide für C, ob die Schleife terminiert. Falls nicht, gib den sich wiederholenden Zustand an und korrigiere genau einen Ausdruck, sodass 12, 6, 3, 1 in getrennten Zeilen ausgegeben werden und die Schleife terminiert. Alle Variablen sind int.
+
+```cpp
+// A
+int s = 0;
+for (int i=1; i<=5; ++i) {
+  if (i%2==0) continue;
+  s += i;
+  std::cout << s << "\n";
+}
+// B
+for (int i=2; i<=4; ++i) {
+  int j=i;
+  while (j>0) {
+    std::cout << j << " ";
+    j -= 2;
+  }
+}
+// C
+int n=12;
+while (n>0) {
+  std::cout << n << "\n";
+  n = (n+1)/2;
+}
+```
+
+**Lösung (10 Punkte)**
+
+Rahmen: Verfolge Schleifenbedingung und Aktualisierungen; in C verhindert ein Fixpunkt die Terminierung.
+
+A gibt 1, 4, 9 in getrennten Zeilen aus (3 Ausgaben). B gibt 2 3 1 4 2 mit abschließendem Leerzeichen aus (5 Ausgaben). C durchläuft 12,6,3,2,1, danach immer 1, da (1+1)/2=1. Ändere die Aktualisierung zu n=n/2: 12,6,3,1,0; bei null ist die Bedingung falsch. (3 Punkte A, 3 B, 2 Fixpunkt, 2 Korrektur.)
+
+StudyHub-Aufgabe, verwandt mit IFMP Januar 2017, Aufgabe 2.
+
 ## Lektion 4
 
 ### Aufgabe 1: Verträge und Aufrufverfolgung · 5 Punkte
@@ -183,3 +279,38 @@ int exponent(int b, int n) {
 p beginnt bei 1; in jedem Durchlauf wird mit b>=2 multipliziert und k erhöht. Am Ende gilt p>=n; falls k>0, war die vorherige Potenz kleiner als n. Die letzte Multiplikation ergibt höchstens 9.999.990 und passt in einen 32-Bit-int. n=1 liefert 0; b=3,n=28 liefert 4. (3 Punkte Invariante/Schleife; 2 Minimalität; 1 Terminierung; 1 Randfälle.)
 
 Von StudyHub erstellt.
+
+### Aufgabe 3: Ganzzahlige Funktionen spezifizieren und implementieren · 10 Punkte
+
+Gib für f und g die schwächsten Vorbedingungen für definiertes, terminierendes Verhalten sowie genaue Nachbedingungen an; n liegt in 0..1000 und d in -1000..1000. Implementiere dann int multiples(int n,int d), das die Anzahl positiver Vielfacher von d bis einschließlich n liefert, mit PRE 0<=n<=1000, 1<=d<=1000. Verwende in multiples keine Division und begründe das Ergebnis.
+
+```cpp
+int f(int n,int d) {
+  return n - (n/d)*d;
+}
+int g(int n,int d) {
+  int k=0;
+  while (n>=d) {
+    n-=d;
+    ++k;
+  }
+  return k;
+}
+```
+
+**Lösung (10 Punkte)**
+
+Rahmen: Ein Vertrag beschreibt die ganze Funktion, nicht nur Beispielaufrufe; jede gültige Schleifeniteration muss Fortschritt erzielen.
+
+```cpp
+int multiples(int n,int d) {
+  int k=0;
+  for (int x=d; x<=n; x+=d) ++k;
+  return k;
+}
+```
+
+Für f PRE d!=0; POST Rest von n modulo d, nichtnegativ und kleiner als |d|. Für g PRE d>0; POST floor(n/d). Bei d<=0 wird die Bedingung nie falsch; schließlich kann ein Überlauf auftreten. multiples zählt d,2d,...; der erste ausgeschlossene Wert übersteigt n, alle vorherigen werden einmal gezählt. Werte bleiben höchstens 2000. (2 Punkte f; 3 g; 3 Implementierung; 2 Beweis/Grenzen.)
+
+StudyHub-Aufgabe, verwandt mit IFMP Januar 2018, Aufgabe 4.
+
