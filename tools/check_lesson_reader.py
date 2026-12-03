@@ -1,4 +1,4 @@
-"""Check the full Analysis 11 reading prototype in real Chromium, offline.
+"""Check all Analysis I reading pages in real Chromium, offline.
 
 Uses the actual checked-in lesson, CSS, MathJax SVG engine, fonts and shell.
 No production traffic, login, stored records or account writes.
@@ -64,25 +64,55 @@ INSPECT = r"""expected => {
   }
   const pageWidth=document.documentElement.clientWidth;
   check(Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)<=pageWidth+1,'document overflow');
-  let wide=0;
+  let wide=0, wideTables=0;
+  // Test actual reachability, not just the initial viewport position. Wide
+  // mathematical tables may scroll, but must fit their wrapper on the page.
+  for(const wrapper of main.querySelectorAll('.table-wrap')){
+    if(!visible(wrapper))continue;
+    const bounds=wrapper.getBoundingClientRect();
+    check(bounds.left>=-1&&bounds.right<=pageWidth+1,'table wrapper outside screen');
+    const saved=wrapper.scrollLeft;
+    wrapper.scrollLeft=0;
+    const initial=wrapper.getBoundingClientRect().left+wrapper.clientLeft;
+    const range=wrapper.scrollWidth-wrapper.clientWidth;
+    if(range>1){
+      wideTables++;
+      check(wrapper.classList.contains('reader-table-wide'),'scrollable table not marked');
+      check(wrapper.tabIndex===0&&!!wrapper.getAttribute('aria-label'),'wide table not keyboard reachable or labelled');
+      wrapper.scrollLeft=range;
+      check(wrapper.scrollLeft>=range-1,'cannot reach last table column');
+      wrapper.scrollLeft=0;
+    }
+    for(const m of wrapper.querySelectorAll('mjx-container[jax="SVG"]')){
+      if(!visible(m))continue;
+      const svg=m.querySelector(':scope > svg');
+      if(!svg)continue;
+      const rect=svg.getBoundingClientRect();
+      check(!m.classList.contains('reader-math-scroll'),'nested equation scrolling in table');
+      check(Math.abs(rect.width-svg.width.baseVal.value)<=2,'table equation shrunk');
+      check(rect.left>=initial-1&&rect.right<=initial+wrapper.scrollWidth+1,
+            'table equation not fully reachable: '+rect.left.toFixed(1)+'..'+rect.right.toFixed(1));
+    }
+    wrapper.scrollLeft=saved;
+  }
   for(const m of formulas){
     if(!visible(m))continue;
     const svg=m.querySelector(':scope > svg');
     if(!svg){check(false,'equation has no SVG');continue}
     const b=m.getBoundingClientRect();
     check(b.width>0&&b.height>0,'invisible equation');
-    const p=m.parentElement;
+    if(m.closest('.table-wrap'))continue; // fully tested within its scroll region above
     if(m.classList.contains('reader-math-wide')){
       wide++;
       check(m.tabIndex===0,'wide equation not keyboard reachable');
       check(m.scrollWidth>=m.clientWidth,'invalid equation scroll area');
       check(Math.abs(svg.getBoundingClientRect().width-svg.width.baseVal.value)<=2,'wide equation shrunk');
-      check(b.right<=pageWidth+1&&b.left>=-1,'wide equation outside screen');
+      check(b.right<=pageWidth+1&&b.left>=-1,'wide equation outside screen: '+b.left.toFixed(1)+'..'+b.right.toFixed(1)+' '+m.parentElement.tagName+'.'+m.parentElement.className);
     }else if(m.getAttribute('display')==='true'){
       check(Math.abs(svg.getBoundingClientRect().width-svg.width.baseVal.value)<=2,'display equation shrunk');
     }
   }
-  return {fail,formulas:formulas.length,display:formulas.filter(m=>m.getAttribute('display')==='true').length,wide,font};
+  return {fail,formulas:formulas.length,display:formulas.filter(m=>m.getAttribute('display')==='true').length,wide,wideTables,font};
 }"""
 
 MATRIX = r"""async full => {
@@ -174,7 +204,7 @@ def audit_lesson_reader(browser, root, screenshots=None):
                     page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
                     result=page.evaluate(INSPECT,expected)
                     failures.extend(tag+": "+s for s in result["fail"])
-                    print(f"Reader {tag}: {result['formulas']} equations, {result['display']} displays, {result['wide']} wide; {len(result['fail'])} content/layout findings.",flush=True)
+                    print(f"Reader {tag}: {result['formulas']} equations, {result['display']} displays, {result['wide']} wide equations, {result['wideTables']} wide tables; {len(result['fail'])} content/layout findings.",flush=True)
                     if screenshots and path.endswith('lesson-11.html'):
                         for theme in ("light","dark"):
                             page.evaluate("(theme)=>{localStorage.setItem('sh-appearance',JSON.stringify({palette:'clear',theme}));SHAppearance.reload();}",theme)
