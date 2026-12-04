@@ -182,6 +182,7 @@ if(typeof module==='object'&&module.exports){module.exports={rows,core};return;}
  function place(){
   frame=0;if(closed||finished)return;target=find();
   if(!target){fallback(L("This control is not visible here. Read the tip and continue; sign-in, loading or page changes may affect availability.","Dieses Bedienelement ist hier nicht sichtbar. Lies den Hinweis und gehe weiter; Anmeldung, Laden oder Seitenänderungen können die Verfügbarkeit beeinflussen."));return;}
+  if(target.matches(":disabled,[aria-disabled='true']")){fallback(L("This control is currently disabled. Read the tip and continue; no action is required.","Dieses Bedienelement ist derzeit deaktiviert. Lies den Hinweis und gehe weiter; du musst nichts tun."));return;}
   const r=target.getBoundingClientRect(),w=d.clientWidth,h=d.clientHeight,ph=coach.getBoundingClientRect().height,m=12;
   const side=h-r.bottom>=ph+2*m?"bottom":r.top>=ph+2*m?"top":null;
   if(!side&&attempts<3&&r.height<h-ph-3*m){attempts++;window.scrollBy({top:r.top-Math.max(20,(h-ph-r.height)/2),behavior:"instant"});queue();return;}

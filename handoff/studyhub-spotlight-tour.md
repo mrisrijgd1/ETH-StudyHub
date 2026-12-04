@@ -10,3 +10,6 @@ Base c543d3ebc4890089ec6b12cac60969eacc25f69a. Owner-requested real-page 15-stop
 
 ## Manual acceptance (not yet executed on actual site)
 Serve branch in isolated origin, not shared staging. Open EN/DE Start here; test guest and test account at 390×844 and 1280×800, light/dark and other designs. Walk all 15 real destinations, Back/Next, jump menu, skip each chapter, replay, finish. Confirm target never obscured, no overflow/console errors. Tab/Shift+Tab trap, arrows, Escape, exit focus on Start here, Use this page returns focus to real target. Reload, browser Back/Forward, exit and resume. Block localStorage: continue via URL, honest lack of resume. Hide or remove target, delay dynamic forum: no fake spotlight. Check gated account, offline, AI, Design, forum and Dive; do not submit or change settings. Record screenshots/network/console results and any failures before seeking owner approval.
+
+## Browser CI
+The isolated real-page test tools/check_tour.py is invoked by the existing mobile-layout CI. Four journeys cover EN/DE, 390/1280, light/dark and guest/synthetic account. Screenshots go to the navigation-screenshots artifact. No live account or staging is used. Read actual run results before review; test source is not evidence of a pass.
