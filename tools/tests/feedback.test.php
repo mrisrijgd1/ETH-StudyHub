@@ -82,6 +82,15 @@ ok($s === 200 && count($r['data']['messages']) === 3, 'student can answer');
 ok(chat(['token' => $tok, 'action' => 'send', 'message' => '  '])[0] === 400, 'empty answer refused');
 ok(chat(['token' => $tok, 'action' => 'oops'])[0] === 400, 'unknown action refused');
 
+// Each scenario gets a fresh quota in this harness's temporary data directory.
+// The same loopback visitor does not represent the same student across scenarios.
+function reset_feedback_quota(string $testHome): void {
+    foreach (glob($testHome . '/studyhub-data/feedback/.limit-*.json') ?: [] as $file) {
+        if (!unlink($file)) { throw new RuntimeException('Could not reset feedback test quota'); }
+    }
+}
+reset_feedback_quota($h['home']);
+
 // 3b. A signed-in student can attach an older private conversation to their account.
 [$s, $r] = rpc('feedback_claim', ['p_token' => $tok], 'student-token');
 ok($s === 200 && empty($r['error']), 'student claims own private link');
@@ -102,12 +111,16 @@ $studentMessageId = (int)$pdo->query("SELECT id FROM fb_messages WHERE author = 
 [$s, $r] = rpc('feedback_admin_reply', ['p_id' => $t0, 'p_reply_to' => $studentMessageId, 'p_message' => 'We will add it.'], 'team-token');
 ok($s === 200 && empty($r['error']), 'team replies to chosen message');
 [$s, $r] = chat(['token' => $tok, 'action' => 'get'], 'student-token');
-$last = end($r['data']['messages']);
-ok($last['reply_to_id'] === $studentMessageId && $last['from'] === 'team', 'student sees which message the answer addresses');
-$teamMessageId = $last['id'];
+$messages = $r['data']['messages'] ?? [];
+$last = $messages[array_key_last($messages)] ?? [];
+ok($s === 200 && ($last['reply_to_id'] ?? null) === $studentMessageId && ($last['from'] ?? null) === 'team',
+    "student sees which message the answer addresses (HTTP $s)");
+$teamMessageId = $last['id'] ?? 0;
 [$s, $r] = chat(['token' => $tok, 'action' => 'send', 'message' => 'Great.', 'reply_to' => $teamMessageId], 'student-token');
-$last = end($r['data']['messages']);
-ok($s === 200 && $last['reply_to_id'] === $teamMessageId, 'student can answer one team message');
+$messages = $r['data']['messages'] ?? [];
+$last = $messages[array_key_last($messages)] ?? [];
+ok($teamMessageId > 0 && $s === 200 && ($last['reply_to_id'] ?? null) === $teamMessageId,
+    "student can answer one team message (HTTP $s)");
 ok(chat(['token' => $tok, 'action' => 'send', 'message' => 'No', 'reply_to' => $studentMessageId], 'student-token')[0] === 400, 'student cannot reply to a student message');
 // A second thread's message may never be used as a target in the first.
 $foreignToken = fb_create($pdo, 'Idea', '', 'en', '', 'Foreign thread');
@@ -123,14 +136,20 @@ $pdo->prepare('DELETE FROM fb_threads WHERE id = ?')->execute([(int)$foreign['id
 ok($s === 200 && $count('fb_threads') === 0 && $count('fb_messages') === 0, 'student deletes the conversation for good');
 ok(chat(['token' => $tok, 'action' => 'get'])[0] === 404, 'deleted conversation is gone');
 
-// 5. flood limit: 5 per hour per visitor, the 6th is refused (the earlier posts above already used some)
-$limit = glob($h['home'] . '/studyhub-data/feedback/.limit-*.json');
-$used = $limit ? (int)array_sum(json_decode((string)file_get_contents($limit[0]), true)) : 0;
-ok($used >= 1, "limit counter is kept as a hashed file (used $used)");
-$last = '';
-for ($i = 0; $i < 6; $i++) { [, $last] = post_form(['message' => "msg $i"]); }
-ok(str_contains($last, 'status=limit'), 'too many messages in one hour -> limit');
-ok(!preg_match('/\d+\.\d+\.\d+\.\d+/', (string)file_get_contents($limit[0] ?? $h['home'] . '/studyhub-data/feedback/.limit-' . date('Y-m-d-H') . '.json')), 'the IP address is not stored in plain form');
+// 5. Separate flood-limit scenario: five are accepted and the sixth stores nothing.
+reset_feedback_quota($h['home']);
+for ($i = 0; $i < 5; $i++) {
+    [$s, $loc] = post_form(['message' => "msg $i"]);
+    ok($s === 303 && str_contains($loc, '/feedback-chat.html?new=1#'), "message below quota is accepted (HTTP $s)");
+}
+[$s, $loc] = post_form(['message' => 'over quota']);
+ok($s === 303 && str_contains($loc, 'status=limit'), 'sixth message in one hour -> limit');
+ok($count('fb_threads') === 5 && $count('fb_messages') === 5, 'rate-limited message is not stored');
+$limit = glob($h['home'] . '/studyhub-data/feedback/.limit-*.json') ?: [];
+$quotaJson = $limit ? (string)file_get_contents($limit[0]) : '';
+$counts = json_decode($quotaJson, true);
+ok(is_array($counts) && array_sum($counts) === 5, 'limit counter persists accepted messages');
+ok($quotaJson !== '' && !preg_match('/\d+\.\d+\.\d+\.\d+/', $quotaJson), 'the IP address is not stored in plain form');
 
 echo ($fail ? "$fail of $n failed\n" : "all $n feedback checks passed\n");
 exit($fail ? 1 : 0);
