@@ -258,7 +258,7 @@
         '<span class="fb-thread-top"><strong>#' + x.id + ' · ' + esc(x.kind || L('Rückmeldung', 'Feedback')) + '</strong><span class="fb-state ' + (x.status === 'done' ? 'fb-done' : x.last_from === 'student' ? 'fb-reply' : '') + '">' + fbState(x) + '</span></span>' +
         '<span class="fb-thread-meta">' + (x.page ? esc(x.page) + ' · ' : '') + fbDate(x.updated_at) + ' · ' + x.n + ' ' + L('Nachrichten', 'messages') + '</span></button></li>';
     }).join('') + '</ul>' : '<p class="meta">' + L('Keine passenden Rückmeldungen.', 'No matching feedback.') + '</p>';
-    el.querySelectorAll('[data-fbo]').forEach(function (b) { b.onclick = function () { fbOpen(Number(b.getAttribute('data-fbo'))); }; });
+    el.querySelectorAll('[data-fbo]').forEach(function (b) { b.onclick = function () { fbOpen(Number(b.getAttribute('data-fbo'))); if (window.innerWidth <= 760) document.getElementById('fb-detail').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
   }
   function fbList(want) {
     var el = document.getElementById('fb-list'); if (!el) return;
