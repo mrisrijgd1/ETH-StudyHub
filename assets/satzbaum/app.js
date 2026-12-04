@@ -408,7 +408,44 @@
   const bookmarkPrefix = "studyhub.satzbaum.bookmark.";
   const sessionBookmarks = new Set();
   let canStore = true;
+  // Same StudyHub login and private Swiss data client as Exam Dive. Guests stay local.
+  const authKey = "sb-qgntwqqmpdiwexnwsmnm-auth-token";
+  const itemPrefix = "satzbaum:bookmark:";
+  const accountBookmarks = new Set();
+  let accountClient, busy = false, loadedAccount = false, signedIn = false;
+  try { signedIn = Boolean(localStorage.getItem(authKey)); } catch {}
+  function bookmarkStatus(message) {
+    $("bookmarkStatus").textContent = message;
+    $("bookmarkStatus").hidden = !message;
+  }
+  async function refreshAccountBookmarks() {
+    if (!signedIn || busy) return;
+    busy = true;
+    updateBookmark();
+    try {
+      if (!accountClient) {
+        const {account} = await import(new URL("dive/auth.js", siteRoot).href);
+        accountClient = await account();
+        if (!accountClient) throw new Error("account unavailable");
+      }
+      const keys = G.nodes.map(node => itemPrefix + node.id);
+      const {data, error} = await accountClient.sb.from("item_state")
+        .select("item_id").eq("user_id", accountClient.user.id).in("item_id", keys);
+      if (error || !Array.isArray(data)) throw new Error("list unavailable");
+      accountBookmarks.clear();
+      for (const row of data) accountBookmarks.add(row.item_id.slice(itemPrefix.length));
+      loadedAccount = true;
+      bookmarkStatus("");
+    } catch {
+      bookmarkStatus("Die Merkliste im Konto ist gerade nicht erreichbar. Öffne sie erneut, um es nochmals zu versuchen.");
+    } finally {
+      busy = false;
+      updateBookmark();
+      if ($("directory").open && !$("savedList").hidden) showDirectory(true);
+    }
+  }
   function isSaved(id) {
+    if (signedIn) return accountBookmarks.has(id);
     if (canStore) {
       try { return localStorage.getItem(bookmarkPrefix + id) === "1"; }
       catch { canStore = false; }
@@ -418,12 +455,38 @@
   function updateBookmark() {
     const saved = isSaved(current.id);
     const control = $("bookmark");
+    control.disabled = busy;
     control.setAttribute("aria-pressed", String(saved));
     control.title = saved ? "Lesezeichen entfernen" : "Satz merken";
     control.setAttribute("aria-label", control.title);
   }
-  $("bookmark").onclick = () => {
+  $("bookmark").onclick = async () => {
     const id = current.id;
+    if (signedIn) {
+      if (busy) return;
+      if (!loadedAccount) { await refreshAccountBookmarks(); if (!loadedAccount || id !== current.id) return; }
+      const remove = accountBookmarks.has(id);
+      busy = true;
+      updateBookmark();
+      try {
+        const {data} = await accountClient.sb.auth.getSession();
+        if (data?.session?.user?.id !== accountClient.user.id) { location.reload(); return; }
+        const rows = accountClient.sb.from("item_state"), item = itemPrefix + id;
+        const {error} = remove
+          ? await rows.delete().eq("user_id", accountClient.user.id).eq("item_id", item)
+          : await rows.upsert({item_id: item, updated_at: new Date().toISOString()});
+        if (error) throw new Error("write failed");
+        if (remove) accountBookmarks.delete(id);
+        else accountBookmarks.add(id);
+        bookmarkStatus("");
+      } catch {
+        bookmarkStatus("Das Lesezeichen konnte nicht im Konto geändert werden. Versuche es nochmals.");
+      } finally {
+        busy = false;
+        updateBookmark();
+      }
+      return;
+    }
     const saved = !isSaved(id);
     if (saved) sessionBookmarks.add(id);
     else sessionBookmarks.delete(id);
@@ -443,6 +506,10 @@
     list.hidden = !savedOnly;
     if (!savedOnly) return;
     list.replaceChildren();
+    if (signedIn && !loadedAccount) {
+      list.append(el("p", busy ? "Gemerkte Sätze werden geladen …" : $("bookmarkStatus").textContent));
+      return;
+    }
     for (const {ids} of R.chapters) {
       for (const id of ids.filter(isSaved)) {
         const entry = refButton(id);
@@ -453,9 +520,16 @@
     if (!list.childElementCount) list.append(el("p", "Tippe im Lehrbuch auf das Lesezeichen neben der Satznummer, um einen Satz hier abzulegen."));
   }
   $("showChapters").onclick = () => showDirectory(false);
-  $("showSaved").onclick = () => showDirectory(true);
+  $("showSaved").onclick = () => { showDirectory(true); refreshAccountBookmarks(); };
+  window.addEventListener("pageshow", () => refreshAccountBookmarks());
+  window.addEventListener("focus", () => refreshAccountBookmarks());
   window.addEventListener("storage", event => {
-    if (event.key !== null && !event.key.startsWith(bookmarkPrefix)) return;
+    if (event.key === authKey || event.key === null) {
+      // Rebind the list on account switches, including sign-in in another tab.
+      const owner = value => { try { return JSON.parse(value)?.user?.id || ""; } catch { return ""; } };
+      if (event.key === null || owner(event.oldValue) !== owner(event.newValue)) { location.reload(); return; }
+    }
+    if (!event.key.startsWith(bookmarkPrefix)) return;
     updateBookmark();
     if ($("directory").open && !$("savedList").hidden) showDirectory(true);
   });
@@ -543,4 +617,5 @@
   }
   $("sourcefiles").onchange=e=>{const files=[...e.target.files];if(files.length)sourceQueue=sourceQueue.then(()=>loadSources(files));};
   renderBook();board.reset({id:current.id});updateBack();hideResults();
+  refreshAccountBookmarks();
 })();
