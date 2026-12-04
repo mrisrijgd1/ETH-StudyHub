@@ -3,7 +3,7 @@
 // POST JSON {"token": "...", "action": "get"}                 -> the conversation
 // POST JSON {"token": "...", "action": "send", "message": ""} -> adds the student's answer, tells the team
 // POST JSON {"token": "...", "action": "delete"}              -> deletes the whole conversation for good
-// No login, no cookies: the private token is the only key, and it opens only its own conversation.
+// Anonymous conversations use the private token. Account-linked conversations require the matching bearer login too.
 declare(strict_types=1);
 ini_set('display_errors', '0');
 require_once __DIR__ . '/lib/feedback-lib.php';
