@@ -180,7 +180,7 @@
   // links stay German and the EN / DE switch never lands on a missing de/ page (Rachel, 30 Nov).
   const range = (stem, n) => Array.from({ length: n }, (_, i) => stem + String(i + 1).padStart(2, '0') + '.html');
   const dePages = new Set('about account analysis chemie community connect contribute credits docs download exam-map feedback flashcards focus guest help index informatik linalg linalg-plan linalg-script mock more moves my path phys-board phys-docs phys-moves phys-plan phys-script physics practice privacy realm script serie-l00 skipped start tips toolbox tree'
-    .split(' ').map(f => f + '.html').concat(range('lesson-', 22), range('phys-', 16), range('serie-a', 6), range('serie-p', 7), range('serie-l', 6), range('linalg-refresher-', 3), range('refresher-', 12)));
+    .split(' ').map(f => f + '.html').concat(range('lesson-', 22), range('phys-', 16), range('serie-a', 6), range('serie-p', 7), range('serie-l', 6), range('linalg-refresher-', 3), range('phys-refresher-', 3), range('refresher-', 12)));
   const topLevel = !path.includes('/') || /^de\/[^/]+$/.test(path);
   const sharedPages = { has: f => /^[\w.-]+\.html$/.test(f) && !dePages.has(f) };
   const url = value => {
@@ -275,7 +275,7 @@
       [L('Kursmaterial', 'Course material'), [[L('Prüfungsplan', 'Exam plan'), prefix + 'exam-map.html'], [L('Skript', 'Script'), 'script.html'], [L('Prüfungen und Formelsammlung', 'Exams and formula sheets'), prefix + 'docs.html'], [L('Ausgelassene Themen', 'Skipped topics'), prefix + 'skipped.html']]]
     ] },
     physics: { overview: prefix + 'physics.html', lessons: prefix + 'physics.html#lessons', practice: destinations('physics').practice, resources: [
-      [L('Mehr üben', 'Practise more'), [[L('Lernkarten', 'Flashcards'), destinations('physics').review], [L('Serien erklärt', 'Serien explained'), prefix + 'serie-p01.html'], [L('Probeprüfungen', 'Timed mocks'), destinations('physics').exams]]],
+      [L('Mehr üben', 'Practise more'), [[L('Repetition', 'Refresher'), prefix + 'physics.html#refresher', L('6 Einheiten nach Lektion 16', '6 units after lesson 16')], [L('Lernkarten', 'Flashcards'), destinations('physics').review], [L('Serien erklärt', 'Serien explained'), prefix + 'serie-p01.html'], [L('Probeprüfungen', 'Timed mocks'), destinations('physics').exams]]],
       [L('Kursmaterial', 'Course material'), [[L('Prüfungsplan', 'Exam plan'), prefix + 'phys-plan.html'], [L('Tafel & Skript', 'Board & script'), prefix + 'phys-board.html'], [L('Skript', 'Script'), 'phys-script.html'], [L('Prüfungen', 'Exams'), prefix + 'phys-docs.html']]]
     ] },
     linalg: { overview: prefix + 'linalg.html', lessons: prefix + 'linalg.html#lessons', practice: prefix + 'practice.html#linalg', resources: [
