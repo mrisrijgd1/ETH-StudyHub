@@ -138,8 +138,8 @@ a { color: var(--accent); }
     else { $('fc-link').select(); try { document.execCommand('copy'); done(); } catch (e) {} }
   };
   // Remember the link on this device only, so the feedback form can show "Your conversations".
-  try { var L = JSON.parse(localStorage.getItem('sh-feedback-links') || '[]') || [];
-        if (L.indexOf(token) < 0) { L.unshift(token); localStorage.setItem('sh-feedback-links', JSON.stringify(L.slice(0, 10))); } } catch (e) {}
+  try { var savedLinks = JSON.parse(localStorage.getItem('sh-feedback-links') || '[]') || [];
+        if (savedLinks.indexOf(token) < 0) { savedLinks.unshift(token); localStorage.setItem('sh-feedback-links', JSON.stringify(savedLinks.slice(0, 10))); } } catch (e) {}
   var authReady = Promise.race([new Promise(function (resolve) {
     function start() {
       if (!window.SH || !SH.sdk) { document.addEventListener('sh-auth', start, { once: true }); return; }
@@ -218,7 +218,7 @@ a { color: var(--accent); }
     if (!window.confirm(L('Delete this conversation for good? The team will not see it any more and this link will stop working.', 'Gespräch endgültig löschen? Auch das Team sieht es dann nicht mehr und der Link funktioniert nicht mehr.'))) return;
     api({ action: 'delete' }).then(function (r) {
       if (r.error) { say(ERR[r.error] || ERR.error); return; }
-      try { var L = (JSON.parse(localStorage.getItem('sh-feedback-links') || '[]') || []).filter(function (t) { return t !== token; }); localStorage.setItem('sh-feedback-links', JSON.stringify(L)); } catch (e) {}
+      try { var savedLinks = (JSON.parse(localStorage.getItem('sh-feedback-links') || '[]') || []).filter(function (t) { return t !== token; }); localStorage.setItem('sh-feedback-links', JSON.stringify(savedLinks)); } catch (e) {}
       $('fc-keep').hidden = true; $('fc-conv').hidden = true; say(L('Deleted. Thank you for writing to us.', 'Gelöscht. Danke für deine Nachricht.'));
     });
   };
