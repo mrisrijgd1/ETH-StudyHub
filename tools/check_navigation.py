@@ -227,7 +227,7 @@ def audit_navigation(browser, root):
                             check(rect is not None and rect['x'] >= -1 and rect['x']+rect['width'] <= width+1,'navigation item outside viewport: '+item.inner_text())
                         # Exercise the relocated picker and real click handlers, not only CSS token application.
                         page.locator('#study-about-button').click()
-                        page.locator('.study-design-entry summary').click()
+                        page.locator('.study-design-entry .study-profile-appearance > summary').click()
                         chooser=page.locator('.study-design-entry .design-chooser')
                         check(chooser.is_visible(),'relocated design chooser not visible')
                         chooser.locator('[data-theme-choice="light"]').click()
