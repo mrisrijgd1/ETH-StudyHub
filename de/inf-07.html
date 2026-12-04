@@ -1,0 +1,1389 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Der Zauber, der sich selbst wirkt">
+<script defer src="../assets/tips.js?v=sa1201"></script>
+<script defer src="../assets/listen.js?v=427792c7"></script>
+<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Zauber, der sich selbst wirkt</title>
+<link rel="canonical" href="https://study-hub.ch/de/inf-07.html">
+<meta name="description" content="Informatik Lektion 7: Rekursion. Kostenlose Lernhilfe für das erste Studienjahr an der ETH Zürich.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="../assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Ausgabe"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="../assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="../assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="../assets/studyhub.css?v=dw1201">
+<script defer src="../assets/studyhub.js?v=deinfo1201"></script>
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-07.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-07.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-07.html">
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="de"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span><a class="study-nav-item" href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=de">Lernkarten</a><a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Bereiche im Fach"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lektionen</a><a href="inf-method.html" data-mode="practice">Aufgabenmethode</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">Informatik · Lektion 7 von 14</span>
+<h1>Der Zauber, der sich selbst wirkt</h1>
+<p class="lesson-chapter-subtitle"><strong>Rekursion</strong></p>
+<p class="lead">Rekursion: Funktionen, die sich selbst aufrufen; Basisfall und Fortschritt, damit die Rekursion endet; was während eines rekursiven Aufrufs auf dem Aufrufstapel liegt; Euklids Algorithmus und alle Bitfolgen der Länge n; Verkleinern und Herrschen, Teile und Herrsche, Rekursionstiefe; und warum die rekursive Fibonacci-Funktion so langsam ist.</p>
+</header>
+<details class="toc" open><summary>Inhalt</summary><ol>
+<ol>
+<li><a href="#recap">Rückblick auf Lektion 6 (5 Minuten)</a></li>
+</ol></li>
+<li><a href="#words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</a>
+</li>
+<li><a href="#s1-the-story">1. Die Geschichte: der Zauber, der sich selbst wirkt</a>
+</li>
+<li><a href="#s2-recursion">2. Rekursive Funktionen: Basisfall und Fortschritt</a>
+<ol>
+<li><a href="#four-questions-for-a-recursive-function">Eine rekursive Funktion schreiben: vier Fragen</a></li>
+</ol></li>
+<li><a href="#s3-call-stack">3. Der Aufrufstapel</a>
+<ol>
+<li><a href="#we-1">Beispiel 1: der Aufruf <code>fac(4)</code> (Skript Abb. 10.1, S. 122)</a></li>
+</ol></li>
+<li><a href="#s4-gcd">4. Euklids Algorithmus, rekursiv (Skript 10.2)</a>
+<ol>
+<li><a href="#we-2">Beispiel 2: <code>gcd(48, 18)</code>, und warum der Aufruf endet (Skript S. 123)</a></li>
+</ol></li>
+<li><a href="#s5-bit-strings">5. Alle Bitfolgen der Länge n (Skript 10.3)</a>
+<ol>
+<li><a href="#we-3">Beispiel 3: die Reihenfolge der Aufrufe (Skript S. 125–126, Abb. 10.3)</a></li>
+</ol></li>
+<li><a href="#s6-strategies">6. Zwei Strategien: Verkleinern und Herrschen, Teile und Herrsche (Skript 10.5)</a>
+<ol>
+<li><a href="#we-4">Beispiel 4: Rekursionstiefe für v = {−1, 4, 6, 7} (Skript Abb. 10.6 und 10.7)</a></li>
+</ol></li>
+<li><a href="#s7-fibonacci">7. Rekursion oder Iteration? Die Fibonacci-Zahlen (Skript 10.6)</a>
+</li>
+<li><a href="#s8-coding-tasks">8. Rekursive Funktionen schreiben: Programmieraufgaben</a>
+<ol>
+<li><a href="#ct-1">Programmieraufgabe 1: ein Palindrom ohne Schleifen (Informatikprüfung August 2020, als Code Expert Exercise 7, Task 5)</a></li>
+<li><a href="#ct-2">Programmieraufgabe 2: das Pascalsche Dreieck (Informatikprüfung August 2023, als Code Expert Exercise 7, Task 4)</a></li>
+<li><a href="#ct-3">Programmieraufgabe 3: das grösste Element, Teile und Herrsche (Skript Abschnitt 10.5, S. 129–131)</a></li>
+<li><a href="#ct-4">Programmieraufgabe 4: Bitfolgen ohne zwei aufeinanderfolgende Einsen (nach Skript Abschnitt 10.3)</a></li>
+<li><a href="#why-it-s-cool">Warum das spannend ist</a></li>
+</ol></li>
+<li><a href="#worked-examples">Gemischte Beispiele vor den Übungen</a>
+<ol>
+<li><a href="#we-5">Beispiel 5: IFMP August 2015, Aufgabe 3, das Original (Originalprüfung, 8 Punkte)</a></li>
+<li><a href="#we-6">Beispiel 6: Wie viele Aufrufe macht <code>fib(5)</code>? (Skript Beispiel 10.2, S. 132)</a></li>
+</ol></li>
+<li><a href="#exercises">Übungen</a>
+<ol>
+<li><a href="#ex-1">Übung 1 (IFMP Januar 2017, Aufgabe 6, Originalprüfung) · 8 Punkte</a></li>
+<li><a href="#ex-2">Übung 2 (IFMP August 2017, Aufgabe 5, Originalprüfung) · 8 Punkte</a></li>
+<li><a href="#ex-3">Übung 3 (IFMP Januar 2016, Aufgabe 3, Originalprüfung) · 8 Punkte</a></li>
+<li><a href="#ex-4">Übung 4 (IFMP Januar 2018, Aufgabe 4, zweiter Teil, Originalprüfung) · 3 Punkte</a></li>
+<li><a href="#ex-5">Übung 5 (wahr oder falsch) · 3 Punkte</a></li>
+<li><a href="#ex-6">Übung 6 (Prüfungsaufgabe am Computer: 2 hoch n Sterne, Informatikprüfung Sommer 2010, Aufgabe 3, mit Rekursion) · 8 Punkte</a></li>
+</ol></li>
+<li><a href="#exam-challenge">Prüfungs-Challenge (optional)</a><ol><li><a href="#exam-challenge-1">Aufgabe 1: Rekursives Ergebnis und Aufrufanzahl</a></li><li><a href="#exam-challenge-2">Aufgabe 2: Rekursive Ziffernordnung</a></li><li><a href="#exam-challenge-3">Aufgabe 3: Rekursive Verträge und Aufrufanzahlen bestimmen</a></li></ol></li>
+<li><a href="#summary">Zusammenfassung: Das Wichtigste aus Lektion 7</a>
+</li>
+<li><a href="#for-wonder">Zum Staunen: die Türme von Hanoi <span class="small">(optional, 5 Min.)</span></a>
+</li>
+<li><a href="#what-we-skipped">Was wir ausgelassen haben</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Ein schwerer Tag?</strong> Mach nur die Abschnitte 2 und 3: Lies das Fakultätsbeispiel und die <a href="#rec-method">vier Fragen für eine rekursive Funktion</a>, bearbeite dann <a href="#we-1">Beispiel 1</a>. Das zählt. Mach morgen einfach hier weiter: Nach einem ausgelassenen oder ruhigen Tag musst du nicht neu anfangen.</div></aside>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<dl class="meta">
+  <div><dt>Du bist fertig, wenn du Folgendes kannst</dt><dd><ol>
+    <li>eine rekursive mathematische Definition (Fakultät, ggT, Fibonacci) in eine C++-Funktion übersetzen;</li>
+    <li>den <strong>Basisfall</strong> benennen und zeigen, dass jeder rekursive Aufruf <strong>Fortschritt</strong> in seine Richtung macht;</li>
+    <li>einen rekursiven Aufruf als Stapel von Aufrufen nachvollziehen und seine Ausgabe sowie die Anzahl Aufrufe angeben;</li>
+    <li>die <strong>Nachbedingung</strong> einer gegebenen rekursiven Funktion schreiben (klassische Prüfungsaufgabe, 8 Punkte);</li>
+    <li>eine rekursive Funktion schreiben, die alle Bitfolgen erzeugt oder auf einem Vektorabschnitt arbeitet, mit <strong>Verkleinern und Herrschen</strong> oder <strong>Teile und Herrsche</strong>, und ihre <strong>Rekursionstiefe</strong>;</li>
+    <li>erklären, warum <code>fib(50)</code> sehr lange dauert und wie eine Schleife das behebt;</li>
+    <li>erreichen: <strong>30 von 38 Punkten</strong> in den Übungen, wobei Übung 6, die Prüfungsaufgabe am Computer, <strong>alle Tests bestehen muss</strong>.</li>
+  </ol></dd></div>
+  <div><dt>Zeit</dt><dd>Etwa 90 Minuten. Rekursion braucht etwas Gewöhnung; verfolge sie langsam, mit einer neuen Tabelle pro Aufruf, dann wird sie zur Routine.</dd></div>
+  <div><dt>Skript (englische Vorlesungsnotizen, gedruckte Seiten)</dt><dd>
+    <ul>
+      <li><strong>Kapitel 10, Recursion, S. 119–133:</strong> Fakultät, Basisfall und Terminierung, Aufrufstapel (10.1), grösster gemeinsamer Teiler (10.2), alle Bitfolgen (10.3), die Stärke der Rekursion (10.4), Verkleinern und Herrschen, Teile und Herrsche, Rekursionstiefe (10.5), Rekursion und Iteration, Fibonacci (10.6).</li>
+    </ul></dd></div>
+  <div><dt>In der Vorlesung</dt><dd>Vorlesung 7, zweiter Teil (Folienkapitel 12 „Recursion I“), und Vorlesung 9 (Folienkapitel 14 „Recursion II“). Code Expert <strong>Übung 7</strong> (Analyse rekursiver Funktionen, Bitfolgen, Trapeze, Pascalsches Dreieck, Palindrome) und <strong>Übung 8</strong> (Rekursion II).</dd></div>
+</dl>
+
+<div class="exam"><span class="label">Warum das für die Prüfung wichtig ist</span>
+<p>Jede hier betrachtete schriftliche Prüfung von 2015 bis 2018 hatte eine Rekursionsaufgabe, oft mit zwei Fragen: Was gibt dies aus? Und: Gib eine Nachbedingung an, welche die Funktion vollständig beschreibt. Januar 2017, Aufgabe 6, und August 2017, Aufgabe 5, sind solche Aufgaben (je 8 Punkte); Januar 2016, Aufgabe 3, zählt die Aufrufe einer rekursiven Funktion (8 Punkte); Januar 2018, Aufgabe 4, verlangt PRE und POST (6 Punkte). Am Computer werden rekursive Funktionen direkt verlangt: Das Pascalsche Dreieck (August 2023) und der rekursive Palindromtest (August 2020) sind Programmieraufgaben auf dieser Seite.</p></div>
+
+<div class="box"><h3 id="recap">Rückblick auf <a class="xl" href="inf-06.html">Lektion 6</a> (5 Minuten)</h3>
+<p>Ein <code>char</code> ist eine kleine ganze Zahl (ASCII); ein <code>std::string</code> ist eine Reihe davon. Und aus <a class="xl" href="inf-04.html#s3-calls">Lektion 4</a>: Jeder Aufruf erhält eine neue Tabelle, eigene Kopien der Wertparameter und seinen Frame auf dem Aufrufstapel. Der letzte Punkt ist der Schlüssel zu dieser Lektion. Prüfe dich:</p>
+<ol class="gq">
+  <li>Was gibt <code>std::cout &lt;&lt; char('a' + 3);</code> aus, und was gibt <code>std::cout &lt;&lt; 'a' + 3;</code> aus?
+  <details><summary>Antwort</summary><div><p><code>d</code>, und <code>100</code>: Ohne die Konversion ist die Summe ein <code>int</code>.</p></div></details></li>
+  <li>Wenn f g aufruft und g h aufruft, welche Frames liegen während der Ausführung von h auf dem Stapel?
+  <details><summary>Antwort</summary><div><p>Alle drei, mit h ganz oben: f und g sind nicht fertig, sie warten auf die Rückkehr ihrer Aufrufe. Rekursion ist der Spezialfall, in dem f, g und h dieselbe Funktion sind.</p></div></details></li>
+</ol></div>
+
+<h2 id="words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>English</th><th>Deutsch</th></tr></thead>
+  <tbody>
+    <tr><td>recursion, recursive function</td><td>Rekursion, rekursive Funktion</td></tr>
+    <tr><td>base case, recursive case</td><td>Basisfall (Rekursionsanfang), Rekursionsfall</td></tr>
+    <tr><td>termination</td><td>Terminierung</td></tr>
+    <tr><td>infinite recursion</td><td>unendliche Rekursion</td></tr>
+    <tr><td>call stack, stack frame</td><td>Aufrufstapel, Stackframe</td></tr>
+    <tr><td>stack overflow</td><td>Stapelüberlauf</td></tr>
+    <tr><td>recursion depth</td><td>Rekursionstiefe</td></tr>
+    <tr><td>decrease and conquer</td><td>Verkleinern und Herrschen</td></tr>
+    <tr><td>divide and conquer</td><td>Teile und Herrsche</td></tr>
+    <tr><td>greatest common divisor</td><td>grösster gemeinsamer Teiler (ggT)</td></tr>
+    <tr><td>bit string, prefix</td><td>Bitfolge, Präfix</td></tr>
+    <tr><td>iteration, iterative</td><td>Iteration, iterativ</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s1-the-story">1. Die Geschichte: der Zauber, der sich selbst wirkt</h2>
+<div class="story">
+<p>Eine Seite des Zauberbuchs verwirrte die Lehrlinge. Der Zauber <em>fac</em>, die Fakultät einer Zahl, besagte: Ist die Zahl 1 oder kleiner, gib 1 zurück. Andernfalls wirke <em>fac</em> auf die um eins kleinere Zahl und multipliziere die Rückgabe mit der Zahl. Der Zauber verwendete sich selbst.</p>
+<p>Das kann nicht funktionieren, sagte ein Lehrling. Um fac von 4 zu kennen, musst du bereits fac von 3 kennen. Doch der Golem störte sich nicht daran. Er richtete eine Werkbank für <em>fac 4</em> ein, erreichte die Zeile „wirke fac auf 3“, hinterliess einen Zettel „warte hier“ und richtete eine <em>zweite</em> Werkbank über der ersten ein, für <em>fac 3</em>. Dann eine dritte für <em>fac 2</em>, eine vierte für <em>fac 1</em>. Diese benötigte nichts mehr: Gib 1 zurück. Die oberste Werkbank wurde geräumt, die 1 nach unten getragen; <em>fac 2</em> multiplizierte und gab 2 nach unten, danach 6, danach 24.</p>
+<p>Der alte Schreiber ergänzte am Rand eine Warnung: Ein Zauber, der sich selbst wirkt, muss sich stets auf etwas <em>Kleineres</em> anwenden, und es muss einen kleinsten Fall geben, den er sofort beantworten kann. Sonst stapeln sich die Werkbänke bis zur Decke, und die Werkstatt stürzt ein.</p>
+</div>
+<p>In C++: Ein Zauber, der sich selbst verwendet, ist eine <strong>rekursive Funktion</strong>, „1 oder kleiner“ ist der <strong>Basisfall</strong>, „eins kleiner“ ist der <strong>Fortschritt</strong> dorthin, der Werkbankstapel ist der <strong>Aufrufstapel</strong> und der Zusammenbruch ein <strong>stack overflow</strong>. In der Sprache ist nichts Neues nötig: Eine Funktion darf jede deklarierte Funktion aufrufen, auch sich selbst.</p>
+
+<h2 id="s2-recursion">2. Rekursive Funktionen: Basisfall und Fortschritt</h2>
+<p>Viele mathematische Funktionen sind auf natürliche Weise rekursiv definiert, das heisst, die Funktion kommt in ihrer eigenen Definition vor (S. 119). Die Fakultät:
+$$ n! = \begin{cases} 1, &amp; \text{if } n \le 1\\ (n-1)!\cdot n, &amp; \text{otherwise.}\end{cases}$$
+Lies es so: Wenn wir $(n-1)!$ bereits kennen, erhalten wir $n!$ durch eine Multiplikation. In C++ sieht es genauso aus (S. 119):</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: return value is n!</span>
+<span class="tk-k">int</span> fac(<span class="tk-k">int</span> n) {
+  <span class="tk-k">if</span> (n &lt;= 1) <span class="tk-k">return</span> 1;            <span class="tk-c">// base case</span>
+  <span class="tk-k">else</span> <span class="tk-k">return</span> fac(n - 1) * n;      <span class="tk-c">// recursive case: a smaller argument</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::cout &lt;&lt; fac(4) &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; fac(10) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>24 3628800</code></pre>
+<div class="box">
+<p><strong>Rekursive Funktion</strong> (S. 119): eine Funktion, die sich selbst aufruft. Die einfachste, <code>void f() { f(); }</code>, ist nutzlos: Sie ruft sich endlos selbst auf, so hilfreich wie die Definition „Ein Euro ist ein Euro“ (S. 120), und verbraucht Zeit und Speicher, bis der Stapel überläuft.</p>
+<p><strong>Was jede nützliche Rekursion braucht</strong> (S. 120):</p>
+<ul>
+  <li>mindestens einen <strong>Basisfall</strong>: einen Fall ohne rekursiven Aufruf, in dem die Antwort direkt feststeht (hier n ≤ 1);</li>
+  <li>in jedem <strong>Rekursionsfall</strong> einen Aufruf mit einem Argument, das <strong>strikt näher</strong> am Basisfall liegt (hier n − 1 statt n).</li>
+</ul>
+<p>Wenn dieser Fortschritt den Basisfall nach endlich vielen Aufrufen erreicht, endet die Rekursion. Eine rekursive Funktion beginnt daher oft mit einem <code>if</code>, das den Basisfall prüft.</p>
+</div>
+<p>Dasselbe Argument gilt für Schleifen in <a class="xl" href="inf-03.html">Lektion 3</a>: Eine Schleife endet, wenn jeder Durchlauf Fortschritt zur Abbruchbedingung macht und diese nach endlich vielen Schritten erreicht wird. Bei Rekursion sind die Durchläufe die Aufrufe.</p>
+<div class="method" id="rec-method">
+<h3 id="four-questions-for-a-recursive-function">Eine rekursive Funktion schreiben: vier Fragen</h3>
+<p>Das Skript stellt zwei Fragen (S. 124); wir ergänzen zwei Prüfungen, welche die Antwort absichern.</p>
+<ol>
+  <li><span class="q">Welches kleinere Teilproblem würde das Problem einfach machen, wenn ich seine Lösung bereits hätte?</span> Für n!: die Lösung für n − 1. Vertraue darauf, dass der rekursive Aufruf es löst; verfolge ihn nicht jedes Mal im Kopf.</li>
+  <li><span class="q">Wann ist das Problem trivial?</span> Das ist der Basisfall: n ≤ 1. Gib seine Antwort direkt zurück.</li>
+  <li><span class="q">Bewegt sich jeder rekursive Aufruf strikt auf den Basisfall zu?</span> n − 1 &lt; n, und ab n ≥ 2 erreichen wir 1. Kannst du nicht erklären, warum, endet die Rekursion möglicherweise nicht.</li>
+  <li><span class="q">Wie kombiniere ich?</span> Verwende die Lösung des Teilproblems, um die Lösung des ganzen Problems zu bilden: <code>fac(n - 1) * n</code>.</li>
+</ol></div>
+
+<h2 id="s3-call-stack">3. Der Aufrufstapel</h2>
+<p>Im Speicher passiert das, was <a class="xl" href="inf-04.html#s4-stack">Lektion 4, Abschnitt 4</a> beschrieben hat, mit einer Besonderheit: Dieselbe Funktion liegt mehrmals auf dem Stapel (S. 120–122). Jeder Aufruf erhält einen eigenen Frame mit seinem Argument, eigenen lokalen Variablen und der <strong>Rückkehradresse</strong> (wo es danach weitergeht). Während <code>fac(1)</code> läuft, enthält der Stapel
+$$\texttt{fac(4)} \Rightarrow \texttt{fac(3)} \Rightarrow \texttt{fac(2)} \Rightarrow \texttt{fac(1)},$$
+wobei <code>fac(1)</code> ganz oben liegt. Keiner der Aufrufe darunter ist fertig; sie warten auf den Wert des Aufrufs darüber. Jeder Funktionsaufruf besitzt seine eigenen lokalen Argumente (S. 122): Die vier n sind vier verschiedene Variablen mit Werten 4, 3, 2, 1.</p>
+<div class="box"><h3 id="we-1">Beispiel 1: der Aufruf <code>fac(4)</code> (Skript Abb. 10.1, S. 122)</h3>
+<ol class="gq">
+  <li>Welche Aufrufe werden in welcher Reihenfolge gemacht, bevor der erste zurückkehrt?
+  <details><summary>Antwort</summary><div><p><code>fac(4)</code> ruft <code>fac(3)</code> auf, dieses ruft <code>fac(2)</code> auf, dieses ruft <code>fac(1)</code> auf. Vier Frames auf dem Stapel.</p></div></details></li>
+  <li>Fülle die Tabelle von oben nach unten auf dem Stapel: Was gibt jeder Aufruf zurück?
+  <details><summary>Antwort</summary><div>
+  <div class="table-wrap"><table class="trace" data-fill="2"><thead><tr><th>Aufruf</th><th>sein n</th><th>berechnet</th><th>gibt zurück</th></tr></thead><tbody>
+  <tr><td>fac(1)</td><td>1</td><td>Basisfall</td><td>1</td></tr>
+  <tr><td>fac(2)</td><td>2</td><td>fac(1) · 2 = 1 · 2</td><td>2</td></tr>
+  <tr><td>fac(3)</td><td>3</td><td>fac(2) · 3 = 2 · 3</td><td>6</td></tr>
+  <tr><td>fac(4)</td><td>4</td><td>fac(3) · 4 = 6 · 4</td><td>24</td></tr>
+  </tbody></table></div>
+  <p>Die Aufrufe gehen in der Reihenfolge 4, 3, 2, 1 nach oben; die Rückgaben kommen in der Reihenfolge 1, 2, 3, 4 zurück.</p></div></details></li>
+  <li>Was passiert mit <code>fac(100000)</code>?
+  <details><summary>Antwort</summary><div><p>Zwei Probleme. Der Wert überschreitet den Wertebereich von <code>int</code> schon viel früher (bereits 13! bei 32 Bit). Und 100 000 Frames passen möglicherweise nicht auf den Stapel: <strong>stack overflow</strong>, undefiniertes Verhalten, häufig ein Segmentation Fault (S. 126). Auf Code Expert kann sich das als Exit-Code −11 zeigen.</p></div></details></li>
+</ol></div>
+
+<h2 id="s4-gcd">4. Euklids Algorithmus, rekursiv (Skript 10.2)</h2>
+<p>In Lektion 1 hast du Euklids Algorithmus für den grössten gemeinsamen Teiler kennengelernt. Er ist eine mathematische Rekursion (S. 122):
+$$\gcd(a, b) = \begin{cases} a, &amp; \text{if } b = 0\\ \gcd(b,\ a \bmod b), &amp; \text{otherwise,}\end{cases}$$
+und lässt sich eins zu eins übersetzen:</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE:  a, b &gt;= 0, not both 0</span>
+<span class="tk-c">// POST: returns the greatest common divisor of a and b</span>
+<span class="tk-k">int</span> gcd(<span class="tk-k">int</span> a, <span class="tk-k">int</span> b) {
+  <span class="tk-k">if</span> (b == 0) <span class="tk-k">return</span> a;
+  <span class="tk-k">else</span> <span class="tk-k">return</span> gcd(b, a % b);
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::cout &lt;&lt; gcd(48, 18) &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; gcd(17, 5) &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; gcd(0, 7) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>6 1 7</code></pre>
+<div class="box"><h3 id="we-2">Beispiel 2: <code>gcd(48, 18)</code>, und warum der Aufruf endet (Skript S. 123)</h3>
+<ol class="gq">
+  <li>Verfolge die Aufrufe.
+  <details><summary>Antwort</summary><div>
+  <div class="table-wrap"><table class="trace" data-fill="2"><thead><tr><th>Aufruf</th><th>a, b</th><th>a % b</th><th>nächster Aufruf</th></tr></thead><tbody>
+  <tr><td>1</td><td>48, 18</td><td>12</td><td>gcd(18, 12)</td></tr>
+  <tr><td>2</td><td>18, 12</td><td>6</td><td>gcd(12, 6)</td></tr>
+  <tr><td>3</td><td>12, 6</td><td>0</td><td>gcd(6, 0)</td></tr>
+  <tr><td>4</td><td>6, 0</td><td>–</td><td>Basisfall: gibt 6 zurück</td></tr>
+  </tbody></table></div>
+  <p>Jeder Aufruf gibt einfach 6 weiter nach unten: Das Ergebnis ist 6.</p></div></details></li>
+  <li>Terminierung: Was wird kleiner?
+  <details><summary>Antwort</summary><div><p>Nicht a: Es kann wachsen (gcd(5, 17) ruft gcd(17, 5) auf). Das <strong>zweite Argument</strong> geht von b zu a % b, was strikt kleiner als b ist, solange b positiv und a nichtnegativ ist. Eine nichtnegative ganze Zahl kann nicht endlos kleiner werden, also erreicht b den Wert 0, den Basisfall (S. 123).</p></div></details></li>
+</ol></div>
+
+<h2 id="s5-bit-strings">5. Alle Bitfolgen der Länge n (Skript 10.3)</h2>
+<p>Fakultät und ggT lassen sich ebenso einfach mit einer Schleife berechnen. Hier ist ein Problem, bei dem Rekursion wirklich hilft (S. 123): Gib alle Bitfolgen der Länge n aus, von <code>000…0</code> bis <code>111…1</code>. Bei Schleifen müsstest du dir für jede Position merken, welches Bit du zuletzt versucht hast. Mit den vier Fragen:</p>
+<ol>
+  <li><strong>Teilproblem:</strong> Alle Bitfolgen der Länge n, die mit einem gegebenen <strong>Präfix</strong> beginnen. Alle Folgen mit Anfang p sind die mit Anfang p + "0", dann die mit p + "1".</li>
+  <li><strong>Trivial:</strong> Wenn das Präfix bereits Länge n hat, gibt es genau eine solche Folge: das Präfix selbst. Gib es aus.</li>
+  <li><strong>Fortschritt:</strong> Jeder Aufruf verlängert das Präfix um ein Zeichen; nach n Schritten hat es Länge n.</li>
+  <li><strong>Kombinieren:</strong> Nichts zu kombinieren, führe einfach die beiden Aufrufe nacheinander aus.</li>
+</ol>
+<pre class="code" data-run="1" data-stdin="3"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// POST: all bit strings of length n that start with prefix</span>
+<span class="tk-c">//       are written to std::cout, one per line, in increasing order</span>
+<span class="tk-k">void</span> all_bit_strings(<span class="tk-k">int</span> n, <span class="tk-k">std</span>::string prefix) {
+  <span class="tk-k">if</span> (<span class="tk-k">std</span>::ssize(prefix) == n) {
+    <span class="tk-k">std</span>::cout &lt;&lt; prefix &lt;&lt; <span class="tk-s">"\n"</span>;                <span class="tk-c">// base case</span>
+  } <span class="tk-k">else</span> {
+    all_bit_strings(n, prefix + <span class="tk-s">"0"</span>);           <span class="tk-c">// first all with a 0 next</span>
+    all_bit_strings(n, prefix + <span class="tk-s">"1"</span>);           <span class="tk-c">// then all with a 1 next</span>
+  }
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  all_bit_strings(n, <span class="tk-s">""</span>);                       <span class="tk-c">// empty prefix: all strings</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>000
+001
+010
+011
+100
+101
+110
+111</code></pre>
+<div class="box"><h3 id="we-3">Beispiel 3: die Reihenfolge der Aufrufe (Skript S. 125–126, Abb. 10.3)</h3>
+<p>Schreibe <code>bs(p)</code> für <code>all_bit_strings(3, p)</code>.</p>
+<ol class="gq">
+  <li>Welche Aufrufe finden statt, bevor <code>001</code> ausgegeben wird?
+  <details><summary>Antwort</summary><div><p><code>bs("")</code> → <code>bs("0")</code> → <code>bs("00")</code> → <code>bs("000")</code>, das 000 ausgibt und zurückkehrt. Zurück in <code>bs("00")</code> gibt dessen zweiter Aufruf <code>bs("001")</code> 001 aus.</p></div></details></li>
+  <li>Wie viele Aufrufe macht <code>bs("")</code> insgesamt, einschliesslich des ersten, für n = 3?
+  <details><summary>Antwort</summary><div><p>Ein Aufruf pro Knoten des Baums in Abb. 10.2: 1 + 2 + 4 + 8 = 15. Allgemein $2^{n+1} - 1$, wovon $2^n$ eine Ausgabe machen.</p></div></details></li>
+  <li>Wie viele Aufrufe liegen höchstens gleichzeitig auf dem Stapel?
+  <details><summary>Antwort</summary><div><p>4 für n = 3: <code>bs("")</code>, <code>bs("0")</code>, <code>bs("00")</code>, <code>bs("000")</code>. Allgemein n + 1. Das ist die <strong>Rekursionstiefe</strong> (Abschnitt 6).</p></div></details></li>
+</ol></div>
+<p>Jeder dieser Frames enthält seine eigene Kopie des Präfix-Strings (Abb. 10.4, S. 126). Die Verbesserung des Skripts übergibt <strong>einen</strong> String per Referenz und einen Index i, das am weitesten links liegende noch zu ändernde Bit (S. 126–127):</p>
+<pre class="code" data-run="1" data-stdin="2"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// POST: all bit strings that agree with bit_string in the first i</span>
+<span class="tk-c">//       characters are written to std::cout, one per line</span>
+<span class="tk-k">void</span> all_bit_strings(<span class="tk-k">std</span>::string&amp; bit_string, <span class="tk-k">int</span> i) {
+  <span class="tk-k">if</span> (i == <span class="tk-k">std</span>::ssize(bit_string)) {
+    <span class="tk-k">std</span>::cout &lt;&lt; bit_string &lt;&lt; <span class="tk-s">"\n"</span>;
+  } <span class="tk-k">else</span> {
+    bit_string[i] = <span class="tk-s">'0'</span>;
+    all_bit_strings(bit_string, i + 1);
+    bit_string[i] = <span class="tk-s">'1'</span>;
+    all_bit_strings(bit_string, i + 1);
+  }
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::string bit_string = <span class="tk-k">std</span>::string(n, <span class="tk-s">'*'</span>);   <span class="tk-c">// '*' = not yet set</span>
+  all_bit_strings(bit_string, 0);
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>00
+01
+10
+11</code></pre>
+<p>Die Aufrufe sind dieselben; nur arbeiten nun alle am selben String (Abb. 10.5, S. 127). Das Skript nennt weitere Probleme mit eleganter rekursiver Lösung und keiner einfachen Schleifenlösung (S. 128): das Damenproblem, Türme von Hanoi, Sudoku, Parser für Ausdrücke, Umkehrung von Ein- oder Ausgabe und Suche in Bäumen.</p>
+
+<h2 id="s6-strategies">6. Zwei Strategien: Verkleinern und Herrschen, Teile und Herrsche (Skript 10.5)</h2>
+<p>Das Skript zeigt beide Strategien an einem einfachen Problem, das eine Schleife leicht löst: der Summe eines Vektors (S. 128).</p>
+<p><strong>Verkleinern und Herrschen:</strong> Entferne einen kleinen Teil (das erste Element), löse den Rest rekursiv und kombiniere (S. 128–129). Statt den Rest zu kopieren, gibt ein Index <code>from</code> an, wo er beginnt:</p>
+<pre class="code"><code><span class="tk-c">// POST: returns the sum of v[from], v[from+1], ..., v[size-1]</span>
+<span class="tk-k">int</span> sum(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; v, <span class="tk-k">int</span> from) {
+  <span class="tk-k">if</span> (from &gt;= <span class="tk-k">std</span>::ssize(v))
+    <span class="tk-k">return</span> 0;                               <span class="tk-c">// empty rest</span>
+  <span class="tk-k">else</span>
+    <span class="tk-k">return</span> v[from] + sum(v, from + 1);      <span class="tk-c">// first + sum of the rest</span>
+}
+<span class="tk-c">// call: sum(v, 0)</span></code></pre>
+<p><strong>Teile und Herrsche:</strong> Teile das Problem in zwei Hälften, löse beide rekursiv und kombiniere (S. 129–130):</p>
+<pre class="code"><code><span class="tk-c">// POST: returns the sum of v[from], ..., v[to] (0 if from &gt; to)</span>
+<span class="tk-k">int</span> sum(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; v, <span class="tk-k">int</span> from, <span class="tk-k">int</span> to) {
+  <span class="tk-k">if</span> (from &gt; to)
+    <span class="tk-k">return</span> 0;                               <span class="tk-c">// empty part</span>
+  <span class="tk-k">else</span> <span class="tk-k">if</span> (from == to)
+    <span class="tk-k">return</span> v.at(from);                      <span class="tk-c">// one element</span>
+  <span class="tk-k">else</span> {
+    <span class="tk-k">int</span> middle = (from + to) / 2;
+    <span class="tk-k">return</span> sum(v, from, middle) + sum(v, middle + 1, to);
+  }
+}
+<span class="tk-c">// call: sum(v, 0, std::ssize(v) - 1)</span></code></pre>
+<div class="box">
+<p><strong>Rekursionstiefe</strong> (S. 131): Die grösste Anzahl gleichzeitig aktiver Aufrufe, also die meisten Frames auf dem Stapel. Verkleinern und Herrschen bei n Elementen erreicht Tiefe etwa n (hier n + 1, mit dem Aufruf für den leeren Rest). Teile und Herrsche halbiert jedes Mal und erreicht Tiefe etwa $\log_2 n$. Geringere Tiefe bedeutet weniger Stapelspeicher und damit grössere mögliche Eingaben. Teile und Herrsche lässt sich auch gut parallelisieren. Du solltest wissen, was die Rekursionstiefe ist und wie du sie für kleine konkrete Aufrufe bestimmst (S. 131, Fussnote).</p>
+</div>
+<div class="box"><h3 id="we-4">Beispiel 4: Rekursionstiefe für v = {−1, 4, 6, 7} (Skript Abb. 10.6 und 10.7)</h3>
+<ol class="gq">
+  <li>Verkleinern und Herrschen, <code>sum(v, 0)</code>: Welche Aufrufe liegen am tiefsten Punkt auf dem Stapel?
+  <details><summary>Antwort</summary><div><p>sum(v, 0), sum(v, 1), sum(v, 2), sum(v, 3), sum(v, 4): fünf, der letzte für den leeren Rest. Tiefe 5. Die Ergebnisse kommen als 0, 7, 13, 17, 16 zurück.</p></div></details></li>
+  <li>Teile und Herrsche, <code>sum(v, 0, 3)</code>?
+  <details><summary>Antwort</summary><div><p>sum(v, 0, 3) ruft sum(v, 0, 1) auf (Mitte = 1), dieses ruft sum(v, 0, 0) auf, einen Basisfall. Am tiefsten: drei Aufrufe, Tiefe 3. Die beiden Hälften ergeben 3 und 13, insgesamt 16.</p></div></details></li>
+  <li>Und für einen Vektor mit 1024 Elementen?
+  <details><summary>Antwort</summary><div><p>Verkleinern und Herrschen: 1025. Teile und Herrsche: 11 (zehnmaliges Halbieren von 1024 erreicht 1 Element, plus den ersten Aufruf).</p></div></details></li>
+</ol></div>
+
+<h2 id="s7-fibonacci">7. Rekursion oder Iteration? Die Fibonacci-Zahlen (Skript 10.6)</h2>
+<p>Die Fibonacci-Zahlen: $F_0 = 0$, $F_1 = 1$, $F_n = F_{n-1} + F_{n-2}$ für n &gt; 1, also 0, 1, 1, 2, 3, 5, 8, 13, 21, … (S. 131). Eins zu eins übersetzt (S. 132):</p>
+<pre class="code"><code><span class="tk-k">int</span> fib(<span class="tk-k">int</span> n) {
+  <span class="tk-k">if</span> (n == 0) <span class="tk-k">return</span> 0;
+  <span class="tk-k">if</span> (n == 1) <span class="tk-k">return</span> 1;
+  <span class="tk-k">return</span> fib(n - 1) + fib(n - 2);
+}</code></pre>
+<p>Die Funktion ist mathematisch korrekt, und <code>fib(50)</code> dauert sehr lange (Beispiel 10.2, S. 132). Der Grund liegt im Aufrufbaum (Abb. 10.9): <code>fib(50)</code> ruft <code>fib(49)</code> und <code>fib(48)</code>; <code>fib(49)</code> ruft <code>fib(48)</code> <em>erneut</em>, und so weiter. $F_{48}$ wird 2-mal berechnet, $F_{47}$ 3-mal, $F_{46}$ 5-mal, …, und $F_1$ laut Skript rund $10^9$ Mal (die genaue Anzahl ist $F_{50} \approx 1.3\cdot 10^{10}$): Die Anzahlen sind selbst Fibonacci-Zahlen. Die Teilprobleme <strong>überlappen sich</strong>, und jedes wird jedes Mal von Grund auf gelöst.</p>
+<p>Die Schleife berechnet jedes $F_i$ genau einmal, in aufsteigender Reihenfolge, und merkt sich nur die letzten beiden (S. 133):</p>
+<pre class="code" data-run="1" data-stdin="50"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: returns the n-th Fibonacci number</span>
+<span class="tk-k">long</span> <span class="tk-k">long</span> fibonacci(<span class="tk-k">int</span> n) {
+  <span class="tk-k">if</span> (n == 0) <span class="tk-k">return</span> 0;
+  <span class="tk-k">if</span> (n == 1) <span class="tk-k">return</span> 1;
+  <span class="tk-k">long</span> <span class="tk-k">long</span> fib2 = 0;   <span class="tk-c">// value two before</span>
+  <span class="tk-k">long</span> <span class="tk-k">long</span> fib1 = 1;   <span class="tk-c">// value one before</span>
+  <span class="tk-k">long</span> <span class="tk-k">long</span> fib = 0;    <span class="tk-c">// current value</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 2; i &lt;= n; ++i) {
+    fib = fib2 + fib1;  <span class="tk-c">// i-th Fibonacci number</span>
+    fib2 = fib1;
+    fib1 = fib;
+  }
+  <span class="tk-k">return</span> fib;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::cout &lt;&lt; fibonacci(n) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>12586269025</code></pre>
+<p class="small">Das Skript verwendet <code>int</code>; $F_{50}$ ist grösser als der grösste <code>int</code>-Wert (etwa $2.1\cdot 10^9$), daher verwenden wir <code>long long</code>, hier einen 64-Bit-Ganzzahltyp, um die richtige Zahl auszugeben.</p>
+<div class="box">
+<p><strong>Rekursion oder Iteration?</strong> (S. 133). Alles Rekursive lässt sich mit Schleifen schreiben (nötigenfalls mit einem eigenen Stapel, etwa in einem Vektor), und umgekehrt. Rekursive Lösungen sind oft einfacher, kürzer und eleganter. Sie können weniger effizient sein: Jeder Aufruf kostet Zeit, überlappende Teilprobleme werden erneut gelöst, und grosse Tiefe kann den Stapel überlaufen lassen. Ein üblicher Ansatz ist, zuerst die elegante Rekursion zu finden und sie dann systematisch in eine Schleife umzuwandeln (<strong>dynamische Programmierung</strong>, in späteren Kursen).</p>
+</div>
+
+<h2 id="s8-coding-tasks">8. Rekursive Funktionen schreiben: Programmieraufgaben</h2>
+<p>Jede Aufgabe gibt dir einen Vertrag; du schreibst den Rumpf. Beantworte vor den sechs Fragen der <a class="xl" href="inf-method.html">Aufgabenmethode</a> die <a class="xl" href="#rec-method">vier Fragen für eine rekursive Funktion</a>. Neue Muster in dieser Lektion:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Muster</th><th>Form</th></tr></thead>
+<tbody>
+<tr><td>zuerst der Basisfall</td><td><code>if (trivial) return answer;</code> als erste Zeile, danach der Rekursionsfall</td></tr>
+<tr><td>Verkleinern und Herrschen</td><td><code>return first + f(v, from + 1);</code> mit einem Index statt einer Kopie</td></tr>
+<tr><td>Teile und Herrsche</td><td><code>middle = (from + to) / 2;</code> dann <code>f(from, middle)</code> und <code>f(middle + 1, to)</code></td></tr>
+<tr><td>Präfix erweitern</td><td><code>f(n, prefix + "0"); f(n, prefix + "1");</code>, ausgeben, wenn das Präfix vollständig ist</td></tr>
+</tbody></table></div>
+
+<div class="task" id="task-1"><h3 id="ct-1">Programmieraufgabe 1: ein Palindrom ohne Schleifen (Informatikprüfung August 2020, als Code Expert Exercise 7, Task 5)</h3>
+<p>In <a class="xl" href="inf-06.html#ct-2">Lektion 6</a> hast du Palindrome mit einer Schleife geprüft. Die Prüfung verlangte auch eine Variante <strong>ohne jede Schleife</strong>, rekursiv. Das leere Wort und jedes Wort mit einem Buchstaben sind Palindrome.</p>
+<div class="need"><span class="label">Dazu brauchst du</span><p>die Schleifenvariante mit zwei Indizes aus <a class="xl" href="inf-06.html#ct-2">Lektion 6, Programmieraufgabe 2</a> und das Übergeben eines Strings per Const-Referenz (<a class="xl" href="inf-05.html#s8-const-references">Lektion 5</a>).</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> der String nur zum Lesen und die beiden Indizes i und j des noch zu prüfenden Teils.</li>
+  <li><strong>Am Ende muss gelten:</strong> true genau dann, wenn <code>str[i..j]</code> in beiden Richtungen gleich gelesen wird.</li>
+  <li><strong>Die Lücke:</strong> die vier Fragen: welcher kleinere Teil, wann trivial, warum Fortschritt, wie kombinieren.</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe den Rumpf von <code>is_pal</code> ohne <code>for</code> oder <code>while</code>, dann drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;anna&quot;,&quot;out&quot;:&quot;palindrome&quot;},{&quot;in&quot;:&quot;racecar&quot;,&quot;out&quot;:&quot;palindrome&quot;},{&quot;in&quot;:&quot;a&quot;,&quot;out&quot;:&quot;palindrome&quot;},{&quot;in&quot;:&quot;ab&quot;,&quot;out&quot;:&quot;no palindrome&quot;},{&quot;in&quot;:&quot;abca&quot;,&quot;out&quot;:&quot;no palindrome&quot;},{&quot;in&quot;:&quot;abcdcba&quot;,&quot;out&quot;:&quot;palindrome&quot;},{&quot;in&quot;:&quot;abcdeba&quot;,&quot;out&quot;:&quot;no palindrome&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// PRE:  0 &lt;= i and j &lt; std::ssize(str)  (i &gt; j means: nothing left)</span>
+<span class="tk-c">// POST: returns true if and only if str[i], ..., str[j] reads the</span>
+<span class="tk-c">//       same forwards and backwards</span>
+<span class="tk-k">bool</span> is_pal(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; str, <span class="tk-k">int</span> i, <span class="tk-k">int</span> j) {
+  <span class="tk-k">return</span> <span class="tk-k">false</span>; <span class="tk-c">// todo</span>
+}
+
+<span class="tk-c">// POST: returns true if and only if str is a palindrome</span>
+<span class="tk-k">bool</span> is_palindrome(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; str) {
+  <span class="tk-k">return</span> is_pal(str, 0, <span class="tk-k">std</span>::ssize(str) - 1);
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::string word;
+  <span class="tk-k">std</span>::cin &gt;&gt; word;
+  <span class="tk-k">if</span> (is_palindrome(word))
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"palindrome\n"</span>;
+  <span class="tk-k">else</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"no palindrome\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Die vier Fragen.</strong>
+  <details><summary>Meine Antwort</summary><div><p>(1) Teilproblem: der innere Teil <code>str[i+1..j-1]</code>; wenn er ein Palindrom ist und die beiden Enden übereinstimmen, dann auch das Ganze. (2) Trivial: <code>i &gt;= j</code>, null oder ein Zeichen übrig: true. (3) Fortschritt: Der Teil schrumpft um 2 pro Aufruf, also wird <code>i &gt;= j</code> erreicht. (4) Kombinieren: <code>str[i] == str[j] &amp;&amp; is_pal(str, i + 1, j - 1)</code>.</p></div></details></li>
+  <li><strong>Von Hand: abca.</strong>
+  <details><summary>Meine Antwort</summary><div><p>is_pal(0, 3): a == a, frage also is_pal(1, 2): b ≠ c, false. Dieses false kommt zurück: false.</p></div></details></li>
+  <li><strong>Warum <code>&amp;&amp;</code> und nicht zuerst der rekursive Aufruf?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Kurzschlussauswertung (Lektion 2): Sind die Enden verschieden, findet der rekursive Aufruf nie statt. Gleiches Ergebnis, weniger Aufrufe.</p></div></details></li>
+  <li><strong>Schreibe es.</strong>
+  <details><summary>Antwort (von StudyHub)</summary><div>
+<p><em>Rahmen:</em> Basisfall „höchstens ein Zeichen übrig“; Rekursionsfall „Enden gleich und Inneres ein Palindrom“.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Kein oder nur ein Buchstabe zwischen den Fingern: ja, ein Palindrom.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (i &gt;= j) <span class="tk-k">return</span> <span class="tk-k">true</span>;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Sonst: Die äusseren Buchstaben müssen übereinstimmen und der innere Teil muss ein Palindrom sein. Frage eine neue Werkbank nach dem Inneren.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> str[i] == str[j] &amp;&amp; is_pal(str, i + 1, j - 1);</code></pre>
+</div></div>
+</div>
+<details><summary>Das vollständige Programm</summary><div>
+<pre class="code" data-run="1" data-stdin="racecar"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// PRE:  0 &lt;= i and j &lt; std::ssize(str)  (i &gt; j means: nothing left)</span>
+<span class="tk-c">// POST: returns true if and only if str[i], ..., str[j] reads the</span>
+<span class="tk-c">//       same forwards and backwards</span>
+<span class="tk-k">bool</span> is_pal(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; str, <span class="tk-k">int</span> i, <span class="tk-k">int</span> j) {
+  <span class="tk-k">if</span> (i &gt;= j) <span class="tk-k">return</span> <span class="tk-k">true</span>;                          <span class="tk-c">// base case</span>
+  <span class="tk-k">return</span> str[i] == str[j] &amp;&amp; is_pal(str, i + 1, j - 1);
+}
+
+<span class="tk-c">// POST: returns true if and only if str is a palindrome</span>
+<span class="tk-k">bool</span> is_palindrome(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; str) {
+  <span class="tk-k">return</span> is_pal(str, 0, <span class="tk-k">std</span>::ssize(str) - 1);
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::string word;
+  <span class="tk-k">std</span>::cin &gt;&gt; word;
+  <span class="tk-k">if</span> (is_palindrome(word))
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"palindrome\n"</span>;
+  <span class="tk-k">else</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"no palindrome\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>palindrome</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Gerade und ungerade Länge; ein Buchstabe; eine Abweichung an den Enden und eine nur in der Mitte (<code>abcdeba</code>: a = a, b = b, c ≠ e).</p></div></details></li>
+  <li><strong>Rekursionstiefe für ein Wort der Länge n?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Höchstens etwa n/2 + 1 Aufrufe: Jeder Aufruf entfernt zwei Zeichen. Die Schleifenvariante benötigt keinen zusätzlichen Aufrufstapel.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-base">zuerst der Basisfall</a> <a class="mvl" href="inf-method.html#p-ends">zwei Indizes von beiden Enden</a> <a class="mvl" href="inf-method.html#p-guard">Absicherung durch Kurzschlussauswertung</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Übernimm die Schleifenidee</strong> (zwei Indizes) und mache die Indizes zu Parametern.</li>
+  <li><strong>Basisfall:</strong> die Abbruchbedingung der Schleife (<code>i &gt;= j</code>).</li>
+  <li><strong>Rekursionsfall:</strong> ein Schritt des Schleifenrumpfs, dann der Selbstaufruf mit aktualisierten Indizes.</li>
+  <li><strong>Eine Hilfsfunktion</strong> mit der ursprünglichen Signatur führt den ersten Aufruf aus.</li>
+</ol>
+<p>Kurz: „Schleifenabbruch wird Basisfall, Schleifenschritt wird Aufruf“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Schreibe den Basisfall.</p>
+  <details><summary>Antwort</summary><div><p><code>if (i &gt;= j) return true;</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe eine rekursive Funktion <code>int count_char(const std::string&amp; s, char c, int i)</code> die die Vorkommen von c in <code>s[i..]</code>.</p>
+  <details><summary>Antwort</summary><div><p><code>if (i &gt;= std::ssize(s)) return 0; return (s[i] == c) + count_char(s, c, i + 1);</code> zählt (ein <code>bool</code> zählt als 0 oder 1).</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schliesse die Antworten, schreibe <code>is_pal</code> im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das vollständige Programm steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-2"><h3 id="ct-2">Programmieraufgabe 2: das Pascalsche Dreieck (Informatikprüfung August 2023, als Code Expert Exercise 7, Task 4)</h3>
+<p>Im Pascalschen Dreieck beginnt und endet jede Zeile mit 1. Jeder andere Eintrag ist die Summe der beiden darüberliegenden Einträge. Zeilen und Spalten werden ab 0 nummeriert:</p>
+<div style="text-align:center"><pre class="small" style="display:inline-block;text-align:left;margin:0 auto">    1
+   1 1
+  1 2 1
+ 1 3 3 1
+1 4 6 4 1</pre></div>
+<p class="small">Zeilen 0 bis 4. Die 6 in Zeile 4 ergibt sich als 3 + 3 aus den beiden Einträgen darüber.</p>
+<p>Implementiere eine rekursive Funktion, die den Wert an Position (row, col) zurückgibt. <code>main</code> liest n und gibt die ersten n Zeilen aus, je eine pro Zeile.</p>
+<div class="need"><span class="label">Dazu brauchst du</span><p>Die vier Fragen (<a class="xl" href="#rec-method">Abschnitt 2</a>); der Eintrag an Position (row, col) ist der Binomialkoeffizient $\binom{row}{col}$ aus der Analysis, falls du ihn kennst.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> eine gültige Position, 0 ≤ col ≤ row.</li>
+  <li><strong>Am Ende muss gelten:</strong> der Wert an dieser Position nach der Regel „1 an den Rändern, sonst die Summe der beiden darüber“.</li>
+  <li><strong>Die Lücke:</strong> welche Positionen „darüber“ liegen: (row − 1, col − 1) und (row − 1, col), und welche Positionen Randpositionen sind.</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> schreibe den Rumpf und drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;5&quot;,&quot;out&quot;:&quot;1\n1 1\n1 2 1\n1 3 3 1\n1 4 6 4 1&quot;},{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;7&quot;,&quot;out&quot;:&quot;1\n1 1\n1 2 1\n1 3 3 1\n1 4 6 4 1\n1 5 10 10 5 1\n1 6 15 20 15 6 1&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE:  0 &lt;= col &lt;= row</span>
+<span class="tk-c">// POST: returns the value at position col in row row of Pascal's triangle</span>
+<span class="tk-k">int</span> get_value(<span class="tk-k">int</span> row, <span class="tk-k">int</span> col) {
+  <span class="tk-k">return</span> 0; <span class="tk-c">// todo</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> row = 0; row &lt; n; ++row) {
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> col = 0; col &lt;= row; ++col) {
+      <span class="tk-k">std</span>::cout &lt;&lt; get_value(row, col) &lt;&lt; <span class="tk-s">" "</span>;
+    }
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  }
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Die vier Fragen.</strong>
+  <details><summary>Meine Antwort</summary><div><p>(1) Teilproblem: die beiden Werte darüber, in Zeile row − 1. (2) Trivial: die Ränder, col == 0 oder col == row: 1. (Auch die Spitze, Zeile 0, ist ein Rand.) (3) Fortschritt: row sinkt pro Aufruf um 1; die Positionen über einem inneren Eintrag sind gültig. (4) Kombination: addiere beide.</p></div></details></li>
+  <li><strong>Von Hand: get_value(4, 2).</strong>
+  <details><summary>Meine Antwort</summary><div><p>= get_value(3, 1) + get_value(3, 2) = (get_value(2, 0) + get_value(2, 1)) + (get_value(2, 1) + get_value(2, 2)) = (1 + 2) + (2 + 1) = 6. Beachte, dass get_value(2, 1) zweimal berechnet wird: Die Teilprobleme überlappen sich wie bei Fibonacci.</p></div></details></li>
+  <li><strong>Schreibe es.</strong>
+  <details><summary>Antwort (von StudyHub)</summary><div>
+<p><em>Rahmen:</em> die Dreiecksregel als Rekursion: Ränder sind der Basisfall, innere Einträge die Summe der beiden darüber.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Am linken oder rechten Rand: 1.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (col == 0 || col == row) <span class="tk-k">return</span> 1;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Im Inneren: Frage nach den beiden Werten direkt darüber und addiere sie.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> get_value(row - 1, col - 1) + get_value(row - 1, col);</code></pre>
+</div></div>
+</div>
+<details><summary>Das vollständige Programm</summary><div>
+<pre class="code" data-run="1" data-stdin="5"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE:  0 &lt;= col &lt;= row</span>
+<span class="tk-c">// POST: returns the value at position col in row row of Pascal's triangle</span>
+<span class="tk-k">int</span> get_value(<span class="tk-k">int</span> row, <span class="tk-k">int</span> col) {
+  <span class="tk-k">if</span> (col == 0 || col == row) <span class="tk-k">return</span> 1;                     <span class="tk-c">// the edges</span>
+  <span class="tk-k">return</span> get_value(row - 1, col - 1) + get_value(row - 1, col);
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> row = 0; row &lt; n; ++row) {
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> col = 0; col &lt;= row; ++col) {
+      <span class="tk-k">std</span>::cout &lt;&lt; get_value(row, col) &lt;&lt; <span class="tk-s">" "</span>;
+    }
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  }
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1 
+1 1 
+1 2 1 
+1 3 3 1 
+1 4 6 4 1 </code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>n = 0 (nichts), n = 1 (nur die Spitze), n = 5 und 7 (innere Einträge wie 10 und 20).</p></div></details></li>
+  <li><strong>Ist die PRE nötig?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Ja. Für col &gt; row, etwa get_value(1, 2), führen Aufrufe zu get_value(0, 1) und get_value(0, 2), dann zu row −1, −2, … und erreichen nicht zuverlässig einen Rand: Die Rekursion läuft weiter, bis der Aufrufstapel überläuft.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-base">zuerst der Basisfall</a> <a class="mvl" href="inf-method.html#p-contract">zuerst der Vertrag</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Schreibe die Aufgabenregel als Fallunterscheidung</strong>: „1 an den Rändern“ und „Summe der beiden darüber“.</li>
+  <li><strong>Zuerst die Ränder</strong> als Basisfall.</li>
+  <li><strong>Prüfe einen inneren Wert von Hand</strong>, etwa (4, 2) = 6.</li>
+</ol>
+<p>Kurz: „Die Definition ist der Code“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Schreibe den Basisfall.</p>
+  <details><summary>Antwort</summary><div><p><code>if (col == 0 || col == row) return 1;</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Wie viele Aufrufe macht get_value(4, 2), einschliesslich des ersten?</p>
+  <details><summary>Antwort</summary><div><p>11: (4,2); (3,1), (3,2); (2,0), (2,1), (2,1), (2,2); und (1,0), (1,1) je zweimal, einmal pro (2,1). Jeder berechnete Wert umfasst die Aufrufe seines Teilbaums.</p></div></details></li>
+  <li><p><strong>Stufe 3 (3 Min.).</strong> Schliesse die Antworten, schreibe den Rumpf im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das vollständige Programm steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-3"><h3 id="ct-3">Programmieraufgabe 3: das grösste Element, Teile und Herrsche (Skript Abschnitt 10.5, S. 129–131)</h3>
+<p>Schreibe das Maximum eines Vektors nach dem Vorbild der Teile-und-herrsche-Summe im Skript: Teile den Abschnitt <code>v[from..to]</code> in zwei Hälften, finde deren Maxima rekursiv und kombiniere. <code>main</code> liest n und n Zahlen (n ≥ 1) und gibt das Maximum aus.</p>
+<div class="need"><span class="label">Dazu brauchst du</span><p>Die Teile-und-herrsche-Summe aus <a class="xl" href="#s6-strategies">Abschnitt 6</a>, und <code>const std::vector&lt;int&gt;&amp;</code> aus <a class="xl" href="inf-05.html#s8-const-references">Lektion 5</a>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> ein Vektor zum Lesen und ein nichtleerer Abschnitt from ≤ to.</li>
+  <li><strong>Am Ende muss gelten:</strong> der grösste Wert aus <code>v[from]</code>, …, <code>v[to]</code> wird zurückgegeben.</li>
+  <li><strong>Die Lücke:</strong> der Basisfall (anders als bei der Summe hat ein leerer Abschnitt kein Maximum, also schliesst die PRE ihn aus), die Teilung und die Kombination.</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> schreibe den Rumpf und drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;5\n3 9 2 7 4&quot;,&quot;out&quot;:&quot;9&quot;},{&quot;in&quot;:&quot;1\n-5&quot;,&quot;out&quot;:&quot;-5&quot;},{&quot;in&quot;:&quot;4\n-1 -8 -3 -2&quot;,&quot;out&quot;:&quot;-1&quot;},{&quot;in&quot;:&quot;6\n1 2 3 4 5 6&quot;,&quot;out&quot;:&quot;6&quot;},{&quot;in&quot;:&quot;7\n10 3 3 3 3 3 3&quot;,&quot;out&quot;:&quot;10&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-c">// PRE:  0 &lt;= from &lt;= to &lt; std::ssize(v)</span>
+<span class="tk-c">// POST: returns the largest of v[from], ..., v[to]</span>
+<span class="tk-k">int</span> max_of(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; v, <span class="tk-k">int</span> from, <span class="tk-k">int</span> to) {
+  <span class="tk-k">return</span> v[from]; <span class="tk-c">// todo</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; v = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;(n);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) <span class="tk-k">std</span>::cin &gt;&gt; v[i];
+  <span class="tk-k">std</span>::cout &lt;&lt; max_of(v, 0, n - 1) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Die vier Fragen.</strong>
+  <details><summary>Meine Antwort</summary><div><p>(1) Teilprobleme: die Maxima der beiden Hälften. (2) Trivial: ein Element (from == to), es ist das Maximum. (3) Fortschritt: Beide Hälften sind echt kürzer und nie leer, denn middle = (from + to) / 2 liegt in [from, to). (4) Kombination: das grössere der beiden Maxima.</p></div></details></li>
+  <li><strong>Von Hand: {3, 9, 2, 7, 4}.</strong>
+  <details><summary>Meine Antwort</summary><div><p>max_of(0, 4): Mitte 2. Links max_of(0, 2): Mitte 1, Hälften (0, 1) → max(3, 9) = 9 und (2, 2) → 2, also 9. Rechts max_of(3, 4): 7 und 4, also 7. Zusammen: 9.</p></div></details></li>
+  <li><strong>Schreibe es.</strong>
+  <details><summary>Antwort (von StudyHub nach der Summe aus dem Skript erstellt und durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Teile und herrsche: Ein Element ist der Basisfall; sonst in der Mitte teilen und das grössere der beiden Maxima zurückgeben.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Nur ein Gefäss: Sein Wert ist der grösste.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (from == to) <span class="tk-k">return</span> v[from];</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Sonst: Teile die Gefässreihe in der Mitte und frage zwei neue Werkbänke.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> middle = (from + to) / 2;
+<span class="tk-k">int</span> left = max_of(v, from, middle);
+<span class="tk-k">int</span> right = max_of(v, middle + 1, to);</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Behalte die grössere Antwort.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (left &gt; right) <span class="tk-k">return</span> left;
+<span class="tk-k">return</span> right;</code></pre>
+</div></div>
+</div>
+<details><summary>Das vollständige Programm</summary><div>
+<pre class="code" data-run="1" data-stdin="5\n3 9 2 7 4"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-c">// PRE:  0 &lt;= from &lt;= to &lt; std::ssize(v)</span>
+<span class="tk-c">// POST: returns the largest of v[from], ..., v[to]</span>
+<span class="tk-k">int</span> max_of(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; v, <span class="tk-k">int</span> from, <span class="tk-k">int</span> to) {
+  <span class="tk-k">if</span> (from == to) <span class="tk-k">return</span> v[from];            <span class="tk-c">// one element</span>
+  <span class="tk-k">int</span> middle = (from + to) / 2;              <span class="tk-c">// from &lt;= middle &lt; to</span>
+  <span class="tk-k">int</span> left = max_of(v, from, middle);
+  <span class="tk-k">int</span> right = max_of(v, middle + 1, to);
+  <span class="tk-k">if</span> (left &gt; right) <span class="tk-k">return</span> left;
+  <span class="tk-k">return</span> right;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; v = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;(n);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) <span class="tk-k">std</span>::cin &gt;&gt; v[i];
+  <span class="tk-k">std</span>::cout &lt;&lt; max_of(v, 0, n - 1) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>9</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Ein Element; nur negative Werte (ein bei 0 initialisiertes Maximum wäre falsch); das Maximum am Anfang, Ende oder in der Mitte.</p></div></details></li>
+  <li><strong>Rekursionstiefe für n = 1000?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Etwa $\log_2 1000 + 1 \approx 11$. Die Verkleinern-und-herrschen-Variante, <code>max(v[from], max_of(v, from + 1, to))</code>, würde 1000 erreichen.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-divide">Teile und Herrsche</a> <a class="mvl" href="inf-method.html#p-base">zuerst der Basisfall</a> <a class="mvl" href="inf-method.html#p-cref">lesen ohne Kopieren</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Indizes, keine Kopien:</strong> Parameter <code>from</code> und <code>to</code>.</li>
+  <li><strong>Basisfall:</strong> der kleinste Abschnitt, der eine Antwort besitzt (hier ein Element).</li>
+  <li><strong>Teile</strong> bei <code>(from + to) / 2</code> in <code>[from, middle]</code> und <code>[middle + 1, to]</code>.</li>
+  <li><strong>Prüfe, dass beide Hälften nichtleer sind</strong> für einen Abschnitt mit zwei Elementen.</li>
+</ol>
+<p>Kurz: „ein Element, teilen, das grössere von zwei“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Schreibe die Teilung.</p>
+  <details><summary>Antwort</summary><div><p><code>int middle = (from + to) / 2;</code> dann <code>max_of(v, from, middle)</code> und <code>max_of(v, middle + 1, to)</code>.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe die Verkleinern-und-herrschen-Variante.</p>
+  <details><summary>Antwort</summary><div><p><code>if (from == to) return v[from]; int rest = max_of(v, from + 1, to); if (v[from] &gt; rest) return v[from]; return rest;</code></p></div></details></li>
+  <li><p><strong>Stufe 3 (5 Min.).</strong> Schliesse die Antworten, schreibe den Rumpf im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das vollständige Programm steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-4"><h3 id="ct-4">Programmieraufgabe 4: Bitfolgen ohne zwei aufeinanderfolgende Einsen (nach Skript Abschnitt 10.3)</h3>
+<p>Gib in aufsteigender Reihenfolge alle Bitfolgen der Länge n aus, in denen nie zwei Einsen nebeneinanderstehen. Für n = 3: <code>000</code>, <code>001</code>, <code>010</code>, <code>100</code>, <code>101</code>.</p>
+<div class="need"><span class="label">Dazu brauchst du</span><p><code>all_bit_strings(n, prefix)</code> aus <a class="xl" href="#s5-bit-strings">Abschnitt 5</a> und das letzte Zeichen einer Zeichenkette, <code>s[std::ssize(s) - 1]</code>, aus <a class="xl" href="inf-06.html#s6-strings">Lektion 6</a>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> n und ein Präfix ohne zwei aufeinanderfolgende Einsen.</li>
+  <li><strong>Am Ende muss gelten:</strong> jede erlaubte Ergänzung des Präfixes zur Länge n wird genau einmal in aufsteigender Reihenfolge ausgegeben.</li>
+  <li><strong>Die Lücke:</strong> Wann darf eine „1“ angehängt werden? Nur wenn das Präfix nicht bereits mit einer Eins endet.</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> schreibe den Rumpf und drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3&quot;,&quot;out&quot;:&quot;000\n001\n010\n100\n101&quot;},{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;0\n1&quot;},{&quot;in&quot;:&quot;2&quot;,&quot;out&quot;:&quot;00\n01\n10&quot;},{&quot;in&quot;:&quot;4&quot;,&quot;out&quot;:&quot;0000\n0001\n0010\n0100\n0101\n1000\n1001\n1010&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// PRE:  prefix has no two consecutive '1's, std::ssize(prefix) &lt;= n</span>
+<span class="tk-c">// POST: all bit strings of length n that start with prefix and have no</span>
+<span class="tk-c">//       two consecutive '1's are written to std::cout, one per line,</span>
+<span class="tk-c">//       in increasing order</span>
+<span class="tk-k">void</span> no_two_ones(<span class="tk-k">int</span> n, <span class="tk-k">std</span>::string prefix) {
+  <span class="tk-c">// your code</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  no_two_ones(n, <span class="tk-s">""</span>);
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Die vier Fragen.</strong>
+  <details><summary>Meine Antwort</summary><div><p>(1) Teilproblem: alle Ergänzungen von prefix + "0" und, falls erlaubt, von prefix + "1". (2) Trivial: Das Präfix hat Länge n, gib es aus. (3) Fortschritt: Das Präfix wächst pro Aufruf um eins. (4) Kombination: nichts; die zwei Aufrufe in dieser Reihenfolge ergeben die aufsteigende Ordnung.</p></div></details></li>
+  <li><strong>Wann ist „1“ erlaubt?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Wenn das Präfix leer ist oder sein letztes Zeichen <code>'0'</code> ist. Vorsicht: Bei leerem Präfix wäre <code>prefix[std::ssize(prefix) - 1]</code>. <code>prefix[-1]</code> Prüfe zuerst den leeren Fall: <code>prefix == "" || prefix[std::ssize(prefix) - 1] == '0'</code>, mit Kurzschlussauswertung.</p></div></details></li>
+  <li><strong>Schreibe es.</strong>
+  <details><summary>Antwort (von StudyHub)</summary><div>
+<p><em>Rahmen:</em> die Präfixrekursion aus dem Skript, wobei der zweite Aufruf nur erfolgt, wenn das Präfix nicht mit 1 endet.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Die Zeichenkette ist vollständig: Gib sie aus.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (<span class="tk-k">std</span>::ssize(prefix) == n) {
+  <span class="tk-k">std</span>::cout &lt;&lt; prefix &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span>;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Eine 0 ist als nächstes Zeichen immer erlaubt.</p></div><div class="sp-formal">
+<pre class="code"><code>no_two_ones(n, prefix + <span class="tk-s">"0"</span>);</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Eine 1 nur, wenn das letzte Bit keine 1 ist (oder noch kein letztes Bit existiert).</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (prefix == <span class="tk-s">""</span> || prefix[<span class="tk-k">std</span>::ssize(prefix) - 1] == <span class="tk-s">'0'</span>)
+  no_two_ones(n, prefix + <span class="tk-s">"1"</span>);</code></pre>
+</div></div>
+</div>
+<details><summary>Das vollständige Programm</summary><div>
+<pre class="code" data-run="1" data-stdin="3"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// PRE:  prefix has no two consecutive '1's, std::ssize(prefix) &lt;= n</span>
+<span class="tk-c">// POST: all bit strings of length n that start with prefix and have no</span>
+<span class="tk-c">//       two consecutive '1's are written to std::cout, one per line,</span>
+<span class="tk-c">//       in increasing order</span>
+<span class="tk-k">void</span> no_two_ones(<span class="tk-k">int</span> n, <span class="tk-k">std</span>::string prefix) {
+  <span class="tk-k">if</span> (<span class="tk-k">std</span>::ssize(prefix) == n) {             <span class="tk-c">// complete</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; prefix &lt;&lt; <span class="tk-s">"\n"</span>;
+    <span class="tk-k">return</span>;
+  }
+  no_two_ones(n, prefix + <span class="tk-s">"0"</span>);               <span class="tk-c">// a 0 is always fine</span>
+  <span class="tk-k">if</span> (prefix == <span class="tk-s">""</span> || prefix[<span class="tk-k">std</span>::ssize(prefix) - 1] == <span class="tk-s">'0'</span>) {
+    no_two_ones(n, prefix + <span class="tk-s">"1"</span>);             <span class="tk-c">// a 1 only after a 0</span>
+  }
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  no_two_ones(n, <span class="tk-s">""</span>);
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>000
+001
+010
+100
+101</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>n = 1, 2, 3, 4. Die Anzahlen sind 2, 3, 5, 8: wieder Fibonacci-Zahlen. (Eine Folge der Länge n endet entweder mit 0 nach einer beliebigen gültigen Folge der Länge n − 1 oder mit 01 nach einer beliebigen gültigen Folge der Länge n − 2.)</p></div></details></li>
+  <li><strong>Wieso ist die Ausgabe ohne Sortieren aufsteigend?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Alle Folgen mit einer 0 an der nächsten Position kommen vor allen mit einer 1, auf jeder Ebene: derselbe Grund wie bei <code>all_bit_strings</code>.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-prefix">Präfix erweitern</a> <a class="mvl" href="inf-method.html#p-base">zuerst der Basisfall</a> <a class="mvl" href="inf-method.html#p-guard">Absicherung durch Kurzschlussauswertung</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Beginne mit der Variante aus dem Skript: <code>all_bit_strings</code>.</strong></li>
+  <li><strong>Setze vor jeden rekursiven Aufruf eine Bedingung,</strong> die festlegt, wann diese Wahl erlaubt ist.</li>
+  <li><strong>Sichere das leere Präfix ab,</strong> bevor du sein letztes Zeichen liest.</li>
+  <li><strong>Zähle die Ausgaben</strong> für kleine n.</li>
+</ol>
+<p>Kurz: „vollständig: ausgeben; sonst jedes erlaubte nächste Zeichen probieren“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Schreibe die Bedingung für das Anhängen einer 1.</p>
+  <details><summary>Antwort</summary><div><p><code>prefix == "" || prefix[std::ssize(prefix) - 1] == '0'</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Ändere die Funktion so, dass alle Zeichenketten der Länge n über den Buchstaben a, b, c ausgegeben werden.</p>
+  <details><summary>Antwort</summary><div><p>Drei Aufrufe ohne Zusatzbedingung: <code>f(n, prefix + "a"); f(n, prefix + "b"); f(n, prefix + "c");</code>, $3^n$ Zeilen.</p></div></details></li>
+  <li><p><strong>Stufe 3 (5 Min.).</strong> Schliesse die Antworten, schreibe den Rumpf im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das vollständige Programm steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<h3 id="why-it-s-cool">Warum das spannend ist</h3>
+<p>Eine korrekte rekursive Funktion ist wie ein Induktionsbeweis, den der Computer ausführen kann. Der Basisfall ist der Induktionsanfang. Der rekursive Aufruf mit einer kleineren Eingabe entspricht dem Schritt: Du setzt voraus, dass die Funktion für den kleineren Fall bereits korrekt ist, genau wie bei der Induktionsvoraussetzung. Wenn du in Analysis Induktion beherrschst, kannst du Rekursion schreiben und umgekehrt. Der Golem muss nie die gesamte Berechnung überblicken: Wie beim Beweis prüft er jeweils nur einen Schritt.</p>
+
+<h2 id="worked-examples">Gemischte Beispiele vor den Übungen</h2>
+<div class="box"><h3 id="we-5">Beispiel 5: IFMP August 2015, Aufgabe 3, das Original (Originalprüfung, 8 Punkte)</h3>
+<p>In <a class="xl" href="inf-04.html#we-4">Lektion 4</a> hast du diese Aufgabe mit einer Schleifenvariante von f gelöst. Hier ist die Funktion in ihrer ursprünglichen Prüfungsform:</p>
+<pre class="code"><code><span class="tk-c">// PRE: b &gt; 1</span>
+<span class="tk-c">// POST: ?</span>
+<span class="tk-k">unsigned</span> <span class="tk-k">int</span> f (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> b)
+{
+  <span class="tk-k">if</span> (i == 0) <span class="tk-k">return</span> 0;
+  <span class="tk-k">return</span> 1 + f (i/b, b);
+}</code></pre>
+<ol class="gq">
+  <li>Basisfall und Fortschritt?
+  <details><summary>Antwort</summary><div><p>Basisfall i == 0, Antwort 0. Fortschritt: i/b &lt; i für i &gt; 0 und b &gt; 1, also erreicht i den Wert 0. Darum verlangt die PRE b &gt; 1: Für b = 1 gilt i/1 = i, und die Rekursion endet nicht.</p></div></details></li>
+  <li>Verfolge <code>f(10, 2)</code> als Stapel von Aufrufen.
+  <details><summary>Antwort</summary><div><p>f(10) = 1 + f(5) = 1 + 1 + f(2) = 1 + 1 + 1 + f(1) = 1 + 1 + 1 + 1 + f(0) = 4. Pro Division addiert ein Aufruf 1: f zählt, wie oft durch b dividiert werden kann, bis 0 übrig bleibt, also die Anzahl der Ziffern zur Basis b. Offizielle POST: Gibt die Anzahl der Ziffern von i zur Basis b zurück, wenn i &gt; 0, und 0, wenn i == 0. Ausgabe (b) <strong>4</strong>, (c) <strong>5</strong>, (d) <strong>1 2 3 4 5 6 7 8</strong>, genau wie in Lektion 4: Schleife und Rekursion berechnen dieselbe Funktion.</p></div></details></li>
+  <li>Was lernen wir allgemein daraus?
+  <details><summary>Antwort</summary><div><p>Eine Rekursion der Form „if (base) return c; return 1 + f(smaller)“ zählt die Schritte bis zum Basisfall, zuzüglich des Basiswerts c. „return x * f(smaller)“ multipliziert, „return f(a) + f(b)“ summiert einen Baum. Erkenne die Form, dann findest du die POST schnell.</p></div></details></li>
+</ol></div>
+
+<div class="box"><h3 id="we-6">Beispiel 6: Wie viele Aufrufe macht <code>fib(5)</code>? (Skript Beispiel 10.2, S. 132)</h3>
+<ol class="gq">
+  <li>Zeichne den Aufrufbaum von <code>fib(5)</code> Ebene für Ebene und zähle.
+  <details><summary>Antwort</summary><div><p>fib(5) → fib(4), fib(3). fib(4) → fib(3), fib(2). Jedes fib(3) → fib(2), fib(1). Jedes fib(2) → fib(1), fib(0). Zähle mit $c(n) = 1 + c(n-1) + c(n-2)$ und $c(0) = c(1) = 1$:</p>
+  <div class="table-wrap"><table class="trace" data-fill="1"><thead><tr><th>n</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
+  <tr><td>Aufrufe c(n)</td><td>1</td><td>1</td><td>3</td><td>5</td><td>9</td><td>15</td></tr>
+  </tbody></table></div>
+  <p>15 Aufrufe, um die Zahl 5 zu berechnen. c(n) wächst wie die Fibonacci-Zahlen selbst, also liegt c(50) bei etwa $4\cdot 10^{10}$.</p></div></details></li>
+  <li>Rekursionstiefe von <code>fib(5)</code>?
+  <details><summary>Antwort</summary><div><p>5: fib(5), fib(4), fib(3), fib(2), fib(1) entlang des linken Pfads. Tiefe und Aufrufanzahl sind verschieden: geringe Tiefe, viele Aufrufe.</p></div></details></li>
+</ol></div>
+
+<h2 id="exercises">Übungen</h2>
+<p>Antworten aus den offiziellen Lösungen, wo gekennzeichnet, sonst von StudyHub; alle durch Kompilieren geprüft.</p>
+<div class="check">
+  <p><strong>Eigene Bewertung:</strong> Verwende die angegebenen Punkte; Aufgaben 1–6 ergeben 38 Punkte. <strong>30 von 38 Punkten, wobei Aufgabe 6 alle Tests bestehen muss, und du bist fertig</strong> mit Lektion 7. Aufgabe 6 ist die Computerprüfungsaufgabe: Ohne sie reichen Multiple Choice und Ablaufverfolgung nicht aus.</p>
+</div>
+
+<h3 id="ex-1">Übung 1 (IFMP Januar 2017, Aufgabe 6, Originalprüfung) · 8 Punkte</h3>
+<p>Betrachte die vier Funktionen. (a) Gib jede Ausgabe des Hauptprogramms an (je 1 Punkt). (b) Gib für jede Funktion eine Nachbedingung an, die ihr Verhalten vollständig beschreibt (je 1 Punkt).</p>
+<pre class="code"><code><span class="tk-k">unsigned</span> <span class="tk-k">int</span> g (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n)
+{
+  <span class="tk-k">if</span> (n == 0)
+    <span class="tk-k">return</span> 0;
+  <span class="tk-k">else</span>
+    <span class="tk-k">return</span> g (n / 10) + n % 10;
+}
+
+<span class="tk-k">bool</span> i (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n);
+
+<span class="tk-k">bool</span> h (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n)
+{
+  <span class="tk-k">if</span> (n == 0)
+    <span class="tk-k">return</span> <span class="tk-k">true</span>;
+  <span class="tk-k">else</span>
+    <span class="tk-k">return</span> i (n-1);
+}
+
+<span class="tk-k">bool</span> i (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n)
+{
+  <span class="tk-k">if</span> (n == 0)
+    <span class="tk-k">return</span> <span class="tk-k">false</span>;
+  <span class="tk-k">else</span>
+    <span class="tk-k">return</span> h (n-1);
+}
+
+<span class="tk-k">void</span> j (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n, <span class="tk-k">unsigned</span> <span class="tk-k">int</span>&amp; k)
+{
+  <span class="tk-k">if</span> (n == 0)
+    ++k;
+  <span class="tk-k">else</span>
+    <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i=0; i&lt;n; ++i)
+      j (n-1, k);
+}
+
+<span class="tk-k">int</span> main()
+{
+  <span class="tk-k">std</span>::cout &lt;&lt; g (57) &lt;&lt; <span class="tk-s">'\n'</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; h (4) &lt;&lt; <span class="tk-s">'\n'</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; i (4) &lt;&lt; <span class="tk-s">'\n'</span>;
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> k = 0;
+  j (2, k);
+  <span class="tk-k">std</span>::cout &lt;&lt; k &lt;&lt; <span class="tk-s">'\n'</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details class="hint"><summary>Hinweis 1</summary><div><p>Verfolge jede Funktion zuerst für 0, 1, 2, 3 und schreibe die Ergebnisse nebeneinander. Das Muster ist die POST.</p></div></details>
+<details class="hint"><summary>Hinweis 2</summary><div><p>h und i rufen sich abwechselnd gegenseitig auf. Zähle bei j, wie oft der Basisfall <code>++k</code> erreicht wird: j(n) ruft j(n − 1) genau n-mal auf.</p></div></details>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> verfolge kleine Fälle als Aufrufstapel und lies dann das Muster ab (Abschnitt 3 und die Formen aus Rechenbeispiel 5).</p>
+<p><strong>(a)</strong> g(57) = g(5) + 7 = (g(0) + 5) + 7 = <strong>12</strong>. h(4) = i(3) = h(2) = i(1) = h(0) = true: <strong>1</strong>. i(4) = h(3) = i(2) = h(1) = i(0) = false: <strong>0</strong>. j(2, k) ruft j(1, k) zweimal auf; jeder dieser Aufrufe ruft j(0, k) einmal auf, was k erhöht: k = <strong>2</strong>. (Offiziell: 12, 1, 0, 2.)</p>
+<p><strong>(b)</strong> Offiziell: g gibt die <strong>Quersumme</strong> von n zurück. h gibt genau dann true zurück, wenn n <strong>gerade</strong> ist. i gibt genau dann true zurück, wenn n <strong>ungerade</strong> ist. j <strong>erhöht k um n!</strong> (j(n) erreicht den Basisfall n · (n − 1) · … · 1-mal).</p></div></details>
+
+<h3 id="ex-2">Übung 2 (IFMP August 2017, Aufgabe 5, Originalprüfung) · 8 Punkte</h3>
+<p>Dieselben beiden Fragen für diese vier Funktionen (1 Punkt pro Ausgabe, 1 Punkt pro Nachbedingung).</p>
+<pre class="code"><code><span class="tk-k">int</span> f (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> x) {
+  <span class="tk-k">if</span> (x == 0)
+    <span class="tk-k">return</span> 0;
+  <span class="tk-k">if</span> (x == 1)
+    <span class="tk-k">return</span> 1;
+  <span class="tk-k">return</span> f(x-1) + f(x-2);
+}
+
+<span class="tk-c">//PRE: x is odd</span>
+<span class="tk-k">int</span> g (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> x) {
+  <span class="tk-k">if</span> (x == 1)
+    <span class="tk-k">return</span> 1;
+  <span class="tk-k">return</span> x * g(x-2);
+}
+
+<span class="tk-k">int</span> h (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> x, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> y) {
+  <span class="tk-k">if</span> (y == 0) <span class="tk-k">return</span> 1;
+  <span class="tk-k">if</span> (y == 1) <span class="tk-k">return</span> x;
+  <span class="tk-k">if</span> (y % 2 == 0) <span class="tk-k">return</span> h (x*x, y/2);
+  <span class="tk-k">return</span> x * h (x*x, (y-1)/2);
+}
+
+<span class="tk-k">int</span> d (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> x) {
+  <span class="tk-k">if</span> (x &lt; 10)
+    <span class="tk-k">return</span> 1;
+  <span class="tk-k">return</span> 1 + d (x / 10);
+}
+
+<span class="tk-k">int</span> main()
+{
+  <span class="tk-k">std</span>::cout &lt;&lt; f (6) &lt;&lt; <span class="tk-k">std</span>::endl;
+  <span class="tk-k">std</span>::cout &lt;&lt; g (7) &lt;&lt; <span class="tk-k">std</span>::endl;
+  <span class="tk-k">std</span>::cout &lt;&lt; h (5, 3) &lt;&lt; <span class="tk-k">std</span>::endl;
+  <span class="tk-k">std</span>::cout &lt;&lt; d (74100) &lt;&lt; <span class="tk-k">std</span>::endl;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details class="hint"><summary>Hinweis 1</summary><div><p>f ist eine Definition, die du in dieser Lektion gesehen hast. Schreibe bei h neben jeden Aufruf $x^y$ und prüfe, wie die Potenz bei jedem Schritt erhalten bleibt.</p></div></details>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> ordne jede Funktion einer bekannten Rekursion zu (Abschnitt 7, Rechenbeispiel 5), verfolge dann den angegebenen Aufruf.</p>
+<p><strong>(a)</strong> f(6) = <strong>8</strong> (0, 1, 1, 2, 3, 5, 8). g(7) = 7 · 5 · 3 · 1 = <strong>105</strong>. h(5, 3): y ungerade, 5 · h(25, 1) = 5 · 25 = <strong>125</strong>. d(74100) = 1 + d(7410) = … = 1 + 1 + 1 + 1 + d(7) = <strong>5</strong>. (Offiziell: 8, 105, 125, 5.)</p>
+<p><strong>(b)</strong> Offiziell: f gibt die x-te <strong>Fibonacci-Zahl</strong> zurück. g gibt das <strong>Produkt aller ungeraden Zahlen von 1 bis x</strong> zurück. h gibt $x^y$ zurück (schnelles Potenzieren: $x^y = (x^2)^{y/2}$ für gerades y). d gibt die <strong>Anzahl der Dezimalziffern</strong> von x zurück.</p></div></details>
+
+<h3 id="ex-3">Übung 3 (IFMP Januar 2016, Aufgabe 3, Originalprüfung) · 8 Punkte</h3>
+<pre class="code"><code><span class="tk-k">unsigned</span> <span class="tk-k">int</span> trib (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n)
+{
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"*"</span>;
+  <span class="tk-k">if</span> (n &lt; 3) <span class="tk-k">return</span> n;
+  <span class="tk-k">return</span> trib (n-1) + trib (n-3);
+}</code></pre>
+<ol>
+  <li>Welchen Wert hat der Aufruf <code>trib(7)</code>? (2 Punkte)</li>
+  <li>Wie viele Sterne (<code>*</code>) gibt der Aufruf <code>trib(7)</code> aus? (2 Punkte)</li>
+  <li>Definiere die Funktion <code>unsigned int stars_in_trib (unsigned int n)</code> mit der POST „zählt die Sterne, die ein Aufruf von trib(n) ausgibt“. (4 Punkte)</li>
+</ol>
+<details class="hint"><summary>Hinweis 1</summary><div><p>Erstelle eine Tabelle für n = 0, 1, 2, …, 7: den Wert trib(n) und die Anzahl Sterne s(n). Fülle sie von kleinen n aufwärts; verfolge trib(7) nicht als Baum.</p></div></details>
+<details class="hint"><summary>Hinweis 2</summary><div><p>Ein Aufruf gibt einen Stern aus und ruft dann trib(n − 1) und trib(n − 3) auf, die ihre eigenen Sterne ausgeben. Also s(n) = 1 + s(n − 1) + s(n − 3) für n ≥ 3. Was ist s(n) für n &lt; 3?</p></div></details>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> zähle Aufrufe mit derselben Rekursion wie die Funktion selbst, von den Basisfällen aufwärts (wie Rechenbeispiel 6).</p>
+<div class="table-wrap"><table class="trace" data-fill="1"><thead><tr><th>n</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead><tbody>
+<tr><td>trib(n)</td><td>0</td><td>1</td><td>2</td><td>2</td><td>3</td><td>5</td><td>7</td><td>10</td></tr>
+<tr><td>Sterne s(n)</td><td>1</td><td>1</td><td>1</td><td>3</td><td>5</td><td>7</td><td>11</td><td>17</td></tr>
+</tbody></table></div>
+<p>(1) <strong>10</strong>. (2) <strong>17</strong>. (Offiziell: 10 und 17.) (3) Offizielle Lösung:</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: counts the number of stars that a call to trib (n) outputs</span>
+<span class="tk-k">unsigned</span> <span class="tk-k">int</span> stars_in_trib (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n)
+{
+  <span class="tk-k">if</span> (n &lt; 3) <span class="tk-k">return</span> 1;
+  <span class="tk-k">return</span> 1 + stars_in_trib (n-1) + stars_in_trib (n-3);
+}
+
+<span class="tk-k">unsigned</span> <span class="tk-k">int</span> trib (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n)
+{
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"*"</span>;
+  <span class="tk-k">if</span> (n &lt; 3) <span class="tk-k">return</span> n;
+  <span class="tk-k">return</span> trib (n-1) + trib (n-3);
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> t = trib(7);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span> &lt;&lt; t &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; stars_in_trib(7) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>*****************
+10 17</code></pre>
+</div></details>
+
+<h3 id="ex-4">Übung 4 (IFMP Januar 2018, Aufgabe 4, zweiter Teil, Originalprüfung) · 3 Punkte</h3>
+<p>Gib eine Vorbedingung (1 Punkt) und eine Nachbedingung (2 Punkte) an, die die Funktion vollständig spezifizieren.</p>
+<pre class="code"><code><span class="tk-k">unsigned</span> <span class="tk-k">int</span> g (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n) {
+  <span class="tk-k">if</span> (n == 1)
+    <span class="tk-k">return</span> 1;
+  <span class="tk-k">else</span>
+    <span class="tk-k">return</span> 2 * g (n / 2) + n % 2;
+}</code></pre>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> PRE: Welche n erreichen den Basisfall? POST: Verfolge einige n und lies das Muster ab.</p>
+<p>PRE: <strong>n &gt; 0</strong> (offiziell). Für n = 0 ist n / 2 wieder 0: Der Basisfall n == 1 wird nie erreicht, unendliche Rekursion. POST: <strong>gibt n zurück</strong> (offiziell). Warum: n / 2 entfernt die letzte Binärziffer und n % 2 ist diese Ziffer; <code>2 * g(n/2) + n % 2</code> fügt sie wieder hinzu. g(6) = 2 · g(3) + 0 = 2 · (2 · g(1) + 1) = 2 · 3 = 6. (Der erste Teil der Prüfung, eine Funktion über einen Zeigerbereich, folgt in Lektion 12.)</p></div></details>
+
+<h3 id="ex-5">Übung 5 (wahr oder falsch) · 3 Punkte</h3>
+<ol>
+  <li>Jede rekursive Funktion kann mit Schleifen umgeschrieben werden.</li>
+  <li>Die Rekursionstiefe von <code>fac(n)</code> aus Abschnitt 2 ist n (für n ≥ 1).</li>
+  <li>Die Teile-und-herrsche-Summe aus Abschnitt 6 macht insgesamt weniger Aufrufe als die Verkleinern-und-herrschen-Summe.</li>
+</ol>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Jede Aussage betrifft Abschnitt 6 und 7: Tiefe zählt gleichzeitig aktive Aufrufe; die Gesamtanzahl zählt alle Aufrufe.</p>
+<p>1. <strong>Wahr</strong> (S. 133), nötigenfalls mit einem eigenen Stapel. 2. <strong>Wahr</strong>: fac(n), fac(n − 1), …, fac(1) liegen gleichzeitig auf dem Stapel. 3. <strong>Falsch</strong>: Bei n Elementen benötigt Verkleinern und herrsche n + 1 Aufrufe, Teile und herrsche ungefähr 2n − 1 (einen pro Knoten des Teilungsbaums). Teile und herrsche gewinnt bei der <em>Tiefe</em>, nicht bei der Anzahl der Aufrufe.</p></div></details>
+
+<h3 id="ex-6">Übung 6 (Prüfungsaufgabe am Computer: 2 hoch n Sterne, Informatikprüfung Sommer 2010, Aufgabe 3, mit Rekursion) · 8 Punkte</h3>
+<p class="small"><strong>Prüfungsbedingungen:</strong> keine Hinweise und keine Leitfragen. So stellt die Computerprüfung die Aufgabe. Schreibe sie im Editor und drücke <em>Check</em>. Sie zählt nur, wenn alle Tests bestanden sind und du vor dem Öffnen der Lösung geschrieben hast. Die echte Prüfung bewertet auch mit unsichtbaren Tests; probiere zuerst einen eigenen Randfall.</p>
+<p>Schreibe die Funktion <code>print_stars</code>: Für ein <code>unsigned int</code> <code>n</code>, gibt sie genau $2^n$ Sterne (<code>*</code>) auf <code>std::cout</code> aus und sonst nichts. <code>main</code> fügt den Zeilenumbruch hinzu. <strong>Einschränkung (von StudyHub):</strong> keine Schleifen. Die Funktion muss rekursiv sein und darf $2^n$ nicht als Zahl berechnen.</p>
+<p class="small">Quelle: Informatikprüfung Sommer 2010, Aufgabe 3 (10 von 120 Punkten). Die Prüfung verlangte keine Rekursion. StudyHub ergänzt die Regel, damit die Aufgabe diese Lektion trainiert. Die Tests erkennen nicht, ob du eine Schleife verwendest; prüfe das selbst. Begründe in einem Kommentar, warum deine Rekursion endet und die richtige Sternanzahl ausgibt.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;*&quot;},{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;**&quot;},{&quot;in&quot;:&quot;2&quot;,&quot;out&quot;:&quot;****&quot;},{&quot;in&quot;:&quot;3&quot;,&quot;out&quot;:&quot;********&quot;},{&quot;in&quot;:&quot;5&quot;,&quot;out&quot;:&quot;********************************&quot;},{&quot;in&quot;:&quot;6&quot;,&quot;out&quot;:&quot;****************************************************************&quot;},{&quot;in&quot;:&quot;12&quot;,&quot;out&quot;:&quot;****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: 2^n stars have been written to std::cout</span>
+<span class="tk-k">void</span> print_stars(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n) {
+  <span class="tk-c">// your code: recursive, no loops</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  print_stars(n);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details><summary>Lösung (StudyHub, kompiliert und getestet)</summary><div>
+<p><em>Rahmen:</em> Der Basisfall ist $n = 0$, wobei $2^0 = 1$: Gib einen Stern aus. Sonst ist $2^n = 2^{n-1} + 2^{n-1}$, also rufe <code>print_stars(n - 1)</code> zweimal auf. <em>Fortschritt:</em> Jeder Aufruf erfolgt mit $n - 1$, das weiterhin $\ge 0$ ist, sodass die Rekursion 0 erreicht (<a class="xl" href="#s2-recursion">Abschnitt 2</a>: Basisfall und Fortschritt). <em>Korrektheit durch Induktion:</em> Wenn <code>print_stars(n - 1)</code> $2^{n-1}$ Sterne ausgibt, geben zwei Aufrufe $2^n$ aus. Die Rekursion hat Tiefe $n$ (gezählt in Kanten), aber insgesamt $2^{n+1} - 1$ Aufrufe. Das ist sinnvoll, da sie ohnehin $2^n$ Sterne ausgibt.</p>
+<pre class="code" data-run="1" data-stdin="3"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: 2^n stars have been written to std::cout</span>
+<span class="tk-k">void</span> print_stars(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n) {
+  <span class="tk-k">if</span> (n == 0) {
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"*"</span>;        <span class="tk-c">// 2^0 = 1 star</span>
+  } <span class="tk-k">else</span> {
+    print_stars(n - 1);      <span class="tk-c">// 2^(n-1) stars</span>
+    print_stars(n - 1);      <span class="tk-c">// and 2^(n-1) more: 2^n</span>
+  }
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  print_stars(n);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>********</code></pre>
+<p><strong>Bewertung (8 Punkte):</strong> 2 für den Basisfall bei $n = 0$ (ein Stern, nicht null), 3 für die beiden rekursiven Aufrufe, 2 für den Kommentar zu Terminierung und Korrektheit, 1 für keine weitere Ausgabe (kein Zeilenumbruch in der Funktion). Eine Falle: Den Basisfall als <code>if (n == 1)</code> zu schreiben, überspringt Eingabe 0. Bei einem <code>unsigned int</code>, <code>n - 1</code> entsteht dann durch Überlauf $2^{32} - 1$, und die Rekursion läuft bis zum Stapelüberlauf.</p>
+</div></details>
+
+<h2 id="exam-challenge">Prüfungs-Challenge (optional)</h2>
+<p>Eigenständiges Prüfungstraining von StudyHub. Diese Punkte zählen nicht zur Lektionspunktzahl oder zum Abschluss. Probiere jede Aufgabe ohne Hilfe und öffne dann die Lösung.</p>
+<h3 id="exam-challenge-1">Aufgabe 1: Rekursives Ergebnis und Aufrufanzahl · 6 Punkte</h3>
+<p>Bestimme f(5) und die Gesamtzahl der Aufrufe von f, einschliesslich des ersten Aufrufs und aller Basisfälle. Erkläre, warum jeder Aufruf endet.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int f(int n) {
+  if (n &lt;= 1) return n + 1;
+  return f(n - 1) + 2 * f(n - 2);
+}</code></pre>
+<details><summary>Lösung (6 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Verfolge Werte und Aufrufzahlen getrennt; jeder Aufruf ausserhalb des Basisfalls macht zwei kleinere Aufrufe.</p>
+<p>Werte für n=0..5: 1,2,4,8,16,32. Aufrufzahlen: 1,1,3,5,9,15. Also f(5)=32 mit 15 Aufrufen. Beide Argumente sinken und bleiben bis zum Basisfall nichtnegativ. (2 Punkte Wert; 3 Aufrufzahl; 1 Terminierung.)</p>
+<p class="small">Von StudyHub erstellt.</p>
+</div></details>
+<h3 id="exam-challenge-2">Aufgabe 2: Rekursive Ziffernordnung · 7 Punkte</h3>
+<p>Schreibe bool ordered(unsigned int n), das genau dann true zurückgibt, wenn die Dezimalziffern von n von links nach rechts nicht abnehmen (z. B. 1129 ja, 120 nein). Behandle 0 als eine Ziffer. Verwende Rekursion, keine Schleifen oder Zeichenketten. Beweise Terminierung und Korrektheit.</p>
+<details><summary>Lösung (7 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Eine einstellige Zahl ist geordnet; eine längere Zahl ist genau dann geordnet, wenn ihr Präfix geordnet ist und das letzte benachbarte Ziffernpaar geordnet ist.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>bool ordered(unsigned int n) {
+  if (n &lt; 10) return true;
+  return (n / 10) % 10 &lt;= n % 10
+      &amp;&amp; ordered(n / 10);
+}</code></pre>
+<p>Für n&gt;=10 ist n/10 echt kleiner. Seine letzte Ziffer muss &lt;= n%10 sein; die Rekursion prüft alle früheren benachbarten Paare. Durch Induktion entspricht das Ergebnis dem Vertrag. 0, 9, 111, 129 bestehen; 120, 21 nicht. (2 Punkte Basisfall; 2 Paarprüfung; 2 rekursive Reduktion/Beweis; 1 Randfälle.)</p>
+<p class="small">Von StudyHub erstellt.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Aufgabe 3: Rekursive Verträge und Aufrufzahlen herleiten · 10 Punkte</h3>
+<p>Berechne für nichtnegative n&lt;=1000 die Werte f(13), g(5) und die Anzahl der Aufrufe jeder Auswertung einschliesslich Basisfällen. Gib für jede Funktion eine präzise Nachbedingung für alle erlaubten n an und beweise sie durch Induktion. Gib für g auch eine Formel für die Gesamtzahl der Aufrufe für n&gt;=1 an.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int f(int n) {
+  if (n==0) return 0;
+  return n%2 + f(n/2);
+}
+int g(int n) {
+  if (n&lt;2) return n;
+  return g(n/2) + g(n-n/2);
+}</code></pre>
+<details><summary>Lösung (10 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Bei f wird das niederwertigste Binärbit entfernt; bei g sind beide positiven Teilargumente kleiner und ergeben zusammen n.</p>
+<p>f(13)=3 (binär 1101); die Argumente 13,6,3,1,0 ergeben 5 Aufrufe. POST: f zählt die gesetzten Bits von n; der Basisfall ist 0 und n%2 trägt das entfernte Bit bei. g(5)=5; g(n)=n durch starke Induktion, da beide kleineren Argumente zusammen n ergeben, mit Basisfällen 0 und 1. Für n&gt;=1 gilt die Aufrufzahl T(n)=2n-1: T(1)=1; T(n)=1+2floor(n/2)-1+2(n-floor(n/2))-1=2n-1. Somit benötigt g(5) 9 Aufrufe. Sinkende Argumente beweisen die Terminierung. (2 Punkte Ausgaben/Aufrufzahlen; 3 Vertrag/Beweis f; 3 Vertrag/Beweis g; 2 Formel/Terminierung.)</p>
+<p class="small">StudyHub-Aufgabe, angelehnt an IFMP Januar 2017, Aufgabe 6.</p>
+</div></details>
+
+<h2 id="summary">Zusammenfassung: Das Wichtigste aus Lektion 7</h2>
+<div class="box"><ul>
+  <li>Eine rekursive Funktion ruft sich selbst auf. Sie benötigt einen <strong>Basisfall</strong> und in jedem Rekursionsfall <strong>Fortschritt</strong> in seine Richtung. Sonst: unendliche Rekursion, Stapelüberlauf.</li>
+  <li>Jeder Aufruf hat seinen eigenen Frame auf dem <strong>Aufrufstapel</strong>: eigene Parameter und lokale Variablen. Aufrufe gehen hinauf, Ergebnisse kommen zurück.</li>
+  <li>Vier Fragen: welches Teilproblem; wann trivial; warum Fortschritt; wie kombinieren. Vertraue dem rekursiven Aufruf.</li>
+  <li>Präfixrekursion erzeugt alle Bitfolgen (und alle Zeichenketten mit einer Regel). Übergib eine Zeichenkette per Referenz, um Speicher zu sparen.</li>
+  <li><strong>Verkleinern und Herrschen:</strong> ein Element weniger, Tiefe etwa n. <strong>Teile und Herrsche:</strong> zwei Hälften, Tiefe etwa $\log_2 n$.</li>
+  <li>Überlappende Teilprobleme (Fibonacci, Pascal) machen naive Rekursion langsam; eine Schleife, die jeden Wert einmal berechnet, ist schnell.</li>
+  <li><strong>Für die Prüfung:</strong> Verfolge kleine Fälle in einer Tabelle, erkenne die Form („1 + f“, „x * f“, „f + f“) und schreibe die POST in Worten.</li>
+</ul></div>
+
+<h2 id="for-wonder">Zum Staunen: die Türme von Hanoi <span class="small">(optional, 5 Min.)</span></h2>
+<p>Das Skript nennt die Türme von Hanoi als Beispiel für eine elegante rekursive Lösung (S. 128). Es gibt drei Stäbe und n unterschiedlich grosse Scheiben auf dem ersten, die grösste unten. Bewege sie alle auf den dritten Stab, je eine Scheibe auf einmal, nie eine grössere auf eine kleinere. Mit den vier Fragen löst sich das Problem: Um n Scheiben von A nach C zu bewegen, bewege die oberen n − 1 von A nach B (rekursiv), die grösste von A nach C und dann die n − 1 von B nach C (rekursiv). Das benötigt $2^n - 1$ Züge, und keine Lösung benötigt weniger. Das Rätsel wurde 1883 vom französischen Mathematiker Édouard Lucas verkauft, mit einer Legende über Mönche in einem Tempel, die 64 goldene Scheiben bewegen: Wenn sie fertig sind, endet die Welt. Bei einem Zug pro Sekunde benötigen $2^{64} - 1$ Züge rund 585 Milliarden Jahre, etwa das 40-Fache des Alters des Universums.</p>
+
+<h2 id="what-we-skipped">Was wir ausgelassen haben</h2>
+<p>Auch auf der <a class="xl" href="skipped.html#informatik">Liste der übersprungenen Themen</a>.</p>
+<ul>
+  <li><strong>Bitfolgen bis zur Länge n</strong> (Code Expert Übung 7, Aufgabe 2). Priorität: mittel. Eine Rekursion, die einen Vektor von Zeichenketten zurückgibt; gute Übung nach Programmieraufgabe 4.</li>
+  <li><strong>Die BNF- und EBNF-Aufgaben der alten Prüfungen</strong> (jede IFMP-Prüfung 2015–2018). Priorität: niedrig. Grammatiken und ihre rekursiven Parser gehören nicht zum diesjährigen Skript; überspringe diese Aufgaben beim Üben mit alten Prüfungen.</li>
+  <li><strong>Dynamische Programmierung</strong> (erwähnt auf S. 132–133). Priorität: niedrig. Hier nicht weiter behandelt; Thema des Algorithmik-Kurses.</li>
+</ul>
+<p><strong>Weiter:</strong> <a class="xl" href="../inf-08.html">Lektion 8</a>, Zahlendarstellungen: Wie der Golem ganze Zahlen binär speichert, negative Zahlen und was Gleitkommazahlen wirklich sind.</p>
+
+<link rel="stylesheet" href="../assets/inf-ide.css?v=inf1123f">
+<script src="../assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="../assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lektionsnavigation">
+<a href="inf-06.html">← Lektion 6: Der Golem lernt lesen</a>
+<a href="informatik.html">Informatik-Startseite</a>
+<a href="../inf-08.html">Lektion 8: Der Golem zählt mit Lampen →</a>
+<span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="feedback.html">Feedback geben</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>
