@@ -515,7 +515,24 @@
   // Study planner (plan.html): opened from the profile menu (Rachel, 27 Nov)
   const plannerLink = richLink(L('Lernplaner', 'Study planner'), 'plan.html', L('Dein Plan bis zu den Prüfungen (vorerst auf Englisch)', 'Your plan up to the exams'));
   plannerLink.classList.add('study-profile-progress', 'study-profile-planner');
-  profileActions.append(editStudySetup, progressLink, plannerLink);
+  const signOutButton = document.createElement('button'); signOutButton.type = 'button'; signOutButton.className = 'study-profile-action';
+  signOutButton.innerHTML = '<strong>' + L('Abmelden', 'Sign out') + '</strong>';
+  const signOutStatus = document.createElement('p'); signOutStatus.className = 'study-profile-signout-status'; signOutStatus.setAttribute('role', 'status');
+  signOutButton.addEventListener('click', async () => {
+    if (!window.SH?.user || signOutButton.disabled) return;
+    signOutButton.disabled = true;
+    signOutStatus.textContent = '';
+    try {
+      const result = await window.SH.signOut();
+      if (result?.error) throw result.error;
+      design.open = false;
+    } catch (_) {
+      signOutStatus.textContent = L('Abmelden fehlgeschlagen. Bitte versuche es erneut.', 'Could not sign out. Please try again.');
+    } finally {
+      signOutButton.disabled = false;
+    }
+  });
+  profileActions.append(editStudySetup, progressLink, plannerLink, signOutButton, signOutStatus);
   panel.append(profileActions);
   design.append(panel); utilities.append(design);
   // Every picker on the page (header panel, settings, My StudyHub) shows the same choice at once, without a reload.
@@ -958,6 +975,8 @@
     heading.style.marginBottom = signedIn ? '' : '12px';
     appearanceDetails.hidden = !signedIn;
     profileActions.hidden = !signedIn;
+    signOutButton.disabled = !signedIn || !account?.signOut;
+    if (!signedIn) signOutStatus.textContent = '';
     appearanceDetails.classList.toggle('study-profile-appearance-guest', !signedIn);
     appearanceDetails.open = false;
     heading.textContent = signedIn ? L('Profil', 'Profile') : L('Anmelden', 'Sign in');
