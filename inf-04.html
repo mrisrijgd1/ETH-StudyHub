@@ -238,6 +238,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <header>
 <span class="eyebrow">Informatik · Lesson 4 of 14</span>
 <h1>The Golem's Book of Spells</h1>
+<p class="lesson-chapter-subtitle"><strong>Functions, contracts and stepwise refinement</strong></p>
 <p class="lead">Functions: how to give a piece of code a name, parameters and a return value; what happens, step by step, when a function is called; how pre- and postconditions say what a function does; how stepwise refinement turns one big task into small ones; and how libraries, headers and namespaces organise code.</p>
 </header>
 <details class="toc" open><summary>Contents</summary><ol>
@@ -301,6 +302,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <li><a href="#ex-5">Exercise 5 (true or false) · 3 points</a></li>
 <li><a href="#ex-6">Exercise 6 (exam task at the computer: numbers with exactly four divisors, Informatik exam summer 2012, task 4, adapted) · 8 points</a></li>
 </ol></li>
+<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Contracts and call trace</a></li><li><a href="#exam-challenge-2">Problem 2: Least power reaching a threshold</a></li><li><a href="#exam-challenge-3">Problem 3: Specify and implement integer functions</a></li></ol></li>
 <li><a href="#summary">Summary: what to keep from lesson 4</a>
 </li>
 <li><a href="#for-wonder">For wonder: the ETH professor behind stepwise refinement <span class="small">(optional, 5 min)</span></a>
@@ -1396,6 +1398,62 @@ overlap!</code></pre>
 }</code></pre>
 <pre class="out"><code>6 8 10 14 15 21 22 26 27 </code></pre>
 <p><strong>Marking (8 points):</strong> 3 for <code>number_of_divisors</code> (the loop includes 1 and $n$, and the function returns on every path), 3 for <code>main</code> (reads, loops over the whole range from 1 to N, calls the function, prints exactly), 1 for staying within the statement limits, 1 for part (b), the answer 6. The tests only see the output, so check yourself that <code>main</code> really calls <code>number_of_divisors</code>: in the exam, a teaching assistant reads the code, and a program with everything in <code>main</code> loses the 3 function points. The space after the last number does not matter: the tests ignore spaces at the end of a line.</p>
+</div></details>
+
+<h2 id="exam-challenge">Exam challenge (optional)</h2>
+<p>Independent exam-style practice, written by StudyHub. These points do not count towards the lesson score or completion. Try each problem without help, then open its solution.</p>
+<h3 id="exam-challenge-1">Problem 1: Contracts and call trace · 5 points</h3>
+<p>Give the weakest integer precondition for f to terminate without division by zero, assuming its intermediate arithmetic fits int. Then give the value of x and the returned value after the call shown.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int f(int n) {
+  int d = n - 2;
+  return 12 / d;
+}
+// in main:
+int x = 5;
+int y = f(x);</code></pre>
+<details><summary>Solution (5 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> determine when the divisor is nonzero, then trace the value parameter.</p>
+<p>PRE: n!=2, under the stated representability assumption. No loop or recursion. For x=5 the local d=3 and y=4, while x=5 because n is a value parameter. (2 points PRE; 1 termination; 2 trace.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+<h3 id="exam-challenge-2">Problem 2: Least power reaching a threshold · 7 points</h3>
+<p>Write int exponent(int b, int n). PRE: 2&lt;=b&lt;=10 and 1&lt;=n&lt;=1000000. POST: return the smallest nonnegative k with b^k&gt;=n. Do not use floating point or pow. Explain why the function terminates and returns the least k.</p>
+<details><summary>Solution (7 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> maintain p=b^k, and stop at the first p&gt;=n.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int exponent(int b, int n) {
+  int p = 1, k = 0;
+  while (p &lt; n) {
+    p *= b;
+    ++k;
+  }
+  return k;
+}</code></pre>
+<p>p starts at 1; each iteration multiplies by b&gt;=2 and increments k. At exit p&gt;=n; if k&gt;0 the previous power was less than n. The last multiplication is at most 9,999,990, safely within 32-bit int. n=1 returns 0; b=3,n=28 returns 4. (3 points invariant/loop; 2 minimum; 1 termination; 1 boundaries.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Problem 3: Specify and implement integer functions · 10 points</h3>
+<p>For f and g state the weakest preconditions for defined, terminating behavior and precise postconditions, restricting n to 0..1000 and d to -1000..1000. Then implement int multiples(int n,int d) returning the number of positive multiples of d not exceeding n, with PRE 0&lt;=n&lt;=1000, 1&lt;=d&lt;=1000. Do not use division in multiples; prove the result.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int f(int n,int d) {
+  return n - (n/d)*d;
+}
+int g(int n,int d) {
+  int k=0;
+  while (n&gt;=d) {
+    n-=d;
+    ++k;
+  }
+  return k;
+}</code></pre>
+<details><summary>Solution (10 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> A contract describes the whole function, not just sample calls; each valid loop iteration must make progress.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int multiples(int n,int d) {
+  int k=0;
+  for (int x=d; x&lt;=n; x+=d) ++k;
+  return k;
+}</code></pre>
+<p>For f PRE d!=0; POST remainder n modulo d, nonnegative and less than |d|. For g PRE d&gt;0; POST floor(n/d). When d&lt;=0 the guard never becomes false; eventually signed overflow is possible. multiples enumerates d,2d,...; the first excluded value is greater than n, and all previous ones are counted once. Values stay within 2000. (2 points f; 3 g; 3 implementation; 2 proof/bounds.)</p>
+<p class="small">StudyHub problem, related to IFMP January 2018, task 4.</p>
 </div></details>
 
 <h2 id="summary">Summary: what to keep from lesson 4</h2>

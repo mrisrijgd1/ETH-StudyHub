@@ -17,6 +17,7 @@
     '#sh-my ul.it{list-style:none;padding:0}#sh-my ul.it li{border:1px solid var(--rule,#ccd);border-radius:10px;padding:.6rem .8rem;margin:.5rem 0;background:var(--surface)}#sh-my .meta{font-size:.82rem;opacity:.75}' +
     '#sh-my .st{font-size:.88rem;opacity:.8;min-height:1.2em}#sh-my .card{border:1px solid var(--rule);border-radius:14px;padding:1.2rem;margin:.8rem 0;background:var(--surface);min-height:5rem}' +
     '#sh-my table{width:100%;border-collapse:collapse;font-size:.92rem}#sh-my td,#sh-my th{text-align:left;padding:.35rem .4rem;border-bottom:1px solid var(--rule,#ccd)}#sh-my .toc a{margin-right:.9rem;white-space:nowrap}';
+  css.textContent += '#my-feedback .fb-tools{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end;margin:1rem 0}#my-feedback .fb-tools label{display:flex;flex-direction:column;gap:.3rem;flex:1 1 12rem;font-weight:600}#my-feedback .fb-tools input,#my-feedback .fb-tools select{min-height:44px;width:100%;box-sizing:border-box;background:var(--design-surface);color:var(--design-ink);border:1px solid var(--design-line);border-radius:8px;padding:.5rem}#my-feedback .fb-tools button{min-height:44px}#my-feedback .fb-count{font-size:.9rem;color:var(--design-muted)}#my-feedback .fb-layout{display:grid;grid-template-columns:minmax(220px,38%) minmax(0,1fr);gap:1rem;align-items:start}#my-feedback #fb-list,#my-feedback #fb-detail{min-width:0;max-height:70vh;overflow:auto;border:1px solid var(--design-line);border-radius:12px;background:var(--design-surface);padding:1rem}#my-feedback .fb-inbox-list,#my-feedback .fb-messages{list-style:none;margin:0;padding:0}#my-feedback .fb-inbox-list li+li{margin-top:.4rem}#my-feedback .fb-thread-choice{display:block;width:100%;border-radius:9px;padding:.7rem;text-align:left;background:var(--design-surface);color:var(--design-ink);border:1px solid var(--design-line)}#my-feedback .fb-thread-choice:hover,#my-feedback .fb-thread-choice[aria-current=true]{background:var(--design-soft);border-color:var(--design-accent)}#my-feedback .fb-thread-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.4rem}#my-feedback .fb-thread-meta,#my-feedback .fb-message-meta{display:block;font-size:.83rem;color:var(--design-muted)}#my-feedback .fb-state{display:inline-block;font-size:.78rem;padding:.1rem .5rem;border-radius:999px;background:var(--design-soft);color:var(--design-ink)}#my-feedback .fb-state.fb-reply{background:var(--design-accent);color:var(--design-on-accent,#fff)}#my-feedback .fb-detail-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}#my-feedback .fb-detail-head h3{margin:0}#my-feedback .fb-messages{margin:1rem 0}#my-feedback .fb-messages li{border:1px solid var(--design-line);padding:.7rem .9rem;border-radius:9px;margin:.5rem 0;overflow-wrap:anywhere}#my-feedback .fb-messages .fb-team{background:var(--design-soft)}#my-feedback .fb-message-body{white-space:pre-wrap}#my-feedback .fb-reply-label{display:block;font-weight:650;margin:.8rem 0 .3rem}#my-feedback #fb-message{width:100%;box-sizing:border-box;min-height:8rem;background:var(--design-surface);color:var(--design-ink);border:1px solid var(--design-line);border-radius:8px;padding:.6rem}#my-feedback .fb-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.8rem}#my-feedback .fb-danger{width:100%;font-size:.85rem}#my-feedback .fb-danger button{margin-top:.4rem}#my-feedback button:disabled{opacity:.55;cursor:wait}@media(max-width:760px){#my-feedback .fb-layout{grid-template-columns:1fr}#my-feedback #fb-list,#my-feedback #fb-detail{max-height:none}}';
   document.head.appendChild(css);
 
   function status(id, t) { var e = document.getElementById(id); if (e) e.textContent = t; }
@@ -209,69 +210,119 @@
     });
   }
   // ---------- feedback inbox (team only): anonymous conversations from the feedback form ----------
+  var fbRows = [], fbSelected = 0;
+  function fbDate(value) {
+    var date = new Date(value);
+    return isNaN(date.getTime()) ? '' : date.toLocaleString(DE ? 'de-CH' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+  }
+  function fbState(row) {
+    if (row.status === 'done') return L('Erledigt', 'Done');
+    return row.last_from === 'student' ? L('Antwort nötig', 'Needs reply') : L('Warte auf Rückmeldung', 'Waiting for student');
+  }
   function fbInbox() {
     var sec = document.getElementById('my-feedback'); if (!sec) return;
     sec.hidden = false;
-    sec.innerHTML = '<h2>Feedback inbox (team only)</h2><p>Messages from the <a href="feedback.html">feedback form</a>. Senders are anonymous; your reply appears on their private link' +
-      ' (and they get an e-mail if they left an address). Newest unanswered first.</p><div class="row"><select id="fb-f"><option value="open">Open</option><option value="done">Done</option><option value="">All</option></select></div><div id="fb-list"></div><p class="st" id="fb-st"></p>';
-    document.getElementById('fb-f').onchange = function () { fbList(); };
-    // Links in the team e-mails carry the conversation: account.html?fb=<id>#my-feedback opens it directly.
+    sec.innerHTML = '<h2>' + L('Feedback bearbeiten', 'Manage feedback') + '</h2>' +
+      '<p>' + L('Wähle eine Rückmeldung, lies den Verlauf und antworte direkt hier. Die Antwort erscheint im privaten Gespräch der Person. Mit E-Mail-Adresse erhält sie eine Benachrichtigung.', 'Choose a message, read the conversation and reply here. Your answer appears on the student’s private conversation link. If they gave an e-mail address, they receive a notification.') + '</p>' +
+      '<div class="fb-tools"><label>' + L('Anzeigen', 'Show') + '<select id="fb-f"><option value="reply">' + L('Antwort nötig', 'Needs reply') + '</option><option value="open">' + L('Alle offenen', 'All open') + '</option><option value="done">' + L('Erledigt', 'Done') + '</option><option value="all">' + L('Alle', 'All') + '</option></select></label>' +
+      '<label>' + L('Suchen (Nr., Art oder Seite)', 'Search (number, type or page)') + '<input id="fb-q" type="search" autocomplete="off" placeholder="' + L('z. B. Analysis oder 123', 'e.g. Analysis or 123') + '"></label><button type="button" id="fb-refresh">' + L('Aktualisieren', 'Refresh') + '</button></div>' +
+      '<p class="fb-count" id="fb-count" aria-live="polite"></p><div class="fb-layout"><div id="fb-list" aria-label="' + L('Rückmeldungen', 'Feedback messages') + '"></div><div id="fb-detail" aria-live="polite"><p class="meta">' + L('Wähle links eine Rückmeldung.', 'Choose a message from the list.') + '</p></div></div><p class="st" id="fb-st" role="status" aria-live="polite"></p>';
+    document.getElementById('fb-f').onchange = fbRenderList;
+    document.getElementById('fb-q').oninput = fbRenderList;
+    document.getElementById('fb-refresh').onclick = function () { fbList(fbSelected); };
+    // Links from team e-mails open the requested thread, including closed threads.
     var want = Number(new URLSearchParams(location.search).get('fb')) || 0;
-    if (want) document.getElementById('fb-f').value = '';   // "All", so a conversation marked done is found too
+    if (want) document.getElementById('fb-f').value = 'all';
     fbList(want);
-    if (location.hash === '#my-feedback' && !want) setTimeout(function () { sec.scrollIntoView(); }, 300);
+    if (location.hash === '#my-feedback') setTimeout(function () { sec.scrollIntoView(); }, 300);
   }
-  // Someone opened the inbox link from a team e-mail with an account that is not on the team list.
   function fbNoAccess() {
     var sec = document.getElementById('my-feedback'); if (!sec) return;
     sec.hidden = false;
-    sec.innerHTML = '<h2>' + L('Feedback inbox', 'Feedback-Eingang') + '</h2><p class="meta">' +
-      L('The inbox is only shown to team accounts, and the account you are signed in with is not one. Ask the site owner to add this account to the team, then open the link from the e-mail again.',
-        'Der Eingang wird nur Team-Konten angezeigt, und das Konto, mit dem du angemeldet bist, gehört nicht dazu. Bitte den Seiteninhaber, dieses Konto ins Team aufzunehmen, und öffne dann den Link aus der E-Mail noch einmal.') + '</p>';
+    sec.innerHTML = '<h2>' + L('Feedback-Eingang', 'Feedback inbox') + '</h2><p class="meta">' +
+      L('Der Eingang ist nur für Team-Konten sichtbar. Bitte den Seiteninhaber, dieses Konto ins Team aufzunehmen.',
+        'The inbox is only available to team accounts. Ask the site owner to add this account to the team.') + '</p>';
     setTimeout(function () { sec.scrollIntoView(); }, 300);
   }
-  function fbList(want) {
-    var el = document.getElementById('fb-list'), f = document.getElementById('fb-f').value || null;
-    S.sb.rpc('feedback_admin_list', { p_status: f }).then(function (r) {
-      var v = r.data || [];
-      if (r.error) { el.innerHTML = '<p class="meta">' + esc(r.error.message) + '</p>'; return; }
-      el.innerHTML = v.length ? '<ul class="it">' + v.map(function (x) {
-        return '<li><div class="meta">' + (x.status === 'open' && x.last_from === 'student' ? '<strong>Waiting for us</strong> · ' : '') + esc(x.kind) + (x.page ? ' · ' + esc(x.page) : '') + ' · ' + esc(x.lang) +
-          ' · ' + x.n + (x.n === 1 ? ' message' : ' messages') + ' · ' + new Date(x.updated_at).toLocaleString() + (x.has_email ? ' · gets an e-mail' : ' · link only') + (x.status === 'done' ? ' · done' : '') + '</div>' +
-          '<div class="fbt" data-fbt="' + x.id + '"></div><div class="btns"><button data-fbo="' + x.id + '">Open</button></div></li>';
-      }).join('') + '</ul>' : '<p class="meta">Nothing here.</p>';
-      el.querySelectorAll('[data-fbo]').forEach(function (b) { b.onclick = function () { fbOpen(Number(b.getAttribute('data-fbo'))); }; });
-      if (want) {
-        var box = el.querySelector('[data-fbt="' + want + '"]');
-        if (box) { fbOpen(want); setTimeout(function () { box.parentNode.scrollIntoView(); }, 300); }
-        else { status('fb-st', 'This conversation is no longer here (it may have been deleted).'); document.getElementById('my-feedback').scrollIntoView(); }
-      }
+  function fbRenderList() {
+    var el = document.getElementById('fb-list'); if (!el) return;
+    var filter = document.getElementById('fb-f').value, query = document.getElementById('fb-q').value.trim().toLocaleLowerCase();
+    var rows = fbRows.filter(function (x) {
+      var state = filter === 'all' || (filter === 'reply' ? x.status === 'open' && x.last_from === 'student' : x.status === filter);
+      return state && (!query || [x.id, x.kind, x.page, x.lang].join(' ').toLocaleLowerCase().includes(query));
     });
+    document.getElementById('fb-count').textContent = rows.length + ' ' + L('von', 'of') + ' ' + fbRows.length + ' ' + L('Gesprächen angezeigt', 'conversations shown') +
+      ' · ' + fbRows.filter(function (x) { return x.status === 'open' && x.last_from === 'student'; }).length + ' ' + L('brauchen eine Antwort', 'need a reply');
+    el.innerHTML = rows.length ? '<ul class="fb-inbox-list">' + rows.map(function (x) {
+      return '<li><button type="button" class="fb-thread-choice" data-fbo="' + x.id + '"' + (x.id === fbSelected ? ' aria-current="true"' : '') + '>' +
+        '<span class="fb-thread-top"><strong>#' + x.id + ' · ' + esc(x.kind || L('Rückmeldung', 'Feedback')) + '</strong><span class="fb-state ' + (x.status === 'done' ? 'fb-done' : x.last_from === 'student' ? 'fb-reply' : '') + '">' + fbState(x) + '</span></span>' +
+        '<span class="fb-thread-meta">' + (x.page ? esc(x.page) + ' · ' : '') + fbDate(x.updated_at) + ' · ' + x.n + ' ' + L('Nachrichten', 'messages') + '</span></button></li>';
+    }).join('') + '</ul>' : '<p class="meta">' + L('Keine passenden Rückmeldungen.', 'No matching feedback.') + '</p>';
+    el.querySelectorAll('[data-fbo]').forEach(function (b) { b.onclick = function () { fbOpen(Number(b.getAttribute('data-fbo'))); if (window.innerWidth <= 760) document.getElementById('fb-detail').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
+  }
+  function fbList(want) {
+    var el = document.getElementById('fb-list'); if (!el) return;
+    if (!fbRows.length) status('fb-st', L('Rückmeldungen werden geladen …', 'Loading feedback…'));
+    S.sb.rpc('feedback_admin_list', { p_status: null }).then(function (r) {
+      if (r.error) { status('fb-st', r.error.message); el.textContent = L('Laden fehlgeschlagen. Bitte erneut versuchen.', 'Could not load. Please try again.'); return; }
+      fbRows = r.data || [];
+      if (document.getElementById('fb-st').textContent === L('Rückmeldungen werden geladen …', 'Loading feedback…')) status('fb-st', '');
+      if (want && !fbRows.some(function (x) { return x.id === want; })) {
+        fbSelected = 0;
+        document.getElementById('fb-detail').innerHTML = '<p class="meta">' + L('Dieses Gespräch wurde nicht gefunden oder gelöscht.', 'This conversation was not found or has been deleted.') + '</p>';
+      } else if (want) fbOpen(want);
+      fbRenderList();
+    }).catch(function () { status('fb-st', L('Laden fehlgeschlagen. Bitte erneut versuchen.', 'Could not load. Please try again.')); });
   }
   function fbOpen(id) {
-    var box = document.querySelector('[data-fbt="' + id + '"]');
+    var detail = document.getElementById('fb-detail'); if (!detail) return;
+    fbSelected = id;
+    fbRenderList();
+    detail.innerHTML = '<p class="meta">' + L('Gespräch wird geladen …', 'Loading conversation…') + '</p>';
     S.sb.rpc('feedback_admin_thread', { p_id: id }).then(function (r) {
-      if (r.error) { box.innerHTML = '<p class="meta">' + esc(r.error.message) + '</p>'; return; }
-      box.innerHTML = (r.data || []).map(function (m) {
-        return '<div class="meta">' + (m.from === 'team' ? 'StudyHub team' : 'Student') + ' · ' + new Date(m.at).toLocaleString() + '</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">' + esc(m.body) + '</div>';
-      }).join('') + '<textarea rows="4" style="width:100%;box-sizing:border-box" data-fbm="' + id + '" placeholder="Your reply (the student sees it as “StudyHub team”)" maxlength="4000"></textarea>' +
-        '<div class="btns"><button class="main" data-fbr="' + id + '">Send reply</button><button data-fbs="' + id + ':done">Mark done</button><button data-fbs="' + id + ':open">Reopen</button><button data-fbs="' + id + ':delete">Delete</button></div>';
-      box.parentNode.querySelector('[data-fbo]').hidden = true;
-      box.querySelector('[data-fbr]').onclick = function () {
-        var t = box.querySelector('[data-fbm]').value.trim(); if (!t) return;
+      if (fbSelected !== id) return;
+      if (r.error) { detail.textContent = r.error.message; return; }
+      var row = fbRows.find(function (x) { return x.id === id; });
+      if (!row) { detail.textContent = L('Gespräch nicht gefunden.', 'Conversation not found.'); return; }
+      detail.innerHTML = '<div class="fb-detail-head"><h3>#' + id + ' · ' + esc(row.kind || '') + '</h3><span class="fb-state">' + fbState(row) + '</span></div>' +
+        '<p class="fb-thread-meta">' + (row.page ? esc(row.page) + ' · ' : '') + L('Erstellt', 'Created') + ': ' + fbDate(row.created_at) + ' · ' +
+        (row.has_email ? L('E-Mail-Benachrichtigung möglich', 'E-mail notification available') : L('Nur privater Link, keine E-Mail', 'Private link only, no e-mail')) + '</p>' +
+        '<ol class="fb-messages">' + (r.data || []).map(function (m) { return '<li class="' + (m.from === 'team' ? 'fb-team' : 'fb-student') + '"><div class="fb-message-meta">' +
+          (m.from === 'team' ? L('StudyHub-Team', 'StudyHub team') : L('Lernende Person', 'Student')) + ' · ' + fbDate(m.at) + '</div><div class="fb-message-body">' + esc(m.body) + '</div></li>'; }).join('') + '</ol>' +
+        '<label class="fb-reply-label" for="fb-message">' + L('Deine Antwort', 'Your reply') + '</label><textarea id="fb-message" rows="5" maxlength="4000" placeholder="' +
+        L('Schreibe eine klare Antwort …', 'Write a clear reply…') + '"></textarea><p class="meta">' +
+        L('Wird als „StudyHub-Team“ im privaten Gespräch angezeigt.', 'Shown as “StudyHub team” in the private conversation.') + '</p>' +
+        '<div class="fb-actions"><button type="button" class="main" id="fb-send">' + L('Antwort senden', 'Send reply') + '</button><button type="button" id="fb-toggle">' +
+        (row.status === 'done' ? L('Wieder öffnen', 'Reopen') : L('Als erledigt markieren', 'Mark done')) + '</button>' +
+        '<details class="fb-danger"><summary>' + L('Weitere Aktionen', 'More actions') + '</summary><button type="button" id="fb-delete">' + L('Gespräch endgültig löschen', 'Delete conversation permanently') + '</button></details></div>';
+      detail.querySelector('#fb-send').onclick = function () {
+        var t = detail.querySelector('#fb-message').value.trim(); if (!t) { status('fb-st', L('Schreibe zuerst eine Antwort.', 'Write a reply first.')); return; }
+        var button = this; button.disabled = true; status('fb-st', L('Antwort wird gesendet …', 'Sending reply…'));
         S.sb.rpc('feedback_admin_reply', { p_id: id, p_message: t }).then(function (x) {
-          status('fb-st', x.error ? x.error.message : (x.data && x.data.emailed ? 'Sent, and the student got an e-mail.' : 'Sent. It shows on the student’s private link.'));
-          if (!x.error) fbOpen(id);
-        });
+          if (x.error) { button.disabled = false; status('fb-st', x.error.message); return; }
+          status('fb-st', x.data && x.data.emailed ? L('Antwort gesendet; E-Mail-Benachrichtigung verschickt.', 'Reply sent; e-mail notification sent.') :
+            L('Antwort gesendet und im privaten Gespräch sichtbar.', 'Reply sent and visible on the private conversation link.'));
+          fbList(id);
+        }).catch(function () { button.disabled = false; status('fb-st', L('Senden fehlgeschlagen. Bitte erneut versuchen.', 'Could not send. Please try again.')); });
       };
-      box.querySelectorAll('[data-fbs]').forEach(function (b) {
-        b.onclick = function () {
-          var st = b.getAttribute('data-fbs').split(':')[1];
-          if (st === 'delete' && !window.confirm('Delete this conversation for good? The student’s link will stop working.')) return;
-          S.sb.rpc('feedback_admin_set', { p_id: id, p_status: st }).then(function (x) { status('fb-st', x.error ? x.error.message : 'Saved.'); fbList(); });
-        };
-      });
-    });
+      detail.querySelector('#fb-toggle').onclick = function () {
+        var button = this, next = row.status === 'done' ? 'open' : 'done'; button.disabled = true;
+        S.sb.rpc('feedback_admin_set', { p_id: id, p_status: next }).then(function (x) {
+          if (x.error) { button.disabled = false; status('fb-st', x.error.message); return; }
+          status('fb-st', next === 'done' ? L('Als erledigt markiert.', 'Marked done.') : L('Wieder geöffnet.', 'Reopened.'));
+          fbList(id);
+        }).catch(function () { button.disabled = false; status('fb-st', L('Speichern fehlgeschlagen.', 'Could not save.')); });
+      };
+      detail.querySelector('#fb-delete').onclick = function () {
+        if (!window.confirm(L('Dieses Gespräch endgültig löschen? Der private Link funktioniert danach nicht mehr.', 'Delete this conversation permanently? Its private link will stop working.'))) return;
+        var button = this; button.disabled = true;
+        S.sb.rpc('feedback_admin_set', { p_id: id, p_status: 'delete' }).then(function (x) {
+          if (x.error) { button.disabled = false; status('fb-st', x.error.message); return; }
+          fbSelected = 0; detail.innerHTML = '<p class="meta">' + L('Gespräch gelöscht.', 'Conversation deleted.') + '</p>';
+          fbList();
+        }).catch(function () { button.disabled = false; status('fb-st', L('Löschen fehlgeschlagen.', 'Could not delete.')); });
+      };
+    }).catch(function () { if (fbSelected === id) detail.textContent = L('Gespräch konnte nicht geladen werden.', 'Could not load conversation.'); });
   }
   // ---------- design ----------
   function secDesign() {
@@ -309,6 +360,7 @@
   // ---------- history ----------
   function secHistory() {
     var keys = [['plan', L('Plan', 'Plan')], ['notes', L('Notes', 'Notizen')], ['questions', L('Questions', 'Fragen')], ['flashcards', L('Flashcards', 'Lernkarten')], ['memory', L('Memory', 'Gedächtnis')], ['design', L('Design', 'Design')]];
+    if (items.addons && Array.isArray(items.addons.items) && items.addons.items.length) keys.push(['addons', L('Your add-ons', 'Deine Add-ons')]);
     return '<section id="my-history"><h2>' + L('History', 'Verlauf') + '</h2><p>' + L('Every change, by you or your AI, is kept. Pick an item to see its versions and bring an older one back. Lesson progress has a history too (“progress:lesson-08”).', 'Jede Änderung, von dir oder deiner KI, bleibt erhalten. Wähle einen Bereich, um seine Versionen zu sehen und eine ältere zurückzuholen. Auch der Lektionsfortschritt hat einen Verlauf („progress:lesson-08“).') + '</p>' +
       '<div class="row"><select id="my-hk">' + keys.map(function (k) { return '<option value="' + k[0] + '">' + k[1] + '</option>'; }).join('') + '</select><input type="text" id="my-hk2" placeholder="' + L('or e.g. progress:lesson-08', 'oder z. B. progress:lesson-08') + '"></div>' +
       '<div class="btns"><button class="main" id="my-hshow">' + L('Show versions', 'Versionen zeigen') + '</button></div><div id="my-hlist"></div></section>';

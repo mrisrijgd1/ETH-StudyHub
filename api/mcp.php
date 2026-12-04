@@ -199,7 +199,7 @@ function mcp_tool(string $name, array $a): array {
             return mcp_tool('restore_version', ['version_id' => $vid]);
         }
         $key = $a['key'] ?? null;
-        if (!is_string($key) || !(in_array($key, ['plan', 'notes', 'questions', 'flashcards', 'design', 'memory'], true)
+        if (!is_string($key) || !(in_array($key, ['plan', 'notes', 'questions', 'flashcards', 'design', 'memory', 'addons'], true)
             || preg_match('/^progress:[a-z0-9-]{3,40}(?:\.html)?$/D', $key))) {
             return mcp_err('Choose a personal item key or progress:<page>.');
         }
@@ -492,6 +492,45 @@ function mcp_personal(string $name, array $a): array {
                 'days_to_exam_session' => (int)ceil((strtotime(MCP_EXAM_DATE) - time()) / 86400), 'page' => 'https://study-hub.ch/my.html#performance']));
         }
         case 'what_to_do_today': return mcp_text(J(gap_finder((int)($a['minutes'] ?? 0) ?: 60, $a['subject'] ?? null)));
+        case 'addons': {
+            $action = $a['action'] ?? 'list';
+            if ($action === 'types') { return mcp_text(J(['types'=>SH_ADDON_TYPES, 'common'=>'id (lowercase slug), type, name, on (boolean), pages (list of exact page slugs or * for lesson pages)',
+                'fields'=>['note'=>'text', 'link'=>'https url', 'kindle'=>'no extra fields (public books only)', 'page'=>'markdown (restricted renderer)', 'deck'=>'cards: [{front,back}]'],
+                'limits'=>'30 items, 100 KB total; never store official material or executable code. Only change at student request.'])); }
+            if ($action === 'list') { return mcp_text(J(get_item('addons')['content'] ?? ['items'=>[]])); }
+            if (!in_array($action, ['add','update','remove'], true)) { return mcp_err('Choose types, list, add, update or remove.'); }
+            if (($a['confirm'] ?? false) !== true) { return mcp_err('Confirm that the student requested this change.'); }
+            global $PDO, $USER;
+            $PDO->beginTransaction();
+            try {
+                // Serialize connector edits for this owner. No caller-provided owner is accepted.
+                $lock = $PDO->prepare('SELECT id FROM users WHERE id = ? FOR UPDATE');
+                $lock->execute([$USER['id']]);
+                if (!$lock->fetchColumn()) { throw new ShError('Account unavailable.'); }
+                $row = sh_run($PDO,$USER,['t'=>'my_items','cols'=>'content','f'=>[['key','eq','addons']],'one'=>'maybe']);
+                $cur = $row['content'] ?? ['items'=>[]]; sh_addons_validate($cur);
+                $list = $cur['items'];
+                $item = $a['item'] ?? null;
+                $id = $action === 'add' ? ($item['id'] ?? null) : ($a['id'] ?? null);
+                if (!is_string($id)) { throw new ShError('Choose an add-on ID.'); }
+                $idx = array_search($id,array_column($list,'id'),true);
+                if ($action === 'add') {
+                    if ($idx !== false || !is_array($item)) { throw new ShError('Choose a new ID and item.'); }
+                    $list[] = $item;
+                } else {
+                    if ($idx === false) { throw new ShError('No such add-on.'); }
+                    if ($action === 'remove') { array_splice($list,$idx,1); }
+                    else {
+                        if (!is_array($item) || ($item['id'] ?? null) !== $id) { throw new ShError('Supply a complete replacement with the same ID.'); }
+                        $list[$idx] = $item;
+                    }
+                }
+                $next = ['items'=>$list]; sh_addons_validate($next);
+                sh_run($PDO,$USER,['t'=>'my_items','op'=>'upsert','v'=>['key'=>'addons','content'=>$next,'source'=>'ai','updated_at'=>now_iso()]]);
+                $PDO->commit();
+                return mcp_text('Catalogue saved. Undo through versions, key addons. Display requires the catalogue renderer.');
+            } catch (Throwable $e) { if ($PDO->inTransaction()) { $PDO->rollBack(); } throw $e; }
+        }
         case 'design': {
             $action = $a['action'] ?? 'get';
             if ($action === 'get') {

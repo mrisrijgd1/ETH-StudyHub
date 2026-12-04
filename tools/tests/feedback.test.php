@@ -45,6 +45,15 @@ $t = $pdo->query('SELECT * FROM fb_threads ORDER BY id DESC LIMIT 1')->fetch();
 ok($t['email'] === null && $t['page'] === null && $t['kind'] === 'Other', 'bad e-mail, page and kind are dropped');
 $cleanup = $pdo->prepare('DELETE FROM fb_messages WHERE thread_id = ?'); $cleanup->execute([$t['id']]); $pdo->exec('DELETE FROM fb_threads WHERE id = ' . (int)$t['id']);
 
+// 2b. optional star rating: stored as the first line; out-of-range values are ignored
+post_form(['message' => 'Nice site', 'rating' => '4']);
+$m4 = $pdo->query('SELECT body FROM fb_messages ORDER BY id DESC LIMIT 1')->fetchColumn();
+ok(str_starts_with((string)$m4, "Rating: 4/5 ★★★★☆\n\nNice site"), 'rating 4 stored as first line');
+post_form(['message' => 'No stars', 'rating' => '9']);
+$m9 = $pdo->query('SELECT body FROM fb_messages ORDER BY id DESC LIMIT 1')->fetchColumn();
+ok($m9 === 'No stars', 'out-of-range rating ignored');
+foreach ($pdo->query("SELECT thread_id FROM fb_messages WHERE body IN ('No stars') OR body LIKE 'Rating: 4/5%'")->fetchAll(PDO::FETCH_COLUMN) as $tid) { $pdo->exec('DELETE FROM fb_messages WHERE thread_id = ' . (int)$tid); $pdo->exec('DELETE FROM fb_threads WHERE id = ' . (int)$tid); }
+
 // 3. the private conversation: only the token opens it
 [$s, $r] = chat(['token' => $tok, 'action' => 'get']);
 ok($s === 200 && count($r['data']['messages']) === 1 && $r['data']['messages'][0]['from'] === 'student', 'token opens the conversation');

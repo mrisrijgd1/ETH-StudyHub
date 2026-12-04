@@ -238,6 +238,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <header>
 <span class="eyebrow">Informatik · Lesson 6 of 14</span>
 <h1>The Golem Learns to Read</h1>
+<p class="lesson-chapter-subtitle"><strong>Characters and strings</strong></p>
 <p class="lead">Characters and texts: how a letter is stored as a small number (ASCII), how to compute with letters, what UTF-8 does for all the world's scripts, how the Caesar cipher shifts a text, and how std::string works like a vector of characters.</p>
 </header>
 <details class="toc" open><summary>Contents</summary><ol>
@@ -287,6 +288,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <li><a href="#ex-5">Exercise 5 (true or false) · 4 points</a></li>
 <li><a href="#ex-6">Exercise 6 (exam task at the computer: the look-and-say successor, Informatik exam summer 2011, task 4, adapted) · 8 points</a></li>
 </ol></li>
+<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Trace text mutation</a></li><li><a href="#exam-challenge-2">Problem 2: Longest run of a character</a></li><li><a href="#exam-challenge-3">Problem 3: Transform a text in one pass</a></li></ol></li>
 <li><a href="#summary">Summary: what to keep from lesson 6</a>
 </li>
 <li><a href="#for-wonder">For wonder: how Caesar was broken <span class="small">(optional, 5 min)</span></a>
@@ -1297,6 +1299,66 @@ w[0] - <span class="tk-s">'a'</span> + <span class="tk-s">'A'</span>;
 }</code></pre>
 <pre class="out"><code>111221</code></pre>
 <p><strong>Marking (8 points):</strong> 2 for the description in the comment, 3 for finding the runs correctly, including the last run, which ends at the end of the string, 2 for appending count and digit in the right order and as characters (<code>char('0' + count)</code>, not the number itself), 1 for staying inside the string. The condition <code>i + count &lt; std::ssize(s)</code> must come first: <code>&amp;&amp;</code> stops before <code>s[i + count]</code> would read past the end (short circuit, lesson 2).</p>
+</div></details>
+
+<h2 id="exam-challenge">Exam challenge (optional)</h2>
+<p>Independent exam-style practice, written by StudyHub. These points do not count towards the lesson score or completion. Try each problem without help, then open its solution.</p>
+<h3 id="exam-challenge-1">Problem 1: Trace text mutation · 5 points</h3>
+<p>Assume ASCII. Give the exact final string s and the number of times its characters are assigned to. Explain the wrap from z to a.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>std::string s = "az-Bxy";
+for (std::size_t i = 0; i &lt; s.size(); ++i) {
+  char c = s[i];
+  if (c &gt;= 'a' &amp;&amp; c &lt;= 'z')
+    s[i] = 'a' + (c - 'a' + 3) % 26;
+}</code></pre>
+<details><summary>Solution (5 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Only lowercase ASCII letters enter the assignment; use offsets modulo 26.</p>
+<p>a→d, z→c, x→a, y→b; '-' and 'B' stay unchanged. Final string: dc-Bab. Four assignments. The offset for z is 25; (25+3)%26=2, hence c. (3 points string; 1 count; 1 wrap.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+<h3 id="exam-challenge-2">Problem 2: Longest run of a character · 7 points</h3>
+<p>Write std::size_t longest(const std::string&amp; s, char target). Return the length of the longest contiguous run of target in s (0 if it is absent). Treat every byte as a character; no allocation, no nested loops. Explain the invariant.</p>
+<details><summary>Solution (7 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> run is the length of the target suffix of the processed prefix; best is its maximum run length.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>std::size_t longest(const std::string&amp; s,
+                    char target) {
+  std::size_t run = 0, best = 0;
+  for (std::size_t i = 0; i &lt; s.size(); ++i) {
+    if (s[i] == target) ++run;
+    else run = 0;
+    if (run &gt; best) best = run;
+  }
+  return best;
+}</code></pre>
+<p>On a mismatch reset run; otherwise extend it and update best. Empty input and absent target return 0. For 'aabaaacaa' and target 'a', return 3. O(s.size()) time and constant storage. (2 points run; 2 maximum; 2 boundaries/invariant; 1 complexity.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Problem 3: Transform a text in one pass · 10 points</h3>
+<p>Implement std::string mask(const std::string&amp; s). Assume ASCII. Replace each maximal nonempty run of digits by a single '#'; exchange uppercase and lowercase letters; leave all other characters unchanged. Do not modify s. Use one traversal and no library character-conversion functions. Give the result for "Ab12-003z9" and explain why consecutive digit runs are handled correctly.</p>
+<details><summary>Solution (10 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> After each processed character, the output is its prefix's transformation and inRun records whether that prefix ends in a digit.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>std::string mask(const std::string&amp; s) {
+  std::string out;
+  bool inRun=false;
+  for (std::size_t i=0;i&lt;s.size();++i) {
+    char c=s[i];
+    if (c&gt;='0' &amp;&amp; c&lt;='9') {
+      if (!inRun) out += '#';
+      inRun=true;
+    } else {
+      inRun=false;
+      if (c&gt;='A' &amp;&amp; c&lt;='Z')
+        out += char('a'+c-'A');
+      else if (c&gt;='a' &amp;&amp; c&lt;='z')
+        out += char('A'+c-'a');
+      else out += c;
+    }
+  }
+  return out;
+}</code></pre>
+<p>A digit starts a marker only if the preceding character was not a digit. A nondigit resets the state and is either case-converted by the ASCII offset or copied. Empty strings give empty output. The example is aB#-#Z#. Each input character is examined once, with O(1) state in addition to the result. (3 points run tracking; 3 case conversion; 1 other characters; 1 example; 2 proof/empty case.)</p>
+<p class="small">StudyHub problem, related to Informatik summer 2019, task 6.</p>
 </div></details>
 
 <h2 id="summary">Summary: what to keep from lesson 6</h2>

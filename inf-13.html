@@ -237,6 +237,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <header>
 <span class="eyebrow">Informatik · Lesson 13 of 14</span>
 <h1>The Golem Returns What It Borrows</h1>
+<p class="lesson-chapter-subtitle"><strong>Memory management and object copying</strong></p>
 <p class="lead">Memory management: a stack with push and pop, delete for every new, dangling pointers, destructors, deep copies with the copy constructor and the assignment operator, the rule of three, and shared pointers.</p>
 </header>
 <details class="toc" open><summary>Contents</summary><ol>
@@ -285,6 +286,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <li><a href="#ex-5">Exercise 5 (true or false) · 4 points</a></li>
 <li><a href="#ex-6">Exercise 6 (exam task at the computer: a search tree that cleans up, IFMP August 2017, task 8, extended) · 8 points</a></li>
 </ol></li>
+<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Shared ownership trace</a></li><li><a href="#exam-challenge-2">Problem 2: Deep assignment with self-assignment</a></li><li><a href="#exam-challenge-3">Problem 3: Implement reference-counted shared state</a></li></ol></li>
 <li><a href="#summary">Summary: what to keep from lesson 13</a>
 </li>
 <li><a href="#for-wonder">For wonder: a whole language built on this chapter <span class="small">(optional, 5 min)</span></a>
@@ -1795,6 +1797,71 @@ a = <span class="tk-k">nullptr</span>;
 <pre class="out"><code>4
 alive: 0</code></pre>
 <p><strong>Marking (8 points):</strong> <code>insert</code> 4 (the empty tree, stopping at an equal key, going left or right, hanging the node at the empty place), <code>number</code> 2, <code>destroy</code> 2 (children before the node, and the empty tree). The exam's own marking gave its 12 points to the gaps of <code>insert</code> and <code>number</code>. The test "3 3 3" catches an <code>insert</code> that adds duplicates. A missing <code>destroy</code> shows up as <code>alive</code> not being 0. A wrong order (the node before its children) can still print 0, because reading a deleted node is undefined behaviour that may go unnoticed: check the order yourself.</p>
+</div></details>
+
+<h2 id="exam-challenge">Exam challenge (optional)</h2>
+<p>Independent exam-style practice, written by StudyHub. These points do not count towards the lesson score or completion. Try each problem without help, then open its solution.</p>
+<h3 id="exam-challenge-1">Problem 1: Shared ownership trace · 6 points</h3>
+<p>Give p.use_count() at A, B and C, and the value of *q at C. When is the managed int destroyed? Assume allocation succeeds.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>std::shared_ptr&lt;int&gt; p(new int(4));
+std::shared_ptr&lt;int&gt; q = p;
+// A
+{
+  std::shared_ptr&lt;int&gt; r = q;
+  *r += 3;
+  // B
+}
+// C
+p.reset();
+q.reset();</code></pre>
+<details><summary>Solution (6 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Count owning shared_ptr instances, not pointer variable names or integer values.</p>
+<p>A=2, B=3, C=2. At C, *q=7; the same int was mutated through r. Exiting the block destroys r, but two owners remain; p.reset leaves one, q.reset removes the last owner and destroys the int. (3 points counts; 1 value; 2 lifetime.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+<h3 id="exam-challenge-2">Problem 2: Deep assignment with self-assignment · 8 points</h3>
+<p>A class Box owns exactly one dynamically allocated int via its private int* p. Constructor and destructor already obey this invariant; copy constructor makes a deep copy. Implement Box&amp; operator=(const Box&amp; rhs) inside the class, so assignment copies the value into independent storage, supports chained and self-assignment and preserves the original value if new throws. Explain the lifetime of each allocation.</p>
+<details><summary>Solution (8 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Create the replacement before releasing the old owned allocation; return the current object by reference.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>Box&amp; operator=(const Box&amp; rhs) {
+  if (this == &amp;rhs) return *this;
+  int* replacement = new int(*rhs.p);
+  delete p;
+  p = replacement;
+  return *this;
+}</code></pre>
+<p>On self-assignment nothing changes. Otherwise new copies rhs's value into fresh storage before the old allocation is deleted. If allocation fails, no state has changed. rhs retains its own independent allocation; the next destructor releases the replacement. Returning *this supports chaining. (2 points self/alias; 2 deep copy; 2 release/order; 2 return and exception reasoning.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Problem 3: Implement reference-counted shared state · 11 points</h3>
+<p>Implement class SharedValue. Each object has a private pointer to a State containing an int value and unsigned owner count. Construction creates one state with count 1; copy construction and assignment share the state (not a deep copy); destruction releases it and deletes it exactly when the last owner leaves. Provide get() const and set(int). Handle self-assignment and assignment between already-sharing objects. Assume allocation succeeds and counts never overflow. Trace the values and owner counts after SharedValue a(3); SharedValue b=a; SharedValue c(9); c=b; b.set(7); a=c; and explain what happens when the objects are destroyed.</p>
+<details><summary>Solution (11 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Each live object contributes exactly one count to its state; increment the incoming state before releasing the old state.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>class SharedValue {
+  struct State { int value; unsigned owners; };
+  State* p;
+  void release() {
+    if (--p-&gt;owners==0) delete p;
+  }
+public:
+  SharedValue(int v):p(new State{v,1}) {}
+  SharedValue(const SharedValue&amp; rhs):p(rhs.p) {
+    ++p-&gt;owners;
+  }
+  ~SharedValue() { release(); }
+  SharedValue&amp; operator=(const SharedValue&amp; rhs) {
+    State* next=rhs.p;
+    ++next-&gt;owners;
+    release();
+    p=next;
+    return *this;
+  }
+  int get() const { return p-&gt;value; }
+  void set(int v) { p-&gt;value=v; }
+};</code></pre>
+<p>The constructor and copy constructor establish or increment ownership. release decrements once and deletes only at zero. Assignment first increments rhs's count, then releases the current state, so even when both pointers are equal the state remains alive. It returns *this for chaining. Initially a and b share value 3 with count 2; c owns 9 with count 1. c=b deletes the state holding 9 and makes count 3. b.set(7) changes the common value; a=c leaves count 3. All three get() calls return 7. On destruction counts go 2,1,0, then the remaining state is deleted exactly once. (2 points construction/copy; 3 release/destruction; 3 assignment; 1 observers; 2 trace/invariant.)</p>
+<p class="small">StudyHub problem, related to Informatik summer 2019, task 8.</p>
 </div></details>
 
 <h2 id="summary">Summary: what to keep from lesson 13</h2>

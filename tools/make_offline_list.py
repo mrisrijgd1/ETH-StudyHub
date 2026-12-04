@@ -22,6 +22,11 @@ def tree(d, exts=('.html', '.js', '.css', '.json', '.svg', '.png', '.webp', '.wo
         out += [os.path.join(r, f) for f in fs if f.endswith(exts)]
     return out
 apps = tree('dive') + tree('FlashcardsAnalysis_designspace') + tree('chemie') + ['assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'manifest.webmanifest', 'offline.html', 'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg-full.js']  # CDN copy: used by Exam Dive and the flashcards app
+# The theorem reader loads its local flashcards, chalk texture and math font on demand.
+apps += tree('assets/satzbaum') + [
+    'assets/fonts/DMSans-40fe3cf7.woff2', 'assets/fonts/EBGaramond-143e8895.woff2',
+    'assets/fonts/EBGaramond-75a73b22.woff2', 'assets/fonts/latinmodern-math.otf',
+]
 lists = {}
 for lang, pages in (('en', sorted(glob.glob('*.html'))), ('de', sorted(glob.glob('de/*.html')))):
     pages = [p for p in pages if os.path.basename(p) not in SKIP_PAGES]

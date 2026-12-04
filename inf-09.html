@@ -237,6 +237,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <header>
 <span class="eyebrow">Informatik · Lesson 9 of 14</span>
 <h1>The Golem Glues Boxes Together</h1>
+<p class="lesson-chapter-subtitle"><strong>Structures and operator overloading</strong></p>
 <p class="lead">Custom data types: structs with member variables, how to initialize, assign and pass them; function overloading; and operator overloading, so that your own types work with +, +=, ==, << and >> just like int.</p>
 </header>
 <details class="toc" open><summary>Contents</summary><ol>
@@ -292,6 +293,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <li><a href="#ex-5">Exercise 5 (true or false) · 4 points</a></li>
 <li><a href="#ex-6">Exercise 6 (exam task at the computer: scalar product and scaling, ETH Informatik I self-assessment IV 2017, task 3) · 7 points</a></li>
 </ol></li>
+<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Overload resolution and copies</a></li><li><a href="#exam-challenge-2">Problem 2: A lexicographic ordering</a></li><li><a href="#exam-challenge-3">Problem 3: Implement and test a custom arithmetic type</a></li></ol></li>
 <li><a href="#summary">Summary: what to keep from lesson 9</a>
 </li>
 <li><a href="#for-wonder">For wonder: numbers that know their own derivative <span class="small">(optional, 5 min)</span></a>
@@ -1286,6 +1288,62 @@ vector_2 <span class="tk-k">operator</span>*(<span class="tk-k">double</span> la
 <pre class="out"><code>11
 (5, 10)</code></pre>
 <p><strong>Marking (7 points):</strong> for each operator, 1 for the right return type, 1 for the right parameter list, 1 for the body (6 in all), and 1 for <code>const vector_2&amp;</code> or by value, both accepted. Inside the second operator, <code>lambda * v.x</code> is the built-in <code>double</code> times <code>double</code>: it does not call your operator again.</p>
+</div></details>
+
+<h2 id="exam-challenge">Exam challenge (optional)</h2>
+<p>Independent exam-style practice, written by StudyHub. These points do not count towards the lesson score or completion. Try each problem without help, then open its solution.</p>
+<h3 id="exam-challenge-1">Problem 1: Overload resolution and copies · 6 points</h3>
+<p>Give the final values of a.x, a.y, b.x, b.y, and t. Explain which overload is selected at each call and why.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>struct Pair { int x, y; };
+int shift(Pair&amp; p, int d) {
+  p.x += d;
+  return p.x;
+}
+Pair shift(Pair p) {
+  p.y += p.x;
+  return p;
+}
+// in main:
+Pair a{2, 5};
+Pair b = shift(a);
+int t = shift(a, b.y);</code></pre>
+<details><summary>Solution (6 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Distinguish the one-argument value overload from the two-argument reference overload.</p>
+<p>shift(a) copies a, returns {2,7}, so b={2,7}. shift(a,b.y) selects the second-arity function and changes a.x to 9; a.y remains 5 and t=9. (2 points for overloads; 2 b; 2 a and t.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+<h3 id="exam-challenge-2">Problem 2: A lexicographic ordering · 7 points</h3>
+<p>Given struct Stamp { int day, minute; }; define operator&lt; for two Stamps, ordering by day first, then minute if the days are equal. Neither operand may be changed or copied. Explain why the relation is irreflexive and transitive.</p>
+<details><summary>Solution (7 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Compare day first; only ties depend on minute. Use const reference parameters.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>bool operator&lt;(const Stamp&amp; a,
+               const Stamp&amp; b) {
+  return a.day &lt; b.day ||
+    (a.day == b.day &amp;&amp; a.minute &lt; b.minute);
+}</code></pre>
+<p>Neither a strict day comparison nor the minute comparison succeeds against the same stamp. If a&lt;b and b&lt;c, days are nondecreasing; if either comparison has a strict day increase then a.day&lt;c.day, otherwise all days agree and a.minute&lt;b.minute&lt;c.minute. (3 points comparison; 2 signature; 2 proof.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Problem 3: Implement and test a custom arithmetic type · 10 points</h3>
+<p>Given struct Reading { int low, high; }; assume both members are in [-1000,1000] and low&lt;=high. Define operator+ for two Readings, operator* for an int k in [-10,10] on the left and a Reading on the right, and operator==. The sum has endpoints low+low and high+high; scaling represents the interval of all k*x for x in the original interval. Do not mutate operands. Compute -3 * (Reading{-2,4} + Reading{1,2}) and explain why each arithmetic operation preserves low&lt;=high. The bound on members applies to the input operands of each operation; for the example it holds.</p>
+<details><summary>Solution (10 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Compute endpoints from const references; a negative multiplier reverses their order.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>Reading operator+(const Reading&amp; a,
+                  const Reading&amp; b) {
+  return {a.low+b.low,a.high+b.high};
+}
+Reading operator*(int k,
+                  const Reading&amp; a) {
+  if (k&gt;=0) return {k*a.low,k*a.high};
+  return {k*a.high,k*a.low};
+}
+bool operator==(const Reading&amp; a,
+                const Reading&amp; b) {
+  return a.low==b.low &amp;&amp; a.high==b.high;
+}</code></pre>
+<p>Addition preserves order because sums of lower bounds cannot exceed sums of upper bounds. Nonnegative scaling preserves order; negative scaling reverses it, so exchange the endpoint roles. Equality compares both endpoints. The intermediate interval is [-1,6], then scaling gives [-18,3]. All specified intermediate products fit a 32-bit int. (3 points addition; 4 scaling; 1 equality; 2 example and invariant.)</p>
+<p class="small">StudyHub problem, related to IFMP January 2016, task 6.</p>
 </div></details>
 
 <h2 id="summary">Summary: what to keep from lesson 9</h2>
