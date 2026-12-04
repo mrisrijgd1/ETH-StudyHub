@@ -1,0 +1,1529 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Das Zauberbuch des Golems">
+<script defer src="../assets/tips.js?v=sa1201"></script>
+<script defer src="../assets/listen.js?v=427792c7"></script>
+<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Das Zauberbuch des Golems</title>
+<link rel="canonical" href="https://study-hub.ch/de/inf-04.html">
+<meta name="description" content="Informatik Lektion 4: Funktionen, Verträge und schrittweise Verfeinerung. Kostenlose Lernhilfe für das erste Studienjahr an der ETH Zürich.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="../assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Ausgabe"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="../assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="../assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="../assets/studyhub.css?v=dw1201">
+<script defer src="../assets/studyhub.js?v=deinfo1201"></script>
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-04.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-04.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-04.html">
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="de"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span><a class="study-nav-item" href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=de">Lernkarten</a><a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Bereiche im Fach"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lektionen</a><a href="inf-method.html" data-mode="practice">Aufgabenmethode</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">Informatik · Lektion 4 von 14</span>
+<h1>Das Zauberbuch des Golems</h1>
+<p class="lesson-chapter-subtitle"><strong>Funktionen, Verträge und schrittweise Verfeinerung</strong></p>
+<p class="lead">Funktionen: Wie du einem Stück Code einen Namen, Parameter und einen Rückgabewert gibst; was bei einem Funktionsaufruf Schritt für Schritt geschieht; wie Vor- und Nachbedingungen festlegen, was eine Funktion tut; wie schrittweise Verfeinerung eine grosse Aufgabe in kleine zerlegt; und wie Bibliotheken, Header-Dateien und Namensräume den Code organisieren.</p>
+</header>
+<details class="toc" open><summary>Inhalt</summary><ol>
+<ol>
+<li><a href="#recap">Rückblick auf Lektion 3 (5 Minuten)</a></li>
+</ol></li>
+<li><a href="#words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</a>
+</li>
+<li><a href="#s1-the-story">1. Die Geschichte: das Zauberbuch des Golems</a>
+</li>
+<li><a href="#s2-defining">2. Eine Funktion definieren</a>
+</li>
+<li><a href="#s3-calls">3. Eine Funktion aufrufen: Was passiert dabei?</a>
+<ol>
+<li><a href="#a-function-call-in-five-steps">Ein Funktionsaufruf in fünf Schritten</a></li>
+<li><a href="#we-1">Beispiel 1: der Aufruf <code>pow(2.0, -2)</code> (Skript Beispiel 6.6, S. 75)</a></li>
+<li><a href="#pass-by-value">Wertübergabe: Die Variablen des Aufrufers bleiben unverändert</a></li>
+</ol></li>
+<li><a href="#s4-stack">4. Hinter den Kulissen: der Aufrufstapel (Skript 6.4, mit * markiert)</a>
+<ol>
+<li><a href="#we-2">Beispiel 2: IFMP August 2016, Aufgabe 1 (b) (Originalprüfung, 1 Punkt)</a></li>
+</ol></li>
+<li><a href="#s5-void-and-return">5. void und die Regel: Jeder Pfad muss einen Wert zurückgeben</a>
+</li>
+<li><a href="#s6-pre-post">6. Vor- und Nachbedingungen</a>
+<ol>
+<li><a href="#weak-strong">Schwache Vorbedingung, starke Nachbedingung</a></li>
+<li><a href="#assert">Eine Vorbedingung prüfen: assert</a></li>
+<li><a href="#writing-pre-and-post-in-five-steps">PRE und POST in fünf Schritten schreiben</a></li>
+<li><a href="#we-3">Beispiel 3: Primzahltest als Funktion (Skript S. 96)</a></li>
+</ol></li>
+<li><a href="#s7-stepwise-refinement">7. Schrittweise Verfeinerung</a>
+<ol>
+<li><a href="#ct-1">Programmieraufgabe 1: Überlappen zwei Rechtecke? (Skript Abschnitt 6.7, S. 83–89)</a></li>
+</ol></li>
+<li><a href="#s8-scope">8. Wo eine Funktion verwendet werden kann: Deklaration und Definition</a>
+</li>
+<li><a href="#s9-libraries">9. Bibliotheken, Header-Dateien, Namensräume</a>
+<ol>
+<li><a href="#separate-compilation">Getrennte Übersetzung und Header-Dateien</a></li>
+<li><a href="#namespaces">Namensräume</a></li>
+<li><a href="#standard-library">Die Standardbibliothek</a></li>
+</ol></li>
+<li><a href="#s10-coding-tasks">10. Funktionen schreiben: Programmieraufgaben</a>
+<ol>
+<li><a href="#ct-2">Programmieraufgabe 2: eine geometrische Summe (IFMP August 2017, Aufgabe 3, Originalprüfung, 3 Punkte)</a></li>
+<li><a href="#ct-3">Programmieraufgabe 3: Inverses modulo p (IFMP Januar 2018, Aufgabe 3, Originalprüfung, 6 Punkte)</a></li>
+<li><a href="#ct-4">Programmieraufgabe 4: Tag des Jahres (Vorbereitung auf Code Expert Exercise 5, Task 1)</a></li>
+<li><a href="#why-it-s-cool">Warum das spannend ist</a></li>
+</ol></li>
+<li><a href="#worked-examples">Beispiele: eine Prüfungsaufgabe von Anfang bis Ende</a>
+<ol>
+<li><a href="#we-4">Beispiel 4: IFMP August 2015, Aufgabe 3 (Originalprüfung, 8 Punkte)</a></li>
+</ol></li>
+<li><a href="#exercises">Übungen</a>
+<ol>
+<li><a href="#ex-1">Übung 1 (zwei Aufrufe nachvollziehen) · 3 Punkte</a></li>
+<li><a href="#ex-2">Übung 2 (Vor- und Nachbedingungen, im Stil von Code Expert Exercise 5, Task 2) · 8 Punkte</a></li>
+<li><a href="#ex-3">Übung 3 (Funktionen korrigieren, im Stil von Code Expert Exercise 5, Task 3) · 4 Punkte</a></li>
+<li><a href="#ex-4">Übung 4 (Deklarationen) · 2 Punkte</a></li>
+<li><a href="#ex-5">Übung 5 (wahr oder falsch) · 3 Punkte</a></li>
+<li><a href="#ex-6">Übung 6 (Prüfungsaufgabe am Computer: Zahlen mit genau vier Teilern, Informatikprüfung Sommer 2012, Aufgabe 4, angepasst) · 8 Punkte</a></li>
+</ol></li>
+<li><a href="#exam-challenge">Prüfungs-Challenge (optional)</a><ol><li><a href="#exam-challenge-1">Aufgabe 1: Verträge und Aufrufablauf</a></li><li><a href="#exam-challenge-2">Aufgabe 2: Kleinste Potenz, die eine Schranke erreicht</a></li><li><a href="#exam-challenge-3">Aufgabe 3: Ganzzahlfunktionen spezifizieren und implementieren</a></li></ol></li>
+<li><a href="#summary">Zusammenfassung: Das Wichtigste aus Lektion 4</a>
+</li>
+<li><a href="#for-wonder">Zum Staunen: der ETH-Professor hinter der schrittweisen Verfeinerung <span class="small">(optional, 5 min)</span></a>
+</li>
+<li><a href="#what-we-skipped">Was wir ausgelassen haben</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Ein schwerer Tag?</strong> Mach nur Abschnitt 3: Lies den Methodenkasten <a href="#call-trace-method">„Ein Funktionsaufruf in fünf Schritten“</a> und bearbeite <a href="#we-1">Beispiel 1</a>. Das zählt. Mach morgen einfach hier weiter: Nach einem ausgelassenen oder ruhigen Tag musst du nicht neu anfangen.</div></aside>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<dl class="meta">
+  <div><dt>Du bist fertig, wenn du Folgendes kannst</dt><dd><ol>
+    <li>eine Funktion definieren und ihren Rückgabetyp, ihre Parameter und ihren Rumpf benennen;</li>
+    <li>einen Funktionsaufruf in fünf Schritten mit einer <strong>neuen Tabelle pro Aufruf</strong> nachvollziehen und erklären, warum die Änderung eines Parameters nie die Variable des Aufrufers ändert (<strong>Wertübergabe</strong>);</li>
+    <li>erkennen, ob eine Nicht-<code>void</code> Funktion ohne <code>return</code> endet;</li>
+    <li>die <strong>Vorbedingung</strong> und <strong>Nachbedingung</strong> einer gegebenen Funktion formulieren und eine Bedingung prüfen mit <code>assert</code>;</li>
+    <li>eine Aufgabe durch <strong>schrittweise Verfeinerung</strong>;</li>
+    <li>in Funktionen aufteilen; erklären, wozu eine Deklaration, eine Header-Datei und ein Namensraum dienen;</li>
+    <li>erreichen: <strong>22 von 28 Punkten</strong> in den Übungen, wobei Übung 6, die Prüfungsaufgabe am Computer, <strong>alle Tests bestehen muss</strong>.</li>
+  </ol></dd></div>
+  <div><dt>Zeit</dt><dd>Etwa 75 Minuten. Vor- und Nachbedingungen sind klassische Prüfungsaufgaben; widme Abschnitt 6 deine volle Aufmerksamkeit.</dd></div>
+  <div><dt>Skript (englische Vorlesungsnotizen, gedruckte Seiten)</dt><dd>
+    <ul>
+      <li><strong>Kapitel 6, Functions, S. 71–96:</strong> Funktionen definieren (6.1), Funktionsaufrufe (6.2), Auswertung von Funktionsaufrufen (6.3), Wertübergabe im Speicher (6.4, mit * markiert), der Typ <code>void</code> (6.5), Vor- und Nachbedingungen und Zusicherungen (6.6), schrittweise Verfeinerung (6.7), Gültigkeitsbereich von Funktionen, Deklaration und Definition (6.8), Bibliotheken, getrennte Übersetzung und Header-Dateien (6.9), Namensräume (6.10), die Standardbibliothek (6.11).</li>
+    </ul></dd></div>
+  <div><dt>In der Vorlesung</dt><dd>Ende der Vorlesung 4 (Folienkapitel 7 „Functions I“) und Vorlesung 5 (Folienkapitel 8 „Functions II“). Code Expert <strong>Exercise 4</strong> (Functions I) und <strong>Exercise 5</strong> (ewiger Kalender, Vor- und Nachbedingungen, Funktionen korrigieren, Lauflängenkodierung).</dd></div>
+</dl>
+
+<div class="exam"><span class="label">Warum das für die Prüfung wichtig ist</span>
+<p>Bei Programmieraufgaben am Computer erhältst du <strong>Funktionsgerüste mit einem PRE- und einem POST-Kommentar</strong> und deine Funktion wird anhand ihrer POST-Bedingung mit dir unbekannten Eingaben getestet. Daher ist genaues Lesen des Vertrags der erste Schritt jeder Aufgabe. In den schriftlichen IFMP-Prüfungen wurde direkt danach gefragt: Vor- und Nachbedingung angeben (Januar 2018, Aufgabe 4, 6 Punkte; August 2017, Aufgabe 5 (b), 4 Punkte), Funktion vervollständigen (August 2017, Aufgabe 3; Januar 2018, Aufgabe 3) sowie Wahr/Falsch-Fragen zur Wertübergabe (August 2016). Die Aufgaben, die nur den Stoff dieser Lektion benötigen, stehen auf dieser Seite; die rekursiven folgen in Lektion 7.</p></div>
+
+<div class="box"><h3 id="recap">Rückblick auf <a class="xl" href="inf-03.html">Lektion 3</a> (5 Minuten)</h3>
+<p><code>for</code>: einmal initialisieren, dann Bedingung → Rumpf → Ausdruck. <code>while</code>: Bedingung → Rumpf. <code>do</code>: Rumpf → Bedingung. Eine Variable lebt von ihrer Deklaration bis zum Ende ihres Blocks. Prüfe dich:</p>
+<ol class="gq">
+  <li>Was gibt dies aus? <code>for (int i = 1; i &lt; 20; i *= 3) std::cout &lt;&lt; i &lt;&lt; " ";</code>
+  <details><summary>Antwort</summary><div><p>i = 1, 3, 9; dann scheitert 27 an der Prüfung. Ausgabe <code>1 3 9 </code>. Drei Durchläufe, vier Prüfungen.</p></div></details></li>
+  <li>Warum <code>int d = 2; while (n % d != 0) ++d;</code> endet für jedes n ≥ 2, und welchen Wert hat d am Ende?
+  <details><summary>Antwort</summary><div><p>Suche, bis du fündig wirst: d wächst pro Durchlauf um 1, und spätestens d = n teilt n. Am Ende ist d der <strong>kleinste Teiler ≥ 2</strong> von n, also gilt <code>d == n</code> genau dann, wenn n prim ist. Diese Schleife kehrt in Abschnitt 6 als Funktion zurück, zusammen mit der Frage: Für welche n endet sie <em>nicht</em>?</p></div></details></li>
+</ol></div>
+
+<h2 id="words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>English</th><th>Deutsch</th></tr></thead>
+  <tbody>
+    <tr><td>function, procedure</td><td>Funktion, Prozedur</td></tr>
+    <tr><td>return type, return value</td><td>Rückgabetyp, Rückgabewert</td></tr>
+    <tr><td>formal parameter</td><td>formales Argument (Parameter)</td></tr>
+    <tr><td>call argument</td><td>Aufrufargument</td></tr>
+    <tr><td>function call</td><td>Funktionsaufruf</td></tr>
+    <tr><td>function body</td><td>Funktionsrumpf</td></tr>
+    <tr><td>pass by value (call by value)</td><td>Wertübergabe (call by value)</td></tr>
+    <tr><td>precondition, postcondition</td><td>Vorbedingung, Nachbedingung</td></tr>
+    <tr><td>assertion</td><td>Zusicherung (assert)</td></tr>
+    <tr><td>undefined behavior</td><td>undefiniertes Verhalten</td></tr>
+    <tr><td>stepwise refinement</td><td>schrittweise Verfeinerung</td></tr>
+    <tr><td>declaration, definition</td><td>Deklaration, Definition</td></tr>
+    <tr><td>forward declaration</td><td>Vorwärtsdeklaration</td></tr>
+    <tr><td>library, header file</td><td>Bibliothek, Header-Datei</td></tr>
+    <tr><td>separate compilation, linker</td><td>getrennte Übersetzung, Linker</td></tr>
+    <tr><td>namespace</td><td>Namensraum</td></tr>
+    <tr><td>call stack, stack frame</td><td>Aufrufstapel, Stackframe</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s1-the-story">1. Die Geschichte: das Zauberbuch des Golems</h2>
+<div class="story">
+<p>Die Schreiber der Schriftrollen hatten eine mühsame Gewohnheit. Immer wenn der Golem eine Potenz berechnen sollte, kopierten sie dieselben zwölf Zeilen erneut in die Schriftrolle. Eines Tages enthielt eine Kopie einen Fehler, und sie mussten die gesamte Rolle nach allen Kopien durchsuchen.</p>
+<p>Deshalb legten sie ein <em>Zauberbuch</em> an. Jeder Zauber steht genau einmal auf seiner eigenen Seite, unter einem Namen: <em>pow</em>. Oben auf der Seite steht ein Versprechen: Gib mir eine Zahl und einen ganzzahligen Exponenten, nie null mit negativem Exponenten, und ich gebe dir die Potenz zurück. In die Schriftrolle schreiben sie nun nur: <em>wirke pow mit 2 und −2</em>.</p>
+<p>Wenn der Golem diese Zeile erreicht, markiert er seine Stelle, geht zur Seite und richtet eine neue kleine Werkbank ein. Darauf liegen <em>Kopien</em> der beiden Zutaten. Was der Zauber damit macht, geschieht an den Kopien, nie an den zurückgelassenen Originalen. Sobald der Zauber return sagt, bringt der Golem genau eine Sache zurück, räumt die Werkbank ab und fährt an der markierten Stelle der Schriftrolle fort.</p>
+</div>
+<p>In C++: Der Zauber ist eine <strong>Funktion</strong>, ihr Name und ihre Zutaten sind <strong>Funktionsname</strong> und <strong>Parameter</strong>, die zurückgebrachte Sache ist der <strong>Rückgabewert</strong>, die Werkbank ist der <strong>Stackframe</strong> der Funktion, die Kopien entstehen durch <strong>Wertübergabe</strong>, und das Versprechen besteht aus <strong>Vor- und Nachbedingung</strong>. Die Motivation im Skript (S. 71) ist das Problem der Schreiber: Kopieren erzeugt Redundanz, und einmal gemachte Fehler verbreiten sich an vielen Stellen.</p>
+
+<h2 id="s2-defining">2. Eine Funktion definieren</h2>
+<div class="box">
+<p><strong>Funktionsdefinition</strong> (Skript S. 72–73):</p>
+<p><code>T fname (T1 pname1, T2 pname2, …, Tn pnamen) block</code></p>
+<ul>
+  <li><code>T</code> ist der <strong>Rückgabetyp</strong>: der Typ des Werts, den die Funktion zurückgibt;</li>
+  <li><code>fname</code> ist der <strong>Name</strong>, mit dem die Funktion aufgerufen wird;</li>
+  <li><code>T1 pname1, …</code> sind die <strong>formalen Parameter</strong>, jeweils mit einem Typ und einem im Rumpf verwendbaren Namen;</li>
+  <li>der <strong>Funktionsrumpf</strong> ist ein Block, der beim Aufruf ausgeführt wird.</li>
+</ul>
+<p>Definitionen stehen nacheinander ausserhalb jeder anderen Funktion: Du kannst eine solche Funktion nicht innerhalb von <code>main</code>, einem Block oder einer Schleife definieren (S. 73).</p>
+</div>
+<p>Die erste Funktion im Skript berechnet die Potenz $b^e$ für einen ganzzahligen, auch negativen Exponenten: $b^{e} = (1/b)^{-e}$ (Code 6.1, S. 72). Hier ist sie mit Kommentaren:</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE:  e &gt;= 0 || b != 0.0</span>
+<span class="tk-c">// POST: return value is b^e</span>
+<span class="tk-k">double</span> pow(<span class="tk-k">double</span> b, <span class="tk-k">int</span> e) {   <span class="tk-c">// return type double, two parameters</span>
+  <span class="tk-k">double</span> result = 1.0;          <span class="tk-c">// accumulator for a product</span>
+  <span class="tk-k">if</span> (e &lt; 0) {                  <span class="tk-c">// b^e = (1/b)^(-e)</span>
+    b = 1.0 / b;
+    e = -e;
+  }
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; e; ++i) {
+    result *= b;
+  }
+  <span class="tk-k">return</span> result;                <span class="tk-c">// hand the value back to the caller</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::cout &lt;&lt; pow( 2.0, -2) &lt;&lt; <span class="tk-s">"\n"</span>;   <span class="tk-c">// 0.25</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; pow( 1.5,  2) &lt;&lt; <span class="tk-s">"\n"</span>;   <span class="tk-c">// 2.25</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; pow(-2.0,  9) &lt;&lt; <span class="tk-s">"\n"</span>;   <span class="tk-c">// -512</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>0.25
+2.25
+-512</code></pre>
+<p>Drei weitere kleine Funktionen aus dem Skript (S. 73), jede mit einer einzigen Grundidee:</p>
+<pre class="code"><code><span class="tk-c">// POST: returns l XOR r (true if exactly one is true)</span>
+<span class="tk-k">bool</span> Xor(<span class="tk-k">bool</span> l, <span class="tk-k">bool</span> r) {
+  <span class="tk-k">return</span> l != r;
+}
+
+<span class="tk-c">// PRE:  n &gt;= 0</span>
+<span class="tk-c">// POST: returns the n-th harmonic number 1 + 1/2 + ... + 1/n,</span>
+<span class="tk-c">//       summed backwards (small terms first: less rounding error)</span>
+<span class="tk-k">float</span> Harmonic(<span class="tk-k">int</span> n) {
+  <span class="tk-k">float</span> res = 0;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = n; i &gt;= 1; --i) {
+    res += 1.0f / i;
+  }
+  <span class="tk-k">return</span> res;
+}
+
+<span class="tk-c">// POST: returns the minimum of a and b</span>
+<span class="tk-k">int</span> min(<span class="tk-k">int</span> a, <span class="tk-k">int</span> b) {
+  <span class="tk-k">if</span> (a &lt; b)
+    <span class="tk-k">return</span> a;
+  <span class="tk-k">else</span>
+    <span class="tk-k">return</span> b;
+}</code></pre>
+<p>Warum <code>1.0f / i</code> und nicht <code>1 / i</code>? Lektion 2: Zwei <code>int</code>-Werte werden mit Ganzzahldivision geteilt, sodass <code>1 / i</code> für jedes i ≥ 2 gleich 0 ist.</p>
+
+<h2 id="s3-calls">3. Eine Funktion aufrufen: Was passiert dabei?</h2>
+<div class="box">
+<p><strong>Funktionsaufruf</strong> (S. 74): <code>fname(expression1, …, expressionN)</code>. Jedes Aufrufargument muss in den Typ seines formalen Parameters konvertierbar sein. Der Aufruf ist ein <strong>Ausdruck</strong>: Sein Typ ist der Rückgabetyp, sein Wert der zurückgegebene Wert. Einen Aufruf kannst du daher überall verwenden, wo ein Wert dieses Typs passt: <code>x = 2 * pow(a, n) + 1;</code></p>
+<p>Bei den bisher behandelten Werttypen werden die Argumente als Werte übergeben. Aufrufe mit solchen Rückgabetypen ergeben <strong>R-Werte</strong> (S. 74): Die Funktion erhält Werte, keine Variablen des Aufrufers.</p>
+</div>
+<p>Das Skript nennt fünf Schritte (S. 74). Als Methode zum Nachvollziehen erweitern sie die Ablauftabelle aus <a class="xl" href="inf-method.html#b-reading">der Aufgabenmethode</a>:</p>
+<div class="method" id="call-trace-method">
+<h3 id="a-function-call-in-five-steps">Ein Funktionsaufruf in fünf Schritten</h3>
+<ol>
+  <li><span class="q">Welche Werte haben die Argumente?</span> Werte jedes Argument beim Aufrufer mit dessen aktuellen Werten aus. (Die Reihenfolge der Auswertung mehrerer Argumente ist nicht festgelegt; relevant wird das, wenn ein Argument eine Variable ändert, die ein anderes liest.)</li>
+  <li><span class="q">Wie sieht die neue Tabelle aus?</span> Beginne eine <strong>neue Tabelle</strong> für diesen Aufruf, unter der des Aufrufers. Ihre ersten Zeilen sind die Parameter, initialisiert mit den Werten aus Schritt 1: <code>b = 2.0</code>, <code>e = -2</code>. Die Tabelle des Aufrufers bleibt bis zum Ende des Aufrufs unverändert.</li>
+  <li><span class="q">Was macht der Rumpf?</span> Verfolge den Rumpf nur in der neuen Tabelle. Parameter verhalten sich wie lokale Variablen. Namen in der neuen Tabelle haben nichts mit gleichnamigen Variablen in der Tabelle des Aufrufers zu tun.</li>
+  <li><span class="q">Welches <code>return</code> wird erreicht, mit welchem Wert?</span> Das erste <code>return expression;</code>, das erreicht wird, beendet den Aufruf sofort, auch innerhalb einer Schleife.</li>
+  <li><span class="q">Wohin geht der Wert?</span> Streiche die ganze neue Tabelle durch (der Aufruf ist beendet) und schreibe den zurückgegebenen Wert anstelle des Aufrufs in den Ausdruck des Aufrufers. Fahre dort fort.</li>
+</ol></div>
+
+<div class="box"><h3 id="we-1">Beispiel 1: der Aufruf <code>pow(2.0, -2)</code> (Skript Beispiel 6.6, S. 75)</h3>
+<ol class="gq">
+  <li>Schritte 1 und 2: Was steht am Anfang in der neuen Tabelle?
+  <details><summary>Antwort</summary><div><p>Die Argumente sind bereits Werte: 2.0 und −2. Neue Tabelle für <code>pow</code>: <code>b = 2.0</code>, <code>e = -2</code>; dann deklariert der Rumpf <code>result = 1.0</code>.</p></div></details></li>
+  <li>Schritt 3: Verfolge den Rumpf.
+  <details><summary>Antwort</summary><div>
+  <div class="table-wrap"><table class="trace" data-fill="1"><thead><tr><th>Zeile</th><th>b</th><th>e</th><th>Ergebnis</th><th>i</th><th class="note">Hinweis</th></tr></thead><tbody>
+  <tr><td>Start</td><td>2.0</td><td>-2</td><td>1.0</td><td></td><td class="note">Parameter sind Kopien der Argumentwerte</td></tr>
+  <tr><td>if</td><td>0.5</td><td>2</td><td>1.0</td><td></td><td class="note">e &lt; 0: b = 1/b, e = −e</td></tr>
+  <tr><td>for</td><td>0.5</td><td>2</td><td>0.5</td><td>0</td><td class="note">0 &lt; 2: result *= b</td></tr>
+  <tr><td>for</td><td>0.5</td><td>2</td><td>0.25</td><td>1</td><td class="note">1 &lt; 2: result *= b</td></tr>
+  <tr><td>for</td><td>0.5</td><td>2</td><td>0.25</td><td>2</td><td class="note">2 &lt; 2 ist falsch: Die Schleife endet</td></tr>
+  </tbody></table></div></div></details></li>
+  <li>Schritte 4 und 5.
+  <details><summary>Antwort</summary><div><p><code>return result;</code> gibt 0.25 zurück. Die Tabelle für <code>pow</code> wird durchgestrichen, und in <code>main</code> wird der Ausdruck <code>std::cout &lt;&lt; pow(2.0, -2)</code> zu <code>std::cout &lt;&lt; 0.25</code>. Ausgabe <code>0.25</code>.</p></div></details></li>
+</ol></div>
+
+<h3 id="pass-by-value">Wertübergabe: Die Variablen des Aufrufers bleiben unverändert</h3>
+<p>Die Parameter existieren nur während des Aufrufs und nur innerhalb der Funktion (S. 75): Sie werden bei jedem Aufruf neu angelegt (<strong>automatische Speicherdauer</strong>) und initialisiert mit <em>Kopien</em> der Argumentwerte. Die Änderung eines Parameters verändert daher nie die entsprechende Variable des Aufrufers, selbst wenn sie denselben Namen hat. Beispiel 6.7 im Skript (S. 75):</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">double</span> pow(<span class="tk-k">double</span> b, <span class="tk-k">int</span> e) {   <span class="tk-c">// this b and e are pow's own variables</span>
+  <span class="tk-k">double</span> r = 1.0;
+  <span class="tk-k">if</span> (e &lt; 0) {
+    b = 1.0 / b;                <span class="tk-c">// changes pow's b only</span>
+    e = -e;                     <span class="tk-c">// changes pow's e only</span>
+  }
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; e; ++i) {
+    r *= b;
+  }
+  <span class="tk-k">return</span> r;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">double</span> b = 2.0;               <span class="tk-c">// main's b and e: different variables</span>
+  <span class="tk-k">int</span> e = -2;
+  <span class="tk-k">double</span> z = pow(b, e);         <span class="tk-c">// pow receives the VALUES 2.0 and -2</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; z &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; b &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; e &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>0.25 2 -2</code></pre>
+<p>Im Bild der zwei Tabellen steht in der Tabelle von main die ganze Zeit <code>b = 2.0, e = -2</code>; nur die Tabelle von pow enthielt <code>b = 0.5, e = 2</code>, und sie wurde beim return durchgestrichen.</p>
+
+<h2 id="s4-stack">4. Hinter den Kulissen: der Aufrufstapel (Skript 6.4, mit * markiert)</h2>
+<p>Das Skript markiert diesen Abschnitt als optionales Hintergrundwissen (S. 76). Er erklärt, <em>warum</em> das Bild mit den zwei Tabellen stimmt, und bereitet Rekursion (Lektion 7) und Referenzen (Lektion 5) vor. Lies ihn einmal.</p>
+<p>Jede laufende Funktion besitzt im Modell einen Speicherbereich, ihren <strong>Stackframe</strong>, mit Platz für Parameter und lokale Variablen. Ein Aufruf legt einen neuen Frame auf den des Aufrufers; bei der Rückkehr wird er entfernt (S. 76–78). Deshalb heisst er <strong>Stapel</strong>. Kurz bevor <code>pow</code> im obigen Programm zurückkehrt, sieht der Speicher so aus:</p>
+<figure style="margin:0">
+<svg viewBox="0 0 320 120" role="img" aria-label="Two stack frames: pow on top with r = 0.25, e = 2, b = 0.5; main below with z not yet set, e = -2, b = 2.0" style="width:100%;max-width:360px;display:block;margin:0 auto">
+<g font-family="ui-monospace,Menlo,monospace" font-size="13" fill="var(--ink)">
+<rect x="20" y="8" width="200" height="44" rx="6" fill="var(--surface)" stroke="var(--accent)"/>
+<text x="232" y="35" fill="var(--accent)">pow</text>
+<text x="34" y="35">r=0.25  e=2  b=0.5</text>
+<rect x="20" y="62" width="200" height="44" rx="6" fill="var(--surface)" stroke="var(--rule)"/>
+<text x="232" y="89" fill="var(--muted)">main</text>
+<text x="34" y="89">z=?  e=-2  b=2.0</text>
+</g></svg>
+<figcaption class="small">Der Frame von <code>pow</code> liegt über dem Frame von <code>main</code> (Skript S. 77). Nach <code>return r;</code> ist der oberste Frame weg, und <code>main</code> speichert 0.25 in <code>z</code>.</figcaption>
+</figure>
+<p>Zwei Folgen begegnen dir später: Eine Funktion, die sich endlos selbst aufruft, stapelt Frames, bis der Speicher ausgeht (<strong>Stacküberlauf</strong>, auf Code Expert beispielsweise Exit-Code −11, Lektion 7); und damit eine Funktion die Variable des Aufrufers ändern kann, brauchen wir einen Weg an der Kopie vorbei (<strong>Referenzen</strong>, Lektion 5).</p>
+
+<div class="box"><h3 id="we-2">Beispiel 2: IFMP August 2016, Aufgabe 1 (b) (Originalprüfung, 1 Punkt)</h3>
+<p>Wahr oder falsch? Bei Wertübergabe können Funktionen die Werte ihrer Aufrufargumente ändern.</p>
+<ol class="gq">
+  <li>Was erhält die Funktion bei Wertübergabe genau?
+  <details><summary>Antwort</summary><div><p>Eine Kopie des Werts jedes Arguments im eigenen Frame. Das Argument selbst (z. B. die Variable des Aufrufers) wird nicht erreicht.</p></div></details></li>
+  <li>Also?
+  <details><summary>Antwort</summary><div><p><strong>Falsch</strong> (offizielle Lösung: falsch). Die Funktion kann ihre Parameter ändern, aber diese sind Kopien.</p></div></details></li>
+</ol></div>
+
+<h2 id="s5-void-and-return">5. void und die Regel: Jeder Pfad muss einen Wert zurückgeben</h2>
+<div class="box">
+<p><strong>void</strong> (S. 78–79) ist ein Typ mit leerem Wertebereich. Eine <code>void</code>-Funktion hat nur einen Effekt, keinen Wert. Sie benötigt kein <code>return</code>: Sie endet am Ende ihres Rumpfs oder bei einem <code>return;</code> ohne Wert.</p>
+<p><strong>Die Regel für jede andere hier betrachtete Funktion</strong> (S. 79): Wird das Ende des Rumpfs erreicht, ohne ein <code>return</code> auszuführen, ist das Verhalten <strong>undefiniert</strong>. Jeder Ausführungspfad muss ein <code>return</code>.</p>
+</div>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: writes the pair "(i, j)" and a line break to std::cout</span>
+<span class="tk-k">void</span> print_pair(<span class="tk-k">int</span> i, <span class="tk-k">int</span> j) {            <span class="tk-c">// void: effect only</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"("</span> &lt;&lt; i &lt;&lt; <span class="tk-s">", "</span> &lt;&lt; j &lt;&lt; <span class="tk-s">")\n"</span>;
+}                                          <span class="tk-c">// no return needed</span>
+
+<span class="tk-k">int</span> main() {
+  print_pair(3, 4);
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>(3, 4)</code></pre>
+<p>erreichen. Das Warnbeispiel des Skripts (S. 79–80) in drei Varianten:</p>
+<pre class="code"><code><span class="tk-c">// WRONG: for x far from y, the end of the body is reached</span>
+<span class="tk-c">// without a return. compare(10, 20) is undefined.</span>
+<span class="tk-k">bool</span> compare(<span class="tk-k">float</span> x, <span class="tk-k">float</span> y) {
+  <span class="tk-k">float</span> delta = x - y;
+  <span class="tk-k">if</span> (delta * delta &lt; 0.001f) <span class="tk-k">return</span> <span class="tk-k">true</span>;
+}
+
+<span class="tk-c">// BETTER: both paths return</span>
+<span class="tk-k">bool</span> compare(<span class="tk-k">float</span> x, <span class="tk-k">float</span> y) {
+  <span class="tk-k">float</span> delta = x - y;
+  <span class="tk-k">if</span> (delta * delta &lt; 0.001f)
+    <span class="tk-k">return</span> <span class="tk-k">true</span>;
+  <span class="tk-k">else</span>
+    <span class="tk-k">return</span> <span class="tk-k">false</span>;
+}
+
+<span class="tk-c">// BEST: the condition already is the bool we want</span>
+<span class="tk-k">bool</span> compare(<span class="tk-k">float</span> x, <span class="tk-k">float</span> y) {
+  <span class="tk-k">float</span> delta = x - y;
+  <span class="tk-k">return</span> delta * delta &lt; 0.001f;
+}</code></pre>
+<p>Der Compiler akzeptiert möglicherweise die falsche Variante; mit <code>-Wall</code> warnt er etwa „control reaches end of non-void function“. Behandle diese Warnung wie einen Fehler. Die letzte Variante ist ein wichtiges Muster: <strong>Wenn eine Funktion einen <code>bool</code> zurückgibt, gib direkt die Bedingung zurück</strong> statt <code>if (c) return true; else return false;</code>.</p>
+
+<h2 id="s6-pre-post">6. Vor- und Nachbedingungen</h2>
+<div class="box">
+<p><strong>Vorbedingung</strong> (S. 80): Was gelten muss, <em>wenn die Funktion aufgerufen wird</em>. Sie definiert den Definitionsbereich der Funktion.</p>
+<p><strong>Nachbedingung</strong> (S. 80): Was garantiert wird <em>nach dem Aufruf</em>, sofern die Vorbedingung erfüllt war. Sie beschreibt den <strong>Wert</strong> (was zurückgegeben wird) und den <strong>Effekt</strong> (was ausgegeben, gelesen oder geändert wird).</p>
+<p><strong>Korrektheit</strong> (S. 81): Gilt die Vorbedingung beim Aufruf, gilt die Nachbedingung danach. Gilt die Vorbedingung <em>nicht</em> nicht, verspricht der Vertrag nichts; das Verhalten kann undefiniert sein.</p>
+<p>Es sind Kommentare: Der Compiler ignoriert sie. Sie sind für Menschen geschrieben, damit man die Funktion verwenden kann, ohne ihren Rumpf zu lesen.</p>
+</div>
+<pre class="code"><code><span class="tk-c">// PRE:  e &gt;= 0 || b != 0.0</span>
+<span class="tk-c">// POST: return value is b^e</span>
+<span class="tk-k">double</span> pow(<span class="tk-k">double</span> b, <span class="tk-k">int</span> e);</code></pre>
+<p>Lies die PRE-Bedingung von <code>pow</code> genau: Sie schliesst den Fall aus, in dem der Rumpf durch null dividieren würde, $b = 0$ mit $e &lt; 0$. (Sie erlaubt $0^0$, wofür die Schleife 1 zurückgibt.)</p>
+
+<h3 id="weak-strong">Schwache Vorbedingung, starke Nachbedingung</h3>
+<p>Die Frage des Skripts (S. 81): Was ist nützlicher, eine starke oder eine schwache Vorbedingung? Eine Vorbedingung b = 0 und e = 1 würde <code>pow</code> trivial zu schreiben (return 0) und korrekt machen, aber nutzlos. Daher:</p>
+<ul>
+  <li><strong>Vorbedingungen so schwach wie möglich:</strong> Erlaube den grösstmöglichen Definitionsbereich. Schliesse nur aus, was die Funktion wirklich scheitern lässt.</li>
+  <li><strong>Nachbedingungen so stark wie möglich:</strong> Beschreibe so genau wie möglich, was herauskommt. Gibt irgendeine Zahl zurück ist für jede zahlwertige Funktion richtig und sagt nichts aus.</li>
+</ul>
+<p>Das Skript nennt auch die Grenzen (S. 81): <code>pow</code> kann überlaufen oder runden, was die POST-Bedingung gibt $b^e$ zurück ignoriert. Jede Plattformgrenze anzugeben wäre unlesbar, deshalb schreiben wir <strong>mathematische Bedingungen</strong> und verwenden gesunden Menschenverstand: weder übermässig komplizieren noch nachlässig werden. In Prüfungen wird meist ausdrücklich gesagt, wenn Überlauf ignoriert werden darf.</p>
+
+<h3 id="assert">Eine Vorbedingung prüfen: assert</h3>
+<p>Mit <code>#include &lt;cassert&gt;</code> bewirkt die Anweisung <code>assert(expression);</code> nichts, wenn der Ausdruck wahr ist, und <strong>beendet das Programm mit einer Fehlermeldung</strong>, wenn er falsch ist (S. 81–82). Auf Code Expert entspricht dies Exit-Code −6 (SIGABRT). Verwende sie, um statt eines stillen falschen Ergebnisses einen deutlichen Abbruch bei der ersten verletzten Annahme zu erhalten:</p>
+<pre class="code"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+
+<span class="tk-c">// PRE:  e &gt;= 0 || b != 0.0</span>
+<span class="tk-c">// POST: return value is b^e</span>
+<span class="tk-k">double</span> pow(<span class="tk-k">double</span> b, <span class="tk-k">int</span> e) {
+  assert(e &gt;= 0 || b != 0.0);   <span class="tk-c">// the PRE, as code</span>
+  <span class="tk-k">double</span> result = 1.0;
+  <span class="tk-c">// ... as before</span>
+}</code></pre>
+<p>Eine <code>assert</code> kann auch eine Nachbedingung prüfen, wenn sich das Ergebnis leicht überprüfen lässt, etwa bei einer Nullstelle eines Polynoms (Skript Beispiel 6.15, S. 82): Setze sie ein und prüfe, ob das Ergebnis (nahezu) 0 ist. Das Skript empfiehlt Zusicherungen, wo sie sinnvoll möglich sind (S. 82). (C++ besitzt ein sanfteres Werkzeug, Exceptions, die dieser Kurs auslässt, S. 83.)</p>
+
+<div class="method" id="pre-post-method">
+<h3 id="writing-pre-and-post-in-five-steps">PRE und POST in fünf Schritten schreiben</h3>
+<p class="small">Für die Prüfungsfrage nach einer Vor- und Nachbedingung, welche die Funktion vollständig spezifizieren.</p>
+<ol>
+  <li><span class="q">Welche Typen gibt es, und welche Eingaben sind möglich?</span> Liste die Parameter mit ihren Typen auf. Negative Werte sind möglich für <code>int</code>, nicht für <code>unsigned int</code>.</li>
+  <li><span class="q">Was tut die Funktion bei kleinen Eingaben?</span> Verfolge drei oder vier kleine Aufrufe mit einer Tabelle und notiere Argument → Ergebnis.</li>
+  <li><span class="q">Welches Muster erkennst du, mathematisch formuliert?</span> Benennen: „$a\cdot b$“, „Anzahl der Dezimalstellen von n“, „true genau dann, wenn n eine Zweierpotenz ist“. Das ist die <strong>POST-Bedingung</strong>. Beschreibe auch den Effekt, falls es einen gibt (Ausgabe, Eingabe).</li>
+  <li><span class="q">Bei welchen Eingaben scheitert die Funktion?</span> Suche nach Division oder <code>%</code> durch null, einer Schleife ohne Ende, dem Lesen einer Variablen vor der Initialisierung oder einem Index ausserhalb des Bereichs. Diese Fälle auszuschliessen ist die <strong>PRE-Bedingung</strong>. Wenn nichts scheitert, schreibe PRE: keine (oder lass PRE weg).</li>
+  <li><span class="q">Gilt POST auch an den Grenzen von PRE?</span> Prüfe die kleinste zulässige Eingabe (0, 1, leerer Bereich). Falls POST dort falsch ist, ergänze einen Fall: „…, und 0 falls i == 0“.</li>
+</ol></div>
+
+<div class="box"><h3 id="we-3">Beispiel 3: Primzahltest als Funktion (Skript S. 96)</h3>
+<pre class="code"><code><span class="tk-k">bool</span> is_prime(<span class="tk-k">int</span> n) {
+  <span class="tk-k">int</span> d = 2;
+  <span class="tk-k">for</span> (; n % d != 0; ++d);   <span class="tk-c">// search until found (empty body)</span>
+  <span class="tk-k">return</span> d == n;
+}</code></pre>
+<ol class="gq">
+  <li>Schritt 2: Verfolge n = 7, n = 9, n = 2.
+  <details><summary>Antwort</summary><div><p>7: d endet bei 7, 7 == 7, true. 9: d endet bei 3, false. 2: d = 2 teilt sofort, 2 == 2, true.</p></div></details></li>
+  <li>Schritt 3: POST?
+  <details><summary>Antwort</summary><div><p>Die Schleife endet beim kleinsten Teiler d ≥ 2 von n, und dieser ist genau dann gleich n, wenn n keinen kleineren Teiler ≥ 2 hat. POST: <strong>gibt true genau dann zurück, wenn n prim ist</strong>.</p></div></details></li>
+  <li>Schritt 4: Bei welchen n scheitert es? Probiere n = 1, n = 0, n = −4.
+  <details><summary>Antwort</summary><div><p>n = 1: <code>1 % d</code> ist für jedes d ≥ 2 gleich 1, also findet die Schleife keinen Teiler; d wächst bis zum Überlauf (undefiniertes Verhalten). n = 0: <code>0 % 2 == 0</code>, also d = 2 und Rückgabe <code>2 == 0</code>, false: richtig, 0 ist keine Primzahl. n = −4: −4 % 2 == 0, Rückgabe false: richtig. n = −7: Die Schleife endet bei d = 7 (−7 % 7 == 0), Rückgabe false: richtig. Bei 1 und −1 findet sie nie einen Teiler. PRE: <strong>n != 1 &amp;&amp; n != -1</strong> oder die einfachere und stärkere Bedingung <strong>n &gt;= 2</strong>, die das Skript verwendet mit <code>assert(n &gt; 1)</code>. Beide sind korrekt; die schwächere ist allgemeiner.</p></div></details></li>
+  <li>Das Skript beschleunigt den Test dann: Prüfe nur bis $\lfloor\sqrt n\rfloor$ (S. 96). Warum genügt das?
+  <details><summary>Antwort</summary><div><p>Falls $n = a\cdot b$ mit $2\le a\le b$, gilt $a^2 \le ab = n$, also $a\le\sqrt n$: Eine zusammengesetzte Zahl hat immer einen Teiler bis $\sqrt n$. Das Skript ergänzt einen subtilen Punkt: Das beruht darauf, dass <code>std::sqrt</code> korrekt rundet (IEEE 754). Wäre $\sqrt{49}$ gleich 6.9999…, läge die Grenze bei 6 und 49 würde für prim gehalten. Hier kommt die Qualität der Standardbibliothek ins Spiel (Abschnitt 9).</p></div></details></li>
+</ol></div>
+
+<h2 id="s7-stepwise-refinement">7. Schrittweise Verfeinerung</h2>
+<p>Eine Technik von Niklaus Wirth, Professor an der ETH (Skript S. 83): <strong>Löse das Problem schrittweise, vom Groben zum Feinen</strong>. Beginne mit einer Lösung aus Kommentaren und Aufrufen noch nicht implementierter Funktionen. Ersetze dann jeden Kommentar durch Code und implementiere jede Funktion auf dieselbe Weise. Zwei Regeln machen das möglich:</p>
+<ul>
+  <li><strong>Nach jedem Schritt kompiliert das Programm.</strong> Eine noch nicht geschriebene Funktion erhält einen Stub (<code>return false; // todo</code>).</li>
+  <li><strong>Schreibe PRE und POST einer Funktion vor ihrem Rumpf</strong> (S. 86). Dann weisst du genau, was du implementierst, und der Aufrufer kann sich schon vor der Implementierung darauf verlassen.</li>
+</ul>
+<p>Das ist Frage 3 der sechs Fragen (keine Zauberschritte) mit einer Struktur: Jeder Zauberschritt wird zu einer Funktion, die du später verfeinerst.</p>
+
+<div class="task" id="task-1"><h3 id="ct-1">Programmieraufgabe 1: Überlappen zwei Rechtecke? (Skript Abschnitt 6.7, S. 83–89)</h3>
+<p>Lies zwei Rechtecke ein, jedes als <code>x y w h</code> (linke untere Ecke, Breite, Höhe; Breite und Höhe dürfen <strong>negativ</strong> sein, was das Rechteck umkehrt), und gib <code>overlap!</code> oder <code>no overlap!</code> aus. Berührende Kanten zählen als Überlappung.</p>
+<div class="need"><span class="label">Dazu brauchst du</span><p>De Morgans Regeln aus <a class="xl" href="inf-02.html#de-morgan">Lektion 2</a> und Funktionen mit einem <code>bool</code> Rückgabewert (<a class="xl" href="#s2-defining">Abschnitt 2</a>).</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> acht <code>int</code>-Werte, zwei Rechtecke $(x,y,w,h)$; Breiten und Höhen dürfen negativ sein.</li>
+  <li><strong>Am Ende muss gelten:</strong> genau eine der Zeilen <code>overlap!</code> oder <code>no overlap!</code>, und zwar die richtige, einschliesslich Berührungen.</li>
+  <li><strong>Die Lücke:</strong> Die Frage nach Überlappung ist für eine Zeile zu gross. Aus welchen kleineren Fragen besteht sie?</li>
+</ul></div>
+<p><strong>Versuch es selbst.</strong> Die Stubs unten kompilieren bereits (der erste Schritt der schrittweisen Verfeinerung). Ersetze die beiden <code>return false; // todo</code>-Zeilen und drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;0 0 4 3\n2 1 5 5&quot;,&quot;out&quot;:&quot;Enter two rectangles [x y w h each]\noverlap!&quot;},{&quot;in&quot;:&quot;0 0 2 2\n3 0 1 1&quot;,&quot;out&quot;:&quot;Enter two rectangles [x y w h each]\nno overlap!&quot;},{&quot;in&quot;:&quot;0 0 2 2\n2 0 1 1&quot;,&quot;out&quot;:&quot;Enter two rectangles [x y w h each]\noverlap!&quot;},{&quot;in&quot;:&quot;4 0 -4 3\n2 1 5 5&quot;,&quot;out&quot;:&quot;Enter two rectangles [x y w h each]\noverlap!&quot;},{&quot;in&quot;:&quot;0 0 10 10\n2 2 1 1&quot;,&quot;out&quot;:&quot;Enter two rectangles [x y w h each]\noverlap!&quot;},{&quot;in&quot;:&quot;0 0 2 2\n0 3 2 2&quot;,&quot;out&quot;:&quot;Enter two rectangles [x y w h each]\nno overlap!&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;algorithm&gt;</span>   <span class="tk-c">// std::min, std::max</span>
+
+<span class="tk-c">// PRE:  [a1, b1], [a2, b2] are (generalized) intervals,</span>
+<span class="tk-c">//       with [a, b] := [b, a] if a &gt; b</span>
+<span class="tk-c">// POST: returns true if [a1, b1] and [a2, b2] overlap</span>
+<span class="tk-k">bool</span> intervals_overlap(<span class="tk-k">int</span> a1, <span class="tk-k">int</span> b1, <span class="tk-k">int</span> a2, <span class="tk-k">int</span> b2) {
+  <span class="tk-k">return</span> <span class="tk-k">false</span>; <span class="tk-c">// todo</span>
+}
+
+<span class="tk-c">// PRE:  (x1, y1, w1, h1), (x2, y2, w2, h2) are rectangles,</span>
+<span class="tk-c">//       where w1, h1, w2, h2 may be negative</span>
+<span class="tk-c">// POST: returns true if the two rectangles overlap</span>
+<span class="tk-k">bool</span> rectangles_overlap(<span class="tk-k">int</span> x1, <span class="tk-k">int</span> y1, <span class="tk-k">int</span> w1, <span class="tk-k">int</span> h1,
+                        <span class="tk-k">int</span> x2, <span class="tk-k">int</span> y2, <span class="tk-k">int</span> w2, <span class="tk-k">int</span> h2) {
+  <span class="tk-k">return</span> <span class="tk-k">false</span>; <span class="tk-c">// todo</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"Enter two rectangles [x y w h each]\n"</span>;
+  <span class="tk-k">int</span> x1, y1, w1, h1;
+  <span class="tk-k">std</span>::cin &gt;&gt; x1 &gt;&gt; y1 &gt;&gt; w1 &gt;&gt; h1;
+  <span class="tk-k">int</span> x2, y2, w2, h2;
+  <span class="tk-k">std</span>::cin &gt;&gt; x2 &gt;&gt; y2 &gt;&gt; w2 &gt;&gt; h2;
+
+  <span class="tk-k">if</span> (rectangles_overlap(x1, y1, w1, h1, x2, y2, w2, h2))
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"overlap!\n"</span>;
+  <span class="tk-k">else</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"no overlap!\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was geht hinein, was kommt heraus?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Eingabe: acht <code>int</code>-Werte. Ausgabe: eine von zwei Zeilen. Modellentscheidung (S. 84): Ein Rechteck ist $(x, y, w, h)$ und umfasst das x-Intervall zwischen x und x + w und das y-Intervall zwischen y und y + h.</p></div></details></li>
+  <li><strong>Beispiele von Hand.</strong> (0, 0, 4, 3) mit (2, 1, 5, 5)? (0, 0, 2, 2) mit (3, 0, 1, 1)?
+  <details><summary>Meine Antwort</summary><div><p>Zeichne sie. Erstens: x-Intervalle [0, 4] und [2, 7] haben [2, 4] gemeinsam; y-Intervalle [0, 3] und [1, 6] haben [1, 3] gemeinsam: Überlappung. Zweitens: x-Intervalle [0, 2] und [3, 4] sind getrennt: keine Überlappung, unabhängig von y.</p></div></details></li>
+  <li><strong>Schritte in Worten: zuerst die gröbste Version.</strong>
+  <details><summary>Meine Antwort</summary><div><p><code>main</code>: zwei Rechtecke einlesen; überlappen sie?; ausgeben. Überlappen sie ist ein Zauberschritt: Mache daraus die Funktion <code>rectangles_overlap</code>, zunächst als Stub mit Rückgabewert <code>false</code>, damit das Programm kompiliert und der Eingabeteil bereits getestet werden kann (S. 84–86).</p></div></details></li>
+  <li><strong>Verfeinere den Zauberschritt.</strong> Wann überlappen zwei Rechtecke? Welche kleinere Frage steckt darin?
+  <details><summary>Meine Antwort</summary><div><p>Aus der Zeichnung (S. 86): Zwei Rechtecke überlappen <strong>genau dann, wenn ihre x-Intervalle und ihre y-Intervalle überlappen</strong>. Das ergibt eine neue, kleinere Funktion <code>intervals_overlap(a1, b1, a2, b2)</code>, die zweimal aufgerufen wird. Schreibe zuerst ihren Vertrag: PRE: $[a, b]$ bedeutet $[b, a]$, falls $a &gt; b$ (damit sind negative Breiten erfasst); POST: true genau dann, wenn die Intervalle überlappen.</p></div></details></li>
+  <li><strong>Verfeinere nochmals.</strong> Wann überlappen zwei Intervalle?
+  <details class="hint"><summary>Hinweis 1</summary><div><p>Der Trick des Skripts: Frage nach der Negation. Wann überlappen zwei Intervalle <em>nicht</em> nicht?</p></div></details>
+  <details class="hint"><summary>Hinweis 2</summary><div><p>Bei negativen Breiten ist das linke Ende eines Intervalls die <em>kleinere</em> seiner beiden Zahlen. Welche Bibliotheksfunktion liefert sie?</p></div></details>
+  <details><summary>Meine Antwort</summary><div><p>Sie überlappen <em>nicht</em> nicht, wenn eines ganz rechts vom anderen liegt: $\min(a_1,b_1) &gt; \max(a_2,b_2)$ oder $\min(a_2,b_2) &gt; \max(a_1,b_1)$. Nach De Morgan (Lektion 2) überlappen sie genau dann, wenn $\max(a_1,b_1) \ge \min(a_2,b_2)$ <strong>und</strong> $\min(a_1,b_1) \le \max(a_2,b_2)$ (S. 87). <code>min</code> und <code>max</code> gibt es in der Standardbibliothek: <code>std::min</code>, <code>std::max</code> aus <code>&lt;algorithm&gt;</code>. Kein Zauberschritt bleibt übrig.</p></div></details></li>
+  <li><strong>Code.</strong>
+  <details><summary>Meine Antwort (Skript Code 6.2, S. 89, mit Kommentaren)</summary><div>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Zuerst die kleinste Frage: Zwei Intervalle überlappen, wenn keines ganz rechts vom anderen liegt.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">bool</span> intervals_overlap(<span class="tk-k">int</span> a1, <span class="tk-k">int</span> b1,
+                       <span class="tk-k">int</span> a2, <span class="tk-k">int</span> b2) {
+  <span class="tk-k">return</span> <span class="tk-k">std</span>::max(a1, b1) &gt;= <span class="tk-k">std</span>::min(a2, b2)
+      &amp;&amp; <span class="tk-k">std</span>::min(a1, b1) &lt;= <span class="tk-k">std</span>::max(a2, b2);
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Zwei Rechtecke überlappen, wenn ihre Projektionen auf die x-Achse und auf die y-Achse überlappen.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> intervals_overlap(x1, x1 + w1,
+                         x2, x2 + w2)
+    &amp;&amp; intervals_overlap(y1, y1 + h1,
+                         y2, y2 + h2);</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p><code>main</code> liest nur ein, stellt die grosse Frage und gibt die Antwort aus.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (rectangles_overlap(x1, y1, w1, h1,
+                       x2, y2, w2, h2))
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"overlap!\n"</span>;
+<span class="tk-k">else</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"no overlap!\n"</span>;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="0 0 4 3\n2 1 5 5"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;algorithm&gt;</span>   <span class="tk-c">// std::min, std::max</span>
+
+<span class="tk-c">// PRE:  [a1, b1], [a2, b2] are (generalized) intervals,</span>
+<span class="tk-c">//       with [a, b] := [b, a] if a &gt; b</span>
+<span class="tk-c">// POST: returns true if [a1, b1] and [a2, b2] overlap</span>
+<span class="tk-k">bool</span> intervals_overlap(<span class="tk-k">int</span> a1, <span class="tk-k">int</span> b1, <span class="tk-k">int</span> a2, <span class="tk-k">int</span> b2) {
+  <span class="tk-k">return</span> <span class="tk-k">std</span>::max(a1, b1) &gt;= <span class="tk-k">std</span>::min(a2, b2)
+      &amp;&amp; <span class="tk-k">std</span>::min(a1, b1) &lt;= <span class="tk-k">std</span>::max(a2, b2);
+}
+
+<span class="tk-c">// PRE:  (x1, y1, w1, h1), (x2, y2, w2, h2) are rectangles,</span>
+<span class="tk-c">//       where w1, h1, w2, h2 may be negative</span>
+<span class="tk-c">// POST: returns true if the two rectangles overlap</span>
+<span class="tk-k">bool</span> rectangles_overlap(<span class="tk-k">int</span> x1, <span class="tk-k">int</span> y1, <span class="tk-k">int</span> w1, <span class="tk-k">int</span> h1,
+                        <span class="tk-k">int</span> x2, <span class="tk-k">int</span> y2, <span class="tk-k">int</span> w2, <span class="tk-k">int</span> h2) {
+  <span class="tk-k">return</span> intervals_overlap(x1, x1 + w1, x2, x2 + w2)    <span class="tk-c">// x-intervals</span>
+      &amp;&amp; intervals_overlap(y1, y1 + h1, y2, y2 + h2);   <span class="tk-c">// y-intervals</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-c">// input</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"Enter two rectangles [x y w h each]\n"</span>;
+  <span class="tk-k">int</span> x1, y1, w1, h1;
+  <span class="tk-k">std</span>::cin &gt;&gt; x1 &gt;&gt; y1 &gt;&gt; w1 &gt;&gt; h1;
+  <span class="tk-k">int</span> x2, y2, w2, h2;
+  <span class="tk-k">std</span>::cin &gt;&gt; x2 &gt;&gt; y2 &gt;&gt; w2 &gt;&gt; h2;
+
+  <span class="tk-c">// computation and output</span>
+  <span class="tk-k">if</span> (rectangles_overlap(x1, y1, w1, h1, x2, y2, w2, h2))
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"overlap!\n"</span>;
+  <span class="tk-k">else</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"no overlap!\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>Enter two rectangles [x y w h each]
+overlap!</code></pre>
+</div></details>
+  <p>Beachte die Reihenfolge der Definitionen: <code>intervals_overlap</code> steht zuerst, denn eine Funktion kann erst nach ihrer Deklaration aufgerufen werden (Abschnitt 8).</p></div></details></li>
+  <li><strong>Tests.</strong> Welche Eingaben würdest du versuchen?
+  <details><summary>Meine Antwort</summary><div><p>Teste zuerst die kleinste Funktion isoliert (S. 88), dann die grösseren: getrennte Rechtecke (0 0 2 2 / 3 0 1 1 → no overlap); berührende Kanten (0 0 2 2 / 2 0 1 1 → overlap, weil ≥ und ≤ Gleichheit einschliessen); eines innerhalb des anderen; und negative Breite: (4 0 −4 3) ist dasselbe Rechteck wie (0 0 4 3), daher muss (4 0 −4 3 / 2 1 5 5) erneut <code>overlap!</code>.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-refine">Zauberschritt → Funktion (schrittweise Verfeinerung)</a> <a class="mvl" href="inf-method.html#p-contract">zuerst der Vertrag</a> <a class="mvl" href="inf-method.html#p-retcond">die Bedingung zurückgeben</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Schreibe das grobe <code>main</code> zuerst</strong>, mit einem Stub <code>return false; // todo</code>.</li>
+  <li><strong>Benenne die kleinere Frage:</strong> Rechtecke überlappen genau dann, wenn x- und y-Intervalle überlappen.</li>
+  <li><strong>Negiere:</strong> Intervalle überlappen genau dann, wenn keines rechts vom anderen liegt; nutze <code>std::min</code>/<code>std::max</code> für negative Breiten.</li>
+  <li><strong>Gib die Bedingung zurück</strong> direkt, ohne <code>if</code>.</li>
+  <li><strong>Teste berührende Kanten</strong> und eine negative Breite.</li>
+</ol>
+<p>Kurz: grosse Frage, kleinere Frage, negieren, Bedingung zurückgeben.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 min).</strong> Schreibe die return-Zeile von <code>rectangles_overlap</code>, verwende <code>intervals_overlap</code> zweimal.</p>
+  <details><summary>Antwort</summary><div><p><code>return intervals_overlap(x1, x1 + w1, x2, x2 + w2) &amp;&amp; intervals_overlap(y1, y1 + h1, y2, y2 + h2);</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 min).</strong> Ändere das Programm so, dass berührende Kanten <em>nicht</em> nicht als Überlappung zählen. Welche Zeichen ändern sich?</p>
+  <details><summary>Antwort</summary><div><p>In <code>intervals_overlap</code>, <code>&gt;=</code> zu <code>&gt;</code> und <code>&lt;=</code> zu <code>&lt;</code>. Sonst ändert sich nichts, weil nur die kleinste Funktion über Kanten entscheidet.</p></div></details></li>
+  <li><p><strong>Stufe 3 (8 min).</strong> Schliesse die Antworten, ersetze beide Stubs im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<h2 id="s8-scope">8. Wo eine Funktion verwendet werden kann: Deklaration und Definition</h2>
+<div class="box">
+<p><strong>Gültigkeitsbereich einer Funktion</strong> (S. 88): von ihrer <strong>Deklaration</strong> bis zum Ende der Datei (hier bei globalen Funktionen). Ein früherer Aufruf ist ein Compilerfehler, etwa „f was not declared in this scope“.</p>
+<p><strong>Deklaration</strong> (S. 89): die Signatur gefolgt von einem Semikolon, <code>double pow(double b, int e);</code>. Sie teilt dem Compiler mit, dass die Funktion mit diesen Typen existiert. <strong>Definition:</strong> Signatur plus Rumpf. Eine Funktion darf mehrmals deklariert werden, muss hier aber <strong>genau einmal definiert sein</strong>.</p>
+</div>
+<p>Eine <strong>forward declaration</strong> erlaubt einen Aufruf vor der Definition. Du brauchst sie, wenn zwei Funktionen einander aufrufen (Skript Code 6.4, S. 90). Sie erlaubt auch, <code>main</code> ganz oben zu platzieren, sodass die Datei wie bei schrittweiser Verfeinerung von oben nach unten lesbar ist:</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// forward declarations: the contracts come first</span>
+<span class="tk-c">// POST: returns the larger of a and b</span>
+<span class="tk-k">int</span> max2(<span class="tk-k">int</span> a, <span class="tk-k">int</span> b);
+<span class="tk-c">// POST: returns the largest of a, b and c</span>
+<span class="tk-k">int</span> max3(<span class="tk-k">int</span> a, <span class="tk-k">int</span> b, <span class="tk-k">int</span> c);
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::cout &lt;&lt; max3(4, 9, 2) &lt;&lt; <span class="tk-s">"\n"</span>;   <span class="tk-c">// fine: max3 is declared above</span>
+  <span class="tk-k">return</span> 0;
+}
+
+<span class="tk-k">int</span> max3(<span class="tk-k">int</span> a, <span class="tk-k">int</span> b, <span class="tk-k">int</span> c) {
+  <span class="tk-k">return</span> max2(max2(a, b), c);         <span class="tk-c">// one function built on another</span>
+}
+
+<span class="tk-k">int</span> max2(<span class="tk-k">int</span> a, <span class="tk-k">int</span> b) {
+  <span class="tk-k">if</span> (a &gt; b)
+    <span class="tk-k">return</span> a;
+  <span class="tk-k">return</span> b;                           <span class="tk-c">// reached only if a &lt;= b</span>
+}</code></pre>
+<pre class="out"><code>9</code></pre>
+<p>Ohne die beiden Deklarationen hält der Compiler bei <code>max3</code> in <code>main</code> an: Er liest die Datei von oben nach unten und hat <code>max3</code> noch nicht gesehen.</p>
+
+<h2 id="s9-libraries">9. Bibliotheken, Header-Dateien, Namensräume</h2>
+<p>Funktionen wie <code>pow</code> sind in vielen Programmen nützlich. Sie in jedes Programm zu kopieren, bringt das Kopierproblem zurück. Deshalb legen wir sie in einer <strong>Bibliothek</strong> ab (S. 90).</p>
+<h3 id="separate-compilation">Getrennte Übersetzung und Header-Dateien</h3>
+<ul>
+  <li><strong>Einbinden einer Quelldatei</strong> (<code>#include "mymath.cpp"</code> funktioniert wie das Einfügen ihres Inhalts (S. 91). Nachteile: Sie wird für jedes Programm neu kompiliert und kann nicht zweimal eingebunden werden, da eine Funktion nur einmal definiert werden darf.</li>
+  <li><strong>Getrennte Übersetzung</strong> (S. 91–93): <code>mymath.cpp</code> wird einmal separat zu einer <em>Objektdatei</em> übersetzt. Ein Programm, das <code>pow</code> verwendet, benötigt nur dessen <em>Deklaration</em>; der Compiler lässt an der Aufrufstelle eine Lücke, und der <strong>Linker</strong> verbindet später die Objektdateien zu einem ausführbaren Programm. (Laut Skript brauchst du die Details nicht zu verstehen.)</li>
+  <li><strong>Eine Header-Datei</strong> <code>mymath.h</code> (S. 94) sammelt die Deklarationen mit ihren PRE- und POST-Bedingungen: <code>#include "mymath.h"</code> gibt einem Programm alle Deklarationen in einer Zeile. Die Definitionen bleiben in <code>mymath.cpp</code>.</li>
+</ul>
+<p><strong>So funktioniert Code Expert.</strong> Eine Übung enthält oft eine <code>.h</code>-Datei mit Deklarationen und Verträgen und eine <code>.cpp</code>-Datei, in die du die Rümpfe schreibst; alle <code>.cpp</code>-Dateien werden automatisch kompiliert (Skript Fussnote 35, S. 92). Die Kommentare in der <code>.h</code>-Datei sind daher genau die Spezifikation, gegen die deine Funktion getestet wird.</p>
+<h3 id="namespaces">Namensräume</h3>
+<p>Grosse Programme und viele Bibliotheken führen zu Namenskonflikten: zwei Funktionen namens <code>pow</code>. Ein <strong>namespace</strong> gruppiert Namen (S. 94–95): Die Namen der Standardbibliothek stehen in <code>std</code>, ihre Potenzfunktion heisst also <code>std::pow</code>, und die eigene Funktion des Skripts könnte in <code>namespace informatik { double pow(double b, int e); }</code> stehen und aufgerufen werden als <code>informatik::pow</code>. Der Kurs empfiehlt, immer <code>std::</code> zu schreiben und <strong>nicht</strong> <code>using namespace std;</code> zu vermeiden: Du siehst, woher jeder Name kommt, und Konflikte bleiben nicht unbemerkt (S. 95–96).</p>
+<h3 id="standard-library">Die Standardbibliothek</h3>
+<p>Nutze die Standardbibliothek, statt sie neu zu erfinden (S. 96): <code>&lt;cmath&gt;</code> (<code>std::sqrt</code>, <code>std::pow</code>, <code>std::abs</code>, …), <code>&lt;algorithm&gt;</code> (<code>std::min</code>, <code>std::max</code>, <code>std::swap</code>, …), <code>&lt;cassert&gt;</code>, <code>&lt;iostream&gt;</code>. Ihre Funktionen sind gründlicher getestet als selbst geschriebener Code und auf cppreference.com dokumentiert. Ausnahme: Wenn eine Prüfungsaufgabe die Bibliothek verbietet, prüft sie, ob du die Funktion selbst schreiben kannst.</p>
+
+<h2 id="s10-coding-tasks">10. Funktionen schreiben: Programmieraufgaben</h2>
+<p>Jede Aufgabe gibt dir einen Vertrag; du schreibst den Rumpf. Gehe die sechs Fragen aus der <a class="xl" href="inf-method.html">Aufgabenmethode</a> durch, bevor du die Antworten öffnest. Neue Muster in dieser Lektion:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Muster</th><th>Form</th></tr></thead>
+<tbody>
+<tr><td>zuerst der Vertrag</td><td><code>// PRE: …</code> <code>// POST: …</code> über der Signatur, vor dem Rumpf geschrieben</td></tr>
+<tr><td>PRE als Code</td><td><code>assert(condition from the PRE);</code> als erste Zeile des Rumpfs</td></tr>
+<tr><td>die Bedingung zurückgeben</td><td><code>return a &lt; b;</code> statt <code>if (a &lt; b) return true; else return false;</code></td></tr>
+<tr><td>Zauberschritt → Funktion</td><td>Stub <code>return false; // todo</code>, dann verfeinern (schrittweise Verfeinerung)</td></tr>
+</tbody></table></div>
+
+<div class="task" id="task-2"><h3 id="ct-2">Programmieraufgabe 2: eine geometrische Summe (IFMP August 2017, Aufgabe 3, Originalprüfung, 3 Punkte)</h3>
+<p>Ergänze die Funktion so, dass sie $\sum_{i=0}^{n} \frac{1}{2^i}$ berechnet. Die Prüfung gab dieses Gerüst mit drei Lücken vor:</p>
+<pre class="code"><code><span class="tk-c">// PRE:  n &gt;= 0</span>
+<span class="tk-c">// POST: returns the sum 1/(2^0) + ... + 1/(2^n)</span>
+<span class="tk-k">double</span> sum (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n) {
+  assert(n &gt;= 0);
+  <span class="tk-k">double</span> s = 0;
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> c = 1;
+  <span class="tk-k">for</span> ( ____(1)____ ) {
+    ____(2)____ ;
+    ____(3)____ ;
+  }
+  <span class="tk-k">return</span> s;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::cout &lt;&lt; sum (3);   <span class="tk-c">// 1/1 + 1/2 + 1/4 + 1/8 = 1.875</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> ein <code>unsigned int</code> n (der Typ garantiert also n ≥ 0), und das Gerüst: ein Akkumulator <code>s</code> und eine Potenz <code>c</code>.</li>
+  <li><strong>Am Ende muss gelten:</strong> <code>s</code> ist $\sum_{i=0}^{n} 2^{-i}$ und wird zurückgegeben.</li>
+  <li><strong>Die Lücke:</strong> der Schleifenkopf und was ein Durchlauf mit <code>s</code> und <code>c</code>.</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Fülle die drei Lücken aus (das <code>main</code> liest n und gibt <code>sum(n)</code> aus), dann drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3&quot;,&quot;out&quot;:&quot;1.875&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;1.5&quot;},{&quot;in&quot;:&quot;10&quot;,&quot;out&quot;:&quot;1.99902&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;cassert&gt;</span>
+
+<span class="tk-c">// PRE:  n &gt;= 0</span>
+<span class="tk-c">// POST: returns the sum 1/(2^0) + ... + 1/(2^n)</span>
+<span class="tk-k">double</span> sum (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n) {
+  assert(n &gt;= 0);
+  <span class="tk-k">double</span> s = 0;
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> c = 1;
+  <span class="tk-k">for</span> ( <span class="tk-c">/* (1) replace this whole header */</span> ; <span class="tk-k">false</span> ; ) {
+    <span class="tk-c">/* (2) */</span> ;
+    <span class="tk-c">/* (3) */</span> ;
+  }
+  <span class="tk-k">return</span> s;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::cout &lt;&lt; sum (n) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was geht hinein, was kommt heraus? Wozu dienen s und c?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Eingabe: n ≥ 0. Ausgabe: die Summe als <code>double</code>. Die gegebenen Variablen sind Hinweise: <code>s</code> beginnt bei 0 und ist der Akkumulator für die Summe; <code>c</code> beginnt bei 1 und muss die aktuelle Zweierpotenz sein, $2^0, 2^1, \dots$.</p></div></details></li>
+  <li><strong>Von Hand, n = 3.</strong> Was tut jeder Durchlauf?
+  <details><summary>Meine Antwort</summary><div><p>Durchlauf i = 0: addiere 1/1, c wird 2. i = 1: addiere 1/2, c wird 4. i = 2: addiere 1/4, c = 8. i = 3: addiere 1/8. Summe 1.875. Also vier Durchläufe für n = 3, d. h. i von 0 bis n <em>einschliesslich</em>.</p></div></details></li>
+  <li><strong>Schritte und die eine Falle.</strong> Wie schreibst du, dass 1/c addiert wird?
+  <details><summary>Meine Antwort</summary><div><p><code>s = s + 1.0 / c</code>. Nicht <code>1 / c</code>: Beide sind ganzzahlig, also wäre 1/2 gleich 0 (Lektion 2). Das <code>1.0</code> macht daraus eine <code>double</code>-Division.</p></div></details></li>
+  <li><strong>Fülle die Lücken.</strong>
+  <details><summary>Antwort (offizielle Lösung)</summary><div>
+<p><em>Rahmen:</em> n + 1 Durchläufe; in Durchlauf i wächst s um $1/2^i$, und c geht zu $2^{i+1}$ über.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>(1) Durchläufe i = 0, 1, …, n: n + 1 Stück, die Grenze ist also eingeschlossen.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt;= n; ++i)</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>(2) Addiere eins durch die aktuelle Potenz. Schreibe 1.0, damit der Golem mit dem Typ <code>double</code>.</p></div><div class="sp-formal">
+<pre class="code"><code>s = s + 1.0 / c</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>(3) Nächste Potenz: verdopple sie.</p></div><div class="sp-formal">
+<pre class="code"><code>c = 2 * c</code></pre>
+</div></div>
+</div>
+<p>Die offizielle Lösung schreibt <code>int i</code> in (1); siehe den Hinweis unten.</p>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="3"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;cassert&gt;</span>
+
+<span class="tk-c">// PRE:  n &gt;= 0</span>
+<span class="tk-c">// POST: returns the sum 1/(2^0) + ... + 1/(2^n)</span>
+<span class="tk-k">double</span> sum (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n) {
+  assert(n &gt;= 0);              <span class="tk-c">// always true for unsigned; harmless</span>
+  <span class="tk-k">double</span> s = 0;                <span class="tk-c">// accumulator</span>
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> c = 1;          <span class="tk-c">// c = 2^i in round i</span>
+  <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt;= n; ++i) {
+    s = s + 1.0 / c;           <span class="tk-c">// 1.0: double division</span>
+    c = 2 * c;                 <span class="tk-c">// next power of 2</span>
+  }
+  <span class="tk-k">return</span> s;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::cout &lt;&lt; sum (n) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1.875</code></pre>
+</div></details>
+  <p class="small">Wir haben <code>unsigned int i</code> geschrieben, wo die offizielle Lösung <code>int i</code> verwendet: Beides wird akzeptiert, aber der Vergleich eines <code>int</code> mit einem <code>unsigned int</code> erzeugt möglicherweise eine Compilerwarnung (sign compare, Lektion 2). Beachte auch: <code>assert(n &gt;= 0)</code> ist für einen <code>unsigned int</code> immer wahr: Der Typ garantiert die PRE-Bedingung bereits.</p></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>n = 0 → 1 (ein Durchlauf); n = 1 → 1.5; n = 3 → 1.875. Für grosse n nähert sich die Summe 2; ab n = 32 läuft <code>c</code> bei 32 Bit über: <code>unsigned int</code> springt auf 0 zurück, und <code>1.0 / c</code> wird bei IEEE-754-Arithmetik zu unendlich. Diese Grenze des vorhandenen Beispiels muss in der englischen Fachprüfung behandelt werden; ein <code>double c</code> würde den Bereich erweitern.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-acc">Akkumulator</a> <a class="mvl" href="inf-method.html#p-contract">zuerst der Vertrag</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Lies die vorgegebenen Variablen als Hinweise:</strong> <code>s = 0</code> ist ein Akkumulator, <code>c = 1</code> eine laufende Potenz.</li>
+  <li><strong>Berechne n = 1 von Hand</strong>, um die Grenze festzulegen: zwei Durchläufe, also <code>i &lt;= n</code>.</li>
+  <li><strong>Schreibe <code>1.0 / c</code></strong>, nie <code>1 / c</code>.</li>
+  <li><strong>Aktualisiere c zuletzt</strong> im Rumpf.</li>
+</ol>
+<p>Kurz: Akkumulator, laufende Potenz, double-Division.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 min).</strong> Warum <code>1.0 / c</code> und nicht <code>1 / c</code>?</p>
+  <details><summary>Antwort</summary><div><p>Zwei <code>int</code>-Werte werden ganzzahlig dividiert: <code>1 / 2</code> ist 0, und die Summe bliebe 1.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 min).</strong> Ändere die Funktion so, dass sie $\sum_{i=0}^{n} 3^{-i}$ berechnet. Welche Lücke ändert sich?</p>
+  <details><summary>Antwort</summary><div><p>Nur Lücke (3): <code>c = 3 * c</code>.</p></div></details></li>
+  <li><p><strong>Stufe 3 (5 min).</strong> Schliesse die Antworten, fülle die drei Lücken im Editor oben aus und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-3"><h3 id="ct-3">Programmieraufgabe 3: Inverses modulo p (IFMP Januar 2018, Aufgabe 3, Originalprüfung, 6 Punkte)</h3>
+<p>Das Inverse von $a\in\{1,\dots,p-1\}$ modulo einer Primzahl $p$ ist das eindeutige $x\in\{1,\dots,p-1\}$ mit $a\cdot x\equiv 1 \pmod p$. Implementiere die Funktion; du brauchst die Vorbedingung nicht zu prüfen. Erwartete Ergebnisse modulo 7: $1\mapsto1$, $2\mapsto4$, $3\mapsto5$, $4\mapsto2$, $5\mapsto3$, $6\mapsto6$.</p>
+<pre class="code"><code><span class="tk-c">// PRE:  p is prime, 0 &lt; a &lt; p</span>
+<span class="tk-c">// POST: computes the inverse of a modulo p, i.e. the unique number</span>
+<span class="tk-c">//       x, 0 &lt; x &lt; p such that a * x is congruent to 1 modulo p</span>
+<span class="tk-k">unsigned</span> <span class="tk-k">int</span> inverse (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> a, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> p)
+{
+  <span class="tk-c">// your code</span>
+}</code></pre>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> eine Primzahl p und 0 &lt; a &lt; p (PRE: nicht prüfen).</li>
+  <li><strong>Am Ende muss gelten:</strong> das zurückgegebene x erfüllt 0 &lt; x &lt; p und $a\cdot x\equiv1 \pmod p$.</li>
+  <li><strong>Die Lücke:</strong> Finde dieses x. PRE garantiert seine Existenz.</li>
+</ul></div>
+<p><strong>Versuch es selbst</strong> (das <code>main</code> liest a und p und gibt das Ergebnis aus), dann drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3 7&quot;,&quot;out&quot;:&quot;5&quot;},{&quot;in&quot;:&quot;1 7&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;6 7&quot;,&quot;out&quot;:&quot;6&quot;},{&quot;in&quot;:&quot;2 7&quot;,&quot;out&quot;:&quot;4&quot;},{&quot;in&quot;:&quot;5 13&quot;,&quot;out&quot;:&quot;8&quot;},{&quot;in&quot;:&quot;100 101&quot;,&quot;out&quot;:&quot;100&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE:  p is prime, 0 &lt; a &lt; p</span>
+<span class="tk-c">// POST: computes the inverse of a modulo p, i.e. the unique number</span>
+<span class="tk-c">//       x, 0 &lt; x &lt; p such that a * x is congruent to 1 modulo p</span>
+<span class="tk-k">unsigned</span> <span class="tk-k">int</span> inverse (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> a, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> p)
+{
+  <span class="tk-k">return</span> 0; <span class="tk-c">// your code</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> a, p;
+  <span class="tk-k">std</span>::cin &gt;&gt; a &gt;&gt; p;
+  <span class="tk-k">std</span>::cout &lt;&lt; inverse(a, p) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was geht hinein, was kommt heraus?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Eingabe: eine Primzahl p und 0 &lt; a &lt; p (durch PRE garantiert, daher keine Prüfung). Ausgabe: das x aus POST, als Rückgabewert (nicht ausgeben).</p></div></details></li>
+  <li><strong>Von Hand: das Inverse von 3 modulo 7.</strong> Wie hast du es gefunden?
+  <details><summary>Meine Antwort</summary><div><p>Versuche x = 1, 2, 3, …: 3·1 = 3, 3·2 = 6, 3·3 = 9 ≡ 2, 3·4 = 12 ≡ 5, 3·5 = 15 ≡ 1. Gefunden: 5. Ich habe die Kandidaten nacheinander ausprobiert, bis einer passte.</p></div></details></li>
+  <li><strong>Welches Muster?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Suche, bis du fündig wirst (Lektion 3). PRE garantiert, dass es <em>gibt</em> ein solches x unterhalb von p (laut Aufgabenstellung ist es eindeutig), daher endet die Suche: Die Terminierung folgt aus der Vorbedingung.</p></div></details></li>
+  <li><strong>Code.</strong>
+  <details><summary>Antwort (offizielle Lösung, mit Kommentaren)</summary><div>
+<p><em>Rahmen:</em> Suche mit einem Kandidaten x = 1, 2, …; PRE garantiert, dass die Suche unterhalb von p endet.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Beginne mit dem ersten Kandidaten.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">unsigned</span> <span class="tk-k">int</span> x = 1;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Solange der Kandidat nicht das Inverse ist, versuche den nächsten.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">while</span> (a * x % p != 1) {
+  x += 1;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Die Schleife endet erst, wenn a · x ≡ 1 gilt: Gib x zurück.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> x;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="3 7"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE:  p is prime, 0 &lt; a &lt; p</span>
+<span class="tk-c">// POST: computes the inverse of a modulo p, i.e. the unique number</span>
+<span class="tk-c">//       x, 0 &lt; x &lt; p such that a * x is congruent to 1 modulo p</span>
+<span class="tk-k">unsigned</span> <span class="tk-k">int</span> inverse (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> a, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> p)
+{
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> x = 1;            <span class="tk-c">// first candidate</span>
+  <span class="tk-k">while</span> (a * x % p != 1) {       <span class="tk-c">// (a * x) % p: * and % bind equally, left to right</span>
+    x += 1;                      <span class="tk-c">// next candidate</span>
+  }
+  <span class="tk-k">return</span> x;                      <span class="tk-c">// found: a * x = 1 (mod p)</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> a, p;
+  <span class="tk-k">std</span>::cin &gt;&gt; a &gt;&gt; p;
+  <span class="tk-k">std</span>::cout &lt;&lt; inverse(a, p) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>5</code></pre>
+</div></details>
+  </div></details></li>
+  <li><strong>Woher weiss ich, dass es funktioniert? Und wann funktioniert es nicht mehr?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Die Ausgabe stimmt mit der Tabelle für p = 7 überein. Randfälle: a = 1 → sofort 1; a = p − 1 → p − 1 (da $(-1)^2 = 1$). Die Grenze: <code>a * x</code> kann so gross wie $(p-1)^2$ werden, was bei <code>unsigned int</code> mit 32 Bit überlaufen kann, sobald p grösser als 65536 ist. Nicht Teil der Prüfungsaufgabe, aber in einem Theorieteil erwähnenswert. Ein effizienterer Algorithmus existiert (erweiterter euklidischer Algorithmus); die Prüfung verlangte nur einen korrekten.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-search">Suche mit einem Kandidaten</a> <a class="mvl" href="inf-method.html#p-contract">Terminierung aus PRE</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Berechne ein Beispiel von Hand</strong> (3 mod 7) und merke, dass du Kandidaten nacheinander ausprobiert hast.</li>
+  <li><strong>Suche:</strong> <code>x = 1; while (a * x % p != 1) ++x;</code></li>
+  <li><strong>Gib</strong> zurück, statt es auszugeben: POST sagt, dass es berechnet wird.</li>
+  <li><strong>Erkläre, warum es endet:</strong> PRE garantiert ein Inverses unterhalb von p.</li>
+</ol>
+<p>Kurz: Kandidaten der Reihe nach ausprobieren; die Vorbedingung garantiert einen Treffer.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 min).</strong> Schreibe die Schleifenbedingung: x ist noch nicht das Inverse.</p>
+  <details><summary>Antwort</summary><div><p><code>a * x % p != 1</code>, gelesen als <code>(a * x) % p != 1</code>.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 min).</strong> Ändere die Funktion so, dass sie das kleinste x &gt; 0 mit $a\cdot x\equiv b \pmod p$ für einen dritten Parameter b mit 0 ≤ b &lt; p zurückgibt. Was ändert sich, und ist x = 0 jemals richtig?</p>
+  <details><summary>Antwort</summary><div><p>Die Bedingung wird zu <code>a * x % p != b</code>. Für b = 0 wäre der kleinste nichtnegative Vertreter x = 0, den eine Suche ab 1 nie zurückgibt: Sie findet x = p. Soll das Ergebnis kleiner als p bleiben, muss der Vertrag 0 &lt; b verlangen oder die Suche bei 0 beginnen.</p></div></details></li>
+  <li><p><strong>Stufe 3 (5 min).</strong> Schliesse die Antworten, schreibe den Rumpf im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-4"><h3 id="ct-4">Programmieraufgabe 4: Tag des Jahres (Vorbereitung auf Code Expert Exercise 5, Task 1)</h3>
+<p>Schreibe <code>int day_of_year(int day, int month, int year)</code>: Für den 23. November 2026 liefert sie 327 (den 327. Tag des Jahres 2026). Nutze schrittweise Verfeinerung: Welche kleineren Funktionen brauchst du? (Exercise 5 baut auf denselben Bausteinen einen ewigen Kalender auf; diese Aufgabe ist eine Vorbereitung, nicht seine Lösung.)</p>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> ein gültiges Datum Tag.Monat.Jahr mit Jahr ≥ 1900.</li>
+  <li><strong>Am Ende muss gelten:</strong> die zurückgegebene Zahl ist die Position des Datums im Jahr: 1 für den 1. Januar, bis 365 oder 366.</li>
+  <li><strong>Die Lücke:</strong> Wie lang ist jeder Monat? Und darin: Ist dies ein Schaltjahr?</li>
+</ul></div>
+<p><strong>Versuch es selbst.</strong> Die drei Funktionen sind Stubs mit ihren Verträgen; ergänze alle drei Rümpfe (das <code>main</code> liest <code>day month year</code> aus), dann drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;23 11 2026&quot;,&quot;out&quot;:&quot;327&quot;},{&quot;in&quot;:&quot;1 3 2024&quot;,&quot;out&quot;:&quot;61&quot;},{&quot;in&quot;:&quot;1 3 2026&quot;,&quot;out&quot;:&quot;60&quot;},{&quot;in&quot;:&quot;31 12 2000&quot;,&quot;out&quot;:&quot;366&quot;},{&quot;in&quot;:&quot;31 12 1900&quot;,&quot;out&quot;:&quot;365&quot;},{&quot;in&quot;:&quot;1 1 2026&quot;,&quot;out&quot;:&quot;1&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;cassert&gt;</span>
+
+<span class="tk-c">// PRE:  year &gt;= 1900</span>
+<span class="tk-c">// POST: returns true iff year is a leap year (Gregorian calendar)</span>
+<span class="tk-k">bool</span> is_leap_year(<span class="tk-k">int</span> year) {
+  <span class="tk-k">return</span> <span class="tk-k">false</span>; <span class="tk-c">// todo</span>
+}
+
+<span class="tk-c">// PRE:  1 &lt;= month &lt;= 12, year &gt;= 1900</span>
+<span class="tk-c">// POST: returns the number of days of the given month in that year</span>
+<span class="tk-k">int</span> days_in_month(<span class="tk-k">int</span> month, <span class="tk-k">int</span> year) {
+  <span class="tk-k">return</span> 31; <span class="tk-c">// todo</span>
+}
+
+<span class="tk-c">// PRE:  day.month.year is a valid date, year &gt;= 1900</span>
+<span class="tk-c">// POST: returns the position of the date in its year (1 = 1 January)</span>
+<span class="tk-k">int</span> day_of_year(<span class="tk-k">int</span> day, <span class="tk-k">int</span> month, <span class="tk-k">int</span> year) {
+  <span class="tk-k">return</span> day; <span class="tk-c">// todo</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> day, month, year;
+  <span class="tk-k">std</span>::cin &gt;&gt; day &gt;&gt; month &gt;&gt; year;
+  <span class="tk-k">std</span>::cout &lt;&lt; day_of_year(day, month, year) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was geht hinein, was kommt heraus?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Eingabe: ein gültiges Datum (PRE: Das Datum existiert; die Übung nutzt Jahre ≥ 1900). Ausgabe: eine Zahl von 1 bis 366.</p></div></details></li>
+  <li><strong>Von Hand: 1. März 2024 und 1. März 2026.</strong>
+  <details><summary>Meine Antwort</summary><div><p>2024: Januar 31 + Februar 29 (Schaltjahr) + 1 = 61. 2026: 31 + 28 + 1 = 60. Also: Addiere alle vollen Monate vor dem angegebenen Monat, dann den Tag.</p></div></details></li>
+  <li><strong>Zauberschritte → Funktionen.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Die Monatslänge ist ein Zauberschritt: <code>days_in_month(month, year)</code> Darin ist die Frage nach dem Schaltjahr wieder ein Zauberschritt: <code>is_leap_year(year)</code>. Gregorianische Regel: durch 4 teilbar, ausser Jahrhundertjahre, ausser diese sind durch 400 teilbar (2000 ja, 1900 nein). Zuerst Verträge, dann Rümpfe.</p></div></details></li>
+  <li><strong>Code.</strong>
+  <details><summary>Meine Antwort (von StudyHub)</summary><div>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Schaltjahr: durch 4 teilbar, aber kein Jahrhundertjahr, ausser es ist durch 400 teilbar.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> year % 4 == 0
+  &amp;&amp; (year % 100 != 0
+      || year % 400 == 0);</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Der Februar fragt die Schaltjahrfunktion; April, Juni, September, November haben 30 Tage, alle anderen Monate 31.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (month == 2) {
+  <span class="tk-k">if</span> (is_leap_year(year))
+    <span class="tk-k">return</span> 29;
+  <span class="tk-k">return</span> 28;
+}
+<span class="tk-k">if</span> (month == 4 || month == 6
+    || month == 9 || month == 11)
+  <span class="tk-k">return</span> 30;
+<span class="tk-k">return</span> 31;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Beginne mit dem Tag, dann addiere die Länge jedes vollen Monats davor.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> count = day;
+<span class="tk-k">for</span> (<span class="tk-k">int</span> m = 1; m &lt; month; ++m) {
+  count += days_in_month(m, year);
+}
+<span class="tk-k">return</span> count;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="23 11 2026"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;cassert&gt;</span>
+
+<span class="tk-c">// PRE:  year &gt;= 1900</span>
+<span class="tk-c">// POST: returns true iff year is a leap year (Gregorian calendar)</span>
+<span class="tk-k">bool</span> is_leap_year(<span class="tk-k">int</span> year) {
+  assert(year &gt;= 1900);
+  <span class="tk-k">return</span> year % 4 == 0 &amp;&amp; (year % 100 != 0 || year % 400 == 0);
+}
+
+<span class="tk-c">// PRE:  1 &lt;= month &lt;= 12, year &gt;= 1900</span>
+<span class="tk-c">// POST: returns the number of days of the given month in that year</span>
+<span class="tk-k">int</span> days_in_month(<span class="tk-k">int</span> month, <span class="tk-k">int</span> year) {
+  assert(1 &lt;= month &amp;&amp; month &lt;= 12);
+  <span class="tk-k">if</span> (month == 2) {
+    <span class="tk-k">if</span> (is_leap_year(year))
+      <span class="tk-k">return</span> 29;
+    <span class="tk-k">return</span> 28;
+  }
+  <span class="tk-k">if</span> (month == 4 || month == 6 || month == 9 || month == 11)
+    <span class="tk-k">return</span> 30;
+  <span class="tk-k">return</span> 31;                     <span class="tk-c">// every other month</span>
+}
+
+<span class="tk-c">// PRE:  day.month.year is a valid date, year &gt;= 1900</span>
+<span class="tk-c">// POST: returns the position of the date in its year (1 = 1 January)</span>
+<span class="tk-k">int</span> day_of_year(<span class="tk-k">int</span> day, <span class="tk-k">int</span> month, <span class="tk-k">int</span> year) {
+  <span class="tk-k">int</span> count = day;                       <span class="tk-c">// days in the current month</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> m = 1; m &lt; month; ++m) {
+    count += days_in_month(m, year);     <span class="tk-c">// plus all earlier months</span>
+  }
+  <span class="tk-k">return</span> count;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> day, month, year;
+  <span class="tk-k">std</span>::cin &gt;&gt; day &gt;&gt; month &gt;&gt; year;
+  <span class="tk-k">std</span>::cout &lt;&lt; day_of_year(day, month, year) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>327</code></pre>
+</div></details>
+  </div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Teste zuerst die kleinste Funktion: <code>is_leap_year</code> für 2024 (true), 2026 (false), 2000 (true), 1900 (false). Dann die Monatslängen und danach ganze Daten: 1. Januar → 1 (die Schleife läuft nicht), 31. Dezember im Schaltjahr → 366, im normalen Jahr → 365 und in einem Jahrhundertjahr wie 1900 → 365.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-refine">Zauberschritt → Funktion (schrittweise Verfeinerung)</a> <a class="mvl" href="inf-method.html#p-contract">zuerst der Vertrag</a> <a class="mvl" href="inf-method.html#p-assert">PRE als assert</a> <a class="mvl" href="inf-method.html#p-acc">Akkumulator</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Zuerst die Verträge aller drei Funktionen</strong>, die kleinste ganz oben.</li>
+  <li><strong>Schaltjahr in einer return-Zeile:</strong> <code>y % 4 == 0 &amp;&amp; (y % 100 != 0 || y % 400 == 0)</code>.</li>
+  <li><strong>Monatslängen:</strong> Februar, dann die vier Monate mit 30 Tagen, dann 31.</li>
+  <li><strong>Tag des Jahres:</strong> Beginne bei <code>day</code>, addiere die vollen Monate davor.</li>
+  <li><strong>Teste den 1. Januar</strong> (die Schleife läuft nicht) und den 31. Dezember 1900 und 2000.</li>
+</ol>
+<p>Kurz: kleinste Funktion zuerst, jede mit ihrem Vertrag, dann darauf aufbauen.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 min).</strong> Schreibe die return-Zeile von <code>is_leap_year</code>.</p>
+  <details><summary>Antwort</summary><div><p><code>return year % 4 == 0 &amp;&amp; (year % 100 != 0 || year % 400 == 0);</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 min).</strong> Schreibe <code>days_in_year(int year)</code> mit einer bereits vorhandenen Funktion. Welche?</p>
+  <details><summary>Antwort</summary><div><p><code>if (is_leap_year(year)) return 366; return 365;</code>: ein Aufruf von <code>is_leap_year</code>, sonst nichts.</p></div></details></li>
+  <li><p><strong>Stufe 3 (10 min).</strong> Schliesse die Antworten, ergänze alle drei Rümpfe im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<h3 id="why-it-s-cool">Warum das spannend ist</h3>
+<p>Vor- und Nachbedingungen sind nicht nur eine Gewohnheit dieses Kurses. 1969 formulierte Tony Hoare eine Logik dafür: Gilt die Vorbedingung vor der Ausführung des Codes, gilt die Nachbedingung danach. Ein Programm als korrekt zu beweisen, funktioniert dann wie der Beweis eines Satzes. Heute wird Software etwa für Flugzeuge, Bahnsignale und Chipentwürfe mit Werkzeugen überprüft, die auf dieser Idee beruhen. Jede <code>// PRE:</code> und <code>// POST:</code>, die du schreibst, ist ein kleines Stück dieser Tradition.</p>
+
+<h2 id="worked-examples">Beispiele: eine Prüfungsaufgabe von Anfang bis Ende</h2>
+<div class="box"><h3 id="we-4">Beispiel 4: IFMP August 2015, Aufgabe 3 (Originalprüfung, 8 Punkte)</h3>
+<p>Die Prüfungsfunktion war mit Rekursion geschrieben (Lektion 7). Hier ist eine Schleife, die dieselben Werte berechnet, sodass du alle vier offiziellen Fragen bereits jetzt beantworten kannst:</p>
+<pre class="code"><code><span class="tk-c">// PRE:  b &gt; 1</span>
+<span class="tk-c">// POST: ?</span>
+<span class="tk-k">unsigned</span> <span class="tk-k">int</span> f (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> b)
+{
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> count = 0;
+  <span class="tk-k">while</span> (i &gt; 0) {
+    i = i / b;
+    ++count;
+  }
+  <span class="tk-k">return</span> count;
+}</code></pre>
+<ol class="gq">
+  <li>(a) Was ist die Nachbedingung? Verwende die Methode: Verfolge f(10, 10), f(999, 10), f(1000, 10), f(0, 10).
+  <details><summary>Antwort</summary><div><p>2, 3, 4, 0. Sie zählt, wie oft du durch b dividieren kannst, bis nichts mehr übrig ist: die Anzahl Ziffern von i zur Basis b. Offizielle POST-Bedingung: <strong>gibt die Anzahl Ziffern der Darstellung von i zur Basis b zurück, falls i &gt; 0, und 0, falls i == 0</strong>. Beachte den Fall 0 (Schritt 5 der Methode): Die Darstellung „0“ hat eine Ziffer, aber f gibt 0 zurück.</p></div></details></li>
+  <li>Und warum lautet die PRE-Bedingung <code>b &gt; 1</code>?
+  <details><summary>Antwort</summary><div><p>b = 0: Division durch null. b = 1: <code>i / 1</code> ändert i nie, also endet die Schleife für i &gt; 0 nie.</p></div></details></li>
+  <li>(b) Ausgabe von <code>std::cout &lt;&lt; f(10, 2);</code>?
+  <details><summary>Antwort</summary><div><p>10 = 1010 im Binärsystem: 4 Ziffern. Ausgabe <strong>4</strong>.</p></div></details></li>
+  <li>(c) Ausgabe von <code>std::cout &lt;&lt; f(f(65536, 2), 2);</code>?
+  <details><summary>Antwort</summary><div><p>Zuerst der innere Aufruf (Schritt 1 der Aufrufmethode: Argumente auswerten). 65536 = $2^{16}$, also eine 1 gefolgt von 16 Nullen: 17 Binärziffern. Dann f(17, 2): 17 = 10001, 5 Ziffern. Ausgabe <strong>5</strong>.</p></div></details></li>
+  <li>(d) Ausgabe dieser <code>main</code>?
+<pre class="code"><code><span class="tk-k">int</span> i = 0;
+<span class="tk-k">while</span> (f(++i, 3) &lt;= 2)
+  <span class="tk-k">std</span>::cout &lt;&lt; i &lt;&lt; <span class="tk-s">" "</span>;</code></pre>
+  <details><summary>Antwort</summary><div><p><code>++i</code> inkrementiert zuerst, daher sieht f die Werte 1, 2, 3, …. Zahlen mit höchstens zwei Ziffern zur Basis 3 liegen unter $3^2 = 9$. Also werden 1 bis 8 ausgegeben; für i = 9 (= 100 zur Basis 3) ist die Bedingung falsch. Ausgabe <strong><code>1 2 3 4 5 6 7 8 </code></strong> (offizielle Lösung: 1 2 3 4 5 6 7 8).</p></div></details></li>
+</ol></div>
+
+<h2 id="exercises">Übungen</h2>
+<p>Antworten aus den offiziellen Lösungen, wo gekennzeichnet, sonst von StudyHub.</p>
+<div class="check">
+  <p><strong>Deine Punktzahl:</strong> Verwende die angegebenen Punkte; die Übungen 1–6 ergeben 28 Punkte. <strong>22 von 28 Punkten, wobei Übung 6 alle Tests bestehen muss, und du bist fertig</strong> mit Lektion 4. Übung 6 ist die Prüfungsaufgabe am Computer: Ohne sie reichen Multiple Choice und Ablauftabellen allein nicht zum Abschluss.</p>
+</div>
+
+<h3 id="ex-1">Übung 1 (zwei Aufrufe nachvollziehen) · 3 Punkte</h3>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> f(<span class="tk-k">int</span> x) {
+  x = 2 * x;         <span class="tk-c">// changes f's x only</span>
+  <span class="tk-k">return</span> x + 1;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> x = 3;
+  <span class="tk-k">int</span> y = f(x);
+  <span class="tk-k">std</span>::cout &lt;&lt; x &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; y &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; f(f(x)) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<p>Was wird ausgegeben?</p>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> die Aufrufmethode aus <a class="xl" href="#s3-calls">Abschnitt 3</a>: zuerst Argumente, dann eine neue Kopie des Parameters für jeden Aufruf.</p><p><code>f(3)</code>: Das eigene x von f wird 6, Rückgabewert 7; x in main bleibt 3. <code>f(f(x))</code>: inneres f(3) = 7, dann f(7): x = 14, Rückgabewert 15. Ausgabe:</p>
+<pre class="out"><code>3 7 15</code></pre>
+</div></details>
+
+<h3 id="ex-2">Übung 2 (Vor- und Nachbedingungen, im Stil von Code Expert Exercise 5, Task 2) · 8 Punkte</h3>
+<p>Gib für jede Funktion eine Vorbedingung (1 Punkt) und eine Nachbedingung (1 Punkt) an, die sie vollständig spezifizieren. Ignoriere Überlauf. Von StudyHub geschrieben.</p>
+<pre class="code"><code><span class="tk-k">int</span> g1(<span class="tk-k">int</span> a, <span class="tk-k">int</span> b) {
+  <span class="tk-k">int</span> r = 0;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; b; ++i)
+    r += a;
+  <span class="tk-k">return</span> r;
+}
+
+<span class="tk-k">int</span> g2(<span class="tk-k">int</span> n) {
+  <span class="tk-k">int</span> s = 0;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> k = 1; k &lt;= n; k += 2)
+    s += k;
+  <span class="tk-k">return</span> s;
+}
+
+<span class="tk-k">int</span> g3(<span class="tk-k">int</span> n) {
+  <span class="tk-k">int</span> d = n - 1;
+  <span class="tk-k">while</span> (n % d != 0)
+    --d;
+  <span class="tk-k">return</span> d;
+}
+
+<span class="tk-k">bool</span> g4(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> x) {
+  <span class="tk-k">while</span> (x % 2 == 0)
+    x /= 2;
+  <span class="tk-k">return</span> x == 1;
+}</code></pre>
+<details class="hint"><summary>Hinweis 1</summary><div><p>Verfolge jede Funktion mit 0, einer kleinen positiven und einer negativen Eingabe. Wo verhält sie sich falsch (falsche Antwort, Division durch null, Endlosschleife)? Das muss PRE ausschliessen.</p></div></details>
+<details class="hint"><summary>Hinweis 2</summary><div><p>Verfolge für POST drei oder vier zulässige Eingaben und erkenne das Muster in Worten; prüfe es danach an einem weiteren Beispiel.</p></div></details>
+<details><summary>Lösung</summary><div>
+<p><em>Rahmen:</em> PRE schliesst jede Eingabe aus, bei der die Funktion nicht wie spezifiziert funktioniert; POST sagt in Worten, was sie für alle verbleibenden Eingaben zurückgibt (<a class="xl" href="#s6-pre-post">Abschnitt 6</a>).</p>
+<p><strong>g1.</strong> PRE: <code>b &gt;= 0</code>. POST: gibt $a\cdot b$ zurück. (Für b &lt; 0 läuft die Schleife nicht und gibt 0 zurück, nicht $a\cdot b$; PRE muss also negatives b ausschliessen, oder POST muss sagen: gibt a·b zurück, falls b ≥ 0, sonst 0.)</p>
+<p><strong>g2.</strong> PRE: keine, jedes n funktioniert unter der Annahme ohne Überlauf. POST: gibt die Summe aller ungeraden Zahlen von 1 bis n zurück (0, falls n &lt; 1). Für positive n ist diese Summe $\lceil n/2\rceil^2$: 1, 1+3 = 4, 1+3+5 = 9. Eine vollständige POST-Bedingung kann sie so oder als Summe angeben.</p>
+<p><strong>g3.</strong> PRE: <code>n &gt;= 2</code>. POST: gibt den grössten Teiler von n zurück, der kleiner als n ist (1, wenn n prim ist). Grund für PRE: Bei n = 1 ist d = 0 und <code>n % 0</code> ist undefiniert; bei n = 0 wird −1 zurückgegeben, was hier keinen Sinn ergibt; bei negativem n beginnt d unterhalb von n und entfernt sich von jedem Teiler (eine Schleife bis zum Überlauf). Für n ≥ 2 endet die Suche spätestens bei d = 1.</p>
+<p><strong>g4.</strong> PRE: <code>x &gt; 0</code> (für x = 0 gilt <code>0 % 2 == 0</code> und <code>0 / 2 == 0</code>: eine Endlosschleife). POST: gibt true genau dann zurück, wenn x eine Zweierpotenz ist ($x = 2^k$, $k\ge0$; 1 zählt also).</p></div></details>
+
+<h3 id="ex-3">Übung 3 (Funktionen korrigieren, im Stil von Code Expert Exercise 5, Task 3) · 4 Punkte</h3>
+<p>Jede Funktion enthält einen Fehler. Sage, was schiefgeht (1 Punkt), und korrigiere es (1 Punkt). Von StudyHub geschrieben.</p>
+<pre class="code"><code><span class="tk-c">// POST: returns -1, 0 or 1 for negative, zero, positive x</span>
+<span class="tk-k">int</span> sign(<span class="tk-k">int</span> x) {
+  <span class="tk-k">if</span> (x &gt; 0) <span class="tk-k">return</span> 1;
+  <span class="tk-k">if</span> (x &lt; 0) <span class="tk-k">return</span> -1;
+}
+
+<span class="tk-c">// POST: returns the average of a and b</span>
+<span class="tk-k">double</span> average(<span class="tk-k">int</span> a, <span class="tk-k">int</span> b) {
+  <span class="tk-k">return</span> (a + b) / 2;
+}</code></pre>
+<details><summary>Lösung</summary><div>
+<p><em>Rahmen:</em> Prüfe für jede Funktion die drei Regeln aus Abschnitt 5: Jeder Pfad kehrt zurück, die Typen der Operationen stimmen, und der Aufrufer erhält den richtigen Wert.</p>
+<p><strong>sign:</strong> für x = 0 wird das Ende des Rumpfs ohne <code>return</code> erreicht: undefiniertes Verhalten (Abschnitt 5), obwohl es kompiliert. Korrektur: Füge <code>return 0;</code> am Ende hinzu.</p>
+<p><strong>average:</strong> <code>(a + b) / 2</code> ist eine <code>int</code>-Division, daher gibt average(1, 2) den Wert 1.0 statt 1.5 zurück. Der Rückgabetyp <code>double</code> konvertiert erst <em>nach</em> der Division. Korrektur: <code>return (a + b) / 2.0;</code></p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: returns -1, 0 or 1 for negative, zero, positive x</span>
+<span class="tk-k">int</span> sign(<span class="tk-k">int</span> x) {
+  <span class="tk-k">if</span> (x &gt; 0) <span class="tk-k">return</span> 1;
+  <span class="tk-k">if</span> (x &lt; 0) <span class="tk-k">return</span> -1;
+  <span class="tk-k">return</span> 0;                  <span class="tk-c">// every path returns now</span>
+}
+
+<span class="tk-c">// POST: returns the average of a and b</span>
+<span class="tk-k">double</span> average(<span class="tk-k">int</span> a, <span class="tk-k">int</span> b) {
+  <span class="tk-k">return</span> (a + b) / 2.0;      <span class="tk-c">// double division</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::cout &lt;&lt; sign(-5) &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; sign(0) &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; average(1, 2) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>-1 0 1.5</code></pre>
+</div></details>
+
+<h3 id="ex-4">Übung 4 (Deklarationen) · 2 Punkte</h3>
+<p>Dieses Programm kompiliert nicht. Warum, und welche zwei Korrekturen sind möglich?</p>
+<pre class="code"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::cout &lt;&lt; square(5) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}
+
+<span class="tk-k">int</span> square(<span class="tk-k">int</span> x) {
+  <span class="tk-k">return</span> x * x;
+}</code></pre>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> eine Funktion kann erst nach ihrer ersten Deklaration aufgerufen werden (<a class="xl" href="#s8-scope">Abschnitt 8</a>).</p><p>Der Gültigkeitsbereich von <code>square</code> beginnt bei ihrer ersten Deklaration unterhalb von <code>main</code>: Meldung „square was not declared in this scope“. Korrektur 1: Verschiebe die Definition über <code>main</code>. Korrektur 2: Füge die Vorwärtsdeklaration <code>int square(int x);</code> oberhalb von <code>main</code>.</p></div></details>
+
+<h3 id="ex-5">Übung 5 (wahr oder falsch) · 3 Punkte</h3>
+<ol>
+  <li>Eine Funktion mit Rückgabetyp <code>bool</code> darf ohne <code>return</code>-Anweisung enden, wenn ihr Ergebnis nie verwendet wird.</li>
+  <li>Der Compiler prüft bei jedem Aufruf, ob die Vorbedingung einer Funktion gilt.</li>
+  <li>Eine Funktion darf hier mehrmals deklariert, aber nur einmal definiert werden.</li>
+</ol>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Jede Aussage betrifft eine Regel dieser Lektion: Finde sie, dann entscheide.</p><p>1. <strong>Falsch:</strong> Das Erreichen des Endes einer Nicht-<code>void</code>-Funktion ist hier undefiniertes Verhalten, ob der Wert verwendet wird oder nicht (S. 79). 2. <strong>Falsch:</strong> Vor- und Nachbedingungen sind Kommentare; nur ein <code>assert</code> prüft sie, und zwar zur Laufzeit (S. 80–81). 3. <strong>Wahr</strong> (S. 89).</p></div></details>
+
+<h3 id="ex-6">Übung 6 (Prüfungsaufgabe am Computer: Zahlen mit genau vier Teilern, Informatikprüfung Sommer 2012, Aufgabe 4, angepasst) · 8 Punkte</h3>
+<p class="small"><strong>Prüfungsbedingungen:</strong> keine Hinweise und keine geführten Fragen. So sieht eine Aufgabe am Computer in der Prüfung aus. Schreibe sie im Editor und drücke <em>Check</em>. Sie zählt nur, wenn alle Tests bestehen und du sie vor dem Öffnen der Lösung geschrieben hast. Die echte Prüfung bewertet auch mit Tests, die du nicht siehst. Prüfe daher zuerst einen eigenen Randfall.</p>
+<p>Schreibe die Funktion <code>number_of_divisors</code> mit dem Vertrag unten. Schreibe dann <code>main</code>: Es liest eine Zahl <code>N</code> ($1 \le N \le 1000$) ein und gibt auf einer Zeile, durch Leerzeichen getrennt, alle Zahlen von 1 bis <code>N</code> mit <strong>genau vier</strong> Teilern in aufsteigender Reihenfolge aus, gefolgt von einem Zeilenumbruch. 1 und die Zahl selbst zählen als Teiler: 6 hat die vier Teiler 1, 2, 3, 6. <strong>Einschränkung wie in der Prüfung:</strong> Der Rumpf von <code>number_of_divisors</code> hat höchstens 5 Anweisungen, der Rumpf von <code>main</code> höchstens 4 (ohne das <code>return 0;</code> unten). Eine Zeile enthielt in der Prüfung eine Anweisung, und eine Schleife mit Rumpf zählt als eine Anweisung. <strong>Teil (b):</strong> Sage in einem Kommentar am Ende, welche Zahl als erste in der Liste steht.</p>
+<p class="small">Quelle: Informatikprüfung Sommer 2012, Aufgabe 4 (18 + 2 von 120 Punkten). In der Prüfung wurden alle Zahlen bis 1000 ausgegeben und in Teil (b) wurde nach der ersten Zahl in der Liste gefragt. Hier wird <code>N</code> eingelesen, damit die Tests kleine Fälle prüfen können. Teil (b) steht in der Lösung.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;10&quot;,&quot;out&quot;:&quot;6 8 10&quot;},{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;&quot;},{&quot;in&quot;:&quot;6&quot;,&quot;out&quot;:&quot;6&quot;},{&quot;in&quot;:&quot;5&quot;,&quot;out&quot;:&quot;&quot;},{&quot;in&quot;:&quot;30&quot;,&quot;out&quot;:&quot;6 8 10 14 15 21 22 26 27&quot;},{&quot;in&quot;:&quot;60&quot;,&quot;out&quot;:&quot;6 8 10 14 15 21 22 26 27 33 34 35 38 39 46 51 55 57 58&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE: n &gt; 0</span>
+<span class="tk-c">// POST: returns the number of divisors of n (including 1 and n)</span>
+<span class="tk-k">int</span> number_of_divisors(<span class="tk-k">int</span> n) {
+  <span class="tk-c">// at most 5 statements</span>
+}
+
+<span class="tk-c">// POST: reads N and prints all numbers between 1 and N</span>
+<span class="tk-c">//       with exactly 4 divisors</span>
+<span class="tk-k">int</span> main() {
+  <span class="tk-c">// at most 4 statements</span>
+
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details><summary>Lösung (StudyHub)</summary><div>
+<p><em>Rahmen:</em> Zähle die $d$ von 1 bis $n$ mit <code>n % d == 0</code>. Dann <code>main</code> iteriert über $1, \dots, N$ und gibt die Zahlen mit Teileranzahl 4 aus. Teil (b): Die erste Zahl in der Liste ist <strong>6</strong>. Die Zahlen 1 bis 5 haben 1, 2, 2, 3 bzw. 2 Teiler. Prüfung von 8 von Hand: ihre Teiler sind 1, 2, 4, 8, also steht 8 in der Liste. 16 nicht, denn sie hat fünf Teiler: 1, 2, 4, 8, 16.</p>
+<pre class="code" data-run="1" data-stdin="30"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE: n &gt; 0</span>
+<span class="tk-c">// POST: returns the number of divisors of n (including 1 and n)</span>
+<span class="tk-k">int</span> number_of_divisors(<span class="tk-k">int</span> n) {
+  <span class="tk-k">int</span> count = 0;                    <span class="tk-c">// 1</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> d = 1; d &lt;= n; ++d) {    <span class="tk-c">// 2 (the loop with its body)</span>
+    <span class="tk-k">if</span> (n % d == 0) {
+      ++count;
+    }
+  }
+  <span class="tk-k">return</span> count;                     <span class="tk-c">// 3</span>
+}
+
+<span class="tk-c">// POST: reads N and prints all numbers between 1 and N</span>
+<span class="tk-c">//       with exactly 4 divisors</span>
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> N;                                       <span class="tk-c">// 1</span>
+  <span class="tk-k">std</span>::cin &gt;&gt; N;                               <span class="tk-c">// 2</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 1; i &lt;= N; ++i) {               <span class="tk-c">// 3</span>
+    <span class="tk-k">if</span> (number_of_divisors(i) == 4) {
+      <span class="tk-k">std</span>::cout &lt;&lt; i &lt;&lt; <span class="tk-s">" "</span>;
+    }
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;                           <span class="tk-c">// 4</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>6 8 10 14 15 21 22 26 27 </code></pre>
+<p><strong>Bewertung (8 Punkte):</strong> 3 für <code>number_of_divisors</code> (die Schleife enthält 1 und $n$, die Funktion gibt auf jedem Pfad einen Wert zurück), 3 für <code>main</code> (liest ein, durchläuft den gesamten Bereich von 1 bis N, ruft die Funktion auf und gibt exakt aus), 1 für Einhaltung der Anweisungsgrenzen, 1 für Teil (b), Antwort 6. Die Tests sehen nur die Ausgabe; prüfe daher selbst, dass <code>main</code> wirklich <code>number_of_divisors</code> aufruft: In der Prüfung liest eine Lehrperson den Code, und ein Programm, das alles in <code>main</code> erledigt, verliert die 3 Funktionspunkte. Das Leerzeichen nach der letzten Zahl ist egal: Die Tests ignorieren Leerzeichen am Zeilenende.</p>
+</div></details>
+
+<h2 id="exam-challenge">Prüfungs-Challenge (optional)</h2>
+<p>Selbstständige Aufgaben im Prüfungsstil, von StudyHub geschrieben. Diese Punkte zählen nicht zur Punktzahl oder zum Abschluss der Lektion. Versuche jede Aufgabe ohne Hilfe und öffne danach ihre Lösung.</p>
+<h3 id="exam-challenge-1">Aufgabe 1: Verträge und Aufrufablauf · 5 Punkte</h3>
+<p>Gib die schwächste ganzzahlige Vorbedingung dafür an, dass f ohne Division durch null endet, unter der Annahme, dass die Zwischenrechnungen in int passen. Gib dann den Wert von x und den Rückgabewert nach dem gezeigten Aufruf an.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int f(int n) {
+  int d = n - 2;
+  return 12 / d;
+}
+// in main:
+int x = 5;
+int y = f(x);</code></pre>
+<details><summary>Lösung (5 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Bestimme, wann der Divisor ungleich null ist, dann verfolge den Wertparameter.</p>
+<p>PRE: n!=2, unter der angegebenen Darstellbarkeitsannahme. Keine Schleife oder Rekursion. Für x=5 gilt lokal d=3 und y=4, während x=5 bleibt, da n ein Wertparameter ist. (2 Punkte PRE; 1 Terminierung; 2 Ablauf.)</p>
+<p class="small">Von StudyHub geschrieben.</p>
+</div></details>
+<h3 id="exam-challenge-2">Aufgabe 2: Kleinste Potenz, die eine Schranke erreicht · 7 Punkte</h3>
+<p>Schreibe int exponent(int b, int n). PRE: 2&lt;=b&lt;=10 und 1&lt;=n&lt;=1000000. POST: Gib das kleinste nichtnegative k mit b^k&gt;=n zurück. Verwende weder Fliesskommazahlen noch pow. Erkläre, warum die Funktion endet und das kleinste k zurückgibt.</p>
+<details><summary>Lösung (7 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Erhalte p=b^k und halte beim ersten p&gt;=n an.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int exponent(int b, int n) {
+  int p = 1, k = 0;
+  while (p &lt; n) {
+    p *= b;
+    ++k;
+  }
+  return k;
+}</code></pre>
+<p>p beginnt bei 1; jede Iteration multipliziert mit b&gt;=2 und erhöht k. Am Ende gilt p&gt;=n; falls k&gt;0, war die vorherige Potenz kleiner als n. Die letzte Multiplikation ergibt höchstens 9.999.990, sicher innerhalb von 32-Bit-int. n=1 liefert 0; b=3,n=28 liefert 4. (3 Punkte Invariante/Schleife; 2 Minimalität; 1 Terminierung; 1 Grenzen.)</p>
+<p class="small">Von StudyHub geschrieben.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Aufgabe 3: Ganzzahlfunktionen spezifizieren und implementieren · 10 Punkte</h3>
+<p>Gib für f und g die schwächsten Vorbedingungen für definiertes, terminierendes Verhalten und präzise Nachbedingungen an, wobei n auf 0..1000 und d auf -1000..1000 eingeschränkt sind. Implementiere dann int multiples(int n,int d), das die Anzahl positiver Vielfacher von d bis einschliesslich n zurückgibt, mit PRE 0&lt;=n&lt;=1000, 1&lt;=d&lt;=1000. Verwende in multiples keine Division; beweise das Ergebnis.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int f(int n,int d) {
+  return n - (n/d)*d;
+}
+int g(int n,int d) {
+  int k=0;
+  while (n&gt;=d) {
+    n-=d;
+    ++k;
+  }
+  return k;
+}</code></pre>
+<details><summary>Lösung (10 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Ein Vertrag beschreibt die ganze Funktion, nicht nur Beispielaufrufe; jede gültige Schleifeniteration muss Fortschritt machen.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int multiples(int n,int d) {
+  int k=0;
+  for (int x=d; x&lt;=n; x+=d) ++k;
+  return k;
+}</code></pre>
+<p>Für f gilt PRE d!=0; POST Rest von n modulo d, nichtnegativ und kleiner als |d|. Für g gilt PRE d&gt;0; POST floor(n/d). Bei d&lt;=0 wird die Schleifenbedingung nie falsch; schliesslich ist vorzeichenbehafteter Überlauf möglich. multiples zählt d,2d,... auf; der erste ausgeschlossene Wert ist grösser als n, und alle vorherigen werden genau einmal gezählt. Die Werte bleiben innerhalb von 2000. (2 Punkte f; 3 g; 3 Implementierung; 2 Beweis/Grenzen.)</p>
+<p class="small">StudyHub-Aufgabe mit Bezug zu IFMP Januar 2018, Aufgabe 4.</p>
+</div></details>
+
+<h2 id="summary">Zusammenfassung: Das Wichtigste aus Lektion 4</h2>
+<div class="box"><ul>
+  <li><code>T name(T1 p1, …) { body }</code>. Ein Aufruf ist ein Ausdruck vom Typ T. Funktionen werden ausserhalb aller anderen Funktionen definiert.</li>
+  <li>Ein Aufruf: Argumente auswerten, neue Tabelle mit Kopien, Rumpf ausführen; das erste <code>return</code> beendet ihn, sein Wert ersetzt den Aufruf. <strong>Wertübergabe:</strong> Die Variablen des Aufrufers werden durch die Änderung solcher Wertparameter nicht verändert.</li>
+  <li><code>void</code>-Funktionen benötigen kein <code>return</code>; jede andere hier betrachtete Funktion muss ein <code>return</code> auf jedem regulär endenden Pfad erreichen.</li>
+  <li><strong>PRE-Bedingung</strong>: Was beim Aufruf gelten muss (so schwach wie möglich). <strong>POST-Bedingung</strong>: Wert und Effekt danach (so stark wie möglich). <code>assert</code> prüft zur Laufzeit, sofern Zusicherungen aktiviert sind.</li>
+  <li><strong>Schrittweise Verfeinerung:</strong> zuerst Kommentare und Stubs, Verträge vor Rümpfen, nach jedem Schritt kompilieren, die kleinsten Funktionen zuerst testen.</li>
+  <li>Eine Funktion ist ab ihrer Deklaration verwendbar. Header enthalten Deklarationen, <code>.cpp</code>-Dateien Definitionen, der Linker verbindet sie. Schreibe <code>std::</code>.</li>
+  <li><strong>Methoden:</strong> ein Funktionsaufruf in fünf Schritten; PRE und POST in fünf Schritten.</li>
+</ul></div>
+
+<h2 id="for-wonder">Zum Staunen: der ETH-Professor hinter der schrittweisen Verfeinerung <span class="small">(optional, 5 min)</span></h2>
+<p>Niklaus Wirth, dessen Aufsatz „Program Development by Stepwise Refinement“ von 1971 das Skript zitiert (S. 83), war Professor an der ETH Zürich. Dort entwarf er um 1970 die Programmiersprache Pascal, unterrichtete damit Generationen von Programmierenden und entwickelte später Modula-2, Oberon und mit seinem Team sogar den Lilith-Rechner einschliesslich Hardware. 1984 erhielt er den Turing Award, die höchste Auszeichnung der Informatik. Eines seiner Bücher heisst schlicht <em>Algorithms + Data Structures = Programs</em>. Die Technik, die du für Rechtecke und Kalender verwendet hast, wurde wenige hundert Meter von deinem Hörsaal entfernt entwickelt.</p>
+
+<h2 id="what-we-skipped">Was wir ausgelassen haben</h2>
+<p>Auch auf der <a class="xl" href="skipped.html#informatik">Liste der ausgelassenen Themen</a>.</p>
+<ul>
+  <li><strong>Lauflängenkodierung</strong> (Code Expert Exercise 5, Task 4). Priorität: mittel. Eine gute Übung zur schrittweisen Verfeinerung mit Eingabeschleifen; löse sie auf Code Expert. Ihr Eingabemuster ist die eineinhalbfache Schleife aus Lektion 3.</li>
+  <li><strong>Kompilieren und Linken im Detail</strong> (Skript S. 92–93, die Abbildungen der Objektdateien). Priorität: niedrig. Das Skript sagt selbst, dass du die Details nicht verstehen musst.</li>
+  <li><strong>Exceptions</strong> (S. 82–83). Priorität: niedrig. Als sanftere Alternative zu <code>assert</code> erwähnt; nicht Teil dieses Kurses.</li>
+</ul>
+<p><strong>Als Nächstes:</strong> <a class="xl" href="../inf-05.html">Lektion 5</a>, Vektoren und Referenzen: Wie du viele Werte unter einem Namen speicherst und wie eine Funktion <em>gezielt</em> die Variable des Aufrufers ändern kann.</p>
+
+<link rel="stylesheet" href="../assets/inf-ide.css?v=inf1123f">
+<script src="../assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="../assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lektionsnavigation">
+<a href="inf-03.html">← Lektion 3: Der Golem kehrt zurück</a>
+<a href="informatik.html">Informatik-Übersicht</a>
+<a href="../inf-05.html">Lektion 5: Die Gefässreihe des Golems →</a>
+<span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="feedback.html">Feedback geben</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>
