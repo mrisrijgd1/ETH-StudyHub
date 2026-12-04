@@ -13,3 +13,6 @@ Serve branch in isolated origin, not shared staging. Open EN/DE Start here; test
 
 ## Browser CI
 The isolated real-page test tools/check_tour.py is invoked by the existing mobile-layout CI. Four journeys cover EN/DE, 390/1280, light/dark and guest/synthetic account. Screenshots go to the navigation-screenshots artifact. No live account or staging is used. Read actual run results before review; test source is not evidence of a pass.
+
+## Walkthrough regression repair (4 December)
+Original head 4a514027 failed both 390px Offline access checks because the cutout's 5px viewport inset cropped the full-width control, and both desktop journeys stopped after Escape at Start here with an unnamed assertion. The repair preserves full target bounds, fits the coach to available space, handles late layout/target changes, restores focus on initialized entry, and hides the interactive section in HTML until JS initializes. Named phases and explicit Offline access/no-JS checks added to the four original browser journeys; screenshots include the focus return and no-JS guide. No production deployment or merge. Await new CI evidence.

@@ -156,7 +156,22 @@ if(typeof module==='object'&&module.exports){module.exports={rows,core};return;}
  const root=new URL("../",src.src),c=core(rows),state=c.parse(location.href,root);
  const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
  const entry=document.getElementById("sh-tour-entry");
- if(entry){const lang=document.documentElement.lang.startsWith("de")?"de":"en",saved=c.read(storage),resume=entry.querySelector("[data-tour-resume]");if(saved!==null&&resume){resume.href=c.route(root,saved,lang).href;resume.hidden=false;}if(location.hash==="#sh-tour-entry")entry.querySelector("a").focus();}
+ if(entry&&typeof HTMLDialogElement!=="undefined"&&typeof HTMLDialogElement.prototype.showModal==="function"){
+  const lang=document.documentElement.lang.startsWith("de")?"de":"en",start=entry.querySelector("[data-tour-start]"),resume=entry.querySelector("[data-tour-resume]");
+  function initEntry(){
+   const saved=c.read(storage);
+   if(resume){resume.hidden=saved===null;if(saved!==null)resume.href=c.route(root,saved,lang).href;}
+   if(start){start.hidden=false;entry.hidden=false;
+    if(location.hash==="#sh-tour-entry"){
+     // Native fragment navigation may run after the deferred script. Restore focus after load/pageshow too.
+     const focus=()=>{if(location.hash==="#sh-tour-entry"&&[document.body,document.documentElement,entry,start].includes(document.activeElement))start.focus({preventScroll:true});};
+     focus();requestAnimationFrame(focus);
+     if(document.readyState!=="complete")addEventListener("load",()=>requestAnimationFrame(focus),{once:true});
+    }
+   }
+  }
+  initEntry();addEventListener("pageshow",initEntry);
+ }
  if(!state)return;
  const {i,lang}=state,de=lang==="de",L=(en,ger)=>de?ger:en,row=rows[i],chapter=Math.floor(i/5);
  const chapters=[L("Start","Start"),L("Your workspace","Dein Lernbereich"),L("People & trust","Menschen und Vertrauen")],storageOK=c.write(storage,i);
@@ -175,36 +190,69 @@ if(typeof module==='object'&&module.exports){module.exports={rows,core};return;}
  const actions=make("div",{class:"sh-tour-tools"}),skip=button(L("Skip chapter","Kapitel überspringen"),"sh-tour-quiet"),use=button(L("Use this page","Diese Seite nutzen"),"sh-tour-quiet"),replay=button(L("Replay","Neu starten"),"sh-tour-quiet");actions.append(skip,use,replay);
  const local=make("p",{class:"sh-tour-local"},storageOK?L("Tour progress stays in this browser.","Der Tourfortschritt bleibt in diesem Browser."):L("Browser storage is unavailable. You can continue, but cannot resume after exit.","Browserspeicher nicht verfügbar. Du kannst weitermachen, aber nach dem Verlassen nicht fortsetzen."));
  coach.append(head,meter,title,copy,status,label,nav,actions,local);d.append(cut,coach);document.body.append(d);
- let target=null,closed=false,finished=false,timer=0,frame=0,observer=null,attempts=0;
+ let target=null,closed=false,finished=false,frame=0,observer=null,resizer=null,attempts=0;
  const visible=e=>{if(!e||!e.isConnected||!e.getClientRects().length)return false;for(let n=e;n&&n!==document.documentElement;n=n.parentElement){const s=getComputedStyle(n);if(n.hidden||s.display==="none"||s.visibility==="hidden"||Number(s.opacity)===0)return false;}return true;};
  const find=()=>{let a=[...document.querySelectorAll(row[2])].filter(visible);if(row[0]==="planner")a=a.filter(e=>/^(Start|Continue the questionnaire|Show my plan)$/.test(e.textContent.trim()));return a[0]||null;};
- function fallback(message){cut.hidden=true;d.dataset.spot="none";status.textContent=message;}
- function place(){
-  frame=0;if(closed||finished)return;target=find();
-  if(!target){fallback(L("This control is not visible here. Read the tip and continue; sign-in, loading or page changes may affect availability.","Dieses Bedienelement ist hier nicht sichtbar. Lies den Hinweis und gehe weiter; Anmeldung, Laden oder Seitenänderungen können die Verfügbarkeit beeinflussen."));return;}
-  if(target.matches(":disabled,[aria-disabled='true']")){fallback(L("This control is currently disabled. Read the tip and continue; no action is required.","Dieses Bedienelement ist derzeit deaktiviert. Lies den Hinweis und gehe weiter; du musst nichts tun."));return;}
-  const r=target.getBoundingClientRect(),w=d.clientWidth,h=d.clientHeight,ph=coach.getBoundingClientRect().height,m=12;
-  const side=h-r.bottom>=ph+2*m?"bottom":r.top>=ph+2*m?"top":null;
-  if(!side&&attempts<3&&r.height<h-ph-3*m){attempts++;window.scrollBy({top:r.top-Math.max(20,(h-ph-r.height)/2),behavior:"instant"});queue();return;}
-  const x=Math.max(5,r.left-5),y=Math.max(5,r.top-5),right=Math.min(w-5,r.right+5),bottom=Math.min(h-5,r.bottom+5);
-  if(!side||right-x<10||bottom-y<10||r.top<0||r.bottom>h||r.left<0||r.right>w){fallback(L("The control is on this page but cannot fit beside the tour at this size. Use this page to explore it.","Das Bedienelement ist auf dieser Seite, passt aber bei dieser Grösse nicht neben die Tour. Nutze die Seite, um es anzusehen."));return;}
-  d.dataset.spot=side;Object.assign(cut.style,{left:x+"px",top:y+"px",width:(right-x)+"px",height:(bottom-y)+"px"});cut.hidden=false;
-  status.textContent=row[0]==="privacy"?L("Highlighted: the account-data section.","Hervorgehoben: der Abschnitt zu Kontodaten."):L("Highlighted on the real page. Controls are read-only during the tour.","Auf der echten Seite hervorgehoben. Während der Tour sind Bedienelemente gesperrt.");
+ function say(message){if(status.textContent!==message)status.textContent=message;}
+ function fallback(message){cut.hidden=true;d.dataset.spot="none";coach.style.removeProperty("max-height");say(message);}
+ const missing=()=>L("This control is not visible here. Read the tip and continue; sign-in, loading or page changes may affect availability.","Dieses Bedienelement ist hier nicht sichtbar. Lies den Hinweis und gehe weiter; Anmeldung, Laden oder Seitenänderungen können die Verfügbarkeit beeinflussen.");
+ const tooSmall=()=>L("The control is on this page but cannot fit beside the tour at this size. Use this page to explore it.","Das Bedienelement ist auf dieser Seite, passt aber bei dieser Grösse nicht neben die Tour. Nutze die Seite, um es anzusehen.");
+ function syncTarget(){
+  const found=find();
+  if(found!==target){if(target)resizer?.unobserve(target);target=found;if(target)resizer?.observe(target);attempts=0;}
+  return target;
  }
- function queue(){if(!closed&&!frame)frame=requestAnimationFrame(place);}
- function align(){target=find();if(target){target.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});attempts=0;}queue();}
+ function place(){
+  frame=0;if(closed||finished)return;
+  if(!syncTarget()){fallback(missing());return;}
+  if(target.matches(":disabled,[aria-disabled='true']")){fallback(L("This control is currently disabled. Read the tip and continue; no action is required.","Dieses Bedienelement ist derzeit deaktiviert. Lies den Hinweis und gehe weiter; du musst nichts tun."));return;}
+  const w=d.clientWidth,h=d.clientHeight,m=12,pad=5;
+  let r=target.getBoundingClientRect();
+  // If a late anchor jump or layout shift moved the real control off-screen, realign it.
+  if((r.top<-.5||r.bottom>h+.5||r.left<-.5||r.right>w+.5)&&attempts<3){
+   attempts++;target.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});queue();return;
+  }
+  r=target.getBoundingClientRect();
+  if(r.top<-.5||r.bottom>h+.5||r.left<-.5||r.right>w+.5||r.width<1||r.height<1){fallback(tooSmall());return;}
+  // Full-width controls must be fully exposed, including at viewport edges.
+  const x=Math.max(0,r.left-pad),y=Math.max(0,r.top-pad),right=Math.min(w,r.right+pad),bottom=Math.min(h,r.bottom+pad);
+  say(row[0]==="privacy"?L("Highlighted: the account-data section.","Hervorgehoben: der Abschnitt zu Kontodaten."):L("Highlighted on the real page. Controls are read-only during the tour.","Auf der echten Seite hervorgehoben. Während der Tour sind Bedienelemente gesperrt."));
+  const ideal=Math.min(coach.scrollHeight+2,h-2*m),cw=Math.min(420,w-2*m);
+  const spaces={top:y-2*m,bottom:h-bottom-2*m,left:x-2*m,right:w-right-2*m};
+  let side=null,limit=0;
+  // Prefer a full-height side panel on wide screens, then the larger vertical space.
+  if(w>=900&&(spaces.left>=cw||spaces.right>=cw)){side=spaces.right>=spaces.left?"right":"left";limit=h-2*m;}
+  else{side=spaces.bottom>=spaces.top?"bottom":"top";limit=spaces[side];}
+  // Keep the coach at its natural height where possible; otherwise it scrolls internally.
+  if(limit<Math.min(ideal,240)&&attempts<3){
+   attempts++;const desired=side==="bottom"?m:Math.max(m,h-m-r.height);
+   window.scrollBy({top:r.top-desired,behavior:"instant"});queue();return;
+  }
+  if(limit<Math.min(ideal,180)){fallback(tooSmall());return;}
+  d.dataset.spot=side;
+  coach.style.maxHeight=Math.floor(limit)+"px";
+  const a=coach.getBoundingClientRect();
+  if(!(a.bottom<=y||a.top>=bottom||a.right<=x||a.left>=right)){fallback(tooSmall());return;}
+  Object.assign(cut.style,{left:x+"px",top:y+"px",width:(right-x)+"px",height:(bottom-y)+"px"});cut.hidden=false;
+ }
+ function queue(){if(!closed&&!finished&&!frame)frame=requestAnimationFrame(place);}
+ function align(){if(syncTarget())target.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});attempts=0;queue();}
  function resize(){attempts=0;queue();}
- function cleanup(){closed=true;clearTimeout(timer);if(frame)cancelAnimationFrame(frame);observer?.disconnect();removeEventListener("resize",resize);removeEventListener("scroll",queue,true);d.close();d.remove();}
+ function cleanup(){closed=true;if(frame)cancelAnimationFrame(frame);observer?.disconnect();resizer?.disconnect();removeEventListener("resize",resize);removeEventListener("scroll",queue,true);d.close();d.remove();}
  function leave(toEntry){const focus=target;cleanup();if(toEntry){location.replace(new URL((de?"de/":"")+"start.html#sh-tour-entry",root));return;}history.replaceState(history.state,"",c.clean(location.href));const e=visible(focus)?focus:document.querySelector("main h1, main, h1");if(e){if(!e.matches("a[href],button,input,select,textarea,summary,[tabindex]"))e.setAttribute("tabindex","-1");e.focus();}}
  function go(n){if(n<0||n>rows.length)return;if(n===rows.length){finish();return;}if(n!==i)location.assign(c.route(root,n,lang));}
- function finish(){finished=true;c.write(storage,i,true);cut.hidden=true;d.dataset.spot="none";progress.textContent=L("Tour complete","Tour abgeschlossen");meter.value=rows.length;title.textContent=L("You know where to look.","Du weisst, wo du suchen kannst.");copy.textContent=L("You’re done when you can find a lesson, practise and locate help. One lesson is enough for today; replay any time.","Du bist fertig, wenn du eine Lektion, Übungen und Hilfe finden kannst. Eine Lektion reicht für heute; wiederhole die Tour jederzeit.");status.hidden=true;label.hidden=true;back.hidden=true;skip.hidden=true;next.textContent=L("Back to Start here","Zurück zu Hier anfangen");next.onclick=()=>leave(true);title.focus();}
+ function finish(){finished=true;c.write(storage,i,true);cut.hidden=true;d.dataset.spot="none";coach.style.removeProperty("max-height");progress.textContent=L("Tour complete","Tour abgeschlossen");meter.value=rows.length;title.textContent=L("You know where to look.","Du weisst, wo du suchen kannst.");copy.textContent=L("You’re done when you can find a lesson, practise and locate help. One lesson is enough for today; replay any time.","Du bist fertig, wenn du eine Lektion, Übungen und Hilfe finden kannst. Eine Lektion reicht für heute; wiederhole die Tour jederzeit.");status.hidden=true;label.hidden=true;back.hidden=true;skip.hidden=true;next.textContent=L("Back to Start here","Zurück zu Hier anfangen");next.onclick=()=>leave(true);title.focus();}
  exit.onclick=()=>leave(true);use.onclick=()=>leave(false);replay.onclick=()=>{if(i===0){if(finished)location.reload();return;}go(0);};back.onclick=()=>go(i-1);next.onclick=()=>go(i+1);skip.onclick=()=>go(c.skip(i));select.onchange=()=>go(Number(select.value));
  d.addEventListener("cancel",e=>{e.preventDefault();leave(true);});
  d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();leave(true);}else if(e.target!==select&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey&&!finished){if(e.key==="ArrowRight"){e.preventDefault();go(i+1);}else if(e.key==="ArrowLeft"){e.preventDefault();go(i-1);}}});
- d.showModal();title.focus({preventScroll:true});addEventListener("resize",resize);addEventListener("scroll",queue,true);align();
- observer=new MutationObserver(()=>{const found=find();if(found!==target){target=found;if(found)align();else queue();}});
- observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class","style","open"]});
- timer=setTimeout(()=>{observer.disconnect();observer=null;align();},2500);
+ d.showModal();title.focus({preventScroll:true});addEventListener("resize",resize);addEventListener("scroll",queue,true);
+ if(typeof ResizeObserver==="function"){resizer=new ResizeObserver(queue);resizer.observe(coach);}
+ align();
+ // Observe real-page changes, never the coach's own DOM writes. Keep watching after initial load.
+ observer=new MutationObserver(records=>{if(records.some(r=>!d.contains(r.target))){const prev=target;syncTarget();if(target!==prev&&target)align();else queue();}});
+ observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class","style","open","disabled","aria-disabled"]});
+ if(document.fonts?.ready)document.fonts.ready.then(queue);
+ addEventListener("load",queue,{once:true});
  addEventListener("pageshow",e=>{if(e.persisted&&!closed&&!finished){c.write(storage,i);align();}});
 })(rows,core);
 })();
