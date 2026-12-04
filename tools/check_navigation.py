@@ -4,6 +4,8 @@ Real checked-in pages and assets; no production network or real student data.
 import functools
 import http.server
 import threading
+from pathlib import Path
+import os
 from urllib.parse import urlsplit, parse_qs
 
 FC = 'FlashcardsAnalysis_designspace/Analysis_Lerplatform/'
@@ -133,15 +135,16 @@ def audit_navigation(browser, root):
                             ready(page,subject)
                             check(urlsplit(page.url).path.endswith('/'+hub),'wrong learn destination')
                             hub_url=page.url
-                            navlinks='.study-nav>a'
-                            review=follow(page,navlinks+' >> nth=0',subject)
+                            page.locator('#study-review-button').click()
+                            check(page.locator('#study-review-panel').is_visible(),'review disclosure not visible')
+                            review=follow(page,'#study-review-panel a',subject)
                             check(review.path.endswith('/'+deck),'wrong review destination')
                             check(parse_qs(review.query).get('lang')==[lang],'review language lost')
                             if subject=='informatik':
                                 check(review.fragment=='i1-14','legacy Informatik deck lost')
                             if subject=='chemie':
                                 check(review.fragment=='review','Chemie review route lost')
-                            practice=follow(page,navlinks+' >> nth=1',subject)
+                            practice=follow(page,'.study-nav>a.study-nav-item',subject)
                             if subject=='chemie':
                                 check(practice.fragment=='exams','Chemie exam route lost')
                             else:
@@ -202,6 +205,37 @@ def audit_navigation(browser, root):
                         minimum=min(minimum,result['minimum'])
                         failures.extend(f'{width}/{lang}: '+f for f in result['failures'])
                         print(f"Navigation matrix {width}/{lang}: {result['scenarios']} scenarios, {result['checks']} checks, {len(result['failures'])} findings",flush=True)
+                        # Real browser captures of the checked-in header, using synthetic auth only.
+                        output = Path(os.environ.get('SH_NAV_SCREENSHOTS', str(root / 'navigation-screenshots')))
+                        output.mkdir(parents=True, exist_ok=True)
+                        page.evaluate("""() => {
+                          window.SH={...window.SH,sb:null,user:{id:'offline-navigation-fixture'},
+                            profile:{nickname:'Synthetic student'},authPending:false,accountDataPending:false,
+                            studySetup:{read:()=>({degree:'math',subjects:['analysis','linalg','physics','informatik','chemie'],weeklyHours:6}),skipped:()=>false},
+                            resume:{read:()=>null,write:()=>{}},courseProgress:()=>({}),signOut:async()=>({})};
+                          document.dispatchEvent(new Event('sh-auth'));
+                        }""")
+                        for theme in ('light','dark'):
+                            page.evaluate("(theme)=>{localStorage.setItem('sh-appearance',JSON.stringify({palette:'storybook',theme}));SHAppearance.reload()}",theme)
+                            for menu,selector in [('learn','#study-subjects-button'),('review','#study-review-button'),('more','#study-about-button'),('profile','.study-design>summary')]:
+                                page.locator(selector).click()
+                                page.screenshot(path=str(output/f'{width}-{lang}-{theme}-{menu}.png'),animations='disabled',timeout=15000)
+                                page.keyboard.press('Escape')
+                        # Exercise the relocated picker and real click handlers, not only CSS token application.
+                        page.locator('#study-about-button').click()
+                        page.locator('.study-design-entry summary').click()
+                        chooser=page.locator('.study-design-entry .design-chooser')
+                        check(chooser.is_visible(),'relocated design chooser not visible')
+                        chooser.locator('[data-theme-choice="light"]').click()
+                        check(page.evaluate("SHAppearance.get().theme")=='light','theme click not applied')
+                        chooser.locator('[data-palette="skymint"]').click()
+                        check(page.evaluate("SHAppearance.get().palette")=='skymint','palette click not applied')
+                        chooser.locator('[data-theme-choice="dark"]').click()
+                        check(page.evaluate("SHAppearance.get().theme")=='dark','dark mode click not applied')
+                        page.keyboard.press('Escape')
+                        page.reload(wait_until='domcontentloaded')
+                        ready(page,'linalg')
+                        check(page.evaluate("SHAppearance.get().palette")=='skymint' and page.evaluate("SHAppearance.get().theme")=='dark','appearance not retained after reload')
                     except Exception as exc:
                         failures.append(f'matrix {width}/{lang}: '+str(exc)[:500])
                 finally:

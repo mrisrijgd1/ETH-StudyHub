@@ -373,7 +373,7 @@
     panelEl.setAttribute('role', 'region'); panelEl.setAttribute('aria-labelledby', button.id);
     wrap.append(button, panelEl);
     const set = open => { button.setAttribute('aria-expanded', String(open)); panelEl.hidden = !open; wrap.classList.toggle('study-pop-open', open); };
-    button.addEventListener('click', () => { const open = button.getAttribute('aria-expanded') !== 'true'; pops.forEach(p => p.set(false)); if (design.open) design.open = false; set(open); if (open) panelEl.querySelector('a')?.focus({ preventScroll: true }); });
+    button.addEventListener('click', () => { const open = button.getAttribute('aria-expanded') !== 'true'; pops.forEach(p => p.set(false)); if (design.open) design.open = false; set(open); if (open) panelEl.querySelector('a, summary, button')?.focus({ preventScroll: true }); });
     pops.push({ wrap, button, panel: panelEl, set });
     return { wrap, panel: panelEl };
   }
