@@ -34,6 +34,9 @@ try {
     if ($token !== '' && !$user) { reply(null, 'Your login has expired. Please sign in again.', 401); }
     $pdo = sh_pdo();
     if ($user) { sh_touch_user($pdo, $user); }
+    // Schema upgrades use DDL and must run before the data transaction.
+    $rpc = (string)($q['rpc'] ?? '');
+    if (str_starts_with($rpc, 'feedback_') || in_array($rpc, ['delete_my_data', 'import_to_eduid'], true)) { fb_ready($pdo); }
     $pdo->beginTransaction();
     $out = sh_run($pdo, $user, $q);
     $pdo->commit();
