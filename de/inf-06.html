@@ -1,0 +1,1433 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Der Golem lernt lesen">
+<script defer src="../assets/tips.js?v=sa1201"></script>
+<script defer src="../assets/listen.js?v=427792c7"></script>
+<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Golem lernt lesen</title>
+<link rel="canonical" href="https://study-hub.ch/de/inf-06.html">
+<meta name="description" content="Informatik Lektion 6: Zeichen und Zeichenketten. Kostenlose Lernhilfe für das erste Studienjahr an der ETH Zürich.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="../assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Ausgabe"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="../assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="../assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="../assets/studyhub.css?v=dw1201">
+<script defer src="../assets/studyhub.js?v=deinfo1201"></script>
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-06.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-06.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-06.html">
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="de"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span><a class="study-nav-item" href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=de">Lernkarten</a><a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Bereiche im Fach"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lektionen</a><a href="inf-method.html" data-mode="practice">Aufgabenmethode</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">Informatik · Lektion 6 von 14</span>
+<h1>Der Golem lernt lesen</h1>
+<p class="lesson-chapter-subtitle"><strong>Zeichen und Zeichenketten</strong></p>
+<p class="lead">Zeichen und Texte: Wie ein Buchstabe als kleine Zahl gespeichert wird (ASCII), wie du mit Buchstaben rechnest, was UTF-8 für die Schriften der Welt leistet, wie die Caesar-Verschlüsselung einen Text verschiebt und wie std::string sich ähnlich wie ein Vektor von Zeichen verhält.</p>
+</header>
+<details class="toc" open><summary>Inhalt</summary><ol>
+<ol>
+<li><a href="#recap">Rückblick auf Lektion 5 (5 Minuten)</a></li>
+</ol></li>
+<li><a href="#words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</a>
+</li>
+<li><a href="#s1-the-story">1. Die Geschichte: der Golem lernt lesen</a>
+</li>
+<li><a href="#s2-char">2. Der Typ char</a>
+<ol>
+<li><a href="#we-1">Beispiel 1: Typ und Wert mit Zeichen (im Stil der Prüfungsaufgabe zu Typ und Wert)</a></li>
+</ol></li>
+<li><a href="#s3-ascii">3. ASCII: das Codebuch</a>
+<ol>
+<li><a href="#three-letter-patterns">Drei Buchstabenmuster</a></li>
+<li><a href="#we-2">Beispiel 2: eine Zahl Ziffer für Ziffer einlesen</a></li>
+</ol></li>
+<li><a href="#s4-utf8">4. Jenseits von ASCII: Unicode und UTF-8 (Skript 9.1, mit * markiert)</a>
+</li>
+<li><a href="#s5-caesar">5. Die Caesar-Verschlüsselung (Skript 9.2)</a>
+<ol>
+<li><a href="#we-3">Beispiel 3: mit der Formel aus dem Skript entschlüsseln (Code 9.1, S. 117)</a></li>
+</ol></li>
+<li><a href="#s6-strings">6. Texte: std::string</a>
+</li>
+<li><a href="#s7-coding-tasks">7. Mit Texten arbeiten: Programmieraufgaben</a>
+<ol>
+<li><a href="#ct-1">Programmieraufgabe 1: Caesar-Verschlüsselung der Buchstaben (Skript Abschnitt 9.2, S. 115–117)</a></li>
+<li><a href="#ct-2">Programmieraufgabe 2: Ist es ein Palindrom? (Informatikprüfung August 2020, als Code Expert Exercise 7, Task 5)</a></li>
+<li><a href="#ct-3">Programmieraufgabe 3: Berge (IFMP August 2018, Aufgabe 6, Originalprüfung, 10 Punkte)</a></li>
+<li><a href="#ct-4">Programmieraufgabe 4: Grossbuchstaben und keine doppelten Leerzeichen (Informatikprüfung Sommer 2019, Aufgabe 6, 8 Punkte)</a></li>
+<li><a href="#why-it-s-cool">Warum das spannend ist</a></li>
+</ol></li>
+<li><a href="#worked-examples">Gemischte Beispiele vor den Übungen</a>
+<ol>
+<li><a href="#we-4">Beispiel 4: ein String-Programm nachvollziehen (von StudyHub geschrieben)</a></li>
+<li><a href="#we-5">Beispiel 5: Buchstaben zählen (von StudyHub geschrieben)</a></li>
+</ol></li>
+<li><a href="#exercises">Übungen</a>
+<ol>
+<li><a href="#ex-1">Übung 1 (Typ und Wert, im Stil der IFMP-Aufgaben zu Typ und Wert) · 6 Punkte</a></li>
+<li><a href="#ex-2">Übung 2 (Caesar-Verschlüsselung des Skripts von Hand) · 4 Punkte</a></li>
+<li><a href="#ex-3">Übung 3 (UTF-8, Skript 9.1) · 3 Punkte</a></li>
+<li><a href="#ex-4">Übung 4 (drei String-Fehler) · 3 Punkte</a></li>
+<li><a href="#ex-5">Übung 5 (wahr oder falsch) · 4 Punkte</a></li>
+<li><a href="#ex-6">Übung 6 (Prüfungsaufgabe am Computer: Nachfolger der Look-and-say-Folge, Informatikprüfung Sommer 2011, Aufgabe 4, angepasst) · 8 Punkte</a></li>
+</ol></li>
+<li><a href="#exam-challenge">Prüfungs-Challenge (optional)</a><ol><li><a href="#exam-challenge-1">Aufgabe 1: Textänderungen nachvollziehen</a></li><li><a href="#exam-challenge-2">Aufgabe 2: Längste Folge gleicher Zeichen</a></li><li><a href="#exam-challenge-3">Aufgabe 3: Einen Text in einem Durchlauf umformen</a></li></ol></li>
+<li><a href="#summary">Zusammenfassung: Das Wichtigste aus Lektion 6</a>
+</li>
+<li><a href="#for-wonder">Zum Staunen: Wie Caesar geknackt wurde <span class="small">(optional, 5 min)</span></a>
+</li>
+<li><a href="#what-we-skipped">Was wir ausgelassen haben</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Ein schwerer Tag?</strong> Mach nur die Abschnitte 2 und 3: Lies, was ein <code>char</code> ist, dann die <a href="#ascii-patterns">drei Buchstabenmuster</a> und <a href="#we-2">Beispiel 2</a>. Das zählt. Mach morgen einfach hier weiter: Nach einem ausgelassenen oder ruhigen Tag musst du nicht neu anfangen.</div></aside>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<dl class="meta">
+  <div><dt>Du bist fertig, wenn du Folgendes kannst</dt><dd><ol>
+    <li>Typ und Wert angeben, die <code>'a' + 1</code>, <code>char('a' + 1)</code> und <code>'7' - '0'</code> haben;</li>
+    <li>die ASCII-Bereiche für Buchstaben und Ziffern verwenden, um einen Kleinbuchstaben zu erkennen, ein Ziffernzeichen in seine Zahl und einen Kleinbuchstaben in einen Grossbuchstaben umzuwandeln;</li>
+    <li>sagen, wie viele Bytes UTF-8 für einen Codepunkt verwendet und warum <code>std::string("ä").size()</code> gleich 2 ist;</li>
+    <li>die Formel <code>32 + mod(c - 32 + s, 95)</code> der Caesar-Verschlüsselung erklären und von Hand anwenden;</li>
+    <li>einen <code>std::string</code> erstellen, vergleichen, indizieren, ändern, durchlaufen und erweitern;</li>
+    <li>eine Funktion schreiben, die Zeichen für Zeichen einen neuen Text aufbaut;</li>
+    <li>erreichen: <strong>22 von 28 Punkten</strong> in den Übungen, wobei Übung 6, die Prüfungsaufgabe am Computer, <strong>alle Tests bestehen muss</strong>.</li>
+  </ol></dd></div>
+  <div><dt>Zeit</dt><dd>Etwa 70 Minuten. Das Kapitel ist kurz; die meiste Zeit fliesst in die vier Programmieraufgaben, die sich an echten Prüfungsaufgaben am Computer orientieren.</dd></div>
+  <div><dt>Skript (englische Vorlesungsnotizen, gedruckte Seiten)</dt><dd>
+    <ul>
+      <li><strong>Kapitel 9, Characters and Texts, S. 114–118:</strong> der Typ <code>char</code>, ASCII und UTF-8 (9.1, Unicode mit * markiert), die Caesar-Verschlüsselung (9.2, Code 9.1), Texte als <code>std::string</code>.</li>
+    </ul></dd></div>
+  <div><dt>In der Vorlesung</dt><dd>Vorlesung 7, erster Teil (Folienkapitel 11 „Characters and Texts“). Code Expert <strong>Exercise 7</strong> (Strings, Rekursion I), dessen Task 5 die Palindromaufgabe der Prüfung August 2020 ist.</dd></div>
+</dl>
+
+<div class="exam"><span class="label">Warum das für die Prüfung wichtig ist</span>
+<p>Texte sind ein beliebtes Thema der Programmieraufgaben am Computer, weil sich Tests einfach schreiben lassen: „Characters and strings“ war Aufgabe 6 der Informatikprüfung Sommer 2019 (8 Punkte), die Berge aus „+“ und „−“ waren Aufgabe 6 im August 2018 (10 Punkte), und der Palindromtest war eine Aufgabe im August 2020. Alle drei erscheinen als Programmieraufgaben auf dieser Seite. Geprüft wird stets derselbe kleine Werkzeugkasten: die ASCII-Bereiche, <code>c - 'a' + 'A'</code>, das Durchlaufen eines Strings mit einem Index und das Aufbauen eines neuen Strings mit <code>push_back</code> oder <code>+=</code>.</p></div>
+
+<div class="box"><h3 id="recap">Rückblick auf <a class="xl" href="inf-05.html">Lektion 5</a> (5 Minuten)</h3>
+<p>Ein Vektor enthält die Elemente 0 bis size − 1; durchlaufe ihn mit <code>std::ssize</code>. Eine Referenz ist ein zweiter Name für eine vorhandene Variable; verwende <code>T&amp;</code>, um die Variable des Aufrufers zu ändern, und <code>const T&amp;</code>, um einen Vektor ohne Kopieren zu lesen. Prüfe dich:</p>
+<ol class="gq">
+  <li>Was ist falsch an <code>for (int i = 0; i &lt;= std::ssize(v); ++i) s += v[i];</code>?
+  <details><summary>Antwort</summary><div><p>Der letzte Durchlauf liest <code>v[std::ssize(v)]</code>, ein Element hinter dem Ende: undefiniertes Verhalten. Die Bedingung muss lauten <code>&lt;</code>.</p></div></details></li>
+  <li>Welcher Parametertyp passt zu „POST: gibt die Anzahl Nullen in v zurück“ für einen Vektor von <code>int</code>?
+  <details><summary>Antwort</summary><div><p><code>const std::vector&lt;int&gt;&amp; v</code>: Die Funktion liest nur, und ein Vektor ist kein fundamentaler Typ (die drei Fragen aus <a class="xl" href="inf-05.html#param-choice">Lektion 5, Abschnitt 8</a>).</p></div></details></li>
+</ol></div>
+
+<h2 id="words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>English</th><th>Deutsch</th></tr></thead>
+  <tbody>
+    <tr><td>character</td><td>Zeichen</td></tr>
+    <tr><td>text, string</td><td>Text, Zeichenkette (String)</td></tr>
+    <tr><td>character literal, string literal</td><td>Zeichenliteral, Stringliteral</td></tr>
+    <tr><td>printable character, control character</td><td>druckbares Zeichen, Steuerzeichen</td></tr>
+    <tr><td>whitespace</td><td>Leerraum (Leerzeichen, Tabulator, Zeilenumbruch)</td></tr>
+    <tr><td>upper case, lower case</td><td>Grossbuchstabe, Kleinbuchstabe</td></tr>
+    <tr><td>encoding (ASCII, UTF-8)</td><td>Kodierung</td></tr>
+    <tr><td>byte</td><td>Byte</td></tr>
+    <tr><td>Caesar cipher, shift</td><td>Caesar-Verschlüsselung, Verschiebung</td></tr>
+    <tr><td>to concatenate</td><td>verketten (aneinanderhängen)</td></tr>
+    <tr><td>palindrome</td><td>Palindrom</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s1-the-story">1. Die Geschichte: der Golem lernt lesen</h2>
+<div class="story">
+<p>Der Golem konnte bisher nur Zahlen speichern. Seine Schachteln wussten nichts von Buchstaben. Als die Landvermesser ihn baten, die Namen ihrer Gärten aufzubewahren, erstellten die Schreiber ein <em>Codebuch</em>: Jeder Buchstabe erhält eine Zahl. A ist 65, B ist 66, und so weiter der Reihe nach; die Kleinbuchstaben beginnen bei 97; sogar das Leerzeichen hat eine Zahl, 32. Der Golem speichert die Zahl, und erst wenn er auf die Schriftrolle schreibt, schlägt er im Codebuch nach und zeichnet den Buchstaben.</p>
+<p>Weil die Buchstaben der Reihe nach nummeriert sind, kann der Golem mit ihnen rechnen. Der Buchstabe nach C ist einfach 67 + 1. Wie weit ist G von A entfernt? 71 − 65 = 6. Und ein Grossbuchstabe liegt stets genau 32 unter seinem Kleinbuchstaben.</p>
+<p>Dem General des alten Königreichs gefiel das sehr. Um einen geheimen Befehl zu senden, verschob er jeden Buchstaben drei Stellen weiter im Alphabet, von Z zurück zu A. Ein Bote, der DWWDFN las, verstand nichts; der Golem am anderen Ende verschob jeden Buchstaben um drei zurück und las ATTACK.</p>
+</div>
+<p>In C++: Der Buchstabe in einer Schachtel ist ein Wert vom Typ <strong><code>char</code></strong>, das Codebuch ist <strong>ASCII</strong>, ein Wort ist ein <strong><code>std::string</code></strong>, eine Zeichenreihe, die sich ähnlich wie ein Vektor verhält, und der Trick des Generals ist die <strong>Caesar-Verschlüsselung</strong> (Skript 9.2). Ausgangspunkt des Skripts (S. 114): Texte bestehen aus Zeichen. Ein Zeichen ist ein Wert des fundamentalen Typs <code>char</code>.</p>
+
+<h2 id="s2-char">2. Der Typ char</h2>
+<div class="box">
+<p><strong>Der Typ <code>char</code></strong> (S. 114) repräsentiert druckbare Zeichen wie <code>'a'</code> und Steuerzeichen wie <code>'\n'</code> (Zeilenumbruch). Ein <strong>Zeichenliteral</strong> wird in einfachen Anführungszeichen geschrieben: <code>char c = 'a';</code>. Doppelte Anführungszeichen ergeben ein Stringliteral, <code>"a"</code>, einen Text: ein anderer Typ.</p>
+<p><code>char</code> ist formal ein <strong>Ganzzahltyp</strong>: Seine Werte werden in <code>int</code> und <code>unsigned int</code> konvertiert, und alle arithmetischen Operatoren funktionieren darauf, auch unsinnige wie <code>'a' / 'b'</code>. Ein <code>char</code> belegt gewöhnlich 8 Bit (ein Byte).</p>
+</div>
+<p>Eine Regel aus <a class="xl" href="inf-02.html">Lektion 2</a> entscheidet fast jede Frage zu Typ und Wert mit Zeichen: Bei der Arithmetik wird ein <code>char</code> zuerst in <code>int</code> konvertiert. Also ist <code>'a' + 1</code> ein <code>int</code> mit Wert 98, und <code>std::cout</code> gibt eine Zahl aus. Um wieder ein Zeichen zu erhalten, konvertiere es mit <code>char(…)</code> oder speichere es in einer <code>char</code>-Variablen.</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">char</span> c = <span class="tk-s">'a'</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; c &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; <span class="tk-k">int</span>(c) &lt;&lt; <span class="tk-s">"\n"</span>;        <span class="tk-c">// the letter, its code</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; c + 1 &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; <span class="tk-k">char</span>(c + 1) &lt;&lt; <span class="tk-s">"\n"</span>;  <span class="tk-c">// int 98, char 'b'</span>
+  <span class="tk-k">char</span> d = c + 2;                                   <span class="tk-c">// stored as char: 'c'</span>
+  ++d;                                              <span class="tk-c">// still a char: 'd'</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; d &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; (<span class="tk-s">'z'</span> - <span class="tk-s">'a'</span>) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>a 97
+98 b
+d 25</code></pre>
+<div class="box"><h3 id="we-1">Beispiel 1: Typ und Wert mit Zeichen (im Stil der Prüfungsaufgabe zu Typ und Wert)</h3>
+<p>Gib Typ und Wert jedes Ausdrucks an, mit <code>char c = 'C';</code>.</p>
+<ol class="gq">
+  <li><code>c + 1</code>
+  <details><summary>Antwort</summary><div><p><code>char</code> + <code>int</code>: Der <code>char</code> wird zu einem <code>int</code>. Typ <code>int</code>, Wert 68 (der Code von 'D').</p></div></details></li>
+  <li><code>char(c + 1)</code>
+  <details><summary>Antwort</summary><div><p>Typ <code>char</code>, Wert <code>'D'</code>.</p></div></details></li>
+  <li><code>c - 'A'</code>
+  <details><summary>Antwort</summary><div><p>Typ <code>int</code>, Wert 2: C ist der dritte Grossbuchstabe, gezählt ab 0. Das ist die Position im Alphabet.</p></div></details></li>
+  <li><code>c &lt; 'a'</code>
+  <details><summary>Antwort</summary><div><p>Typ <code>bool</code>, Wert <code>true</code>: 67 &lt; 97. In ASCII steht jeder Grossbuchstabe vor jedem Kleinbuchstaben.</p></div></details></li>
+</ol></div>
+
+<h2 id="s3-ascii">3. ASCII: das Codebuch</h2>
+<p>Der <strong>ASCII-Code</strong> (American Standard Code for Information Interchange, S. 114) legt die Zahlen 0 bis 127 für Zeichen fest, auf jedem üblichen Computer. Die benötigten Bereiche:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Zeichen</th><th>Codes</th></tr></thead>
+<tbody>
+<tr><td><code>'A'</code>, <code>'B'</code>, …, <code>'Z'</code></td><td>65, 66, …, 90</td></tr>
+<tr><td><code>'a'</code>, <code>'b'</code>, …, <code>'z'</code></td><td>97, 98, …, 122</td></tr>
+<tr><td><code>'0'</code>, <code>'1'</code>, …, <code>'9'</code></td><td>48, 49, …, 57</td></tr>
+<tr><td>Leerzeichen <code>' '</code></td><td>32</td></tr>
+<tr><td>alle 95 druckbaren Zeichen</td><td>32 bis 126</td></tr>
+</tbody></table></div>
+<p>Du brauchst die Zahlen nicht auswendig zu lernen: Schreibe <code>'a'</code>, nicht 97, und der Compiler setzt den Code ein. Wichtig ist, dass jeder Block <strong>geordnet und lückenlos</strong> ist. Deshalb funktioniert Beispiel 9.3 im Skript (S. 115):</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">for</span> (<span class="tk-k">char</span> c = <span class="tk-s">'a'</span>; c &lt;= <span class="tk-s">'z'</span>; ++c)
+    <span class="tk-k">std</span>::cout &lt;&lt; c;
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>abcdefghijklmnopqrstuvwxyz</code></pre>
+<div class="method" id="ascii-patterns">
+<h3 id="three-letter-patterns">Drei Buchstabenmuster</h3>
+<ol>
+  <li><span class="q">Ist c ein Kleinbuchstabe?</span> <code>'a' &lt;= c &amp;&amp; c &lt;= 'z'</code>. Dasselbe für <code>'A'…'Z'</code> und die Ziffern <code>'0'…'9'</code>.</li>
+  <li><span class="q">Für welche Zahl steht das Ziffernzeichen c?</span> <code>c - '0'</code>. <code>'7' - '0'</code> ist 55 − 48 = 7.</li>
+  <li><span class="q">Welcher Grossbuchstabe gehört zum Kleinbuchstaben c?</span> <code>c - 'a' + 'A'</code>: Position im Alphabet, dann dieselbe Position unter den Grossbuchstaben. Speichere sie in einem <code>char</code> (oder schreibe <code>char(…)</code>), sonst erhältst du eine Zahl.</li>
+</ol>
+<p>Alle drei nutzen nur die Reihenfolge der Blöcke, nicht die Codes selbst.</p></div>
+<div class="box"><h3 id="we-2">Beispiel 2: eine Zahl Ziffer für Ziffer einlesen</h3>
+<p>Wandle den Text <code>"2026"</code> in die <code>int</code> 2026 um, wie <code>std::cin &gt;&gt; n</code> es intern macht.</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::string digits = <span class="tk-s">"2026"</span>;
+  <span class="tk-k">int</span> n = 0;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(digits); ++i) {
+    n = 10 * n + (digits[i] - <span class="tk-s">'0'</span>);   <span class="tk-c">// shift left by one digit, add the new one</span>
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; n + 1 &lt;&lt; <span class="tk-s">"\n"</span>;          <span class="tk-c">// a real int now: 2027</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>2027</code></pre>
+<ol class="gq">
+  <li>Verfolge n durch die vier Durchläufe.
+  <details><summary>Antwort</summary><div>
+  <div class="table-wrap"><table class="trace" data-fill="2"><thead><tr><th>i</th><th>digits[i]</th><th>digits[i] − '0'</th><th>n</th></tr></thead><tbody>
+  <tr><td>0</td><td>'2'</td><td>2</td><td>2</td></tr>
+  <tr><td>1</td><td>'0'</td><td>0</td><td>20</td></tr>
+  <tr><td>2</td><td>'2'</td><td>2</td><td>202</td></tr>
+  <tr><td>3</td><td>'6'</td><td>6</td><td>2026</td></tr>
+  </tbody></table></div></div></details></li>
+  <li>Was würde <code>n = 10 * n + digits[i];</code> (ohne <code>- '0'</code>) nach dem ersten Durchlauf ergeben?
+  <details><summary>Antwort</summary><div><p>50, den Code von <code>'2'</code>. Das Vergessen von <code>- '0'</code> ist der klassische Fehler bei Ziffernzeichen.</p></div></details></li>
+</ol></div>
+
+<h2 id="s4-utf8">4. Jenseits von ASCII: Unicode und UTF-8 (Skript 9.1, mit * markiert)</h2>
+<p>128 Zeichen reichen weder für Chinesisch, Kyrillisch, Griechisch und Hebräisch noch für „ä“ (S. 115). <strong>Unicode</strong> nummeriert weit mehr als 137 000 Zeichen aus über 150 Schriften. Um sie zu speichern, ohne bei gewöhnlichem englischem Text Platz zu verschwenden, verwendet <strong>UTF-8</strong> eine <strong>variable Anzahl Bytes</strong> pro Codepunkt (S. 115):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>nutzbare Bits</th><th>Bytes</th><th>Bitmuster</th></tr></thead>
+<tbody>
+<tr><td>7</td><td>1</td><td><code>0xxxxxxx</code> (genau ASCII)</td></tr>
+<tr><td>11</td><td>2</td><td><code>110xxxxx 10xxxxxx</code></td></tr>
+<tr><td>16</td><td>3</td><td><code>1110xxxx 10xxxxxx 10xxxxxx</code></td></tr>
+<tr><td>21</td><td>4</td><td><code>11110xxx 10xxxxxx 10xxxxxx 10xxxxxx</code></td></tr>
+</tbody></table></div>
+<p class="small">Das Skript setzt die Tabelle bis 6 Bytes und 31 Bits fort; das heutige UTF-8 benötigt höchstens 4.</p>
+<p>Die bemerkenswerte Eigenschaft (S. 115): Ein Byte, das beginnt mit <code>10</code>, beginnt nie einen Codepunkt. Daher kannst du in einem gültigen Bytestrom stets den Anfang des nächsten Codepunkts finden. Das erste Byte gibt die Länge an: Bei mehreren Bytes ist die Anzahl führender Einsen die Anzahl Bytes.</p>
+<p>Für C++ solltest du eine Folge kennen: Ein <code>std::string</code> speichert <strong>Bytes</strong>. <code>std::string("ä").size()</code> ist 2, denn „ä“ (Unicode 228, 8 Bits) braucht das Zweibytemuster. Bei Mehrbytekodierungen entspricht die Grösse nicht der Anzahl der Codepunkte (S. 118). Die Prüfungsaufgaben hier bleiben bei ASCII.</p>
+
+<h2 id="s5-caesar">5. Die Caesar-Verschlüsselung (Skript 9.2)</h2>
+<p>In der einfachsten Form ersetzt die Caesar-Verschlüsselung jedes Zeichen durch das s Stellen weiter liegende, mit Umlauf am Ende (S. 115). Im Alphabet wird aus ZEBRA bei Verschiebung 1 AFCSB, bei −1 YDAQZ. Das Skript verschiebt alle <strong>95 druckbaren Zeichen</strong> 32 bis 126 statt nur der Buchstaben, sodass bei Verschiebung −3 aus dem Leerzeichen (32) <code>'|'</code> (124) wird und aus <code>'D'</code> (68) <code>'A'</code> (65).</p>
+<p>Wie berechnet man den verschobenen Code von c (S. 116)? <code>c + s</code>, ausser wenn er den Bereich 32…126 verlässt. Der elegante Weg ohne Fallunterscheidung ist der Trick „zu 0 verschieben“:</p>
+<ol>
+  <li>Subtrahiere 32: Die druckbaren Zeichen werden zu 0…94.</li>
+  <li>Addiere die Verschiebung und bilde den <strong>mathematischen</strong> Rest modulo 95: Das Ergebnis liegt wieder in 0…94, mit Umlauf.</li>
+  <li>Addiere 32 zurück.</li>
+</ol>
+<p>Der neue Code ist also <code>32 + mod(c - 32 + s, 95)</code>, wobei <code>mod</code> der mathematische Modulo aus <a class="xl" href="inf-02.html#modulo">Lektion 2</a> ist: C++- <code>%</code> liefert für einen negativen linken Operanden einen nichtpositiven Rest, daher addiert das Skript den Divisor nochmals. Code 9.1 (S. 117), vollständig:</p>
+<pre class="code" data-run="1" data-stdin="3 Hello, Caesar!"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;ios&gt;</span>
+
+<span class="tk-c">// PRE:  divisor &gt; 0</span>
+<span class="tk-c">// POST: returns the mathematically defined remainder of</span>
+<span class="tk-c">//       dividend / divisor with 0 &lt;= result &lt; divisor</span>
+<span class="tk-k">int</span> mod(<span class="tk-k">int</span> dividend, <span class="tk-k">int</span> divisor) {
+  <span class="tk-k">return</span> (dividend % divisor + divisor) % divisor;
+}
+
+<span class="tk-c">// POST: if c is one of the 95 printable ASCII characters, c is</span>
+<span class="tk-c">//       cyclically shifted s printable characters to the right</span>
+<span class="tk-k">char</span> shift(<span class="tk-k">char</span> c, <span class="tk-k">int</span> s) {
+  <span class="tk-k">if</span> (c &gt;= 32 &amp;&amp; c &lt;= 126) {        <span class="tk-c">// c is printable</span>
+    c = 32 + mod(c - 32 + s, 95);
+  }
+  <span class="tk-k">return</span> c;
+}
+
+<span class="tk-c">// POST: Each character read from std::cin was shifted cyclically</span>
+<span class="tk-c">//       by s characters and afterwards written to std::cout</span>
+<span class="tk-k">void</span> caesar(<span class="tk-k">int</span> s) {
+  <span class="tk-k">std</span>::cin &gt;&gt; <span class="tk-k">std</span>::noskipws;        <span class="tk-c">// do not skip whitespace from now on</span>
+  <span class="tk-k">char</span> next;
+  <span class="tk-k">while</span> (<span class="tk-k">std</span>::cin &gt;&gt; next) {
+    <span class="tk-k">std</span>::cout &lt;&lt; shift(next, s);
+  }
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> s;
+  <span class="tk-k">std</span>::cin &gt;&gt; s;
+  caesar(s);                         <span class="tk-c">// shift the rest of the input by s</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>#Khoor/#Fdhvdu$</code></pre>
+<p>Zwei Details. <code>std::cin &gt;&gt; std::noskipws;</code> schaltet das gewöhnliche Überspringen von Leerraum ab (S. 116), sodass Leerzeichen und Zeilenumbrüche ebenfalls als Zeichen gelesen werden. Deshalb beginnt die Ausgabe mit <code>#</code>: Das Leerzeichen nach der 3 in der Eingabe wird gelesen und verschoben zu <code>#</code> (35). Und <code>while (std::cin &gt;&gt; next)</code> hält am Ende der Eingabe an.</p>
+<div class="box"><h3 id="we-3">Beispiel 3: mit der Formel aus dem Skript entschlüsseln (Code 9.1, S. 117)</h3>
+<ol class="gq">
+  <li>Was ist <code>shift('~', 1)</code>? (<code>'~'</code> ist 126, das letzte druckbare Zeichen.)
+  <details><summary>Antwort</summary><div><p>126 − 32 + 1 = 95; mod(95, 95) = 0; 32 + 0 = 32: das Leerzeichen. Umlauf vom letzten zum ersten druckbaren Zeichen.</p></div></details></li>
+  <li>Was ist <code>shift(' ', -3)</code>?
+  <details><summary>Antwort</summary><div><p>32 − 32 − 3 = −3. C++ liefert <code>-3 % 95 == -3</code>, aber mod(−3, 95) = (−3 + 95) % 95 = 92. 32 + 92 = 124: <code>'|'</code>, wie in der Tabelle des Skripts (S. 116).</p></div></details></li>
+  <li>Wie entschlüsselst du einen mit Verschiebung s verschlüsselten Text?
+  <details><summary>Antwort</summary><div><p>Verschlüssle ihn nochmals mit Verschiebung −s: Jedes Zeichen rückt s Stellen zurück, mit demselben Umlauf. Gibst du die obige Ausgabe wieder ein als <code>-3 #Khoor/#Fdhvdu$</code>, erscheint <code>| Hello, Caesar!</code>: erneut der Text, nach den beiden verschobenen Leerzeichen, die auf die Zahlen folgten.</p></div></details></li>
+</ol></div>
+
+<h2 id="s6-strings">6. Texte: std::string</h2>
+<p>Ein Text wie „to be or not to be“ könnte ein <code>std::vector&lt;char&gt;</code> sein. Texte gibt es überall, daher hat die Standardbibliothek einen eigenen Typ dafür, <strong><code>std::string</code></strong>, mit <code>#include &lt;string&gt;</code> (S. 116). Er verhält sich ähnlich wie ein Vektor von <code>char</code>, mit einigen zusätzlichen Funktionen für Texte. Die Liste des Skripts (S. 116–118):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Was</th><th>Wie</th></tr></thead>
+<tbody>
+<tr><td>deklarieren, mit Literal initialisieren</td><td><code>std::string text = "Essen ist fertig!";</code></td></tr>
+<tr><td>n Kopien eines Zeichens</td><td><code>std::string text = std::string(n, 'a');</code></td></tr>
+<tr><td>vergleichen</td><td><code>text1 == text2</code>: true bei zeichenweiser Gleichheit</td></tr>
+<tr><td>Grösse</td><td><code>text.size()</code>, oder <code>std::ssize(text)</code> für eine Schleife (Lektion 5)</td></tr>
+<tr><td>ein Zeichen lesen</td><td><code>text[0]</code> (ohne Bereichsprüfung) oder <code>text.at(0)</code> (mit Prüfung)</td></tr>
+<tr><td>ein Zeichen schreiben</td><td><code>text[0] = 'b';</code></td></tr>
+<tr><td>durchlaufen</td><td><code>for (int i = 0; i &lt; std::ssize(text); ++i) … text[i] …</code></td></tr>
+<tr><td>verketten</td><td><code>text = ":-"; text += ")";</code> ergibt <code>":-)"</code>; auch <code>a + b</code> für zwei Strings, und <code>text.push_back('!')</code></td></tr>
+</tbody></table></div>
+<p>Einlesen: <code>std::cin &gt;&gt; word;</code> liest ein Wort bis zum nächsten Leerraum. Ausgeben: <code>std::cout &lt;&lt; text;</code>.</p>
+<pre class="code" data-run="1" data-stdin="golem"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::string name;
+  <span class="tk-k">std</span>::cin &gt;&gt; name;                       <span class="tk-c">// one word</span>
+  <span class="tk-k">std</span>::string shout = name;               <span class="tk-c">// a copy</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(shout); ++i) {
+    <span class="tk-k">if</span> (<span class="tk-s">'a'</span> &lt;= shout[i] &amp;&amp; shout[i] &lt;= <span class="tk-s">'z'</span>) {
+      shout[i] = shout[i] - <span class="tk-s">'a'</span> + <span class="tk-s">'A'</span>;     <span class="tk-c">// pattern 3 of section 3</span>
+    }
+  }
+  shout += <span class="tk-s">"!"</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; name &lt;&lt; <span class="tk-s">" -&gt; "</span> &lt;&lt; shout &lt;&lt; <span class="tk-s">" ("</span> &lt;&lt; shout.size() &lt;&lt; <span class="tk-s">" characters)\n"</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; (name == <span class="tk-s">"golem"</span>) &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; <span class="tk-k">std</span>::string(3, <span class="tk-s">'*'</span>) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>golem -&gt; GOLEM! (6 characters)
+1 ***</code></pre>
+<p class="small">Wie bei Vektoren: Ein nur gelesener String wird übergeben als <code>const std::string&amp;</code>, ein von der Funktion zu ändernder String als <code>std::string&amp;</code>, und ein neuer String wird per Wert zurückgegeben (Lektion 5, Abschnitt 8).</p>
+
+<h2 id="s7-coding-tasks">7. Mit Texten arbeiten: Programmieraufgaben</h2>
+<p>Jede Aufgabe gibt dir einen Vertrag; du schreibst den Rumpf. Gehe die sechs Fragen aus der <a class="xl" href="inf-method.html">Aufgabenmethode</a> durch, bevor du die Antworten öffnest. Neue Muster in dieser Lektion:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Muster</th><th>Form</th></tr></thead>
+<tbody>
+<tr><td>Zeichenklasse prüfen</td><td><code>'a' &lt;= c &amp;&amp; c &lt;= 'z'</code> (auch <code>'A'…'Z'</code>, <code>'0'…'9'</code>)</td></tr>
+<tr><td>Position im Alphabet</td><td><code>c - 'a'</code>, und zurück: <code>'a' + k</code>; Ziffern: <code>c - '0'</code></td></tr>
+<tr><td>einen neuen Text aufbauen</td><td><code>std::string r; … r += …; return r;</code></td></tr>
+<tr><td>zwei Indizes von beiden Enden</td><td><code>int i = 0, j = std::ssize(s) - 1; while (i &lt; j) { …; ++i; --j; }</code></td></tr>
+<tr><td>laufendes Maximum</td><td><code>if (x &gt; max) max = x;</code> innerhalb der Schleife</td></tr>
+<tr><td>letzten Schritt merken</td><td>ein <code>bool</code> wie <code>space_seen</code>, am Ende jedes Durchlaufs gesetzt</td></tr>
+</tbody></table></div>
+
+<div class="task" id="task-1"><h3 id="ct-1">Programmieraufgabe 1: Caesar-Verschlüsselung der Buchstaben (Skript Abschnitt 9.2, S. 115–117)</h3>
+<p>Verschiebe jeden <strong>Buchstaben</strong> um s Stellen in seinem Alphabet, mit Umlauf, und behalte jedes andere Zeichen bei. Grossbuchstaben bleiben gross, Kleinbuchstaben klein. Beispiele des Skripts: ZEBRA wird AFCSB mit s = 1 und YDAQZ mit s = −1. Eingabe ist s gefolgt von Wörtern; gib jedes verschlüsselte Wort gefolgt von einem Leerzeichen aus.</p>
+<div class="need"><span class="label">Dazu brauchst du</span><p>den mathematischen <code>mod</code> aus <a class="xl" href="inf-02.html#modulo">Lektion 2</a>, den Trick „zu 0 verschieben“ aus <a class="xl" href="#s5-caesar">Abschnitt 5</a> und die Buchstabenmuster aus <a class="xl" href="#ascii-patterns">Abschnitt 3</a>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> ein Zeichen c und eine Verschiebung s, die negativ oder grösser als 26 sein darf.</li>
+  <li><strong>Am Ende muss gelten:</strong> Buchstaben bewegen sich s Stellen innerhalb ihres 26-Buchstaben-Blocks; alles andere wird unverändert zurückgegeben. <code>caesar</code> gibt einen <em>neuen</em> String derselben Länge zurück.</li>
+  <li><strong>Die Lücke:</strong> die Formel für einen Buchstaben (die Formel des Skripts, mit 26 statt 95 und dem eigenen Blockanfang statt 32) und die Schleife, die den neuen String aufbaut.</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe die beiden Rümpfe, dann drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;1 ZEBRA&quot;,&quot;out&quot;:&quot;AFCSB&quot;},{&quot;in&quot;:&quot;-1 ZEBRA&quot;,&quot;out&quot;:&quot;YDAQZ&quot;},{&quot;in&quot;:&quot;3 Hello, world!&quot;,&quot;out&quot;:&quot;Khoor, zruog!&quot;},{&quot;in&quot;:&quot;26 abc&quot;,&quot;out&quot;:&quot;abc&quot;},{&quot;in&quot;:&quot;-27 abc&quot;,&quot;out&quot;:&quot;zab&quot;},{&quot;in&quot;:&quot;13 Uryyb 2026&quot;,&quot;out&quot;:&quot;Hello 2026&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// PRE:  divisor &gt; 0</span>
+<span class="tk-c">// POST: returns the mathematically defined remainder of</span>
+<span class="tk-c">//       dividend / divisor with 0 &lt;= result &lt; divisor</span>
+<span class="tk-k">int</span> mod(<span class="tk-k">int</span> dividend, <span class="tk-k">int</span> divisor) {
+  <span class="tk-k">return</span> (dividend % divisor + divisor) % divisor;
+}
+
+<span class="tk-c">// POST: if c is a letter, returns c shifted cyclically by s places</span>
+<span class="tk-c">//       within its alphabet (upper or lower case); otherwise returns c</span>
+<span class="tk-k">char</span> shift_letter(<span class="tk-k">char</span> c, <span class="tk-k">int</span> s) {
+  <span class="tk-k">return</span> c; <span class="tk-c">// todo</span>
+}
+
+<span class="tk-c">// POST: returns text with every letter shifted by s (see shift_letter)</span>
+<span class="tk-k">std</span>::string caesar(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; text, <span class="tk-k">int</span> s) {
+  <span class="tk-k">return</span> text; <span class="tk-c">// todo</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> s;
+  <span class="tk-k">std</span>::cin &gt;&gt; s;
+  <span class="tk-k">std</span>::string word;
+  <span class="tk-k">while</span> (<span class="tk-k">std</span>::cin &gt;&gt; word) {
+    <span class="tk-k">std</span>::cout &lt;&lt; caesar(word, s) &lt;&lt; <span class="tk-s">" "</span>;
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was geht hinein, was kommt heraus?</strong>
+  <details><summary>Meine Antwort</summary><div><p><code>shift_letter</code>: Eingabe ein Zeichen und eine Verschiebung, Ausgabe ein Zeichen. <code>caesar</code>: Eingabe ein Text nur zum Lesen (<code>const std::string&amp;</code>) und eine Verschiebung, Ausgabe ein neuer Text (per Wert).</p></div></details></li>
+  <li><strong>Von Hand: Z mit s = 1 und a mit s = −27.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Z: Position 'Z' − 'A' = 25; 25 + 1 = 26; mod 26 ergibt 0; 'A' + 0 = A. a mit −27: 0 − 27 = −27; mod(−27, 26) = 25 (C++-% ergäbe −1); 'a' + 25 = z.</p></div></details></li>
+  <li><strong>Schritte.</strong> Wie behandelst du die zwei Blöcke?
+  <details><summary>Meine Antwort</summary><div><p>Zwei Klassenprüfungen, je eine pro Block, mit jeweils denselben drei Schritten: Position (<code>c - 'A'</code>), verschieben und umlaufen (<code>mod(… + s, 26)</code>), zurück (<code>'A' + …</code>). Für den Rest gelangt die Ausführung zu <code>return c;</code>.</p></div></details></li>
+  <li><strong>Schreibe es.</strong>
+  <details><summary>Antwort (von StudyHub)</summary><div>
+<p><em>Rahmen:</em> der Trick des Skripts „zu 0 verschieben, mit mod umlaufen, zurückverschieben“, einmal je Buchstabenblock; danach den neuen Text Zeichen für Zeichen aufbauen.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Ein Grossbuchstabe: Zähle seine Position ab A, gehe s weiter, laufe bei 26 um und zähle wieder ab A.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (<span class="tk-s">'A'</span> &lt;= c &amp;&amp; c &lt;= <span class="tk-s">'Z'</span>)
+  <span class="tk-k">return</span> <span class="tk-s">'A'</span> + mod(c - <span class="tk-s">'A'</span> + s, 26);</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Ein Kleinbuchstabe: dasselbe ab a.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (<span class="tk-s">'a'</span> &lt;= c &amp;&amp; c &lt;= <span class="tk-s">'z'</span>)
+  <span class="tk-k">return</span> <span class="tk-s">'a'</span> + mod(c - <span class="tk-s">'a'</span> + s, 26);</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Alles andere bleibt.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> c;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Beginne eine leere Schriftrolle und kopiere den Text darauf, jeden Buchstaben verschoben.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">std</span>::string result;
+<span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(text); ++i)
+  result += shift_letter(text[i], s);
+<span class="tk-k">return</span> result;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="3 Hello, world!"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// PRE:  divisor &gt; 0</span>
+<span class="tk-c">// POST: returns the mathematically defined remainder of</span>
+<span class="tk-c">//       dividend / divisor with 0 &lt;= result &lt; divisor</span>
+<span class="tk-k">int</span> mod(<span class="tk-k">int</span> dividend, <span class="tk-k">int</span> divisor) {
+  <span class="tk-k">return</span> (dividend % divisor + divisor) % divisor;
+}
+
+<span class="tk-c">// POST: if c is a letter, returns c shifted cyclically by s places</span>
+<span class="tk-c">//       within its alphabet (upper or lower case); otherwise returns c</span>
+<span class="tk-k">char</span> shift_letter(<span class="tk-k">char</span> c, <span class="tk-k">int</span> s) {
+  <span class="tk-k">if</span> (<span class="tk-s">'A'</span> &lt;= c &amp;&amp; c &lt;= <span class="tk-s">'Z'</span>)
+    <span class="tk-k">return</span> <span class="tk-s">'A'</span> + mod(c - <span class="tk-s">'A'</span> + s, 26);   <span class="tk-c">// position, shift, wrap, back</span>
+  <span class="tk-k">if</span> (<span class="tk-s">'a'</span> &lt;= c &amp;&amp; c &lt;= <span class="tk-s">'z'</span>)
+    <span class="tk-k">return</span> <span class="tk-s">'a'</span> + mod(c - <span class="tk-s">'a'</span> + s, 26);
+  <span class="tk-k">return</span> c;                               <span class="tk-c">// not a letter: unchanged</span>
+}
+
+<span class="tk-c">// POST: returns text with every letter shifted by s (see shift_letter)</span>
+<span class="tk-k">std</span>::string caesar(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; text, <span class="tk-k">int</span> s) {
+  <span class="tk-k">std</span>::string result;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(text); ++i) {
+    result += shift_letter(text[i], s);
+  }
+  <span class="tk-k">return</span> result;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> s;
+  <span class="tk-k">std</span>::cin &gt;&gt; s;
+  <span class="tk-k">std</span>::string word;
+  <span class="tk-k">while</span> (<span class="tk-k">std</span>::cin &gt;&gt; word) {
+    <span class="tk-k">std</span>::cout &lt;&lt; caesar(word, s) &lt;&lt; <span class="tk-s">" "</span>;
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>Khoor, zruog! </code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Umlauf vorwärts (Z + 1), Umlauf rückwärts (A − 1), Verschiebung genau 26 (nichts ändert sich), Verschiebung kleiner als −26 (braucht den mathematischen Modulo), gemischte Gross- und Kleinschreibung und Satzzeichen, Ziffern (unverändert).</p></div></details></li>
+  <li><strong>Warum nicht einfach <code>c + s</code> mit einem <code>if</code> für hinter Z?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Für −26 &lt; s &lt; 26 funktioniert es mit zwei <code>if</code>-Anweisungen (hinter Z: 26 subtrahieren; vor A: 26 addieren), aber nicht für s = 30 oder s = −27. <code>mod</code> behandelt auch grosse Verschiebungen in einer Zeile, sofern die Zwischenrechnungen darstellbar sind. Das ist die Idee im Skript (S. 116).</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-charclass">Zeichenklasse prüfen</a> <a class="mvl" href="inf-method.html#p-alpha">Position im Alphabet</a> <a class="mvl" href="inf-method.html#p-mod">mathematisches a mod m</a> <a class="mvl" href="inf-method.html#p-build">einen neuen Text aufbauen</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Zu 0 verschieben:</strong> <code>c - 'A'</code>.</li>
+  <li><strong>Verschieben und umlaufen</strong> mit dem mathematischen Modulo, nie mit blossem <code>%</code>, wenn s negativ sein kann.</li>
+  <li><strong>Zurückverschieben:</strong> <code>'A' + …</code>, zurückgegeben als <code>char</code>.</li>
+  <li><strong>Teste Z + 1 und A − 1</strong> von Hand.</li>
+</ol>
+<p>Kurz: Position, mod, zurück.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 min).</strong> Schreibe die return-Zeile für einen Grossbuchstaben.</p>
+  <details><summary>Antwort</summary><div><p><code>return 'A' + mod(c - 'A' + s, 26);</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 min).</strong> Erweitere <code>shift_letter</code> so, dass auch Ziffern innerhalb 0–9 verschoben werden, sodass 9 + 1 zu 0 wird.</p>
+  <details><summary>Antwort</summary><div><p>Füge <code>if ('0' &lt;= c &amp;&amp; c &lt;= '9') return '0' + mod(c - '0' + s, 10);</code> vor <code>return c;</code>.</p></div></details></li>
+  <li><p><strong>Stufe 3 (6 min).</strong> Schliesse die Antworten, schreibe beide Rümpfe im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-2"><h3 id="ct-2">Programmieraufgabe 2: Ist es ein Palindrom? (Informatikprüfung August 2020, als Code Expert Exercise 7, Task 5)</h3>
+<p>Ein <strong>palindrome</strong> liest sich vorwärts und rückwärts gleich: <code>anna</code>, <code>racecar</code>. Das leere Wort und jedes Wort mit einem Buchstaben sind Palindrome. Schreibe den Test mit einer Schleife. (Code Expert verlangt auch eine Variante ohne Schleifen; diese folgt in <a class="xl" href="../inf-07.html#ct-1">Lektion 7</a>, Rekursion.)</p>
+<div class="need"><span class="label">Dazu brauchst du</span><p>Einen String mit Indizes durchlaufen (<a class="xl" href="#s6-strings">Abschnitt 6</a>), „für alle“ als Suche nach einem Gegenbeispiel (<a class="xl" href="inf-05.html#ct-3">Lektion 5, Programmieraufgabe 3</a>).</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> ein String nur zum Lesen.</li>
+  <li><strong>Am Ende muss gelten:</strong> true genau dann, wenn <code>str[i] == str[n-1-i]</code> für jedes i gilt, wobei n die Länge ist.</li>
+  <li><strong>Die Lücke:</strong> Welche Paare vergleichen wir, und wo halten wir an, sodass bei geradem und ungeradem n kein Index den String verlässt?</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe den Rumpf, dann drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;anna&quot;,&quot;out&quot;:&quot;palindrome&quot;},{&quot;in&quot;:&quot;racecar&quot;,&quot;out&quot;:&quot;palindrome&quot;},{&quot;in&quot;:&quot;a&quot;,&quot;out&quot;:&quot;palindrome&quot;},{&quot;in&quot;:&quot;ab&quot;,&quot;out&quot;:&quot;no palindrome&quot;},{&quot;in&quot;:&quot;abca&quot;,&quot;out&quot;:&quot;no palindrome&quot;},{&quot;in&quot;:&quot;abcba&quot;,&quot;out&quot;:&quot;palindrome&quot;},{&quot;in&quot;:&quot;Anna&quot;,&quot;out&quot;:&quot;no palindrome&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// POST: returns true if and only if str reads the same</span>
+<span class="tk-c">//       forwards and backwards</span>
+<span class="tk-k">bool</span> is_palindrome(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; str) {
+  <span class="tk-k">return</span> <span class="tk-k">false</span>; <span class="tk-c">// todo</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::string word;
+  <span class="tk-k">std</span>::cin &gt;&gt; word;
+  <span class="tk-k">if</span> (is_palindrome(word))
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"palindrome\n"</span>;
+  <span class="tk-k">else</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"no palindrome\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was geht hinein, was kommt heraus?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Ein String zum Lesen (<code>const std::string&amp;</code>), ein <code>bool</code> als Ausgabe. Gross- und Kleinschreibung zählen: <code>Anna</code> ist hier kein Palindrom, da 'A' ≠ 'a'.</p></div></details></li>
+  <li><strong>Von Hand: racecar (7 Buchstaben) und abca (4).</strong>
+  <details><summary>Meine Antwort</summary><div><p>racecar: Vergleiche 0 mit 6 (r, r), 1 mit 5 (a, a), 2 mit 4 (c, c); 3 ist die Mitte, nichts zu vergleichen. abca: 0 mit 3 (a, a), 1 mit 2 (b, c): verschieden, also nein. Zwei Indizes, einer von jedem Ende, bis sie sich treffen.</p></div></details></li>
+  <li><strong>Wo genau halten wir an?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Solange <code>i &lt; j</code>. Bei geradem n kreuzen sie sich (i = 2, j = 1 beim nächsten Schritt von abca), bei ungeradem n treffen sie sich in der Mitte (i = j = 3). In beiden Fällen wurde jedes Paar einmal verglichen. Beim leeren String beginnt j bei −1, und die Schleife läuft nicht.</p></div></details></li>
+  <li><strong>Schreibe es.</strong>
+  <details><summary>Antwort (von StudyHub)</summary><div>
+<p><em>Rahmen:</em> Suche nach einem Gegenbeispiel mit zwei Indizes von beiden Enden; true, falls keines gefunden wird.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Ein Finger auf dem ersten Buchstaben, einer auf dem letzten.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> i = 0;
+<span class="tk-k">int</span> j = <span class="tk-k">std</span>::ssize(str) - 1;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Solange sich die Finger nicht getroffen haben: Sind die zwei Buchstaben verschieden, ist es kein Palindrom. Sonst bewege beide Finger nach innen.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">while</span> (i &lt; j) {
+  <span class="tk-k">if</span> (str[i] != str[j]) <span class="tk-k">return</span> <span class="tk-k">false</span>;
+  ++i;
+  --j;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Alle Paare stimmten überein.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> <span class="tk-k">true</span>;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="racecar"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// POST: returns true if and only if str reads the same</span>
+<span class="tk-c">//       forwards and backwards</span>
+<span class="tk-k">bool</span> is_palindrome(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; str) {
+  <span class="tk-k">int</span> i = 0;                        <span class="tk-c">// from the front</span>
+  <span class="tk-k">int</span> j = <span class="tk-k">std</span>::ssize(str) - 1;      <span class="tk-c">// from the back (-1 if empty)</span>
+  <span class="tk-k">while</span> (i &lt; j) {
+    <span class="tk-k">if</span> (str[i] != str[j]) {
+      <span class="tk-k">return</span> <span class="tk-k">false</span>;                 <span class="tk-c">// counterexample</span>
+    }
+    ++i;
+    --j;
+  }
+  <span class="tk-k">return</span> <span class="tk-k">true</span>;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::string word;
+  <span class="tk-k">std</span>::cin &gt;&gt; word;
+  <span class="tk-k">if</span> (is_palindrome(word))
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"palindrome\n"</span>;
+  <span class="tk-k">else</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"no palindrome\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>palindrome</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Gerade und ungerade Länge, ein Buchstabe, zwei verschiedene Buchstaben, ein Wort, das erst beim mittleren Paar scheitert (<code>abca</code>), und eines, das sich nur in Gross- und Kleinschreibung unterscheidet. Das leere Wort lässt sich hier nicht als Eingabe tippen, aber die Schleife behandelt es.</p></div></details></li>
+  <li><strong>Eine kürzere Variante mit einem Index?</strong>
+  <details><summary>Meine Antwort</summary><div><p><code>for (int i = 0; i &lt; std::ssize(str) / 2; ++i) if (str[i] != str[std::ssize(str) - 1 - i]) return false;</code> ist dieselbe Idee; j wird einfach geschrieben als <code>n - 1 - i</code>. Wähle die Variante, die du schneller überprüfen kannst.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-ends">zwei Indizes von beiden Enden</a> <a class="mvl" href="inf-method.html#p-search">Suche, bis du fündig wirst</a> <a class="mvl" href="inf-method.html#p-cref">lesen ohne zu kopieren</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>„Liest sich rückwärts gleich“</strong>: Vergleiche <code>str[i]</code> mit <code>str[n-1-i]</code>.</li>
+  <li><strong>Zwei Indizes, <code>while (i &lt; j)</code></strong>: kein Sonderfall für gerade, ungerade oder leere Eingaben.</li>
+  <li><strong>Innen false zurückgeben, danach true.</strong></li>
+</ol>
+<p>Kurz: zwei Finger nach innen, anhalten, wenn sie sich treffen.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 min).</strong> Schreibe die Schleifenbedingung und die beiden Indexänderungen.</p>
+  <details><summary>Antwort</summary><div><p><code>while (i &lt; j) { …; ++i; --j; }</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 min).</strong> Ignoriere Gross- und Kleinschreibung, sodass <code>Anna</code> zählt.</p>
+  <details><summary>Antwort</summary><div><p>Vergleiche Kleinbuchstabenversionen: Schreibe eine Hilfsfunktion <code>char lower(char c)</code>, die <code>c - 'A' + 'a'</code> für Grossbuchstaben zurückgibt, sonst c, und prüfe <code>lower(str[i]) != lower(str[j])</code>.</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 min).</strong> Schliesse die Antworten, schreibe den Rumpf im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-3"><h3 id="ct-3">Programmieraufgabe 3: Berge (IFMP August 2018, Aufgabe 6, Originalprüfung, 10 Punkte)</h3>
+<p>Ein <strong>Berg</strong> ist eine Folge von Plus- und Minuszeichen mit zwei Eigenschaften: (1) In jedem Präfix stehen mindestens so viele Plus- wie Minuszeichen; (2) in der ganzen Folge stehen gleich viele Plus- und Minuszeichen. Lies + als Schritt nach oben und − als Schritt nach unten, dann kannst du ihn zeichnen. Die <strong>Höhe</strong> eines Berges ist der grösste Überschuss an Pluszeichen über alle Präfixe. Die Prüfungsbeispiele mit Höhen 4, 5 und 3: <code>++++----</code>, <code>+++---+++++-----</code>, <code>+-+-++-+--+++---+-</code>.</p>
+<p>Ergänze die drei Funktionen; <code>climb</code> kann und soll in den beiden anderen aufgerufen werden. Die Prüfung übergab die Folge als Zeigerbereich (Lektion 12); hier ist sie ein <code>std::string</code>.</p>
+<div class="need"><span class="label">Dazu brauchst du</span><p>Ein Referenzparameter, der die Variable des Aufrufers ändert (<a class="xl" href="inf-05.html#s6-pass-by-reference">Lektion 5, Abschnitt 6</a>), und der Akkumulator aus <a class="xl" href="inf-03.html#s3-for">Lektion 3</a>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> <code>climb(c, h)</code> ändert die Höhe h des Aufrufers (also <code>int&amp; h</code>); die anderen beiden erhalten einen String aus '+' und '−' zum Lesen.</li>
+  <li><strong>Am Ende muss gelten:</strong> <code>is_mountain</code> ist genau dann true, wenn die Höhe nie unter 0 sinkt und bei 0 endet. <code>height</code> gibt das grösste erreichte h zurück.</li>
+  <li><strong>Die Lücke:</strong> Wann darf <code>is_mountain</code> vorzeitig false antworten, und was muss es nach der Schleife prüfen?</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe die drei Rümpfe (die Stubs kompilieren), dann drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;++++----&quot;,&quot;out&quot;:&quot;mountain of height 4&quot;},{&quot;in&quot;:&quot;+++---+++++-----&quot;,&quot;out&quot;:&quot;mountain of height 5&quot;},{&quot;in&quot;:&quot;+-+-++-+--+++---+-&quot;,&quot;out&quot;:&quot;mountain of height 3&quot;},{&quot;in&quot;:&quot;+--+&quot;,&quot;out&quot;:&quot;no mountain&quot;},{&quot;in&quot;:&quot;++-&quot;,&quot;out&quot;:&quot;no mountain&quot;},{&quot;in&quot;:&quot;-+&quot;,&quot;out&quot;:&quot;no mountain&quot;},{&quot;in&quot;:&quot;+-&quot;,&quot;out&quot;:&quot;mountain of height 1&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+<span class="tk-p">#include &lt;cassert&gt;</span>
+
+<span class="tk-c">// PRE:  c == '+' || c == '-'</span>
+<span class="tk-c">// POST: if c == '+', then h is increased by 1, otherwise h is decreased by 1</span>
+<span class="tk-k">void</span> climb(<span class="tk-k">char</span> c, <span class="tk-k">int</span>&amp; h) {
+  assert(c == <span class="tk-s">'+'</span> || c == <span class="tk-s">'-'</span>);
+  <span class="tk-c">// your code</span>
+}
+
+<span class="tk-c">// PRE:  s consists of '+' and '-' only</span>
+<span class="tk-c">// POST: returns true if and only if s represents a mountain</span>
+<span class="tk-k">bool</span> is_mountain(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; s) {
+  <span class="tk-k">int</span> h = 0;   <span class="tk-c">// current height</span>
+  <span class="tk-c">// your code</span>
+  <span class="tk-k">return</span> <span class="tk-k">false</span>; <span class="tk-c">// todo</span>
+}
+
+<span class="tk-c">// PRE:  s represents a mountain</span>
+<span class="tk-c">// POST: returns the height of the mountain represented by s</span>
+<span class="tk-k">int</span> height(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; s) {
+  assert(is_mountain(s));
+  <span class="tk-k">int</span> h = 0;       <span class="tk-c">// current height</span>
+  <span class="tk-k">int</span> max_h = 0;   <span class="tk-c">// maximum height</span>
+  <span class="tk-c">// your code</span>
+  <span class="tk-k">return</span> 0; <span class="tk-c">// todo</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::string s;
+  <span class="tk-k">std</span>::cin &gt;&gt; s;
+  <span class="tk-k">if</span> (is_mountain(s))
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"mountain of height "</span> &lt;&lt; height(s) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">else</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"no mountain\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was geht hinein, was kommt heraus?</strong>
+  <details><summary>Meine Antwort</summary><div><p><code>climb</code>: ein Zeichen und die Höhe des Aufrufers, die geändert wird; keine Rückgabe. <code>is_mountain</code>: ein String zum Lesen, ein <code>bool</code> als Ausgabe. <code>height</code>: ein String, der ein Berg ist, ein <code>int</code> als Ausgabe.</p></div></details></li>
+  <li><strong>Von Hand: <code>+--+</code> und <code>++-</code>.</strong>
+  <details><summary>Meine Antwort</summary><div><p><code>+--+</code>: Höhen 1, 0, −1; nach drei Schritten unter dem Boden, also scheitert Eigenschaft (1). <code>++-</code>: Höhen 1, 2, 1; nie unter 0, aber Ende bei 1, also scheitert Eigenschaft (2). Zwei verschiedene Gründe, zwei verschiedene Prüfungen.</p></div></details></li>
+  <li><strong>Schritte.</strong> Wohin gehört jede Prüfung?
+  <details><summary>Meine Antwort</summary><div><p>Eigenschaft (1) wird nach jedem Schritt in der Schleife geprüft: <code>if (h &lt; 0) return false;</code>. Eigenschaft (2) wird einmal nach der Schleife geprüft: <code>return h == 0;</code>. Für die Höhe: Aktualisiere nach jedem Schritt das laufende Maximum.</p></div></details></li>
+  <li><strong>Schreibe es.</strong>
+  <details><summary>Antwort (von StudyHub nach dem Gerüst der Prüfung)</summary><div>
+<p><em>Rahmen:</em> Durchlaufe den String einmal mit einem Höhenzähler, der geändert wird durch <code>climb</code>: Prüfe in der Schleife „unter dem Boden“ (oder aktualisiere das Maximum); prüfe nach der Schleife „zurück am Boden“.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Ein Schritt: aufwärts bei '+', abwärts bei '−'. h ist der eigene Zähler des Aufrufers.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (c == <span class="tk-s">'+'</span>) ++h;
+<span class="tk-k">else</span> --h;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Durchlaufe die Zeichen. Nach jedem Schritt: unter dem Boden? Dann kein Berg, egal was folgt.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(s); ++i) {
+  climb(s[i], h);
+  <span class="tk-k">if</span> (h &lt; 0) <span class="tk-k">return</span> <span class="tk-k">false</span>;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Am Ende müssen wir zurück am Boden sein.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> h == 0;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Für die Höhe: derselbe Durchlauf, mit dem höchsten Punkt im Gedächtnis.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(s); ++i) {
+  climb(s[i], h);
+  <span class="tk-k">if</span> (h &gt; max_h) max_h = h;
+}
+<span class="tk-k">return</span> max_h;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="+++---+++++-----"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+<span class="tk-p">#include &lt;cassert&gt;</span>
+
+<span class="tk-c">// PRE:  c == '+' || c == '-'</span>
+<span class="tk-c">// POST: if c == '+', then h is increased by 1, otherwise h is decreased by 1</span>
+<span class="tk-k">void</span> climb(<span class="tk-k">char</span> c, <span class="tk-k">int</span>&amp; h) {
+  assert(c == <span class="tk-s">'+'</span> || c == <span class="tk-s">'-'</span>);
+  <span class="tk-k">if</span> (c == <span class="tk-s">'+'</span>)
+    ++h;                  <span class="tk-c">// changes the caller's h (reference)</span>
+  <span class="tk-k">else</span>
+    --h;
+}
+
+<span class="tk-c">// PRE:  s consists of '+' and '-' only</span>
+<span class="tk-c">// POST: returns true if and only if s represents a mountain</span>
+<span class="tk-k">bool</span> is_mountain(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; s) {
+  <span class="tk-k">int</span> h = 0;   <span class="tk-c">// current height</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(s); ++i) {
+    climb(s[i], h);
+    <span class="tk-k">if</span> (h &lt; 0) {
+      <span class="tk-k">return</span> <span class="tk-k">false</span>;       <span class="tk-c">// property (1) fails: below the ground</span>
+    }
+  }
+  <span class="tk-k">return</span> h == 0;          <span class="tk-c">// property (2): back on the ground</span>
+}
+
+<span class="tk-c">// PRE:  s represents a mountain</span>
+<span class="tk-c">// POST: returns the height of the mountain represented by s</span>
+<span class="tk-k">int</span> height(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; s) {
+  assert(is_mountain(s));
+  <span class="tk-k">int</span> h = 0;       <span class="tk-c">// current height</span>
+  <span class="tk-k">int</span> max_h = 0;   <span class="tk-c">// maximum height</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(s); ++i) {
+    climb(s[i], h);
+    <span class="tk-k">if</span> (h &gt; max_h) {
+      max_h = h;          <span class="tk-c">// running maximum</span>
+    }
+  }
+  <span class="tk-k">return</span> max_h;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::string s;
+  <span class="tk-k">std</span>::cin &gt;&gt; s;
+  <span class="tk-k">if</span> (is_mountain(s))
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"mountain of height "</span> &lt;&lt; height(s) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">else</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"no mountain\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>mountain of height 5</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Die drei Prüfungsberge; einer, der unter den Boden sinkt und wieder zurückkehrt (<code>+--+</code>, den eine Prüfung nur am Ende fälschlich akzeptiert); einer, der zu hoch endet; einer, der mit '−' beginnt; der kleinste Berg <code>+-</code>. Die leere Folge ist nach der Definition (n ≥ 0) ein Berg der Höhe 0, lässt sich hier aber nicht als Eingabe tippen.</p></div></details></li>
+  <li><strong>Könnte <code>is_mountain</code> nur die Plus- und Minuszeichen zählen?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Zählen prüft nur Eigenschaft (2). <code>-+</code> hat je eines, beginnt aber unter dem Boden. Die Präfixeigenschaft benötigt die Prüfung nach jedem Schritt.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-ref">die Variable des Aufrufers ändern</a> <a class="mvl" href="inf-method.html#p-walk">einen Vektor durchlaufen</a> <a class="mvl" href="inf-method.html#p-max">laufendes Maximum</a> <a class="mvl" href="inf-method.html#p-retcond">die Bedingung zurückgeben</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Verwende die vorgegebene Hilfsfunktion</strong> (<code>climb</code>): Die Prüfung verlangte, sie aufzurufen.</li>
+  <li><strong>„In jedem Präfix“</strong> = eine Prüfung innerhalb der Schleife, nach jedem Schritt.</li>
+  <li><strong>„Über die gesamte Folge“</strong> = eine Prüfung nach der Schleife.</li>
+  <li><strong>Maximum:</strong> Beginne bei 0 (das leere Präfix), aktualisiere nach jedem Schritt.</li>
+</ol>
+<p>Kurz: jedes Präfix innen, das Ganze danach, das Maximum unterwegs.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 min).</strong> Schreibe den Rumpf von <code>climb</code>.</p>
+  <details><summary>Antwort</summary><div><p><code>if (c == '+') ++h; else --h;</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 min).</strong> Schreibe <code>is_mountain</code> aus seinem Vertrag.</p>
+  <details><summary>Antwort</summary><div><p>Die Schleife mit <code>climb(s[i], h); if (h &lt; 0) return false;</code>, danach <code>return h == 0;</code>.</p></div></details></li>
+  <li><p><strong>Stufe 3 (8 min).</strong> Schliesse die Antworten, schreibe alle drei Rümpfe im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-4"><h3 id="ct-4">Programmieraufgabe 4: Grossbuchstaben und keine doppelten Leerzeichen (Informatikprüfung Sommer 2019, Aufgabe 6, 8 Punkte)</h3>
+<p>Ergänze <code>modify</code> so, dass es aus einem Text eine Kopie zurückgibt: (1) alle Buchstaben gross, (2) ohne überflüssige Leerzeichen: Von mehreren aufeinanderfolgenden Leerzeichen wird nur das erste kopiert. Der Text enthält nur Buchstaben, Ziffern und Leerzeichen. Beispiel aus der Prüfung: <code>␣Hello␣␣1st␣World</code> (jedes ␣ ist ein Leerzeichen) ergibt <code>␣HELLO␣1ST␣WORLD</code>. Als Hinweis nennt die Prüfung die ASCII-Werte 97 für 'a', 65 für 'A', 48 für '0' und 32 für ' '. Wie in der Prüfung ist ein Text ein <code>std::vector&lt;char&gt;</code>; <code>main</code> liest eine Zeile und gibt das Ergebnis in Klammern aus, damit du die Leerzeichen siehst.</p>
+<div class="need"><span class="label">Dazu brauchst du</span><p>Muster 3 aus <a class="xl" href="#ascii-patterns">Abschnitt 3</a> (Klein- in Grossbuchstaben) und <code>push_back</code> aus <a class="xl" href="inf-05.html#s3-bounds">Lektion 5</a>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> ein Text zum Lesen (<code>const text&amp;</code>), nur Buchstaben, Ziffern und Leerzeichen.</li>
+  <li><strong>Am Ende muss gelten:</strong> der zurückgegebene Text enthält jeden Kleinbuchstaben gross, jedes andere Nichtleerzeichen unverändert und jede Folge von Leerzeichen durch ein Leerzeichen ersetzt.</li>
+  <li><strong>Die Lücke:</strong> Ob ein Leerzeichen kopiert wird, hängt vom <em>vorherigen</em> Zeichen ab. Was muss sich die Schleife von einem Durchlauf zum nächsten merken?</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe den Schleifenrumpf, dann drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot; Hello  1st World&quot;,&quot;out&quot;:&quot;[ HELLO 1ST WORLD]&quot;},{&quot;in&quot;:&quot;abc&quot;,&quot;out&quot;:&quot;[ABC]&quot;},{&quot;in&quot;:&quot;a   b&quot;,&quot;out&quot;:&quot;[A B]&quot;},{&quot;in&quot;:&quot;&quot;,&quot;out&quot;:&quot;[]&quot;},{&quot;in&quot;:&quot;   &quot;,&quot;out&quot;:&quot;[ ]&quot;},{&quot;in&quot;:&quot;ALREADY UPPER 42&quot;,&quot;out&quot;:&quot;[ALREADY UPPER 42]&quot;},{&quot;in&quot;:&quot;x  y  z &quot;,&quot;out&quot;:&quot;[X Y Z ]&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-k">using</span> text = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">char</span>&gt;;
+
+<span class="tk-c">// PRE:  A text consisting only of letters, numbers and whitespaces.</span>
+<span class="tk-c">// POST: Returns a copy of the input text with all letters upper-cased and</span>
+<span class="tk-c">//       consecutive spaces reduced to a single space.</span>
+text modify(<span class="tk-k">const</span> text&amp; str) {
+  text modStr;
+  <span class="tk-k">bool</span> space_seen = <span class="tk-k">false</span>;   <span class="tk-c">// was the previous character a space?</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(str); ++i) {
+    <span class="tk-k">char</span> c = str[i];
+    <span class="tk-c">// your code</span>
+  }
+  <span class="tk-k">return</span> modStr;
+}
+
+<span class="tk-k">int</span> main() {
+  text str;
+  <span class="tk-k">char</span> c;
+  <span class="tk-k">std</span>::cin &gt;&gt; <span class="tk-k">std</span>::noskipws;
+  <span class="tk-k">while</span> (<span class="tk-k">std</span>::cin &gt;&gt; c &amp;&amp; c != <span class="tk-s">'\n'</span>) {   <span class="tk-c">// read one line</span>
+    str.push_back(c);
+  }
+  text result = modify(str);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"["</span>;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(result); ++i) {
+    <span class="tk-k">std</span>::cout &lt;&lt; result[i];
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"]\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was geht hinein, was kommt heraus?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Ein Text zum Lesen, ein neuer Text als Ausgabe, aufgebaut mit <code>push_back</code>. Seine Länge ist höchstens die Eingabelänge.</p></div></details></li>
+  <li><strong>Von Hand: <code>a␣␣␣b</code>.</strong> Welche Zeichen werden kopiert?
+  <details><summary>Meine Antwort</summary><div><p>a → A, kopiert. Erstes Leerzeichen: Das vorherige war keines, kopieren. Zweites und drittes Leerzeichen: Das vorherige war ein Leerzeichen, überspringen. b → B, kopieren. Ergebnis <code>A␣B</code>. Die Schleife muss sich also merken, ob das letzte Zeichen ein Leerzeichen war: Das ist <code>space_seen</code>.</p></div></details></li>
+  <li><strong>Schritte.</strong> Wie viele Fälle gibt es, und was geschieht mit <code>space_seen</code> in jedem Fall?
+  <details><summary>Meine Antwort</summary><div><p>Drei: ein Kleinbuchstabe (kopiere den Grossbuchstaben, <code>space_seen = false</code>), ein anderes Nichtleerzeichen (kopiere es, <code>space_seen = false</code>), ein Leerzeichen (kopiere nur, wenn <code>!space_seen</code>; in jedem Fall <code>space_seen = true</code>). Die Falle ist, das Zurücksetzen von <code>space_seen</code> nach einem Buchstaben zu vergessen: Dann bliebe nur das erste Leerzeichen des gesamten Textes erhalten.</p></div></details></li>
+  <li><strong>Schreibe es.</strong>
+  <details><summary>Antwort (von StudyHub; das Prüfungsgerüst verwendete Iteratoren, Lektion 11)</summary><div>
+<p><em>Rahmen:</em> ein Durchlauf über den Text, drei Fälle und ein <code>bool</code>, das speichert, ob das vorherige Zeichen ein Leerzeichen war.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Ein Kleinbuchstabe: Schreibe seinen Grossbuchstaben. Das letzte Zeichen ist jetzt kein Leerzeichen.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (<span class="tk-s">'a'</span> &lt;= c &amp;&amp; c &lt;= <span class="tk-s">'z'</span>) {
+  modStr.push_back(c - <span class="tk-s">'a'</span> + <span class="tk-s">'A'</span>);
+  space_seen = <span class="tk-k">false</span>;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Ein Grossbuchstabe oder eine Ziffer: Kopiere unverändert.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">else</span> <span class="tk-k">if</span> (c != <span class="tk-s">' '</span>) {
+  modStr.push_back(c);
+  space_seen = <span class="tk-k">false</span>;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Ein Leerzeichen: Kopiere es nur, wenn das vorherige keines war. Merke dir in jedem Fall, dass dieses ein Leerzeichen war.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">else</span> {
+  <span class="tk-k">if</span> (!space_seen) modStr.push_back(c);
+  space_seen = <span class="tk-k">true</span>;
+}</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin=" Hello  1st World"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-k">using</span> text = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">char</span>&gt;;
+
+<span class="tk-c">// PRE:  A text consisting only of letters, numbers and whitespaces.</span>
+<span class="tk-c">// POST: Returns a copy of the input text with all letters upper-cased and</span>
+<span class="tk-c">//       consecutive spaces reduced to a single space.</span>
+text modify(<span class="tk-k">const</span> text&amp; str) {
+  text modStr;
+  <span class="tk-k">bool</span> space_seen = <span class="tk-k">false</span>;   <span class="tk-c">// was the previous character a space?</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(str); ++i) {
+    <span class="tk-k">char</span> c = str[i];
+    <span class="tk-k">if</span> (<span class="tk-s">'a'</span> &lt;= c &amp;&amp; c &lt;= <span class="tk-s">'z'</span>) {           <span class="tk-c">// small letter: capitalise</span>
+      modStr.push_back(c - <span class="tk-s">'a'</span> + <span class="tk-s">'A'</span>);
+      space_seen = <span class="tk-k">false</span>;
+    } <span class="tk-k">else</span> <span class="tk-k">if</span> (c != <span class="tk-s">' '</span>) {                <span class="tk-c">// capital or digit: copy</span>
+      modStr.push_back(c);
+      space_seen = <span class="tk-k">false</span>;
+    } <span class="tk-k">else</span> {                              <span class="tk-c">// a space</span>
+      <span class="tk-k">if</span> (!space_seen) {
+        modStr.push_back(c);              <span class="tk-c">// only the first of a run</span>
+      }
+      space_seen = <span class="tk-k">true</span>;
+    }
+  }
+  <span class="tk-k">return</span> modStr;
+}
+
+<span class="tk-k">int</span> main() {
+  text str;
+  <span class="tk-k">char</span> c;
+  <span class="tk-k">std</span>::cin &gt;&gt; <span class="tk-k">std</span>::noskipws;
+  <span class="tk-k">while</span> (<span class="tk-k">std</span>::cin &gt;&gt; c &amp;&amp; c != <span class="tk-s">'\n'</span>) {   <span class="tk-c">// read one line</span>
+    str.push_back(c);
+  }
+  text result = modify(str);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"["</span>;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(result); ++i) {
+    <span class="tk-k">std</span>::cout &lt;&lt; result[i];
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"]\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>[ HELLO 1ST WORLD]</code></pre>
+</div></details>
+<p class="small">Für diese Prüfung gibt es keine offizielle Lösung. Mit dem ASCII-Hinweis der Prüfung ist der Grossbuchstabe <code>c - 97 + 65</code>, oder <code>c - 32</code>: dasselbe wie <code>c - 'a' + 'A'</code>, wofür du keine Zahlen brauchst.</p></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Das Prüfungsbeispiel; keine Leerzeichen; eine lange Folge von Leerzeichen; die leere Zeile; nur Leerzeichen; Text, der bereits gross geschrieben ist; ein Leerzeichen am Ende (es bleibt: Nur <em>überflüssige</em> Leerzeichen verschwinden).</p></div></details></li>
+  <li><strong>Warum wird <code>space_seen</code> auf <code>true</code> gesetzt, auch wenn das Leerzeichen übersprungen wird?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Dann ist es bereits true, also schadet die Zeile nicht, und sie einmal nach dem <code>if</code> zu schreiben hält den Code einfach. Wichtig ist die Bedeutung: Das letzte gelesene Zeichen war ein Leerzeichen, unabhängig davon, ob es kopiert wurde.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-charclass">Zeichenklasse prüfen</a> <a class="mvl" href="inf-method.html#p-alpha">Position im Alphabet</a> <a class="mvl" href="inf-method.html#p-flag">letzten Schritt merken</a> <a class="mvl" href="inf-method.html#p-grow">mit push_back wachsen</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Liste die Zeichenklassen auf,</strong> die PRE erlaubt (hier: Kleinbuchstabe, Grossbuchstabe, Ziffer, Leerzeichen), und gib jeder einen Zweig.</li>
+  <li><strong>„Hängt vom vorherigen ab“</strong> = ein <code>bool</code> vor der Schleife deklariert.</li>
+  <li><strong>Setze diesen <code>bool</code> in jedem Zweig.</strong></li>
+  <li><strong>Teste eine Folge von Leerzeichen nach einem Wort</strong>, nicht nur am Anfang.</li>
+</ol>
+<p>Kurz: ein Zweig pro Klasse, ein Merker für das vorherige Zeichen.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 min).</strong> Schreibe die Zeile, die den Grossbuchstaben des Kleinbuchstabens c anhängt.</p>
+  <details><summary>Antwort</summary><div><p><code>modStr.push_back(c - 'a' + 'A');</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 min).</strong> Ändere <code>modify</code> so, dass auch Leerzeichen ganz am Anfang des Textes entfernt werden.</p>
+  <details><summary>Antwort</summary><div><p>Beginne mit <code>bool space_seen = true;</code>: Der Text verhält sich dann so, als sei ein Leerzeichen vorangegangen, also werden alle führenden Leerzeichen übersprungen.</p></div></details></li>
+  <li><p><strong>Stufe 3 (6 min).</strong> Schliesse die Antworten, schreibe den Schleifenrumpf im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<h3 id="why-it-s-cool">Warum das spannend ist</h3>
+<p>UTF-8, der Code aus Abschnitt 4, entstand an einem Abend im September 1992: Ken Thompson und Rob Pike skizzierten ihn auf einer Tischunterlage in einem Diner in New Jersey, und innerhalb einer Woche lief er auf ihrem System. Der Trick: Jeder ASCII-Text ist bereits gültiges UTF-8, Byte für Byte; nichts zuvor Geschriebenes musste geändert werden. Dennoch kann es alle Schriften der Welt und auch Emojis kodieren. Heute verwenden fast alle Webseiten UTF-8. Wenn dein Programm ein <code>char</code> liest, liest es ein Byte dieses Entwurfs.</p>
+
+<h2 id="worked-examples">Gemischte Beispiele vor den Übungen</h2>
+<div class="box"><h3 id="we-4">Beispiel 4: ein String-Programm nachvollziehen (von StudyHub geschrieben)</h3>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::string t = <span class="tk-s">"ab"</span>;
+  t += t;                      <span class="tk-c">// "abab"</span>
+  t[1] = <span class="tk-s">'x'</span>;
+  <span class="tk-k">std</span>::string u = <span class="tk-k">std</span>::string(2, t[0]) + t;
+  <span class="tk-k">std</span>::cout &lt;&lt; t &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; u &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; <span class="tk-k">std</span>::ssize(u) &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; (t == <span class="tk-s">"axab"</span>) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li>Was ist t nach den ersten zwei Zeilen von <code>main</code> und nach <code>t[1] = 'x'</code>?
+  <details><summary>Antwort</summary><div><p><code>t += t</code> hängt eine Kopie von t an sich selbst an: <code>"abab"</code>. Dann wird Zeichen 1 (das zweite) zu x: <code>"axab"</code>.</p></div></details></li>
+  <li>Was ist u?
+  <details><summary>Antwort</summary><div><p><code>t[0]</code> ist <code>'a'</code>, also <code>std::string(2, 'a')</code> ist <code>"aa"</code>; mit angehängtem t: <code>"aaaxab"</code>, 6 Zeichen.</p></div></details></li>
+  <li>Die Ausgabe?
+  <details><summary>Antwort</summary><div>
+<pre class="out"><code>axab aaaxab 6 1</code></pre>
+  <p>Der Vergleich ist wahr, ausgegeben als 1.</p></div></details></li>
+</ol></div>
+
+<div class="box"><h3 id="we-5">Beispiel 5: Buchstaben zählen (von StudyHub geschrieben)</h3>
+<p>Ein Vektor von 26 Zählern, einer pro Buchstabe, indiziert durch die Position im Alphabet: die zwei grossen Werkzeuge der Lektionen 5 und 6 zusammen.</p>
+<pre class="code" data-run="1" data-stdin="Mississippi"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::string word;
+  <span class="tk-k">std</span>::cin &gt;&gt; word;
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; count = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;(26, 0);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(word); ++i) {
+    <span class="tk-k">char</span> c = word[i];
+    <span class="tk-k">if</span> (<span class="tk-s">'A'</span> &lt;= c &amp;&amp; c &lt;= <span class="tk-s">'Z'</span>) c = c - <span class="tk-s">'A'</span> + <span class="tk-s">'a'</span>;   <span class="tk-c">// ignore case</span>
+    <span class="tk-k">if</span> (<span class="tk-s">'a'</span> &lt;= c &amp;&amp; c &lt;= <span class="tk-s">'z'</span>) ++count[c - <span class="tk-s">'a'</span>];    <span class="tk-c">// position as index</span>
+  }
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> k = 0; k &lt; 26; ++k) {
+    <span class="tk-k">if</span> (count[k] &gt; 0) <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-k">char</span>(<span class="tk-s">'a'</span> + k) &lt;&lt; count[k] &lt;&lt; <span class="tk-s">" "</span>;
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li>Warum wird <code>count[c - 'a']</code> nie ausserhalb der Grenzen?
+  <details><summary>Antwort</summary><div><p>Die Zeile wird nur erreicht, wenn <code>'a' &lt;= c &amp;&amp; c &lt;= 'z'</code>, also <code>c - 'a'</code> zwischen 0 und 25 liegt, den gültigen Indizes eines Vektors mit 26 Elementen.</p></div></details></li>
+  <li>Warum <code>char('a' + k)</code> und nicht <code>'a' + k</code> in der Ausgabe?
+  <details><summary>Antwort</summary><div><p><code>'a' + k</code> ein <code>int</code>, und <code>std::cout</code> würde 105 statt i ausgeben.</p></div></details></li>
+  <li>Die Ausgabe für Mississippi?
+  <details><summary>Antwort</summary><div>
+<pre class="out"><code>i4 m1 p2 s4 </code></pre>
+  <p>In alphabetischer Reihenfolge, da die zweite Schleife die Zähler von a bis z durchläuft.</p></div></details></li>
+</ol></div>
+
+<h2 id="exercises">Übungen</h2>
+<p>Antworten von StudyHub.</p>
+<div class="check">
+  <p><strong>Deine Punktzahl:</strong> Verwende die angegebenen Punkte; die Übungen 1–6 ergeben 28 Punkte. <strong>22 von 28 Punkten, wobei Übung 6 alle Tests bestehen muss, und du bist fertig</strong> mit Lektion 6. Übung 6 ist die Prüfungsaufgabe am Computer: Ohne sie reichen Multiple Choice und Ablauftabellen allein nicht zum Abschluss.</p>
+</div>
+
+<h3 id="ex-1">Übung 1 (Typ und Wert, im Stil der IFMP-Aufgaben zu Typ und Wert) · 6 Punkte</h3>
+<p>Gib C++-Typ (0,5 Punkte) und Wert (0,5 Punkte) jedes Ausdrucks an, mit <code>char c = 'e';</code> und <code>std::string s = "golem";</code>.</p>
+<ol>
+  <li><code>c - 'a'</code></li>
+  <li><code>char(c - 32)</code></li>
+  <li><code>'9' - '0' + 1</code></li>
+  <li><code>s[1] == 'o'</code></li>
+  <li><code>s.size() - 6 &gt; 0</code></li>
+  <li><code>c + 'a' - 'A' &gt; 'z'</code></li>
+</ol>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> die fünf Schritte aus Lektion 2 mit einer zusätzlichen Regel: Bei der Arithmetik wird ein <code>char</code> wird zu einem <code>int</code> zuerst konvertiert.</p>
+<p>1. <code>int</code>, 4 (e ist der fünfte Buchstabe, gezählt ab 0). 2. <code>char</code>, <code>'E'</code> (101 − 32 = 69). 3. <code>int</code>, 10. 4. <code>bool</code>, <code>true</code>. 5. <code>bool</code>, <code>true</code>: <code>s.size()</code> ist vorzeichenlos, daher läuft 5 − 6 zu einer riesigen Zahl um, die &gt; 0 ist (die Falle aus <a class="xl" href="inf-05.html#mixed-integers">Lektion 5</a>). 6. <code>bool</code>, <code>true</code>: 101 + 97 − 65 = 133 &gt; 122.</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">char</span> c = <span class="tk-s">'e'</span>;
+  <span class="tk-k">std</span>::string s = <span class="tk-s">"golem"</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; c - <span class="tk-s">'a'</span> &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; <span class="tk-k">char</span>(c - 32) &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; <span class="tk-s">'9'</span> - <span class="tk-s">'0'</span> + 1 &lt;&lt; <span class="tk-s">" "</span>
+            &lt;&lt; (s[1] == <span class="tk-s">'o'</span>) &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; (s.size() - 6 &gt; 0) &lt;&lt; <span class="tk-s">" "</span>
+            &lt;&lt; (c + <span class="tk-s">'a'</span> - <span class="tk-s">'A'</span> &gt; <span class="tk-s">'z'</span>) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>4 E 10 1 1 1</code></pre>
+</div></details>
+
+<h3 id="ex-2">Übung 2 (Caesar-Verschlüsselung des Skripts von Hand) · 4 Punkte</h3>
+<p>Mit <code>shift</code> aus Code 9.1 (Verschiebung über alle 95 druckbaren Zeichen) berechne (je 1 Punkt): <code>shift('A', 3)</code>, <code>shift('}', 3)</code> (<code>'}'</code> ist 125), <code>shift('!', -2)</code> (<code>'!'</code> ist 33), <code>shift('\n', 5)</code>.</p>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> <code>32 + mod(c - 32 + s, 95)</code> für druckbares c, sonst unverändert (<a class="xl" href="#s5-caesar">Abschnitt 5</a>).</p>
+<p><code>shift('A', 3)</code>: 65 + 3 = 68, innerhalb des Bereichs: <code>'D'</code>. <code>shift('}', 3)</code>: 125 − 32 + 3 = 96, mod 95 = 1, also 33: <code>'!'</code>. <code>shift('!', -2)</code>: 33 − 32 − 2 = −1, mod 95 = 94, also 126: <code>'~'</code>. <code>shift('\n', 5)</code>: 10 ist nicht druckbar: <code>'\n'</code> unverändert.</p></div></details>
+
+<h3 id="ex-3">Übung 3 (UTF-8, Skript 9.1) · 3 Punkte</h3>
+<ol>
+  <li>Wie viele Bytes braucht UTF-8 für „€“ (Unicode 8364)? (1 Punkt)</li>
+  <li>Welche dieser Bytes beginnen einen neuen Codepunkt: <code>01000001</code>, <code>10100100</code>, <code>11000011</code>? (1 Punkt)</li>
+  <li>Was gibt <code>std::string("aä€").size()</code> zurück? (1 Punkt)</li>
+</ol>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> die Tabelle aus <a class="xl" href="#s4-utf8">Abschnitt 4</a>: 7, 11, 16, 21 nutzbare Bits für 1, 2, 3, 4 Bytes.</p>
+<p>1. 8364 ≥ $2^{11}$ = 2048 und &lt; $2^{16}$, es fällt also in den 16-Bit-Bereich: <strong>3 Bytes</strong>. 2. <code>01000001</code> (ein ASCII-Zeichen, 'A') und <code>11000011</code> (der Anfang eines Zweibytezeichens) beginnen einen; <code>10100100</code> beginnt mit 10, setzt also einen Codepunkt fort. 3. 1 + 2 + 3 = <strong>6</strong>: Ein <code>std::string</code> zählt Bytes.</p></div></details>
+
+<h3 id="ex-4">Übung 4 (drei String-Fehler) · 3 Punkte</h3>
+<p>Jedes Fragment enthält einen Fehler. Sage, was schiefgeht, und korrigiere es (je 1 Punkt).</p>
+<pre class="code"><code><span class="tk-c">// (1) print the last character of the word w</span>
+<span class="tk-k">std</span>::cout &lt;&lt; w[<span class="tk-k">std</span>::ssize(w)];
+
+<span class="tk-c">// (2) capitalise the first letter of w (a small letter)</span>
+w[0] - <span class="tk-s">'a'</span> + <span class="tk-s">'A'</span>;
+
+<span class="tk-c">// (3) a string of 5 stars</span>
+<span class="tk-k">std</span>::string stars = <span class="tk-k">std</span>::string(<span class="tk-s">'*'</span>, 5);</code></pre>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> die String-Tabelle aus <a class="xl" href="#s6-strings">Abschnitt 6</a>: Zeichenindizes 0 bis size − 1, Schreiben benötigt eine Zuweisung, <code>std::string(n, c)</code> erwartet zuerst die Anzahl.</p>
+<p>(1) Index <code>std::ssize(w)</code> liegt hinter dem letzten eigentlichen Zeichen. Korrektur: <code>w[std::ssize(w) - 1]</code> (und w darf nicht leer sein). (2) Der Ausdruck wird berechnet und verworfen; nichts ändert sich. Korrektur: <code>w[0] = w[0] - 'a' + 'A';</code>. (3) Die Argumente sind vertauscht: Das erzeugt 42 Zeichen (der Code von '*') mit Code 5. Korrektur: <code>std::string(5, '*')</code>.</p></div></details>
+
+<h3 id="ex-5">Übung 5 (wahr oder falsch) · 4 Punkte</h3>
+<ol>
+  <li><code>'7' == 7</code> ist wahr.</li>
+  <li><code>"a"</code> und <code>'a'</code> haben denselben Typ.</li>
+  <li>Nach <code>std::string s = "Hi"; s += '!';</code> hat s 3 Zeichen.</li>
+  <li><code>for (char c = 'A'; c &lt;= 'Z'; ++c)</code> läuft 26-mal.</li>
+</ol>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Jede Aussage betrifft eine Tatsache aus Abschnitt 2, 3 oder 6.</p><p>1. <strong>Falsch:</strong> <code>'7'</code> ist 55. 2. <strong>Falsch:</strong> <code>'a'</code> ist ein <code>char</code>, <code>"a"</code> ein Stringliteral (ein Text mit einem Zeichen). 3. <strong>Wahr</strong>. 4. <strong>Wahr</strong>: Die Grossbuchstaben 65 bis 90 haben keine Lücken.</p></div></details>
+
+<h3 id="ex-6">Übung 6 (Prüfungsaufgabe am Computer: Nachfolger der Look-and-say-Folge, Informatikprüfung Sommer 2011, Aufgabe 4, angepasst) · 8 Punkte</h3>
+<p class="small"><strong>Prüfungsbedingungen:</strong> keine Hinweise und keine geführten Fragen. So sieht eine Aufgabe am Computer in der Prüfung aus. Schreibe sie im Editor und drücke <em>Check</em>. Sie zählt nur, wenn alle Tests bestehen und du sie vor dem Öffnen der Lösung geschrieben hast. Die echte Prüfung bewertet auch mit Tests, die du nicht siehst. Prüfe daher zuerst einen eigenen Randfall.</p>
+<p>Der <strong>Look-and-say-Folge</strong> beginnt mit 1, und jedes Glied liest die Ziffern des vorherigen von links nach rechts vor, gruppiert nach gleichen nebeneinanderstehenden Ziffern. Lies 112 als zwei Einsen, eine Zwei, und du erhältst 2112. Lies 2112 als eine Zwei, zwei Einsen, eine Zwei, und du erhältst 122112. Ab 1 lautet die Folge: 1, 11, 21, 1211, 111221, 312211, 13112221, … Schreibe die Funktion <code>successor</code> unten. Die Ziffern kommen als <code>std::string</code>. Du darfst annehmen, dass keine Ziffer grösser als 3 ist und keine Ziffer mehr als dreimal hintereinander erscheint, sodass jede Anzahl ebenfalls eine Ziffer ist. Beschreibe wie in Teil (a) der Prüfung zuerst deinen Algorithmus in zwei Sätzen als Kommentar über der Funktion.</p>
+<p class="small">Quelle: Informatikprüfung Sommer 2011, Aufgabe 4 (in der Prüfung Morris-Folge genannt; 10 + 20 von 120 Punkten). Die Prüfung speicherte die Ziffern in einem Zeigerbereich und schrieb das Ergebnis in einen zweiten Bereich, was in Lektion 14 behandelt wird. Hier kommen sie als String, und das Ergebnis ist ein neuer String. Teil (a), die Beschreibung des Algorithmus in Worten, entspricht dem Rahmen der Lösung.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;11&quot;},{&quot;in&quot;:&quot;11&quot;,&quot;out&quot;:&quot;21&quot;},{&quot;in&quot;:&quot;21&quot;,&quot;out&quot;:&quot;1211&quot;},{&quot;in&quot;:&quot;1211&quot;,&quot;out&quot;:&quot;111221&quot;},{&quot;in&quot;:&quot;111221&quot;,&quot;out&quot;:&quot;312211&quot;},{&quot;in&quot;:&quot;312211&quot;,&quot;out&quot;:&quot;13112221&quot;},{&quot;in&quot;:&quot;3&quot;,&quot;out&quot;:&quot;13&quot;},{&quot;in&quot;:&quot;22&quot;,&quot;out&quot;:&quot;22&quot;},{&quot;in&quot;:&quot;333&quot;,&quot;out&quot;:&quot;33&quot;},{&quot;in&quot;:&quot;111&quot;,&quot;out&quot;:&quot;31&quot;},{&quot;in&quot;:&quot;2&quot;,&quot;out&quot;:&quot;12&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// PRE: s is non-empty and consists of the digits '1', '2', '3',</span>
+<span class="tk-c">//      with no digit more than 3 times in a row</span>
+<span class="tk-c">// POST: returns the look-and-say successor of s</span>
+<span class="tk-k">std</span>::string successor(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; s) {
+  <span class="tk-k">std</span>::string result = <span class="tk-s">""</span>;
+  <span class="tk-c">// your code</span>
+  <span class="tk-k">return</span> result;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::string s;
+  <span class="tk-k">std</span>::cin &gt;&gt; s;
+  <span class="tk-k">std</span>::cout &lt;&lt; successor(s) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details><summary>Lösung (StudyHub)</summary><div>
+<p><em>Rahmen (Teil (a) der Prüfung):</em> Durchlaufe den String eine Gruppe nach der anderen. Eine Gruppe ist ein Block gleicher Ziffern. Zähle die Länge der aktuellen Gruppe. Hänge dann die Anzahl als Ziffer und danach die Ziffer der Gruppe an. Fahre unmittelbar nach der Gruppe fort. Die Anzahl ist eine Zahl von 1 bis 3, und sie wird zu einem Zeichen mit <code>'0' + count</code> (<a class="xl" href="#s3-ascii">Abschnitt 3</a>: Die Ziffern liegen in ASCII nebeneinander). Handprüfung mit 1211: Die Gruppen sind „1“, „2“, „11“, also ist das Ergebnis 11, 12, 21, somit 111221.</p>
+<pre class="code" data-run="1" data-stdin="1211"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// PRE: s is non-empty and consists of the digits '1', '2', '3',</span>
+<span class="tk-c">//      with no digit more than 3 times in a row</span>
+<span class="tk-c">// POST: returns the look-and-say successor of s</span>
+<span class="tk-k">std</span>::string successor(<span class="tk-k">const</span> <span class="tk-k">std</span>::string&amp; s) {
+  <span class="tk-k">std</span>::string result = <span class="tk-s">""</span>;
+  <span class="tk-k">int</span> i = 0;
+  <span class="tk-k">while</span> (i &lt; <span class="tk-k">std</span>::ssize(s)) {
+    <span class="tk-c">// the run starting at i: count equal digits</span>
+    <span class="tk-k">int</span> count = 1;
+    <span class="tk-k">while</span> (i + count &lt; <span class="tk-k">std</span>::ssize(s) &amp;&amp; s[i + count] == s[i]) {
+      ++count;
+    }
+    result += <span class="tk-k">char</span>(<span class="tk-s">'0'</span> + count);   <span class="tk-c">// how many ...</span>
+    result += s[i];                <span class="tk-c">// ... of which digit</span>
+    i += count;                    <span class="tk-c">// jump to the next run</span>
+  }
+  <span class="tk-k">return</span> result;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::string s;
+  <span class="tk-k">std</span>::cin &gt;&gt; s;
+  <span class="tk-k">std</span>::cout &lt;&lt; successor(s) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>111221</code></pre>
+<p><strong>Bewertung (8 Punkte):</strong> 2 für die Beschreibung im Kommentar, 3 für das korrekte Finden der Gruppen, auch der letzten, die am Stringende endet, 2 für das Anhängen von Anzahl und Ziffer in richtiger Reihenfolge und als Zeichen (<code>char('0' + count)</code>, nicht die Zahl selbst), 1 für das Einhalten der Stringgrenzen. Die Bedingung <code>i + count &lt; std::ssize(s)</code> muss zuerst kommen: <code>&amp;&amp;</code> hält an, bevor <code>s[i + count]</code> hinter das Ende lesen würde (Kurzschlussauswertung, Lektion 2).</p>
+</div></details>
+
+<h2 id="exam-challenge">Prüfungs-Challenge (optional)</h2>
+<p>Selbstständige Aufgaben im Prüfungsstil, von StudyHub geschrieben. Diese Punkte zählen nicht zur Punktzahl oder zum Abschluss der Lektion. Versuche jede Aufgabe ohne Hilfe und öffne danach ihre Lösung.</p>
+<h3 id="exam-challenge-1">Aufgabe 1: Textänderungen nachvollziehen · 5 Punkte</h3>
+<p>Nimm ASCII an. Gib den exakten endgültigen String s und die Anzahl der Zuweisungen an seine Zeichen an. Erkläre den Umlauf von z zu a.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>std::string s = "az-Bxy";
+for (std::size_t i = 0; i &lt; s.size(); ++i) {
+  char c = s[i];
+  if (c &gt;= 'a' &amp;&amp; c &lt;= 'z')
+    s[i] = 'a' + (c - 'a' + 3) % 26;
+}</code></pre>
+<details><summary>Lösung (5 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Nur ASCII-Kleinbuchstaben gelangen zur Zuweisung; verwende Positionen modulo 26.</p>
+<p>a→d, z→c, x→a, y→b; '-' und 'B' bleiben unverändert. Endgültiger String: dc-Bab. Vier Zuweisungen. Die Position für z ist 25; (25+3)%26=2, also c. (3 Punkte String; 1 Anzahl; 1 Umlauf.)</p>
+<p class="small">Von StudyHub geschrieben.</p>
+</div></details>
+<h3 id="exam-challenge-2">Aufgabe 2: Längste Folge gleicher Zeichen · 7 Punkte</h3>
+<p>Schreibe std::size_t longest(const std::string&amp; s, char target). Gib die Länge der längsten zusammenhängenden Folge von target in s zurück (0, falls es fehlt). Behandle jedes Byte als Zeichen; keine Allokation, keine verschachtelten Schleifen. Erkläre die Invariante.</p>
+<details><summary>Lösung (7 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> run ist die Länge des target-Suffixes des bearbeiteten Präfixes; best ist dessen maximale Gruppenlänge.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>std::size_t longest(const std::string&amp; s,
+                    char target) {
+  std::size_t run = 0, best = 0;
+  for (std::size_t i = 0; i &lt; s.size(); ++i) {
+    if (s[i] == target) ++run;
+    else run = 0;
+    if (run &gt; best) best = run;
+  }
+  return best;
+}</code></pre>
+<p>Setze run bei einem Unterschied zurück; sonst verlängere es und aktualisiere best. Leere Eingabe und fehlendes target ergeben 0. Für 'aabaaacaa' und target 'a' ist die Rückgabe 3. O(s.size()) Laufzeit und konstanter Speicher. (2 Punkte run; 2 Maximum; 2 Grenzen/Invariante; 1 Komplexität.)</p>
+<p class="small">Von StudyHub geschrieben.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Aufgabe 3: Einen Text in einem Durchlauf umformen · 10 Punkte</h3>
+<p>Implementiere std::string mask(const std::string&amp; s). Nimm ASCII an. Ersetze jede maximale nichtleere Folge von Ziffern durch ein einziges '#'; vertausche Gross- und Kleinschreibung; lasse alle anderen Zeichen unverändert. Ändere s nicht. Verwende einen Durchlauf und keine Bibliotheksfunktionen zur Zeichenkonversion. Gib das Ergebnis für "Ab12-003z9" an und erkläre, warum aufeinanderfolgende Zifferngruppen korrekt behandelt werden.</p>
+<details><summary>Lösung (10 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Nach jedem bearbeiteten Zeichen ist die Ausgabe die Transformation des bearbeiteten Präfixes; inRun speichert, ob dieses Präfix mit einer Ziffer endet.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>std::string mask(const std::string&amp; s) {
+  std::string out;
+  bool inRun=false;
+  for (std::size_t i=0;i&lt;s.size();++i) {
+    char c=s[i];
+    if (c&gt;='0' &amp;&amp; c&lt;='9') {
+      if (!inRun) out += '#';
+      inRun=true;
+    } else {
+      inRun=false;
+      if (c&gt;='A' &amp;&amp; c&lt;='Z')
+        out += char('a'+c-'A');
+      else if (c&gt;='a' &amp;&amp; c&lt;='z')
+        out += char('A'+c-'a');
+      else out += c;
+    }
+  }
+  return out;
+}</code></pre>
+<p>Eine Ziffer beginnt nur dann eine Markierung, wenn das vorherige Zeichen keine Ziffer war. Eine Nichtziffer setzt den Zustand zurück und wird entweder per ASCII-Differenz umgewandelt oder kopiert. Leere Strings ergeben leere Ausgabe. Das Beispiel ergibt aB#-#Z#. Jedes Eingabezeichen wird einmal untersucht, mit O(1) zusätzlichem Zustand neben dem Ergebnis. (3 Punkte Gruppenverfolgung; 3 Gross-/Kleinschreibung; 1 andere Zeichen; 1 Beispiel; 2 Beweis/leerer Fall.)</p>
+<p class="small">StudyHub-Aufgabe mit Bezug zur Informatikprüfung Sommer 2019, Aufgabe 6.</p>
+</div></details>
+
+<h2 id="summary">Zusammenfassung: Das Wichtigste aus Lektion 6</h2>
+<div class="box"><ul>
+  <li><code>char</code> ist ein Ganzzahltyp: <code>'a'</code> ist 97. Bei Arithmetik wird er zu <code>int</code>; schreibe <code>char(…)</code>, um ein Zeichen auszugeben.</li>
+  <li>ASCII: Grossbuchstaben 65–90, Kleinbuchstaben 97–122, Ziffern 48–57, Leerzeichen 32, druckbar 32–126. Jeder Block ist geordnet: Verwende <code>'a' &lt;= c &amp;&amp; c &lt;= 'z'</code>, <code>c - '0'</code>, <code>c - 'a' + 'A'</code>.</li>
+  <li>UTF-8 verwendet 1 bis 4 Bytes pro Codepunkt; ein Byte, das mit 10 beginnt, setzt einen fort. <code>std::string</code> zählt Bytes.</li>
+  <li>Caesar: <code>32 + mod(c - 32 + s, 95)</code>: zu 0 verschieben, verschieben und mit mathematischem Modulo umlaufen, zurückverschieben. <code>std::noskipws</code> liest auch Leerzeichen.</li>
+  <li><code>std::string</code>: ähnlich wie ein <code>std::vector&lt;char&gt;</code>, zusätzlich <code>==</code>, <code>+</code>, <code>+=</code>, <code>std::string(n, c)</code>, und <code>std::cin &gt;&gt;</code> für ein Wort.</li>
+  <li><strong>Methoden:</strong> drei Buchstabenmuster; zwei Indizes von beiden Enden; ein Merker für das vorherige Zeichen.</li>
+</ul></div>
+
+<h2 id="for-wonder">Zum Staunen: Wie Caesar geknackt wurde <span class="small">(optional, 5 min)</span></h2>
+<p>Eine Caesar-Verschlüsselung hat nur 25 nichttriviale Schlüssel: Probiere sie alle. Doch selbst wenn jeder Buchstabe durch einen beliebigen anderen ersetzt wird (eine Substitutionsverschlüsselung mit etwa $4\cdot 10^{26}$ Schlüsseln), lässt sie sich häufig knacken. Um 850 beschrieb der Gelehrte al-Kindi in Bagdad das Verfahren in seiner <em>Abhandlung über die Entschlüsselung kryptografischer Nachrichten</em>: Zähle, wie oft jeder Buchstabe im geheimen Text vorkommt, genau wie in Beispiel 5, und vergleiche das mit den Häufigkeiten der Sprache. Im Englischen ist E der häufigste Buchstabe; im Deutschen ebenfalls. Der häufigste Buchstabe eines langen Geheimtexts ist ein guter Kandidat für die Ersetzung von E. Diese Häufigkeitsanalyse knackte Substitutionsverschlüsselungen in den folgenden tausend Jahren und ist die erste bekannte Verwendung von Statistik zur Entschlüsselung einer Nachricht.</p>
+
+<h2 id="what-we-skipped">Was wir ausgelassen haben</h2>
+<p>Auch auf der <a class="xl" href="skipped.html#informatik">Liste der ausgelassenen Themen</a>.</p>
+<ul>
+  <li><strong>Trapez ausgeben</strong> (Code Expert Exercise 7, Task 3). Priorität: mittel. Zeichenmuster ausgeben; es wird Rekursion verlangt, also nach Lektion 7 bearbeiten.</li>
+  <li><strong>Weitere String-Operationen</strong> (<code>substr</code>, <code>find</code> und mehr; das Skript verweist auf cppreference, S. 118). Priorität: niedrig. Für die Aufgaben nicht nötig; alles lässt sich mit Indizes lösen.</li>
+  <li><strong>UTF-8 mit 5 und 6 Bytes</strong> (das Ende der Skripttabelle, S. 115). Priorität: niedrig. Wird heute nicht mehr verwendet.</li>
+</ul>
+<p><strong>Als Nächstes:</strong> <a class="xl" href="../inf-07.html">Lektion 7</a>, Rekursion: Funktionen, die sich selbst aufrufen, und wie der Aufrufstapel dies ermöglicht.</p>
+
+<link rel="stylesheet" href="../assets/inf-ide.css?v=inf1123f">
+<script src="../assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="../assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lektionsnavigation">
+<a href="inf-05.html">← Lektion 5: Die Gefässreihe des Golems</a>
+<a href="informatik.html">Informatik-Übersicht</a>
+<a href="../inf-07.html">Lektion 7: Der Zauber, der sich selbst wirkt →</a>
+<span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="feedback.html">Feedback geben</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>

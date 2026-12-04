@@ -179,7 +179,7 @@
   // Every other top-level page is English only: in German mode it stays the same page with ?lang=de, so the header and the
   // links stay German and the EN / DE switch never lands on a missing de/ page (Rachel, 30 Nov).
   const range = (stem, n) => Array.from({ length: n }, (_, i) => stem + String(i + 1).padStart(2, '0') + '.html');
-  const dePages = new Set('about account analysis chemie community connect contribute credits docs download exam-map feedback flashcards focus guest help index inf-01 inf-02 inf-03 inf-04 inf-05 inf-method informatik linalg linalg-plan linalg-script mock more moves my path phys-board phys-docs phys-moves phys-plan phys-script physics practice privacy realm script serie-l00 skipped start tips toolbox tree'
+  const dePages = new Set('about account analysis chemie community connect contribute credits docs download exam-map feedback flashcards focus guest help index inf-01 inf-02 inf-03 inf-04 inf-05 inf-06 inf-method informatik linalg linalg-plan linalg-script mock more moves my path phys-board phys-docs phys-moves phys-plan phys-script physics practice privacy realm script serie-l00 skipped start tips toolbox tree'
     .split(' ').map(f => f + '.html').concat(range('lesson-', 22), range('phys-', 16), range('serie-a', 6), range('serie-p', 7), range('serie-l', 6), range('inf-refresher-', 4), range('linalg-refresher-', 6), range('phys-refresher-', 6), range('refresher-', 12)));
   const topLevel = !path.includes('/') || /^de\/[^/]+$/.test(path);
   const sharedPages = { has: f => /^[\w.-]+\.html$/.test(f) && !dePages.has(f) };
