@@ -1,5 +1,4 @@
-// StudyHub tip card: one small, dismissible tip per page view, cycling through the list, in the page language.
-// Polls are answered with one tap and recorded as Umami events ("poll").
+// Homepage release disclosure and bilingual tips archive.
 (function () {
   if (/(^|\/)(pdf|script|phys-script)\.html$/.test(location.pathname)) return;
   if (/(^|\/)(lesson|phys|refresher|linalg|serie|inf)-[ap]?\d+\.html$/.test(location.pathname)) return; // lessons start with the lesson: tips live on hubs (Mridul 30 Nov)
@@ -43,9 +42,6 @@
   ];
   var L = de ? DE : EN;
   // What's new: newest first. Add an entry whenever a lesson or feature goes live (id must be unique).
-  // Shown once per visitor as a "New" card, for up to 21 days on other hubs. The homepage uses the last two weeks; tips.html keeps everything.
-  // pin: N = an announcement shown on every page view for N days from its date until the visitor closes it,
-  // also when tips are switched off; closing it brings up the next card (Rachel, 27 Nov).
   var NEWS = [
     { id: 'review-navigation', d: '2026-12-04',
       en: '<strong>A clearer menu.</strong> Open Review for study tools by subject, or jump to your results in <a href="account.html#performance">My StudyHub</a>.',
@@ -88,48 +84,59 @@
     { id: 'german', d: '2026-11-07', en: 'The whole StudyHub is now also in German: switch with <b>EN | DE</b> at the top.', de: 'Der ganze StudyHub ist jetzt auch auf Deutsch: Wechsle oben mit <b>EN | DE</b>.' }
   ];
   var newsBox = document.getElementById('sh-news');
-  var cardNews = NEWS;
   if (newsBox) {
-    // Release dates are Swiss calendar dates. UTC arithmetic on the date labels avoids DST shifts.
-    var swissDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zurich' }).format(new Date());
-    var today = Date.parse(swissDate + 'T00:00:00Z');
-    cardNews = NEWS.filter(function (it) {
-      var daysAgo = (today - Date.parse(it.d + 'T00:00:00Z')) / 864e5;
-      return daysAgo >= 0 && daysAgo <= 14;
-    });
-  }
-  var newsSeen = {};
-  try { newsSeen = JSON.parse(get('sh-news-seen') || '{}') || {}; } catch (e) { newsSeen = {}; }
-  var pinDone = {};
-  try { pinDone = JSON.parse(get('sh-news-pin-done') || '{}') || {}; } catch (e) { pinDone = {}; }
-  function pinned() {
-    var now = Date.now();
-    for (var n = 0; n < cardNews.length; n++) {
-      var it = cardNews[n];
-      if (it.pin && !pinDone[it.id] && now - Date.parse(it.d + 'T00:00:00Z') < it.pin * 864e5) return { t: de ? it.de : it.en, news: it.id, pin: 1 };
-    }
-    return null;
-  }
-  function unpin(t) { if (t && t.pin) { pinDone[t.news] = 1; newsSeen[t.news] = 1; set('sh-news-pin-done', JSON.stringify(pinDone)); set('sh-news-seen', JSON.stringify(newsSeen)); } }
-  function freshNews() {
-    var now = Date.now();
-    for (var n = 0; n < cardNews.length; n++) {
-      var it = cardNews[n];
-      if (it.pin && !pinDone[it.id]) continue;
-      if (!newsSeen[it.id] && now - Date.parse(it.d + 'T00:00:00Z') < 21 * 864e5) {
-        newsSeen[it.id] = 1; set('sh-news-seen', JSON.stringify(newsSeen));
-        return { t: de ? it.de : it.en, news: it.id };
+    var button = document.getElementById('sh-updates-button');
+    if (!button) return;
+    var label = button.textContent.trim();
+    var dot = button.querySelector('.news-dot');
+    var storageKey = 'sh-updates-read';
+    var visibleNews;
+    function refresh() {
+      var swissDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zurich' }).format(new Date());
+      var today = Date.parse(swissDate + 'T00:00:00Z');
+      visibleNews = NEWS.filter(function (it) {
+        var age = (today - Date.parse(it.d + 'T00:00:00Z')) / 864e5;
+        return age >= 0 && age <= 14;
+      }).slice(0, 3);
+      var read;
+      try { read = JSON.parse(get(storageKey)); } catch (e) {}
+      if (!Array.isArray(read)) read = [];
+      if (!newsBox.hidden) {
+        visibleNews.forEach(function (it) { if (!read.includes(it.id)) read.push(it.id); });
+        set(storageKey, JSON.stringify(read));
       }
+      dot.hidden = get('sh-tips-off') === '1' || !visibleNews.some(function (it) { return !read.includes(it.id); });
+      button.setAttribute('aria-label', label + (dot.hidden ? '' : (de ? ' – ungelesene Neuigkeiten' : ' – unread updates')));
+      var items = visibleNews.map(function (it) {
+        return '<li><time datetime="' + it.d + '">' + it.d.split('-').reverse().join('.') + '</time>' + (de ? it.de : it.en) + '</li>';
+      }).join('');
+      newsBox.innerHTML = (items ? '<ul>' + items + '</ul>' : '<p>' + (de ? 'Keine Neuigkeiten in den letzten zwei Wochen.' : 'No updates in the last two weeks.') + '</p>') +
+        '<p><a href="tips.html">' + (de ? 'Alle Tipps' : 'All tips') + '</a></p>';
     }
-    return null;
+    function close() {
+      newsBox.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+    }
+    button.onclick = function () {
+      if (!newsBox.hidden) { close(); return; }
+      newsBox.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      refresh();
+    };
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !newsBox.hidden) { close(); button.focus(); }
+    });
+    document.addEventListener('click', function (event) {
+      if (!newsBox.hidden && !event.target.closest('#sh-updates')) close();
+    });
+    window.addEventListener('pageshow', refresh);
+    window.addEventListener('storage', function (event) { if (newsBox.hidden && event.key === storageKey) refresh(); });
+    refresh();
+    button.hidden = false;
+    return;
   }
   var answered = {};
   try { answered = JSON.parse(get('sh-polls') || '{}') || {}; } catch (e) { answered = {}; }
-  if (newsBox) {
-    var nh = '';
-    cardNews.slice(0, 3).forEach(function (it) { nh += '<li><small class="sh-news-date">' + it.d.split('-').reverse().join('.') + '</small> ' + (de ? it.de : it.en) + '</li>'; });
-    newsBox.innerHTML = (nh ? '<ul class="sh-news-list">' + nh + '</ul>' : '') + '<p class="sh-news-all"><a href="tips.html">' + (de ? 'Alle Neuigkeiten und Tipps' : 'All updates and tips') + '</a></p>';
-  }
   var page = document.getElementById('sh-tips-page');
   if (page) {
     var css2 = '#sh-tips-page .tp{border:1px solid var(--rule,#ccd);border-left:4px solid var(--accent,#5b5bd6);border-radius:10px;padding:.7rem .9rem;margin:.6rem 0}' +
@@ -139,7 +146,7 @@
     var st2 = document.createElement('style'); st2.textContent = css2; document.head.appendChild(st2);
     function draw() {
       var off = get('sh-tips-off') === '1';
-      var h = '<div class="tg"><strong>' + (de ? 'Tipp-Pop-up: ' : 'Tip pop-up: ') + '</strong>' + (off ? (de ? 'aus' : 'off') : (de ? 'an' : 'on')) +
+      var h = '<div class="tg"><strong>' + (de ? 'Hinweis auf ungelesene Neuigkeiten: ' : 'Unread indicator: ') + '</strong>' + (off ? (de ? 'aus' : 'off') : (de ? 'an' : 'on')) +
         ' <button id="sh-tg">' + (off ? (de ? 'Wieder einschalten' : 'Turn back on') : (de ? 'Ausschalten' : 'Turn off')) + '</button></div>';
       h += '<h2>' + (de ? 'Was ist neu?' : 'What’s new') + '</h2>';
       NEWS.forEach(function (it) { h += '<div class="tp"><small class="sh-news-date">' + it.d.split('-').reverse().join('.') + '</small><br>' + (de ? it.de : it.en) + '</div>'; });
@@ -163,73 +170,4 @@
     draw();
     return;
   }
-  var tipsOff = get('sh-tips-off') === '1';
-  // Random order, and each tip is shown at most once per browser (shared across EN/DE by position).
-  var seen = {};
-  try { seen = JSON.parse(get('sh-tips-seen') || '{}') || {}; } catch (e) { seen = {}; }
-  function key(n) { var c = L[n]; return c.id ? c.id.split(':')[0] : 't' + n; }
-  var i = -1, tip = null;
-  function pick() {
-    if (newsBox) return null; // Evergreen tips stay in the archive and on other hubs.
-    var free = [];
-    for (var n = 0; n < L.length; n++) if (!seen[key(n)] && !(L[n].id && answered[L[n].id])) free.push(n);
-    if (!free.length) return null;
-    i = free[Math.floor(Math.random() * free.length)];
-    seen[key(i)] = 1; set('sh-tips-seen', JSON.stringify(seen));
-    return L[i];
-  }
-  tip = pinned() || (tipsOff ? null : (freshNews() || pick())); // "Don't show tips" also silences the What's-new cards, but not a pinned announcement
-  if (!tip) return;
-  var css = '#sh-tip{position:fixed;right:16px;bottom:16px;z-index:30;max-width:340px;width:calc(100% - 32px);box-sizing:border-box;' +
-    'background:var(--surface,#fff);color:var(--ink,#222);border:1px solid var(--rule,#ccd);border-left:4px solid var(--accent,#5b5bd6);' +
-    'border-radius:12px;padding:.85rem 3rem .85rem 1rem;font:inherit;font-size:.9rem;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.12);' +
-    'opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}' +
-    '#sh-tip.on{opacity:1;transform:none}#sh-tip .t{overflow-wrap:anywhere}#sh-tip .k{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent,#5b5bd6);margin-bottom:.2rem}' +
-    '#sh-tip .x{position:absolute;top:4px;right:4px;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:none;color:inherit;font-size:1.25rem;line-height:1;cursor:pointer;padding:0;opacity:.7}' +
-    '#sh-tip .x:hover{opacity:1}#sh-tip .b{display:flex;gap:.5rem;margin-top:.55rem;flex-wrap:wrap}' +
-    '#sh-tip .b button{font:inherit;font-size:.85rem;font-weight:600;min-height:44px;padding:.35rem .95rem;border-radius:8px;border:1px solid var(--accent,#5b5bd6);background:none;color:var(--accent,#5b5bd6);cursor:pointer}' +
-    '#sh-tip .b button.y{background:var(--accent,#5b5bd6);color:#fff}#sh-tip .f{display:flex;justify-content:space-between;align-items:center;margin-top:.55rem}#sh-tip .nx{font:inherit;font-size:.8rem;font-weight:600;color:var(--accent,#5b5bd6);background:none;border:0;padding:0;cursor:pointer}#sh-tip .all{font-size:.8rem;font-weight:600;color:var(--accent,#5b5bd6)}#sh-tip .off{font:inherit;font-size:.72rem;color:var(--muted,#777);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}' +
-    'main #sh-tip{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:100%;max-width:48rem;margin:1rem 0;z-index:auto;box-shadow:none}' +
-    '@media(max-width:640px){#sh-tip{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:100%;max-width:none;margin:1rem 0;padding:.75rem 3rem .75rem .9rem;font-size:.85rem;z-index:auto;box-shadow:none}#sh-tip .t{display:block;overflow:visible}#sh-tip .nx,#sh-tip .all,#sh-tip .off{min-height:44px;display:inline-flex;align-items:center}}' +
-    '@media print{#sh-tip{display:none}}';
-  function placeTip(box) {
-    var main = document.querySelector('main');
-    if (main) { // in the reading flow at every width: a corner card covered lesson text on laptops
-      var intro = main.querySelector(':scope > header, :scope > .page-head, :scope > .hero, :scope > .app-heading');
-      if (intro) intro.after(box); else main.prepend(box);
-    } else document.body.appendChild(box);
-  }
-  function show() {
-    var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-    var box = document.createElement('aside'); box.id = 'sh-tip'; box.setAttribute('role', 'note');
-    var phone = matchMedia('(max-width:640px)');
-    function reposition() { placeTip(box); }
-    placeTip(box);
-    phone.addEventListener('change', reposition);
-    function close() { phone.removeEventListener('change', reposition); box.classList.remove('on'); setTimeout(function () { box.remove(); }, 300); }
-    function render() {
-      var head = tip.news ? (de ? 'Neu' : 'New') : tip.q ? (de ? 'Kurze Frage' : 'Quick question') : (de ? 'Wusstest du?' : 'Did you know?');
-      var html = '<div class="k">' + head + '</div><div class="t">' + (tip.q || tip.t) + '</div>';
-      if (tip.q) html += '<div class="b"><button class="y" data-a="yes">' + (de ? 'Ja' : 'Yes') + '</button><button data-a="no">' + (de ? 'Eher nicht' : 'Not really') + '</button></div>';
-      html += '<button class="x" aria-label="' + (de ? 'Schliessen' : 'Close') + '">×</button>' +
-        '<div class="f"><span><button class="nx">' + (de ? 'Nächster Tipp ›' : 'Next tip ›') + '</button> · <a class="all" href="tips.html">' + (de ? 'Alle Tipps' : 'All tips') + '</a></span><button class="off">' + (de ? 'Keine Tipps mehr' : 'Don’t show tips') + '</button></div>';
-      box.innerHTML = html;
-      function next() { var t = tipsOff ? null : (freshNews() || pick()); if (t) { tip = t; render(); } else close(); }
-      box.querySelector('.x').onclick = function () { if (tip.pin) { unpin(tip); next(); } else close(); };
-      box.querySelector('.off').onclick = function () { unpin(tip); set('sh-tips-off', '1'); close(); };
-      box.querySelector('.nx').onclick = function () { unpin(tip); next(); };
-      if (tip.q) {
-        var bs = box.querySelectorAll('.b button');
-        for (var j = 0; j < bs.length; j++) bs[j].onclick = function () {
-          var a = this.getAttribute('data-a');
-          answered[tip.id] = a; set('sh-polls', JSON.stringify(answered));
-          box.querySelector('.b').outerHTML = '<div class="b sh-tip-thanks">' + (de ? 'Danke! ' : 'Thanks! ') +
-            '<a href="' + FORM + '">' + (de ? 'Mehr sagen?' : 'Tell me more?') + '</a></div>';
-        };
-      }
-    }
-    render();
-    requestAnimationFrame(function () { box.classList.add('on'); });
-  }
-  setTimeout(show, 2500);
 })();

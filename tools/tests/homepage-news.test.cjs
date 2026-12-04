@@ -13,14 +13,14 @@ function render(lang, archive, instant, script = source) {
   }
   const elements = archive
     ? { 'sh-tips-page': { querySelectorAll: () => [] }, 'sh-tg': {} }
-    : { 'sh-news': {} };
+    : { 'sh-news': { hidden: true }, 'sh-updates-button': { textContent: 'Updates', querySelector: () => ({}), setAttribute() {} } };
   const storage = new Map();
   const timers = [];
   vm.runInNewContext(script, {
-    Date: Clock,
+    Date: Clock, window: { addEventListener() {} },
     location: { pathname: archive ? '/tips.html' : '/' },
     document: {
-      documentElement: { lang },
+      addEventListener() {}, documentElement: { lang },
       getElementById: id => elements[id],
       createElement: () => ({}),
       head: { appendChild() {} }
