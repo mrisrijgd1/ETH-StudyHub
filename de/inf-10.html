@@ -1,0 +1,1483 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Der Golem verschliesst die Schachtel">
+<script defer src="../assets/tips.js?v=sa1201"></script>
+<script defer src="../assets/listen.js?v=427792c7"></script>
+<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Golem verschliesst die Schachtel</title>
+<meta name="description" content="Informatik Lektion 10: Information Hiding und Klassen. Kostenlose Lernhilfe für das erste Studienjahr an der ETH Zürich.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="../assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Ausgabe"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="../assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="../assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="../assets/studyhub.css?v=dw1201">
+<script defer src="../assets/studyhub.js?v=deinfo1201"></script>
+<link rel="canonical" href="https://study-hub.ch/de/inf-10.html">
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-10.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-10.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-10.html">
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="de"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span><a class="study-nav-item" href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=de">Lernkarten</a><a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Bereiche im Fach"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lektionen</a><a href="inf-method.html" data-mode="practice">Aufgabenmethode</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">Informatik · Lektion 10 von 14</span>
+<h1>Der Golem verschliesst die Schachtel</h1>
+<p class="lesson-chapter-subtitle"><strong>Information Hiding und Klassen</strong></p>
+<p class="lead">Information Hiding: Header- und Implementierungsdateien, Kapselung, Klassen mit öffentlichen und privaten Membern, Memberfunktionen und konstante Memberfunktionen, Konstruktoren mit Initialisierungslisten, Default-Konstruktoren und Konversionen sowie ausserhalb der Klasse mit :: definierte Memberfunktionen.</p>
+</header>
+<details class="toc" open><summary>Inhalt</summary><ol>
+<ol>
+<li><a href="#recap">Rückblick auf Lektion 9 (5 Minuten)</a></li>
+</ol></li>
+<li><a href="#words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</a>
+</li>
+<li><a href="#s1-the-story">1. Die Geschichte: Der Golem verschliesst die Schachtel</a>
+</li>
+<li><a href="#s2-files">2. Header- und Implementierungsdatei (Skript Kap. 13, S. 160)</a>
+</li>
+<li><a href="#s3-encapsulation">3. Kapselung (Skript 13.1)</a>
+</li>
+<li><a href="#s4-classes">4. Klassen: public und private (Skript 13.2)</a>
+<ol>
+<li><a href="#we-1">Beispiel 1: unzugängliche Member (Skript Beispiel 13.1, S. 162)</a></li>
+</ol></li>
+<li><a href="#s5-member-functions">5. Memberfunktionen (Skript 13.3)</a>
+<ol>
+<li><a href="#writing-a-class">Eine Klasse in fünf Schritten schreiben</a></li>
+<li><a href="#we-2">Beispiel 2: const-Objekte (Skript S. 164)</a></li>
+</ol></li>
+<li><a href="#s6-constructors">6. Konstruktoren (Skript 13.4)</a>
+<ol>
+<li><a href="#we-3">Beispiel 3: Welcher Konstruktor wird aufgerufen?</a></li>
+</ol></li>
+<li><a href="#s7-out-of-class">7. Memberdefinitionen ausserhalb der Klasse (Skript 13.5)</a>
+</li>
+<li><a href="#s8-coding-tasks">8. Klassen schreiben: Programmieraufgaben</a>
+<ol>
+<li><a href="#ct-1">Programmieraufgabe 1: eine Prüfsummenklasse (IFMP August 2015, Aufgabe 7, offizielle Prüfung, 6 Punkte)</a></li>
+<li><a href="#ct-2">Programmieraufgabe 2: vollständig gekürzte rationale Zahlen (Skript Abschnitt 13.1)</a></li>
+<li><a href="#ct-3">Programmieraufgabe 3: ein Bild invertieren (nach Informatikprüfung Winter 2013/14, Aufgabe 5, 14 Punkte)</a></li>
+<li><a href="#ct-4">Programmieraufgabe 4: eine Temperatur, die ihre Skala verbirgt (Skript Abschnitt 13.1)</a></li>
+<li><a href="#why-it-s-cool">Was daran spannend ist</a></li>
+</ol></li>
+<li><a href="#worked-examples">Gemischte Beispiele vor den Übungen</a>
+<ol>
+<li><a href="#we-5">Beispiel 5: eine konstante Membervariable (IFMP August 2015, Aufgabe 7 (d), Fortsetzung)</a></li>
+<li><a href="#we-6">Beispiel 6: Was wird ausgegeben? (benutzerdefinierte Konversionen, Skript S. 167)</a></li>
+</ol></li>
+<li><a href="#exercises">Übungen</a>
+<ol>
+<li><a href="#ex-1">Übung 1 (Informatikprüfung Sommer 2010, Aufgabe 5, alte Prüfung) · 25 Punkte</a></li>
+<li><a href="#ex-2">Übung 2 (Welche Zeilen kompilieren?) · 4 Punkte</a></li>
+<li><a href="#ex-3">Übung 3 (Definitionen ausserhalb der Klasse) · 3 Punkte</a></li>
+<li><a href="#ex-4">Übung 4 (richtig oder falsch) · 4 Punkte</a></li>
+<li><a href="#ex-5">Übung 5 (Prüfungsaufgabe am Computer: eine Klasse Averager, Informatikprüfung Sommer 2012, Aufgabe 6) · 8 Punkte</a></li>
+</ol></li>
+<li><a href="#exam-challenge">Prüfungsaufgaben (optional)</a><ol><li><a href="#exam-challenge-1">Aufgabe 1: Zugriff auf konstante Member</a></li><li><a href="#exam-challenge-2">Aufgabe 2: eine Klasse mit erhaltener Invariante</a></li><li><a href="#exam-challenge-3">Aufgabe 3: eine Klasse für begrenzte Transaktionen entwerfen</a></li></ol></li>
+<li><a href="#summary">Zusammenfassung: Was aus Lektion 10 bleibt</a>
+</li>
+<li><a href="#for-wonder">Zum Staunen: die 125-Millionen-Dollar-Einheit <span class="small">(optional, 5 Min.)</span></a>
+</li>
+<li><a href="#what-we-skipped">Was wir ausgelassen haben</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Ein schlechter Tag?</strong> Bearbeite nur die Abschnitte 4 und 5: Lies, was public und private bedeuten, und die <a href="#class-method">Methode zum Schreiben einer Klasse</a>. Löse dann <a href="#we-2">Beispiel 2</a>. Das zählt. Mach morgen einfach hier weiter: Ein ausgelassener oder kurzer Lerntag bedeutet keinen Neustart.</div></aside>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<dl class="meta">
+  <div><dt>Du bist fertig, wenn du</dt><dd><ol>
+    <li>das Prinzip des Information Hiding erklären kannst und warum es Invarianten schützt;</li>
+    <li>den einen Unterschied zwischen <code>struct</code> und <code>class</code> nennen und angeben kannst, welche Zeilen mit Zugriff auf einen <strong>privaten</strong> Member nicht kompilieren;</li>
+    <li><strong>Memberfunktionen</strong> schreiben und diejenigen, die das Objekt nicht ändern, mit <code>const</code> kennzeichnen kannst;</li>
+    <li><strong>Konstruktoren</strong> mit einer Initialisierungsliste sowie einen Default-Konstruktor schreiben und sagen kannst, welchen Konstruktor eine Deklaration aufruft;</li>
+    <li>Memberfunktionen ausserhalb der Klasse mit <code>rational::</code> definieren kannst;</li>
+    <li>Kompilierfehler in einer kleinen Klasse wie in den Prüfungen finden kannst;</li>
+    <li>bei den Übungen <strong>35 von 44 Punkten</strong> erreichst und bei Übung 5, der Prüfungsaufgabe am Computer, <strong>alle Tests bestehst</strong>.</li>
+  </ol></dd></div>
+  <div><dt>Zeit</dt><dd>Etwa 80 Minuten. Die neue Syntax ist überschaubar; die meiste Zeit brauchst du, um Klassencode genau zu lesen, wie in der Prüfung.</dd></div>
+  <div><dt>Skript (englisches Vorlesungsskript, gedruckte Seitenzahlen)</dt><dd>
+    <ul>
+      <li><strong>Kapitel 13, Information Hiding, S. 160–170:</strong> Header- und Implementierungsdatei, Kapselung (13.1), Klassen (13.2), Memberfunktionen (13.3), Konstruktoren, Default-Konstruktor, benutzerdefinierte Konversionen, Konventionen für die Objektinitialisierung (13.4, teilweise mit * markiert), Memberdefinitionen innerhalb und ausserhalb der Klasse (13.5).</li>
+    </ul></dd></div>
+  <div><dt>In der Vorlesung</dt><dd>Vorlesung 10 (Folienkapitel 16 „Information Hiding“). Code Expert <strong>Exercise 10</strong> (Information Hiding, Iteratoren und Container: komplexe Zahlen, struct und class verstehen, Averager).</dd></div>
+</dl>
+
+<div class="exam"><span class="label">Warum das für die Prüfung wichtig ist</span>
+<p>Prüfungen geben dir eine unvollständige oder fehlerhafte Klasse und stellen genaue Fragen. IFMP August 2015, Aufgabe 7 (6 Punkte): Ergänze <code>public</code>, die Initialisierung, den Funktionsrumpf und sage, wo <code>const</code> stehen darf. Sommerprüfung 2010, Aufgabe 5 (25 Punkte): Erkläre die Member einer Uhrenklasse, finde ihre drei Kompilierfehler, sage, was ein leerer Konstruktorrumpf bewirkt, und schreibe den Ausgabeoperator. Winterprüfung 2013/14, Aufgabe 5 (14 Punkte für Teil a): Schreibe den Konstruktor, einen Setter und einen <code>operator!</code> einer Bildklasse. Programmieraufgaben 1 und 3 sowie Übung 1 behandeln diese Aufgaben.</p></div>
+
+<div class="box"><h3 id="recap">Rückblick auf <a class="xl" href="inf-09.html">Lektion 9</a> (5 Minuten)</h3>
+<p>Ein Struct gruppiert Member; Operatoren sind Funktionen mit Namen wie <code>operator+</code>. Das offene Problem: Jeder kann <code>r.d = 0</code> schreiben. Prüfe dich selbst:</p>
+<ol class="gq">
+  <li>Welche Parameter von <code>operator&gt;&gt;</code> sind Referenzen, und warum?
+  <details><summary>Antwort</summary><div><p>Beide: Einlesen verändert den Stream und schreibt in die Variable des Aufrufers. Der Operator gibt auch den Stream zurück.</p></div></details></li>
+  <li>Was ist nach <code>rational r;</code> mit dem Struct aus Lektion 9 der Wert von <code>r.d</code>?
+  <details><summary>Antwort</summary><div><p>Undefiniert: Die Default-Initialisierung lässt <code>int</code>-Member uninitialisiert. Es könnte sogar 0 sein. Konstruktoren (Abschnitt 6) beheben das.</p></div></details></li>
+</ol></div>
+
+<h2 id="words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Englisch</th><th>Deutsch</th></tr></thead>
+  <tbody>
+    <tr><td>information hiding, encapsulation</td><td>Datenkapselung (Information Hiding)</td></tr>
+    <tr><td>header file, implementation file</td><td>Headerdatei, Implementierungsdatei</td></tr>
+    <tr><td>class</td><td>Klasse</td></tr>
+    <tr><td>public, private</td><td>öffentlich, privat</td></tr>
+    <tr><td>member function</td><td>Memberfunktion (Methode)</td></tr>
+    <tr><td>const member function</td><td>konstante Memberfunktion</td></tr>
+    <tr><td>instance, object</td><td>Instanz, Objekt</td></tr>
+    <tr><td>constructor, default constructor</td><td>Konstruktor, Default-Konstruktor</td></tr>
+    <tr><td>member initializer list</td><td>Initialisierungsliste</td></tr>
+    <tr><td>user-defined conversion</td><td>benutzerdefinierte Konversion</td></tr>
+    <tr><td>scope resolution operator ::</td><td>Bereichsauflösungsoperator ::</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s1-the-story">1. Die Geschichte: Der Golem verschliesst die Schachtel</h2>
+<div class="story">
+<p>Die zusammengeklebten Schachteln aus Lektion 9 hatten eine Schwäche: Ihre Deckel waren offen. Ein unvorsichtiger Lehrling konnte in einen <em>rational</em> greifen und eine 0 in die untere Schachtel legen, und der Golem, der wie immer alles wörtlich nimmt, würde durch sie dividieren.</p>
+<p>Also verschliessen die Schreiber den Deckel. Die kleinen Schachteln darin sind nun privat: Nur die Schachtel selbst kann darauf zugreifen. Aussen erhält die Schachtel eine Reihe beschrifteter Klingelzüge: „Sag mir deine obere Zahl“, „Setze deine untere Zahl“. Hinter jedem Zug lebt ein kleiner Helfer in der Schachtel. Der Helfer für „Setze deine untere Zahl“ weist eine 0 zurück.</p>
+<p>Und eine Schachtel kann nicht mehr leer hergestellt und später gefüllt werden: Wer sie herstellt, muss sofort sagen, was hineinkommt, und ein Helfer am Fabriktor prüft das. Von nun an enthält jede Schachtel der Werkstatt eine gültige Zahl, von ihrer Entstehung bis zur Entsorgung.</p>
+</div>
+<p>In C++: Die verschlossene Schachtel ist eine <strong>Klasse</strong> mit <strong>privaten</strong> Membern; die Klingelzüge sind <strong>öffentliche Memberfunktionen</strong>; der Helfer am Fabriktor ist ein <strong>Konstruktor</strong>. Das Ziel (S. 161): Der Benutzer sieht, <em>was</em> ein Typ kann, nicht <em>wie</em> er gespeichert wird.</p>
+
+<h2 id="s2-files">2. Header- und Implementierungsdatei (Skript Kap. 13, S. 160)</h2>
+<p>Wie Funktionen in <a class="xl" href="inf-04.html">Lektion 4</a> kann ein Typ mit seinen Operatoren in eine Bibliothek: Die <strong>Headerdatei</strong> <code>rational.h</code> enthält das Struct und die <em>Deklarationen</em> seiner Funktionen mit PRE und POST; die <strong>Implementierungsdatei</strong> <code>rational.cpp</code> beginnt mit <code>#include "rational.h"</code> und enthält die <em>Definitionen</em>. Ein Benutzer liest nur den Header: Er sagt, was die Funktionen tun, nicht wie. Abschnitt 7 zeigt, wie das bei Memberfunktionen funktioniert.</p>
+
+<h2 id="s3-encapsulation">3. Kapselung (Skript 13.1)</h2>
+<p>Drei Wünsche motivieren dieses Kapitel (S. 161):</p>
+<ul>
+  <li><strong>Invarianten müssen gelten.</strong> Für jede rationale Zahl gilt d ≠ 0; vielleicht möchten wir sogar jede rationale Zahl vollständig gekürzt speichern.</li>
+  <li><strong>Der Benutzer erhält das „Was“, nicht das „Wie“.</strong> Du verwendest <code>v.size()</code>, <code>v[i]</code> und <code>v.push_back(j)</code>, ohne zu wissen, wie ein Vektor seine Elemente speichert.</li>
+  <li><strong>Die Darstellung kann sich ändern, ohne Benutzercode zu ändern.</strong> Komplexe Zahlen könnten in Polar- oder kartesischen Koordinaten gespeichert werden; der Benutzer sollte den Wechsel nicht bemerken.</li>
+</ul>
+<div class="box">
+<p><strong>Prinzip des Information Hiding</strong> (S. 161): Ein Typ ist durch seine möglichen Werte und seine Funktionalität eindeutig definiert. Die Darstellung soll nicht zugänglich sein. Angeboten wird die Funktionalität, nicht die Darstellung. In C++ geschieht das mit <strong>Klassen</strong>.</p>
+</div>
+
+<h2 id="s4-classes">4. Klassen: public und private (Skript 13.2)</h2>
+<p>Eine Klasse ist eine Variante eines Structs (S. 161):</p>
+<pre class="code"><code><span class="tk-k">class</span> rational {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">int</span> d; <span class="tk-c">// INV: d != 0</span>
+};</code></pre>
+<p>Die Schlüsselwörter <code>public:</code> und <code>private:</code> steuern, welche Member ausserhalb der Klasse verwendet werden können. Alles nach <code>public:</code> ist überall verwendbar; alles nach <code>private:</code> nur innerhalb der Klasse. <strong>Der einzige Unterschied</strong> zwischen struct und class (S. 161–162): In einem Struct sind Member standardmässig öffentlich, in einer Klasse standardmässig privat. Also ist <code>struct rational { private: int n; int d; };</code> dasselbe wie <code>class rational { int n; int d; };</code>, und <code>class rational { public: int n; int d; };</code> entspricht dem Struct aus Lektion 9.</p>
+<div class="box"><h3 id="we-1">Beispiel 1: unzugängliche Member (Skript Beispiel 13.1, S. 162)</h3>
+<pre class="code"><code><span class="tk-k">class</span> rational {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">int</span> d;
+};
+
+rational r;
+r.n = 1;      <span class="tk-c">// (1)</span>
+r.d = 2;      <span class="tk-c">// (2)</span>
+<span class="tk-k">int</span> i = r.n;  <span class="tk-c">// (3)</span></code></pre>
+<ol class="gq">
+  <li>Welche der Zeilen (1), (2), (3) kompilieren?
+  <details><summary>Antwort</summary><div><p>Keine: n und d sind privat, weil eine Klasse standardmässig verbirgt. Lesen (3) ist genauso verboten wie Schreiben. Der Compiler meldet „n is private within this context“.</p></div></details></li>
+  <li>Und mit <code>struct</code> statt <code>class</code>?
+  <details><summary>Antwort</summary><div><p>Alle drei kompilieren: In einem Struct ist standardmässig alles öffentlich.</p></div></details></li>
+  <li>Wozu etwas verbergen, wenn es dann niemand verwenden kann?
+  <details><summary>Antwort</summary><div><p>Noch zu nichts, wie das Skript sagt („That is weird“). Abschnitt 5 ergänzt die Klingelzüge: Memberfunktionen.</p></div></details></li>
+</ol></div>
+
+<h2 id="s5-member-functions">5. Memberfunktionen (Skript 13.3)</h2>
+<p><strong>Memberfunktionen</strong> sind Funktionen, die innerhalb der Klasse deklariert sind. Sie haben Zugriff auf private Member und können öffentlich sein (S. 162–163):</p>
+<pre class="code"><code><span class="tk-k">class</span> rational {
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: Rückgabewert ist der Zähler dieses Objekts</span>
+  <span class="tk-k">int</span> numerator() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> n;
+  }
+  <span class="tk-c">// POST: setzt den Zähler dieses Objekts auf value</span>
+  <span class="tk-k">void</span> set_numerator(<span class="tk-k">int</span> value) {
+    n = value;
+  }
+  <span class="tk-c">// POST: Rückgabewert ist der Nenner dieses Objekts</span>
+  <span class="tk-k">int</span> denominator() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> d;
+  }
+  <span class="tk-c">// PRE:  value != 0</span>
+  <span class="tk-c">// POST: setzt den Nenner dieses Objekts auf value</span>
+  <span class="tk-k">void</span> set_denominator(<span class="tk-k">int</span> value) {
+    assert(value != 0);
+    d = value;
+  }
+<span class="tk-k">private</span>:
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">int</span> d; <span class="tk-c">// INV: d != 0</span>
+};</code></pre>
+<p>Sie werden mit Memberzugriff aufgerufen: <code>r.set_denominator(1); int n = r.numerator();</code>. Darin bezeichnet <code>n</code> das n des Objekts, auf dem die Funktion aufgerufen wurde, r. Der Gültigkeitsbereich von Membern umfasst die gesamte Klasse, also dürfen private Member nach den Funktionen deklariert werden, die sie verwenden. <code>set_denominator</code> schützt die Invariante mit einem <code>assert</code>: Kein Benutzer kann d mehr zu null machen (ausser ganz am Anfang, was Abschnitt 6 behebt).</p>
+<div class="box">
+<p><strong>Konstante Memberfunktionen</strong> (S. 164): Das <code>const</code> nach der Parameterliste verspricht, dass die Funktion das Objekt nicht ändert. Ein <code>const</code>-Objekt kann nur <code>const</code>-Memberfunktionen aufrufen. Im Hintergrund ist das Objekt ein implizites Argument namens <code>this</code>, und <code>n</code> ist die Kurzform von <code>this-&gt;n</code>; <code>this</code> ist ein Zeiger (Lektion 12). Das <code>const</code> bezieht sich auf dieses implizite Argument.</p>
+</div>
+<div class="method" id="class-method">
+<h3 id="writing-a-class">Eine Klasse in fünf Schritten schreiben</h3>
+<ol>
+  <li><span class="q">Was sind die Werte, und was ist die Invariante?</span> Wähle private Member und schreibe <code>// INV:</code> daneben.</li>
+  <li><span class="q">Was kann ein Benutzer damit tun?</span> Jede Aktion ist eine öffentliche Memberfunktion mit PRE und POST.</li>
+  <li><span class="q">Ändert die Funktion das Objekt?</span> Nein: Ergänze <code>const</code> nach der Parameterliste. Getter sind const, Setter nicht.</li>
+  <li><span class="q">Wie wird ein Objekt erzeugt?</span> Ein Konstruktor stellt die Invariante mit einer Initialisierungsliste her (Abschnitt 6). Soll <code>T t;</code> kompilieren? Dann brauchst du auch einen Default-Konstruktor.</li>
+  <li><span class="q">Kann eine öffentliche Funktion die Invariante verletzen?</span> Prüfe jede Funktion, die Member ändert; schütze sie mit einem <code>assert</code> oder einer Vorbedingung.</li>
+</ol></div>
+<div class="box"><h3 id="we-2">Beispiel 2: const-Objekte (Skript S. 164)</h3>
+<p>Mit der Klasse von oben:</p>
+<pre class="code"><code>rational x;
+x.set_numerator(10);      <span class="tk-c">// (1)</span>
+<span class="tk-k">const</span> rational y = x;
+<span class="tk-k">int</span> n = y.numerator();    <span class="tk-c">// (2)</span>
+y.set_numerator(10);      <span class="tk-c">// (3)</span></code></pre>
+<ol class="gq">
+  <li>Welche Zeilen kompilieren?
+  <details><summary>Antwort</summary><div><p>(1) und (2). (3) ist ein Fehler: y ist const, und <code>set_numerator</code> ist keine konstante Memberfunktion.</p></div></details></li>
+  <li>Was wäre, wenn <code>numerator()</code> kein <code>const</code> hätte?
+  <details><summary>Antwort</summary><div><p>Dann wäre auch (2) ein Fehler, obwohl numerator nichts ändert: Der Compiler vertraut nur dem Versprechen, nicht dem Funktionsrumpf. Kennzeichne deshalb jede Funktion, die das Objekt nicht ändert, mit <code>const</code>. Das ist auch bei konstanten Referenzen wichtig: In <code>void print(const rational&amp; r)</code> können auf r nur konstante Memberfunktionen aufgerufen werden.</p></div></details></li>
+  <li>Könnte eine konstante Memberfunktion <code>set_numerator</code> auf ihrem eigenen Objekt aufrufen?
+  <details><summary>Antwort</summary><div><p>Nein: Innerhalb einer konstanten Memberfunktion ist das Objekt selbst const. Das ist genau der dritte Fehler in Übung 1.</p></div></details></li>
+</ol></div>
+
+<h2 id="s6-constructors">6. Konstruktoren (Skript 13.4)</h2>
+<p>Damit man eine Invariante schützen kann, muss sie zunächst gelten. <strong>Konstruktoren</strong> sind besondere Memberfunktionen mit demselben Namen wie die Klasse, ohne Rückgabetyp, die bei der Erzeugung eines Objekts aufgerufen werden (S. 165). Wie Funktionen lassen sie sich überladen; der Compiler wählt die beste Übereinstimmung, und wenn keine passt, meldet er einen Fehler.</p>
+<pre class="code"><code><span class="tk-k">class</span> rational {
+<span class="tk-k">public</span>:
+  rational(<span class="tk-k">int</span> num, <span class="tk-k">int</span> den) : n(num), d(den) {
+    assert(d != 0);
+  }
+  <span class="tk-c">// ...</span>
+};
+
+rational r = rational(2, 3);  <span class="tk-c">// r = 2/3</span>
+rational s(1, 2);             <span class="tk-c">// s = 1/2</span></code></pre>
+<p>Nach der Parameterliste und einem Doppelpunkt folgt die <strong>Initialisierungsliste</strong>: Sie initialisiert die Member, <em>bevor</em> der Konstruktorrumpf ausgeführt wird (S. 166). Dann prüft der Rumpf die Invariante.</p>
+<p>Der <strong>Default-Konstruktor</strong> ist derjenige ohne Parameter. Er wird bei <code>rational r;</code> aufgerufen, und wenn er nicht existiert, kompiliert diese Zeile nicht. Hat eine Klasse überhaupt keine Konstruktoren, erzeugt der Compiler einen, der fundamentale Member uninitialisiert lässt. Ein eigener behebt das:</p>
+<pre class="code"><code>rational() : n(0), d(1) {}   <span class="tk-c">// rational r;  ist nun 0/1</span></code></pre>
+<p>Oder verbiete <code>rational r;</code> ganz mit <code>rational() = delete;</code> (S. 166–167). So gibt es in beiden Fällen keine uninitialisierten rationalen Zahlen mehr.</p>
+<p><strong>Benutzerdefinierte Konversionen</strong> (S. 167): Ein Konstruktor mit einem Parameter konvertiert. Mit <code>rational(int num) : n(num), d(1) {}</code> funktionieren sowohl <code>rational r = rational(2);</code> als auch <code>rational s = 2;</code>. Die andere Richtung, von rational zu <code>double</code>, braucht einen Konversionsoperator, eine Memberfunktion ohne geschriebenen Rückgabetyp: <code>operator double() { return double(n) / d; }</code>, sodass <code>double b = a;</code> funktioniert.</p>
+<p class="small">Das Skript listet auch die vielen von C++ erlaubten Initialisierungsformen auf, <code>T t(…)</code>, <code>T t{…}</code>, <code>T t = T(…)</code> und weitere (S. 167–169). Du musst ihre Unterschiede nicht kennen. Die Konvention der Veranstaltung: <code>int i = 5;</code> für Literale, <code>rational half = {1, 2};</code> für Structs mit ausschliesslich öffentlichen Membern und <code>rational half = rational(1, 2);</code> sonst.</p>
+<div class="box"><h3 id="we-3">Beispiel 3: Welcher Konstruktor wird aufgerufen?</h3>
+<p>Eine Klasse hat <code>rational()</code>, <code>rational(int num)</code> und <code>rational(int num, int den)</code>, alle öffentlich.</p>
+<ol class="gq">
+  <li><code>rational a;</code> &nbsp; <code>rational b = rational(3);</code> &nbsp; <code>rational c = 3;</code> &nbsp; <code>rational e(3, 4);</code>
+  <details><summary>Antwort</summary><div><p>a: der Default-Konstruktor, 0/1. b und c: <code>rational(int)</code>, 3/1 (c durch implizite Konversion). e: <code>rational(int, int)</code>, 3/4.</p></div></details></li>
+  <li><code>rational f(3, 0);</code>?
+  <details><summary>Antwort</summary><div><p>Kompiliert, aber das <code>assert</code> im Konstruktor schlägt zur Laufzeit fehl: Das Programm hält an, bevor ein ungültiges Objekt existieren kann.</p></div></details></li>
+  <li>Wenn die Klasse nur <code>rational(int num, int den)</code> hätte, welche von a, b, c, e kompilieren?
+  <details><summary>Antwort</summary><div><p>Nur e. Sobald du einen Konstruktor schreibst, erzeugt der Compiler den Default-Konstruktor nicht mehr, also schlägt <code>rational a;</code> fehl; und für b und c gibt es keinen Konstruktor mit einem Parameter.</p></div></details></li>
+</ol></div>
+
+<h2 id="s7-out-of-class">7. Memberdefinitionen ausserhalb der Klasse (Skript 13.5)</h2>
+<p>Um die Klasse kurz zu halten oder sie in einen Header zu schreiben, deklariere die Memberfunktionen in der Klasse und definiere sie ausserhalb mit dem Klassennamen und dem Bereichsoperator <code>::</code> (S. 169–170):</p>
+<pre class="code"><code><span class="tk-c">// Deklaration (rational.h)</span>
+<span class="tk-k">class</span> rational {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">int</span> d;
+<span class="tk-k">public</span>:
+  <span class="tk-k">int</span> numerator() <span class="tk-k">const</span>;
+  <span class="tk-k">void</span> set_numerator(<span class="tk-k">int</span> value);
+};
+
+<span class="tk-c">// Definitionen (rational.cpp)</span>
+<span class="tk-k">int</span> rational::numerator() <span class="tk-k">const</span> {
+  <span class="tk-k">return</span> n;
+}
+<span class="tk-k">void</span> rational::set_numerator(<span class="tk-k">int</span> value) {
+  n = value;
+}</code></pre>
+<p>Das <code>const</code> muss an beiden Stellen stehen. Ohne <code>rational::</code> wäre <code>int numerator() const { … }</code> eine neue freie Funktion, und der Compiler würde bemängeln, dass eine freie Funktion nicht const sein kann und n unbekannt ist.</p>
+<p>Hier ist die ganze Klasse in Aktion: Die Invariante wird einmal im Konstruktor geprüft und kann von aussen nicht verletzt werden. Programmieraufgabe 2 macht sie stärker: immer vollständig gekürzt.</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">class</span> rational {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">int</span> d; <span class="tk-c">// INV: d != 0</span>
+<span class="tk-k">public</span>:
+  rational(<span class="tk-k">int</span> num, <span class="tk-k">int</span> den) : n(num), d(den) {
+    assert(d != 0);
+  }
+  rational() : n(0), d(1) {}
+  <span class="tk-k">int</span> numerator() <span class="tk-k">const</span> { <span class="tk-k">return</span> n; }
+  <span class="tk-k">int</span> denominator() <span class="tk-k">const</span> { <span class="tk-k">return</span> d; }
+};
+
+<span class="tk-k">int</span> main() {
+  rational r = rational(2, 3);
+  rational z;
+  <span class="tk-k">std</span>::cout &lt;&lt; r.numerator() &lt;&lt; <span class="tk-s">"/"</span> &lt;&lt; r.denominator() &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; z.numerator() &lt;&lt; <span class="tk-s">"/"</span> &lt;&lt; z.denominator() &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>2/3
+0/1</code></pre>
+
+<h2 id="s8-coding-tasks">8. Klassen schreiben: Programmieraufgaben</h2>
+<p>Jede Aufgabe gibt dir einen Vertrag; du schreibst die Funktionsrümpfe mithilfe der sechs Fragen der <a class="xl" href="inf-method.html">Aufgabenmethode</a> und der <a class="xl" href="#class-method">Methode zum Schreiben einer Klasse</a>. Neue Muster in dieser Lektion:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Muster</th><th>Form</th></tr></thead>
+<tbody>
+<tr><td>Konstruktor mit Initialisierungsliste</td><td><code>T(int a) : member(a) { assert(invariant); }</code></td></tr>
+<tr><td>konstanter Getter</td><td><code>int value() const { return member; }</code></td></tr>
+<tr><td>im Konstruktor normalisieren</td><td>jeden Wert einmal in eine Standardform bringen, sodass sich alle anderen Funktionen darauf verlassen können</td></tr>
+<tr><td>ein neues Objekt der eigenen Klasse erzeugen</td><td><code>T result; …result.member = …; return result;</code> innerhalb einer Memberfunktion</td></tr>
+</tbody></table></div>
+
+<div class="task" id="task-1"><h3 id="ct-1">Programmieraufgabe 1: eine Prüfsummenklasse (IFMP August 2015, Aufgabe 7, offizielle Prüfung, 6 Punkte)</h3>
+<p>Eine Prüfsumme wird aus einer Folge von Werten berechnet und zur Integritätsprüfung verwendet. Ergänze die Klasse: (1) Der Konstruktor initialisiert <code>sum</code> mit 0; (2) <code>add</code> addiert eine natürliche Zahl zu <code>sum</code>; (3) <code>get</code> gibt <code>sum</code> zurück, ohne sie zu ändern. Die Prüfung verlangte fünf Lücken: das Zugriffsschlüsselwort, die Initialisierung, die Anweisung in <code>add</code>, die Stellen, an denen <code>const</code> stehen darf, und den Rückgabeausdruck.</p>
+<div class="need"><span class="label">Das brauchst du</span><p><code>public:</code> (<a class="xl" href="#s4-classes">Abschnitt 4</a>), konstante Memberfunktionen (<a class="xl" href="#s5-member-functions">Abschnitt 5</a>), Initialisierungsliste (<a class="xl" href="#s6-constructors">Abschnitt 6</a>).</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> der private Member <code>sum</code>; <code>main</code> erzeugt <code>Checksum cs;</code> und ruft <code>cs.add(…)</code> und <code>cs.get()</code> auf.</li>
+  <li><strong>Am Ende muss gelten:</strong> <code>get()</code> gibt die Summe aller addierten Werte zurück, 0, falls keine addiert wurden.</li>
+  <li><strong>Die Lücke:</strong> Was muss öffentlich sein, wie beginnt sum bei 0, und welche Funktionen versprechen, das Objekt nicht zu ändern?</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Korrigiere die Klasse und drücke dann <em>Prüfen</em>. Das Programm addiert alle eingelesenen Zahlen.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3 4 5&quot;,&quot;out&quot;:&quot;12&quot;},{&quot;in&quot;:&quot;&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;7&quot;,&quot;out&quot;:&quot;7&quot;},{&quot;in&quot;:&quot;10 20 30 40&quot;,&quot;out&quot;:&quot;100&quot;},{&quot;in&quot;:&quot;4000000000 1&quot;,&quot;out&quot;:&quot;4000000001&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">class</span> Checksum {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> sum;
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: die Prüfsumme ist 0</span>
+  Checksum() : sum(1) {} <span class="tk-c">// ergänzen: die richtige Initialisierung</span>
+
+  <span class="tk-c">// POST: value wurde zur Prüfsumme addiert</span>
+  <span class="tk-k">void</span> add(<span class="tk-k">const</span> <span class="tk-k">unsigned</span> <span class="tk-k">int</span> value) {
+    <span class="tk-c">// ergänzen</span>
+  }
+
+  <span class="tk-c">// POST: gibt die Prüfsumme zurück; ändert sie nicht</span>
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> get() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> 0; <span class="tk-c">// ergänzen</span>
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  Checksum cs;
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> value;
+  <span class="tk-k">while</span> (<span class="tk-k">std</span>::cin &gt;&gt; value)
+    cs.add(value);
+  <span class="tk-k">std</span>::cout &lt;&lt; cs.get() &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>(a) Was muss an der Stelle von <code>public:</code> stehen, damit <code>main</code> kompiliert?</strong>
+  <details><summary>Meine Antwort</summary><div><p><code>public</code> (offiziell). Ohne dieses Schlüsselwort ist alles in einer Klasse privat, und <code>main</code> könnte weder einen <code>Checksum</code> erzeugen (der Konstruktor wäre privat) noch add aufrufen.</p></div></details></li>
+  <li><strong>(b), (c), (e): die Initialisierung, die Anweisung in add, die Rückgabe.</strong>
+  <details><summary>Meine Antwort</summary><div><p><code>sum(0)</code>, <code>sum += value</code>, <code>sum</code> (alle offiziell).</p></div></details></li>
+  <li><strong>(d) Die Prüfung markierte vier Stellen D1 bis D4: vor <code>unsigned int sum</code>, vor dem Parameter von add, nach der Parameterliste von add, nach der Parameterliste von get. Wo darf <code>const</code> stehen?</strong>
+  <details><summary>Meine Antwort</summary><div><p><strong>D2 und D4</strong> (offiziell). D2: add ändert seine eigene Kopie von value nicht. D4: get ändert das Objekt nicht. D1 würde sum unveränderlich machen, also schlägt <code>sum += value</code> fehl; D3 würde versprechen, dass add das Objekt nicht ändert, was es aber tut.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (offizielle Lösung, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Der Konstruktor stellt „sum ist die Summe von nichts“ her; add erhält das; get liest nur.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Am Fabriktor: Die Schachtel beginnt ohne gezählte Werte.</p></div><div class="sp-formal">
+<pre class="code"><code>Checksum() : sum(0) {}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Klingelzug „add“: Lege den Wert auf den Stapel.</p></div><div class="sp-formal">
+<pre class="code"><code>sum += value;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Klingelzug „get“: Lies den Stapel ab, ändere nichts.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> sum;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="3 4 5"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">class</span> Checksum {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> sum;
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: die Prüfsumme ist 0</span>
+  Checksum() : sum(0) {}
+
+  <span class="tk-c">// POST: value wurde zur Prüfsumme addiert</span>
+  <span class="tk-k">void</span> add(<span class="tk-k">const</span> <span class="tk-k">unsigned</span> <span class="tk-k">int</span> value) {
+    sum += value;
+  }
+
+  <span class="tk-c">// POST: gibt die Prüfsumme zurück; ändert sie nicht</span>
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> get() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> sum;
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  Checksum cs;
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> value;
+  <span class="tk-k">while</span> (<span class="tk-k">std</span>::cin &gt;&gt; value)
+    cs.add(value);
+  <span class="tk-k">std</span>::cout &lt;&lt; cs.get() &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>12</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Die Werte 3, 4, 5 aus der Prüfung; gar keine Eingabe (nur die 0 des Konstruktors zählt); ein Wert; mehrere; und eine Summe über $2^{31}$, die in einen <code>unsigned int</code> passt (bis $2^{32} - 1$).</p></div></details></li>
+  <li><strong>Was würde mit <code>Checksum() {}</code> passieren?</strong>
+  <details><summary>Meine Antwort</summary><div><p>sum wäre uninitialisiert: Das Ergebnis wäre Müll oder zufällig richtig. Zufällig bestandene Tests sind die schlimmsten; die Initialisierungsliste macht es sicher.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-ctor">Konstruktor mit Initialisierungsliste</a> <a class="mvl" href="inf-method.html#p-getter">konstanter Getter</a> <a class="mvl" href="inf-method.html#p-acc">Akkumulator</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Kann main es verwenden?</strong> Dann muss es öffentlich sein.</li>
+  <li><strong>Jeder Member wird initialisiert</strong> in der Initialisierungsliste.</li>
+  <li><strong>const nach <code>()</code></strong> genau bei Funktionen, die nur lesen.</li>
+</ol>
+<p>Kurz: „public für den Benutzer, Initialisierung für jeden Member, const für jeden Leser“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Ergänze eine Memberfunktion <code>reset()</code>. const oder nicht?</p>
+  <details><summary>Antwort</summary><div><p><code>void reset() { sum = 0; }</code>, nicht const: Sie ändert sum.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Ergänze einen Member <code>count</code> und eine Funktion <code>double mean() const</code> (PRE: Mindestens ein Wert wurde addiert).</p>
+  <details><summary>Antwort</summary><div><p>Member <code>unsigned int count;</code>, Initialisierung <code>count(0)</code>, <code>++count;</code> in add und <code>double mean() const { assert(count &gt; 0); return double(sum) / count; }</code>.</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Korrigiere bei geschlossenen Antworten die Klasse im Editor oben und drücke Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-2"><h3 id="ct-2">Programmieraufgabe 2: vollständig gekürzte rationale Zahlen (Skript Abschnitt 13.1)</h3>
+<p>Das Skript wünscht sich rationale Zahlen, die immer gekürzt gespeichert sind (S. 161). Bei einer Klasse ist das Aufgabe des Konstruktors. Schreibe ihn so, dass die Invariante „d &gt; 0 und n/d vollständig gekürzt“ für jedes Objekt gilt; der Rest des Programms verlässt sich darauf.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Konstruktoren mit Initialisierungsliste und <code>assert</code> (<a class="xl" href="#s6-constructors">Abschnitt 6</a>), der ggT aus <a class="xl" href="inf-07.html#s4-gcd">Lektion 7</a> (gegeben) und die Operatoren aus <a class="xl" href="inf-09.html#s6-operators">Lektion 9</a>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> zwei ganze Zahlen num und den mit den ≠ 0.</li>
+  <li><strong>Am Ende muss gelten:</strong> Das Objekt hat den Wert num/den, d &gt; 0 und ggT(|n|, d) = 1. Also wird 2/4 als 1/2, 1/−2 als −1/2 und 0/7 als 0/1 gespeichert.</li>
+  <li><strong>Die Lücke:</strong> Korrigiere zuerst das Vorzeichen, dann teile beide durch den ggT.</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe den Konstruktorrumpf und drücke dann <em>Prüfen</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;1/2 1/3&quot;,&quot;out&quot;:&quot;1/2 + 1/3 = 5/6&quot;},{&quot;in&quot;:&quot;2/4 1/4&quot;,&quot;out&quot;:&quot;1/2 + 1/4 = 3/4&quot;},{&quot;in&quot;:&quot;1/-2 1/2&quot;,&quot;out&quot;:&quot;-1/2 + 1/2 = 0/1&quot;},{&quot;in&quot;:&quot;-3/6 5/10&quot;,&quot;out&quot;:&quot;-1/2 + 1/2 = 0/1&quot;},{&quot;in&quot;:&quot;0/7 3/9&quot;,&quot;out&quot;:&quot;0/1 + 1/3 = 1/3&quot;},{&quot;in&quot;:&quot;1/6 1/3&quot;,&quot;out&quot;:&quot;1/6 + 1/3 = 1/2&quot;},{&quot;in&quot;:&quot;7/1 -2/1&quot;,&quot;out&quot;:&quot;7/1 + -2/1 = 5/1&quot;}]"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: gibt den grössten gemeinsamen Teiler von a und b zurück (gcd(0, 0) = 0)</span>
+<span class="tk-k">int</span> gcd(<span class="tk-k">int</span> a, <span class="tk-k">int</span> b) {
+  <span class="tk-k">if</span> (b == 0) <span class="tk-k">return</span> a;
+  <span class="tk-k">return</span> gcd(b, a % b);
+}
+
+<span class="tk-k">class</span> rational {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">int</span> d; <span class="tk-c">// INV: d &gt; 0 und n / d ist vollständig gekürzt</span>
+<span class="tk-k">public</span>:
+  <span class="tk-c">// PRE:  den != 0</span>
+  <span class="tk-c">// POST: *this ist num / den, vollständig gekürzt gespeichert mit d &gt; 0</span>
+  rational(<span class="tk-k">int</span> num, <span class="tk-k">int</span> den) : n(num), d(den) {
+    assert(den != 0);
+    <span class="tk-c">// ergänzen</span>
+  }
+
+  <span class="tk-c">// POST: *this ist 0</span>
+  rational() : n(0), d(1) {}
+
+  <span class="tk-k">int</span> numerator() <span class="tk-k">const</span> { <span class="tk-k">return</span> n; }
+  <span class="tk-k">int</span> denominator() <span class="tk-k">const</span> { <span class="tk-k">return</span> d; }
+};
+
+<span class="tk-c">// POST: gibt a + b zurück</span>
+rational <span class="tk-k">operator</span>+(rational a, rational b) {
+  <span class="tk-k">return</span> rational(a.numerator() * b.denominator() + a.denominator() * b.numerator(),
+                  a.denominator() * b.denominator());
+}
+
+<span class="tk-c">// POST: r wurde als n/d in out geschrieben</span>
+<span class="tk-k">std</span>::ostream&amp; <span class="tk-k">operator</span>&lt;&lt;(<span class="tk-k">std</span>::ostream&amp; out, rational r) {
+  <span class="tk-k">return</span> out &lt;&lt; r.numerator() &lt;&lt; <span class="tk-s">"/"</span> &lt;&lt; r.denominator();
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> a, b, c, d;
+  <span class="tk-k">char</span> slash;
+  <span class="tk-k">std</span>::cin &gt;&gt; a &gt;&gt; slash &gt;&gt; b &gt;&gt; c &gt;&gt; slash &gt;&gt; d;
+  rational r = rational(a, b);
+  rational s = rational(c, d);
+  <span class="tk-k">std</span>::cout &lt;&lt; r &lt;&lt; <span class="tk-s">" + "</span> &lt;&lt; s &lt;&lt; <span class="tk-s">" = "</span> &lt;&lt; r + s &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Warum muss <code>operator+</code> nicht kürzen?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Die Funktion erzeugt ihr Ergebnis mit dem Konstruktor, und dieser kürzt. Jede rationale Zahl, egal wie sie erzeugt wurde, geht durch das Fabriktor. Das ist der Sinn der Klasse.</p></div></details></li>
+  <li><strong>Warum kann <code>operator+</code> nicht einfach <code>a.n</code> schreiben?</strong>
+  <details><summary>Meine Antwort</summary><div><p>n ist privat, und <code>operator+</code> ist eine freie Funktion, kein Member. Sie verwendet die öffentlichen Getter.</p></div></details></li>
+  <li><strong>Die Reihenfolge: zuerst Vorzeichen oder ggT? Und was ist mit 0/7?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Beide Reihenfolgen funktionieren, wenn der ggT nichtnegative Zahlen erhält: Verwende |n| für den ggT. Für 0/7 gilt ggT(0, 7) = 7, also wird 0/7 zu 0/1. Der ggT ist hier nie 0, weil d ≠ 0.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (von StudyHub erstellt, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Nach der Initialisierungsliste bringt der Rumpf (n, d) in die eindeutige Standardform.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Ist die untere Zahl negativ, wechsle beide Vorzeichen: Der Wert bleibt, die untere Zahl wird positiv.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (d &lt; 0) {
+  n = -n;
+  d = -d;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Finde die grösste Zahl, die beide teilt, und kürze damit.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> g = gcd(n &lt; 0 ? -n : n, d);
+n = n / g;
+d = d / g;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="2/4 1/4"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: gibt den grössten gemeinsamen Teiler von a und b zurück (gcd(0, 0) = 0)</span>
+<span class="tk-k">int</span> gcd(<span class="tk-k">int</span> a, <span class="tk-k">int</span> b) {
+  <span class="tk-k">if</span> (b == 0) <span class="tk-k">return</span> a;
+  <span class="tk-k">return</span> gcd(b, a % b);
+}
+
+<span class="tk-k">class</span> rational {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">int</span> d; <span class="tk-c">// INV: d &gt; 0 und n / d ist vollständig gekürzt</span>
+<span class="tk-k">public</span>:
+  <span class="tk-c">// PRE:  den != 0</span>
+  <span class="tk-c">// POST: *this ist num / den, vollständig gekürzt gespeichert mit d &gt; 0</span>
+  rational(<span class="tk-k">int</span> num, <span class="tk-k">int</span> den) : n(num), d(den) {
+    assert(den != 0);
+    <span class="tk-k">if</span> (d &lt; 0) {
+      n = -n;
+      d = -d;
+    }
+    <span class="tk-k">int</span> g = gcd(n &lt; 0 ? -n : n, d);
+    n = n / g;
+    d = d / g;
+  }
+
+  <span class="tk-c">// POST: *this ist 0</span>
+  rational() : n(0), d(1) {}
+
+  <span class="tk-k">int</span> numerator() <span class="tk-k">const</span> { <span class="tk-k">return</span> n; }
+  <span class="tk-k">int</span> denominator() <span class="tk-k">const</span> { <span class="tk-k">return</span> d; }
+};
+
+<span class="tk-c">// POST: gibt a + b zurück</span>
+rational <span class="tk-k">operator</span>+(rational a, rational b) {
+  <span class="tk-k">return</span> rational(a.numerator() * b.denominator() + a.denominator() * b.numerator(),
+                  a.denominator() * b.denominator());
+}
+
+<span class="tk-c">// POST: r wurde als n/d in out geschrieben</span>
+<span class="tk-k">std</span>::ostream&amp; <span class="tk-k">operator</span>&lt;&lt;(<span class="tk-k">std</span>::ostream&amp; out, rational r) {
+  <span class="tk-k">return</span> out &lt;&lt; r.numerator() &lt;&lt; <span class="tk-s">"/"</span> &lt;&lt; r.denominator();
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> a, b, c, d;
+  <span class="tk-k">char</span> slash;
+  <span class="tk-k">std</span>::cin &gt;&gt; a &gt;&gt; slash &gt;&gt; b &gt;&gt; c &gt;&gt; slash &gt;&gt; d;
+  rational r = rational(a, b);
+  rational s = rational(c, d);
+  <span class="tk-k">std</span>::cout &lt;&lt; r &lt;&lt; <span class="tk-s">" + "</span> &lt;&lt; s &lt;&lt; <span class="tk-s">" = "</span> &lt;&lt; r + s &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1/2 + 1/4 = 3/4</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Bereits gekürzte Eingaben; Eingaben, die gekürzt werden müssen (2/4); ein negativer Nenner (1/−2); eine Summe von 0, die als 0/1 ausgegeben werden muss; eine Nulleingabe 0/7; eine Summe, die sich kürzen lässt (1/6 + 1/3 = 3/6 = 1/2); und ganze Zahlen.</p></div></details></li>
+  <li><strong>Wie sieht <code>==</code> nun aus?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Weil jeder Wert genau eine gespeicherte Form hat, ist ein memberweiser Vergleich korrekt: <code>a.numerator() == b.numerator() &amp;&amp; a.denominator() == b.denominator()</code>. Die stärkere Invariante vereinfacht die Gleichheit; in Lektion 9 war das beim Struct falsch.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-ctor">Konstruktor mit Initialisierungsliste</a> <a class="mvl" href="inf-method.html#p-normalize">im Konstruktor normalisieren</a> <a class="mvl" href="inf-method.html#p-getter">konstanter Getter</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Schreibe zuerst die Invariante</strong> neben die Member.</li>
+  <li><strong>Der Konstruktor stellt sie her</strong>, Schritt für Schritt; alle anderen Funktionen dürfen sie voraussetzen.</li>
+  <li><strong>Freie Funktionen verwenden ausschliesslich die öffentliche Schnittstelle</strong>.</li>
+</ol>
+<p>Kurz: „Invariante einmal, am Tor“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Wie wird −6/−4 gespeichert?</p>
+  <details><summary>Antwort</summary><div><p>Vorzeichenwechsel: 6/4; ggT 2: 3/2.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe die Konversion <code>operator double() const</code> als Member und sage, was <code>double x = rational(1, 4);</code> speichert.</p>
+  <details><summary>Antwort</summary><div><p><code>operator double() const { return double(n) / d; }</code>; x = 0,25.</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe bei geschlossenen Antworten den Konstruktorrumpf im Editor oben und drücke Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-3"><h3 id="ct-3">Programmieraufgabe 3: ein Bild invertieren (nach Informatikprüfung Winter 2013/14, Aufgabe 5, 14 Punkte)</h3>
+<p>Eine Klasse für 7 × 7 Schwarzweissbilder. Die Prüfung verlangte den Default-Konstruktor (ein leeres, ganz weisses Bild), <code>set_pixel(r, c)</code> (ein Pixel schwarz machen) und <code>operator!</code>, das das invertierte Bild zurückgibt, Schwarz und Weiss vertauscht. Die Prüfung speicherte ein zweidimensionales Array; wir verwenden einen Vektor von Vektoren (<a class="xl" href="inf-05.html">Lektion 5</a>). Der Ausgabeoperator und <code>is_black</code> sind gegeben.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Ein 7 × 7 <code>std::vector&lt;std::vector&lt;bool&gt;&gt;</code> und verschachtelte Schleifen (<a class="xl" href="inf-05.html#ct-3">Lektion 5</a>); die Initialisierungsliste; eine konstante Memberfunktion, die ein neues Objekt ihrer eigenen Klasse erzeugt.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> ein Bild; für <code>set_pixel</code> gilt 0 ≤ r, c &lt; 7.</li>
+  <li><strong>Am Ende muss gelten:</strong> Ein neues Bild ist ganz weiss; set_pixel färbt genau ein Pixel schwarz; <code>!img</code> ist ein neues Bild mit allen Pixeln vertauscht, und <code>img</code> selbst bleibt unverändert (die Funktion ist const).</li>
+  <li><strong>Die Lücke:</strong> Wie erzeugt eine konstante Memberfunktion ein verändertes Bild, ohne ihr eigenes zu ändern?</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Korrigiere den Konstruktor und schreibe die zwei Memberfunktionen, dann drücke <em>Prüfen</em>. Eingabe: k, danach k Pixel „r c“; Ausgabe: das invertierte Bild, <code>#</code> für Schwarz.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3 0 0 3 3 6 6&quot;,&quot;out&quot;:&quot;.######\n#######\n#######\n###.###\n#######\n#######\n######.&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;#######\n#######\n#######\n#######\n#######\n#######\n#######&quot;},{&quot;in&quot;:&quot;7 0 6 1 6 2 6 3 6 4 6 5 6 6 6&quot;,&quot;out&quot;:&quot;######.\n######.\n######.\n######.\n######.\n######.\n######.&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-c">// eine Klasse für 7x7-Schwarzweissbilder</span>
+<span class="tk-k">class</span> image {
+  <span class="tk-c">// bitmap[r][c] == true genau dann, wenn das Pixel in Zeile r</span>
+  <span class="tk-c">// und Spalte c schwarz ist</span>
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">std</span>::vector&lt;<span class="tk-k">bool</span>&gt;&gt; bitmap;
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: *this ist das leere Bild (alle Pixel sind weiss)</span>
+  image() : bitmap(7, <span class="tk-k">std</span>::vector&lt;<span class="tk-k">bool</span>&gt;(7, <span class="tk-k">true</span>)) {} <span class="tk-c">// ergänzen: alles weiss</span>
+
+  <span class="tk-c">// PRE:  0 &lt;= r, c &lt; 7</span>
+  <span class="tk-c">// POST: das Pixel in Zeile r und Spalte c ist schwarz</span>
+  <span class="tk-k">void</span> set_pixel(<span class="tk-k">int</span> r, <span class="tk-k">int</span> c) {
+    <span class="tk-c">// ergänzen</span>
+  }
+
+  <span class="tk-c">// PRE:  0 &lt;= r, c &lt; 7</span>
+  <span class="tk-c">// POST: gibt genau dann true zurück, wenn das Pixel in Zeile r und Spalte c schwarz ist</span>
+  <span class="tk-k">bool</span> is_black(<span class="tk-k">int</span> r, <span class="tk-k">int</span> c) <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> bitmap[r][c];
+  }
+
+  <span class="tk-c">// POST: gibt das invertierte Bild zurück (Schwarz und Weiss vertauscht)</span>
+  image <span class="tk-k">operator</span>!() <span class="tk-k">const</span> {
+    image result;
+    <span class="tk-k">return</span> result; <span class="tk-c">// ergänzen</span>
+  }
+};
+
+<span class="tk-c">// POST: img wurde in out geschrieben, # für Schwarz, . für Weiss</span>
+<span class="tk-k">std</span>::ostream&amp; <span class="tk-k">operator</span>&lt;&lt;(<span class="tk-k">std</span>::ostream&amp; out, <span class="tk-k">const</span> image&amp; img) {
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> r = 0; r &lt; 7; ++r) {
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> c = 0; c &lt; 7; ++c) {
+      <span class="tk-k">if</span> (img.is_black(r, c)) out &lt;&lt; <span class="tk-s">"#"</span>;
+      <span class="tk-k">else</span> out &lt;&lt; <span class="tk-s">"."</span>;
+    }
+    out &lt;&lt; <span class="tk-s">"\n"</span>;
+  }
+  <span class="tk-k">return</span> out;
+}
+
+<span class="tk-k">int</span> main() {
+  image img;
+  <span class="tk-k">int</span> k;
+  <span class="tk-k">std</span>::cin &gt;&gt; k;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; k; ++i) {
+    <span class="tk-k">int</span> r, c;
+    <span class="tk-k">std</span>::cin &gt;&gt; r &gt;&gt; c;
+    img.set_pixel(r, c);
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; !img;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was bewirkt <code>bitmap(7, std::vector&lt;bool&gt;(7, false))</code> in der Initialisierungsliste?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Es initialisiert den Member mit 7 Zeilen, jede ein Vektor aus 7-mal <code>false</code>: ganz weiss. Die Array-Version der Prüfung brauchte stattdessen zwei Schleifen im Konstruktorrumpf.</p></div></details></li>
+  <li><strong>Wie kann eine konstante Funktion ein verändertes Bild zurückgeben?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Sie ändert <code>*this</code> nicht: Sie erzeugt ein neues lokales <code>image result</code>, füllt es anhand ihrer eigenen Pixel und gibt es zurück. <code>result.bitmap</code> zu schreiben ist erlaubt: private bedeutet privat für die <em>Klasse</em>, also darf eine Memberfunktion private Member jedes Objekts ihrer Klasse verwenden.</p></div></details></li>
+  <li><strong>Warum braucht man <code>is_black</code> überhaupt?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Der Ausgabeoperator ist eine freie Funktion und kann daher die private Bitmap nicht lesen. <code>is_black</code> ist das Fenster, das die Klasse anbietet.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (von StudyHub erstellt, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Konstruktor: alles false; set_pixel: eine Zuweisung; operator!: ein neues Bild, jedes Pixel die Negation unseres Pixels.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Am Fabriktor: sieben Zeilen mit je sieben weissen Pixeln.</p></div><div class="sp-formal">
+<pre class="code"><code>image() : bitmap(7, <span class="tk-k">std</span>::vector&lt;<span class="tk-k">bool</span>&gt;(7, <span class="tk-k">false</span>)) {}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Klingelzug „set“: Färbe das eine Pixel schwarz.</p></div><div class="sp-formal">
+<pre class="code"><code>bitmap[r][c] = <span class="tk-k">true</span>;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Klingelzug „invert“: Nimm ein neues Bild und schreibe für jedes Pixel das Gegenteil unseres Pixels. Unser Bild bleibt unverändert.</p></div><div class="sp-formal">
+<pre class="code"><code>image result;
+<span class="tk-k">for</span> (<span class="tk-k">int</span> r = 0; r &lt; 7; ++r)
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> c = 0; c &lt; 7; ++c)
+    result.bitmap[r][c] = !bitmap[r][c];
+<span class="tk-k">return</span> result;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="3 0 0 3 3 6 6"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-c">// eine Klasse für 7x7-Schwarzweissbilder</span>
+<span class="tk-k">class</span> image {
+  <span class="tk-c">// bitmap[r][c] == true genau dann, wenn das Pixel in Zeile r</span>
+  <span class="tk-c">// und Spalte c schwarz ist</span>
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">std</span>::vector&lt;<span class="tk-k">bool</span>&gt;&gt; bitmap;
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: *this ist das leere Bild (alle Pixel sind weiss)</span>
+  image() : bitmap(7, <span class="tk-k">std</span>::vector&lt;<span class="tk-k">bool</span>&gt;(7, <span class="tk-k">false</span>)) {}
+
+  <span class="tk-c">// PRE:  0 &lt;= r, c &lt; 7</span>
+  <span class="tk-c">// POST: das Pixel in Zeile r und Spalte c ist schwarz</span>
+  <span class="tk-k">void</span> set_pixel(<span class="tk-k">int</span> r, <span class="tk-k">int</span> c) {
+    bitmap[r][c] = <span class="tk-k">true</span>;
+  }
+
+  <span class="tk-c">// PRE:  0 &lt;= r, c &lt; 7</span>
+  <span class="tk-c">// POST: gibt genau dann true zurück, wenn das Pixel in Zeile r und Spalte c schwarz ist</span>
+  <span class="tk-k">bool</span> is_black(<span class="tk-k">int</span> r, <span class="tk-k">int</span> c) <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> bitmap[r][c];
+  }
+
+  <span class="tk-c">// POST: gibt das invertierte Bild zurück (Schwarz und Weiss vertauscht)</span>
+  image <span class="tk-k">operator</span>!() <span class="tk-k">const</span> {
+    image result;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> r = 0; r &lt; 7; ++r)
+      <span class="tk-k">for</span> (<span class="tk-k">int</span> c = 0; c &lt; 7; ++c)
+        result.bitmap[r][c] = !bitmap[r][c];
+    <span class="tk-k">return</span> result;
+  }
+};
+
+<span class="tk-c">// POST: img wurde in out geschrieben, # für Schwarz, . für Weiss</span>
+<span class="tk-k">std</span>::ostream&amp; <span class="tk-k">operator</span>&lt;&lt;(<span class="tk-k">std</span>::ostream&amp; out, <span class="tk-k">const</span> image&amp; img) {
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> r = 0; r &lt; 7; ++r) {
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> c = 0; c &lt; 7; ++c) {
+      <span class="tk-k">if</span> (img.is_black(r, c)) out &lt;&lt; <span class="tk-s">"#"</span>;
+      <span class="tk-k">else</span> out &lt;&lt; <span class="tk-s">"."</span>;
+    }
+    out &lt;&lt; <span class="tk-s">"\n"</span>;
+  }
+  <span class="tk-k">return</span> out;
+}
+
+<span class="tk-k">int</span> main() {
+  image img;
+  <span class="tk-k">int</span> k;
+  <span class="tk-k">std</span>::cin &gt;&gt; k;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; k; ++i) {
+    <span class="tk-k">int</span> r, c;
+    <span class="tk-k">std</span>::cin &gt;&gt; r &gt;&gt; c;
+    img.set_pixel(r, c);
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; !img;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>.######
+#######
+#######
+###.###
+#######
+#######
+######.</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Eine Diagonale aus drei Pixeln (Ecken und Mitte, damit Zeilen und Spalten nicht unbemerkt vertauscht werden); keine Pixel (invertiertes leeres Bild ist ganz schwarz); eine vollständig schwarze letzte Spalte.</p></div></details></li>
+  <li><strong>Was würde <code>!!img</code> ergeben?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Das ursprüngliche Bild: Zweimaliges Invertieren tauscht jedes Pixel zurück. Ein guter zusätzlicher Test für <code>operator!</code>.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-ctor">Konstruktor mit Initialisierungsliste</a> <a class="mvl" href="inf-method.html#p-selfnew">ein neues Objekt der eigenen Klasse erzeugen</a> <a class="mvl" href="inf-method.html#p-grid">verschachtelte Schleifen über ein Gitter</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Konstante Funktion, die „eine veränderte Version zurückgibt“:</strong> lokales Ergebnisobjekt, füllen, zurückgeben.</li>
+  <li><strong>Private gilt pro Klasse,</strong> also ist <code>result.bitmap</code> innerhalb einer Memberfunktion erlaubt.</li>
+  <li><strong>Zähle die Zeilen:</strong> Die Prüfung beschränkte die Zeilen pro Funktion; die Schleifenversion passt.</li>
+</ol>
+<p>Kurz: „neues Objekt hinein, gefülltes Objekt hinaus, eigenes Objekt unberührt“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Schreibe <code>void clear_pixel(int r, int c)</code>.</p>
+  <details><summary>Antwort</summary><div><p><code>bitmap[r][c] = false;</code>, nicht const.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe <code>image transposed() const</code>: Zeile und Spalte vertauscht.</p>
+  <details><summary>Antwort</summary><div><p>Dieselben Schleifen mit <code>result.bitmap[c][r] = bitmap[r][c];</code></p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Vervollständige bei geschlossenen Antworten die Klasse im Editor oben und drücke Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-4"><h3 id="ct-4">Programmieraufgabe 4: eine Temperatur, die ihre Skala verbirgt (Skript Abschnitt 13.1)</h3>
+<p>Der dritte Wunsch aus Abschnitt 3: Die Darstellung ändern, ohne Benutzercode zu ändern. Diese Klasse speichert Kelvin, aber ihre Benutzer sehen nur Grad Celsius und Fahrenheit. Die Invariante ist physikalisch: keine Temperatur unter dem absoluten Nullpunkt.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Konstruktor mit <code>assert</code> (<a class="xl" href="#s6-constructors">Abschnitt 6</a>), konstante Getter und $F = C \cdot 9/5 + 32$, $K = C + 273.15$.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> eine Starttemperatur in Celsius ≥ −273,15, danach Befehle „warm x“ und „cool x“.</li>
+  <li><strong>Am Ende muss gelten:</strong> Stets kelvin ≥ 0; <code>celsius()</code> und <code>fahrenheit()</code> melden den aktuellen Wert, ohne ihn zu ändern.</li>
+  <li><strong>Die Lücke:</strong> Zwischen dem verborgenen Kelvin-Wert und den öffentlichen Skalen umrechnen, jeweils an genau einer Stelle.</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe die Funktionsrümpfe und drücke dann <em>Prüfen</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;20&quot;,&quot;out&quot;:&quot;20 C = 68 F&quot;},{&quot;in&quot;:&quot;20 warm 5&quot;,&quot;out&quot;:&quot;25 C = 77 F&quot;},{&quot;in&quot;:&quot;100 cool 100&quot;,&quot;out&quot;:&quot;0 C = 32 F&quot;},{&quot;in&quot;:&quot;-40&quot;,&quot;out&quot;:&quot;-40 C = -40 F&quot;},{&quot;in&quot;:&quot;37 cool 0.5 warm 1.5&quot;,&quot;out&quot;:&quot;38 C = 100.4 F&quot;}]"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-k">class</span> temperature {
+  <span class="tk-k">double</span> kelvin; <span class="tk-c">// INV: kelvin &gt;= 0</span>
+<span class="tk-k">public</span>:
+  <span class="tk-c">// PRE:  c &gt;= -273.15</span>
+  <span class="tk-c">// POST: *this ist c Grad Celsius</span>
+  temperature(<span class="tk-k">double</span> c) : kelvin(0) { <span class="tk-c">// ergänzen</span>
+  }
+
+  <span class="tk-c">// POST: gibt die Temperatur in Grad Celsius zurück</span>
+  <span class="tk-k">double</span> celsius() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> 0; <span class="tk-c">// ergänzen</span>
+  }
+
+  <span class="tk-c">// POST: gibt die Temperatur in Grad Fahrenheit zurück</span>
+  <span class="tk-k">double</span> fahrenheit() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> 0; <span class="tk-c">// ergänzen</span>
+  }
+
+  <span class="tk-c">// PRE:  celsius() + delta &gt;= -273.15</span>
+  <span class="tk-c">// POST: die Temperatur ist um delta Grad höher</span>
+  <span class="tk-k">void</span> warm(<span class="tk-k">double</span> delta) {
+    <span class="tk-c">// ergänzen</span>
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">double</span> start;
+  <span class="tk-k">std</span>::cin &gt;&gt; start;
+  temperature t = temperature(start);
+  <span class="tk-k">std</span>::string command;
+  <span class="tk-k">double</span> delta;
+  <span class="tk-k">while</span> (<span class="tk-k">std</span>::cin &gt;&gt; command &gt;&gt; delta) {
+    <span class="tk-k">if</span> (command == <span class="tk-s">"warm"</span>) t.warm(delta);
+    <span class="tk-k">else</span> <span class="tk-k">if</span> (command == <span class="tk-s">"cool"</span>) t.warm(-delta);
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; t.celsius() &lt;&lt; <span class="tk-s">" C = "</span> &lt;&lt; t.fahrenheit() &lt;&lt; <span class="tk-s">" F\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Welche Funktionen sind const?</strong>
+  <details><summary>Meine Antwort</summary><div><p>celsius und fahrenheit lesen nur; warm ändert kelvin, ist also nicht const.</p></div></details></li>
+  <li><strong>Warum ruft <code>fahrenheit()</code> die Funktion <code>celsius()</code> auf?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Dann kommt der Kelvin-Offset 273,15 genau an zwei Stellen vor: im Konstruktor (hinein) und in celsius (hinaus). Speichern wir später stattdessen Celsius, ändern sich nur diese beiden, und fahrenheit sowie alle Benutzer bleiben unverändert.</p></div></details></li>
+  <li><strong>Wo kann die Invariante verletzt werden?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Im Konstruktor und in warm bei negativem Delta. Beide erhalten ein <code>assert(kelvin &gt;= 0)</code>. Die Getter können sie nicht verletzen: Sie sind const.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (von StudyHub erstellt, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Im Konstruktor hinein umrechnen, in celsius hinaus umrechnen, alles andere über diese beiden.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Am Tor: Schreibe die Temperatur in Kelvin auf und weise alles unter dem absoluten Nullpunkt zurück.</p></div><div class="sp-formal">
+<pre class="code"><code>temperature(<span class="tk-k">double</span> c) : kelvin(c + 273.15) {
+  assert(kelvin &gt;= 0);
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Nach Celsius oder Fahrenheit gefragt: Rechne auf dem Weg hinaus um.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">double</span> celsius() <span class="tk-k">const</span> { <span class="tk-k">return</span> kelvin - 273.15; }
+<span class="tk-k">double</span> fahrenheit() <span class="tk-k">const</span> { <span class="tk-k">return</span> celsius() * 9 / 5 + 32; }</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Erwärmen: Eine Differenz ist in Kelvin und Celsius gleich. Prüfe die Untergrenze erneut.</p></div><div class="sp-formal">
+<pre class="code"><code>kelvin = kelvin + delta;
+assert(kelvin &gt;= 0);</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="37 cool 0.5 warm 1.5"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-k">class</span> temperature {
+  <span class="tk-k">double</span> kelvin; <span class="tk-c">// INV: kelvin &gt;= 0</span>
+<span class="tk-k">public</span>:
+  <span class="tk-c">// PRE:  c &gt;= -273.15</span>
+  <span class="tk-c">// POST: *this ist c Grad Celsius</span>
+  temperature(<span class="tk-k">double</span> c) : kelvin(c + 273.15) {
+    assert(kelvin &gt;= 0);
+  }
+
+  <span class="tk-c">// POST: gibt die Temperatur in Grad Celsius zurück</span>
+  <span class="tk-k">double</span> celsius() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> kelvin - 273.15;
+  }
+
+  <span class="tk-c">// POST: gibt die Temperatur in Grad Fahrenheit zurück</span>
+  <span class="tk-k">double</span> fahrenheit() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> celsius() * 9 / 5 + 32;
+  }
+
+  <span class="tk-c">// PRE:  celsius() + delta &gt;= -273.15</span>
+  <span class="tk-c">// POST: die Temperatur ist um delta Grad höher</span>
+  <span class="tk-k">void</span> warm(<span class="tk-k">double</span> delta) {
+    kelvin = kelvin + delta;
+    assert(kelvin &gt;= 0);
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">double</span> start;
+  <span class="tk-k">std</span>::cin &gt;&gt; start;
+  temperature t = temperature(start);
+  <span class="tk-k">std</span>::string command;
+  <span class="tk-k">double</span> delta;
+  <span class="tk-k">while</span> (<span class="tk-k">std</span>::cin &gt;&gt; command &gt;&gt; delta) {
+    <span class="tk-k">if</span> (command == <span class="tk-s">"warm"</span>) t.warm(delta);
+    <span class="tk-k">else</span> <span class="tk-k">if</span> (command == <span class="tk-s">"cool"</span>) t.warm(-delta);
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; t.celsius() &lt;&lt; <span class="tk-s">" C = "</span> &lt;&lt; t.fahrenheit() &lt;&lt; <span class="tk-s">" F\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>38 C = 100.4 F</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Keine Befehle; einmal erwärmen; auf genau 0 °C (= 32 °F) abkühlen; −40, wo beide Skalen übereinstimmen; und gebrochene Schritte. Die Ausgaben erscheinen exakt, weil <code>std::cout</code> 6 signifikante Ziffern zeigt: Die winzige Rundung von 273,15 im Binärsystem (<a class="xl" href="inf-08.html#s7-dec-to-bin">Lektion 8</a>) bleibt unsichtbar.</p></div></details></li>
+  <li><strong>Ändere die Darstellung zu Celsius. Was ändert sich?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Der Member (<code>double c; // INV: c &gt;= -273.15</code>), der Konstruktor, celsius und die asserts. main und fahrenheit bleiben gleich: Hier zahlt sich Information Hiding aus.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-ctor">Konstruktor mit Initialisierungsliste</a> <a class="mvl" href="inf-method.html#p-getter">konstanter Getter</a> <a class="mvl" href="inf-method.html#p-assert">den Vertrag mit assert prüfen</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Eine Umrechnung hinein, eine hinaus;</strong> alle anderen Funktionen gehen über diese beiden.</li>
+  <li><strong>Jede Funktion, die einen Member ändert,</strong> prüft die Invariante erneut.</li>
+  <li><strong>Getter const</strong>, immer.</li>
+</ol>
+<p>Kurz: „verborgene Form innen, öffentliche Formen durch je ein Tor“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Ergänze <code>double get_kelvin() const</code>.</p>
+  <details><summary>Antwort</summary><div><p><code>return kelvin;</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Ergänze einen zweiten Konstruktor, der einen Wert und eine <code>char</code>-Einheit übernimmt, 'C' oder 'F'.</p>
+  <details><summary>Antwort</summary><div><p><code>temperature(double v, char unit) : kelvin(unit == 'F' ? (v - 32) * 5 / 9 + 273.15 : v + 273.15) { assert(kelvin &gt;= 0); }</code>. Überladene Konstruktoren werden wie Funktionen anhand ihrer Parameter ausgewählt.</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe bei geschlossenen Antworten die Klasse im Editor oben und drücke Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<h3 id="why-it-s-cool">Was daran spannend ist</h3>
+<p>1972 veröffentlichte David Parnas einen kurzen Artikel mit einer grossen Idee: Teile ein Programm entlang seiner <em>Entscheidungen</em> auf und verbirg jede Entscheidung in einem Modul. Das ist <code>private</code>. Ändert sich das Innere einer Klasse, etwa weil rationale Zahlen nun immer vollständig gekürzt gespeichert werden, muss keine einzige Zeile des Codes geändert werden, der die Klasse verwendet. Der Compiler setzt das sogar durch. Grosse Programme mit Millionen Zeilen bleiben nur deshalb änderbar. In jeder Klasse, die du mit <code>private</code>-Daten schreibst, wirkt Parnas' Idee.</p>
+
+<h2 id="worked-examples">Gemischte Beispiele vor den Übungen</h2>
+<div class="box"><h3 id="we-5">Beispiel 5: eine konstante Membervariable (IFMP August 2015, Aufgabe 7 (d), Fortsetzung)</h3>
+<ol class="gq">
+  <li>Warum macht <code>const unsigned int sum;</code> (Markierung D1) die Prüfsummenklasse kaputt, obwohl <code>sum(0)</code> in der Initialisierungsliste weiterhin funktioniert?
+  <details><summary>Antwort</summary><div><p>Ein konstanter Member kann <em>initialisiert</em> werden (die Initialisierungsliste läuft vor dem Rumpf), aber danach kann ihm nie etwas <em>zugewiesen</em> werden. <code>sum += value</code> ist eine Zuweisung: Fehler.</p></div></details></li>
+  <li>Und was ist der Unterschied zwischen <code>void add(const unsigned int value)</code> und <code>void add(unsigned int value) const</code>?
+  <details><summary>Antwort</summary><div><p>Ersteres verspricht, den Parameter, eine lokale Kopie, nicht zu ändern; das ist harmlos und erlaubt. Letzteres verspricht, das Objekt nicht zu ändern, was add verletzt: Fehler.</p></div></details></li>
+</ol></div>
+
+<div class="box"><h3 id="we-6">Beispiel 6: Was wird ausgegeben? (benutzerdefinierte Konversionen, Skript S. 167)</h3>
+<pre class="code"><code><span class="tk-k">class</span> rational {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">int</span> d;
+<span class="tk-k">public</span>:
+  rational(<span class="tk-k">int</span> num) : n(num), d(1) {}
+  rational(<span class="tk-k">int</span> num, <span class="tk-k">int</span> den) : n(num), d(den) {}
+  <span class="tk-k">operator</span> <span class="tk-k">double</span>() <span class="tk-k">const</span> { <span class="tk-k">return</span> <span class="tk-k">double</span>(n) / d; }
+};
+
+rational a = rational(1, 4);
+rational b = 3;
+<span class="tk-k">double</span> x = a;
+<span class="tk-k">std</span>::cout &lt;&lt; x + b &lt;&lt; <span class="tk-s">"\n"</span>;</code></pre>
+<ol class="gq">
+  <li>Welche Konstruktoren und Konversionen werden ausgeführt?
+  <details><summary>Antwort</summary><div><p>a: <code>rational(int, int)</code>, 1/4. b: <code>rational(int)</code> durch implizite Konversion, 3/1. <code>double x = a;</code>: der Konversionsoperator, 0,25. In <code>x + b</code> gibt es kein <code>+</code> für double und rational, also wird auch b zu <code>double</code> konvertiert: 3.</p></div></details></li>
+  <li>Die Ausgabe?
+  <details><summary>Antwort</summary><div><p><code>3.25</code>.</p></div></details></li>
+</ol></div>
+
+<h2 id="exercises">Übungen</h2>
+<p>Antworten von StudyHub, falls keine offizielle Lösung vorliegt; aller Code durch Kompilieren geprüft.</p>
+<div class="check">
+  <p><strong>Selbstbewertung:</strong> Verwende die angegebenen Punkte; Übungen 1–5 ergeben 44 Punkte. Mit <strong>35 von 44 Punkten und allen bestandenen Tests in Übung 5 bist du fertig</strong> mit Lektion 10. Übung 5 ist die Prüfungsaufgabe am Computer: Ohne sie reichen Multiple Choice und das Nachvollziehen von Code nicht aus.</p>
+</div>
+
+<h3 id="ex-1">Übung 1 (Informatikprüfung Sommer 2010, Aufgabe 5, alte Prüfung) · 25 Punkte</h3>
+<p>Gegeben ist die folgende Implementierung einer Klasse <code>Clock</code>:</p>
+<pre class="code"><code>01: <span class="tk-k">class</span> Clock {
+02:   <span class="tk-k">public</span>:
+03:     Clock(<span class="tk-k">const</span> <span class="tk-k">unsigned</span> <span class="tk-k">int</span> h,
+04:           <span class="tk-k">const</span> <span class="tk-k">unsigned</span> <span class="tk-k">int</span> m,
+05:           <span class="tk-k">const</span> <span class="tk-k">unsigned</span> <span class="tk-k">int</span> s) <span class="tk-k">const</span>
+06:           : h_(h), m_(m), s_(s)
+07:     {
+08:     }
+09:
+10:     tick()
+11:     {
+12:       h_ += (m_ += (s_ += 1) / 60) / 60;
+13:       h_ %= 24;
+14:       m_ %= 60;
+15:       s_ %= 60;
+16:     }
+17:
+18:     <span class="tk-k">void</span> time(<span class="tk-k">unsigned</span> <span class="tk-k">int</span>&amp; h,
+19:               <span class="tk-k">unsigned</span> <span class="tk-k">int</span>&amp; m,
+20:               <span class="tk-k">unsigned</span> <span class="tk-k">int</span>&amp; s) <span class="tk-k">const</span>
+21:     {
+22:       h = h_;
+23:       m = m_;
+24:       s = s_;
+25:       tick();
+26:     }
+27:
+28:   <span class="tk-k">private</span>:
+29:     <span class="tk-k">unsigned</span> <span class="tk-k">int</span> h_;
+30:     <span class="tk-k">unsigned</span> <span class="tk-k">int</span> m_;
+31:     <span class="tk-k">unsigned</span> <span class="tk-k">int</span> s_;
+32: };</code></pre>
+<p>(a) Beschreibe kurz den Zweck der Membervariablen h_, m_ und s_, der Methoden <code>tick()</code> und <code>time(…)</code> sowie des Konstruktors. (6 Punkte)</p>
+<p>(b) Drei Fehler in der Klasse verursachen bereits Kompilierfehler. Nenne ihre Stellen und erkläre das Problem. (6 Punkte)</p>
+<p>(c) Der Konstruktorrumpf ist leer. Bedeutet das, dass der Konstruktor nichts tut? Höchstens zwei Sätze. (4 Punkte)</p>
+<p>(d) Implementiere die globale Funktion <code>std::ostream&amp; operator&lt;&lt;(std::ostream&amp; o, const Clock&amp; c)</code>, welche die in c gespeicherte Uhrzeit im Format <code>h:m:s</code> ausgibt (keine führenden Nullen nötig). (9 Punkte)</p>
+<details class="hint"><summary>Hinweis 1</summary><div><p>Lies für (b) jeden Funktionskopf: Was ein Konstruktor nicht haben darf, was jede Funktion haben muss und was eine konstante Funktion nicht aufrufen darf.</p></div></details>
+<details class="hint"><summary>Hinweis 2</summary><div><p>Für (d) ist der Ausgabeoperator eine freie Funktion: Er kann h_ nicht lesen. Welche öffentliche Memberfunktion gibt die Uhrzeit heraus? Und sie erhält eine <em>const</em>-Uhr.</p></div></details>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> (a) und (c): Was jeder Member für die Invariante „h_ &lt; 24, m_ &lt; 60, s_ &lt; 60“ tut; (b) die const- und Typregeln aus Abschnitten 5 und 6; (d) das Ausgabemuster aus Lektion 9 über die öffentliche Schnittstelle. Keine offizielle Lösung vorhanden; von StudyHub erstellt, Fehler durch Kompilieren bestätigt.</p>
+<p>(a) h_, m_, s_ speichern die aktuelle Uhrzeit: Stunden (0–23), Minuten und Sekunden (0–59). <code>tick()</code> stellt die Uhr eine Sekunde weiter, mit Überträgen in Minuten und Stunden und einem Sprung auf null nach 23:59:59. <code>time(h, m, s)</code> gibt die gespeicherte Uhrzeit über seine drei Referenzparameter heraus. Der Konstruktor stellt die Uhr auf h:m:s.</p>
+<p>(b) <strong>Zeile 5:</strong> Ein Konstruktor kann nicht <code>const</code> sein (er muss das Objekt initialisieren). <strong>Zeile 10:</strong> <code>tick()</code> hat keinen Rückgabetyp; er muss <code>void tick()</code> sein. <strong>Zeile 25:</strong> <code>time</code> ist eine konstante Memberfunktion, ruft aber <code>tick()</code> auf, das das Objekt ändert und nicht const ist. (Compiler: „constructors may not be cv-qualified“, „forbids declaration of 'tick' with no type“, „passing 'const Clock' as 'this' argument discards qualifiers“.)</p>
+<p>(c) Nein: Die Initialisierungsliste <code>: h_(h), m_(m), s_(s)</code> initialisiert die drei Member, bevor der (leere) Rumpf ausgeführt wird. Mehr muss nicht geschehen.</p>
+<p>(d) Nach Entfernen von Zeile 25:</p>
+<pre class="code"><code><span class="tk-c">// POST: die in c gespeicherte Uhrzeit wurde im Format h:m:s in o geschrieben</span>
+<span class="tk-k">std</span>::ostream&amp; <span class="tk-k">operator</span>&lt;&lt;(<span class="tk-k">std</span>::ostream&amp; o, <span class="tk-k">const</span> Clock&amp; c) {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> h, m, s;
+  c.time(h, m, s);
+  <span class="tk-k">return</span> o &lt;&lt; h &lt;&lt; <span class="tk-s">":"</span> &lt;&lt; m &lt;&lt; <span class="tk-s">":"</span> &lt;&lt; s;
+}</code></pre>
+<p>Punkte: lokale Variablen, Aufruf der konstanten Memberfunktion <code>time</code> (der einzige erlaubte Weg, die private Uhrzeit von aussen zu lesen), Format, Rückgabe des Streams.</p></div></details>
+
+<h3 id="ex-2">Übung 2 (Welche Zeilen kompilieren?) · 4 Punkte</h3>
+<p>Mit der Klasse <code>rational</code> aus <a class="xl" href="#s5-member-functions">Abschnitt 5</a> (Getter const, Setter nicht, n und d privat) ohne geschriebene Konstruktoren (je 1 Punkt):</p>
+<pre class="code"><code>rational r;                     <span class="tk-c">// (1)</span>
+r.set_denominator(4);           <span class="tk-c">// (2)</span>
+<span class="tk-k">const</span> rational c = r;           <span class="tk-c">// (3)</span>
+<span class="tk-k">std</span>::cout &lt;&lt; c.d;               <span class="tk-c">// (4)</span></code></pre>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Für jede Zeile: Ist ein Konstruktor vorhanden, ist der Member öffentlich, ist das Objekt const?</p>
+<p>(1) <strong>Kompiliert</strong>: Keine Konstruktoren geschrieben, also erzeugt der Compiler einen Default-Konstruktor (r.n und r.d sind uninitialisiert). (2) <strong>Kompiliert</strong>: öffentlich, nicht konstantes Objekt. (3) <strong>Kompiliert</strong>: Kopie in ein konstantes Objekt. (4) <strong>Fehler</strong>: d ist privat; <code>c.denominator()</code> würde funktionieren, da const.</p></div></details>
+
+<h3 id="ex-3">Übung 3 (Definitionen ausserhalb der Klasse) · 3 Punkte</h3>
+<p>Die Klasse deklariert <code>int numerator() const;</code> und <code>void set_numerator(int value);</code>. Was stimmt an jeder Definition nicht? (je 1 Punkt)</p>
+<p>(a) <code>int numerator() const { return n; }</code> &nbsp; (b) <code>int rational::numerator() { return n; }</code> &nbsp; (c) <code>void rational::set_numerator(int value) const { n = value; }</code></p>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Die Definition muss den Klassennamen mit <code>::</code> und genau den Kopf der Deklaration wiederholen.</p>
+<p>(a) <code>rational::</code> fehlt: Das ist eine neue freie Funktion, die nicht const sein kann und n nicht kennt. (b) Das <code>const</code> fehlt: Die Definition stimmt nicht mit der Deklaration überein. (c) Die Definition ergänzt <code>const</code>, was nicht übereinstimmt, und eine konstante Funktion könnte n ohnehin nicht zuweisen.</p></div></details>
+
+<h3 id="ex-4">Übung 4 (richtig oder falsch) · 4 Punkte</h3>
+<ol>
+  <li>Ein Struct kann private Member und Memberfunktionen haben.</li>
+  <li>Eine konstante Memberfunktion darf private Member lesen.</li>
+  <li>Hat eine Klasse einen Konstruktor <code>rational(int, int)</code> und keinen weiteren, kompiliert <code>rational r;</code>.</li>
+  <li>Die Initialisierungsliste wird nach dem Konstruktorrumpf ausgeführt.</li>
+</ol>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Abschnitte 4 bis 6, je eine Regel.</p>
+<p>1. <strong>Richtig</strong>: Struct und Klasse unterscheiden sich nur im Standardzugriff (S. 161). 2. <strong>Richtig</strong>: const verbietet Ändern, nicht Lesen. 3. <strong>Falsch</strong>: Sobald ein Konstruktor geschrieben ist, wird kein Default-Konstruktor erzeugt (S. 166). 4. <strong>Falsch</strong>: davor (S. 166).</p></div></details>
+
+<h3 id="ex-5">Übung 5 (Prüfungsaufgabe am Computer: eine Klasse Averager, Informatikprüfung Sommer 2012, Aufgabe 6) · 8 Punkte</h3>
+<p class="small"><strong>Prüfungsbedingungen:</strong> Keine Hinweise und keine Leitfragen. So ist die Aufgabe am Computer gestellt. Schreibe sie im Editor und drücke <em>Prüfen</em>. Sie zählt nur, wenn jeder Test besteht und du sie vor dem Öffnen der Lösung geschrieben hast. Die echte Prüfung bewertet auch mit Tests, die du nicht siehst. Probiere daher zuerst einen eigenen Randfall.</p>
+<p>Schreibe eine Klasse <code>Averager</code>, die Mittelwerte berechnet. Der Mittelwert von $n &gt; 0$ Werten ist ihre Summe geteilt durch $n$. Das <code>main</code> unten zeigt, was die Klasse anbieten muss: einen Default-Konstruktor, <code>add_value</code> und <code>average_value</code>. Wähle geeignete Datenmember. <strong>Wie in der Prüfung:</strong> Verwende <code>public</code> und <code>private</code> korrekt, kennzeichne jede Memberfunktion, die das Objekt nicht ändert, mit <code>const</code> und beschränke jeden Funktionsrumpf auf höchstens zwei Anweisungen. Das Programm kompiliert erst, wenn deine Klasse diese Member hat.</p>
+<p class="small">Quelle: Informatikprüfung Sommer 2012, Aufgabe 6 (30 von 120 Punkten). Das <code>main</code> der Prüfung addierte drei feste Körpergrössen (1,85, 1,79, 1,64, Mittelwert 1,76). Hier liest <code>main</code> zuerst $n$ und dann $n$ Werte, damit die Tests mehr Fälle ausprobieren können.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3\n1.85 1.79 1.64&quot;,&quot;out&quot;:&quot;1.76&quot;},{&quot;in&quot;:&quot;1\n5&quot;,&quot;out&quot;:&quot;5&quot;},{&quot;in&quot;:&quot;4\n1 2 3 4&quot;,&quot;out&quot;:&quot;2.5&quot;},{&quot;in&quot;:&quot;2\n-1 1&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;5\n10 20 30 40 50&quot;,&quot;out&quot;:&quot;30&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// Klasse zur Berechnung des Mittelwerts von n Werten</span>
+<span class="tk-k">class</span> Averager {
+  <span class="tk-c">// deine Klasse</span>
+};
+
+<span class="tk-c">// Vorlage unvollständig: kompiliert, sobald die Klasse ihre Member hat</span>
+
+<span class="tk-c">// PRE: mindestens ein Wert wurde zu a addiert</span>
+<span class="tk-c">// POST: gibt den Mittelwert von a zurück</span>
+<span class="tk-k">double</span> show(<span class="tk-k">const</span> Averager&amp; a) {
+  <span class="tk-k">return</span> a.average_value();
+}
+
+<span class="tk-k">int</span> main() {
+  Averager m;
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;   <span class="tk-c">// n &gt; 0</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
+    <span class="tk-k">double</span> value;
+    <span class="tk-k">std</span>::cin &gt;&gt; value;
+    m.add_value(value);
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; show(m) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details><summary>Lösung (StudyHub, kompiliert und getestet)</summary><div>
+<p><em>Rahmen:</em> Der Mittelwert braucht nur zwei Zahlen, nicht die ganze Liste: die bisherige Summe und die Anzahl der Werte. Beide sind <code>private</code>, damit niemand von aussen einen Widerspruch erzeugen kann. Der Konstruktor setzt beide mit einer Initialisierungsliste auf 0 (<a class="xl" href="#s6-constructors">Abschnitt 6</a>). <code>add_value</code> ändert das Objekt, <code>average_value</code> nicht, also ist nur die zweite Funktion <code>const</code> (<a class="xl" href="#s5-member-functions">Abschnitt 5</a>). Ihre Vorbedingung lautet „Mindestens ein Wert wurde addiert“. Sonst würde sie durch 0 dividieren.</p>
+<pre class="code" data-run="1" data-stdin="3\n1.85 1.79 1.64"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;cassert&gt;</span>
+
+<span class="tk-c">// Klasse zur Berechnung des Mittelwerts von n Werten</span>
+<span class="tk-k">class</span> Averager {
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: ein Averager ohne bisherige Werte</span>
+  Averager() : sum(0), count(0) {}
+
+  <span class="tk-c">// POST: value wurde addiert</span>
+  <span class="tk-k">void</span> add_value(<span class="tk-k">double</span> value) {
+    sum += value;
+    ++count;
+  }
+
+  <span class="tk-c">// PRE: mindestens ein Wert wurde addiert</span>
+  <span class="tk-c">// POST: gibt den Mittelwert aller bisher addierten Werte zurück</span>
+  <span class="tk-k">double</span> average_value() <span class="tk-k">const</span> {
+    assert(count &gt; 0);
+    <span class="tk-k">return</span> sum / count;
+  }
+
+<span class="tk-k">private</span>:
+  <span class="tk-k">double</span> sum;   <span class="tk-c">// Summe der bisherigen Werte</span>
+  <span class="tk-k">int</span> count;    <span class="tk-c">// Anzahl der bisherigen Werte</span>
+};
+
+<span class="tk-c">// PRE: mindestens ein Wert wurde zu a addiert</span>
+<span class="tk-c">// POST: gibt den Mittelwert von a zurück</span>
+<span class="tk-k">double</span> show(<span class="tk-k">const</span> Averager&amp; a) {
+  <span class="tk-k">return</span> a.average_value();
+}
+
+<span class="tk-k">int</span> main() {
+  Averager m;
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;   <span class="tk-c">// n &gt; 0</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
+    <span class="tk-k">double</span> value;
+    <span class="tk-k">std</span>::cin &gt;&gt; value;
+    m.add_value(value);
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; show(m) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1.76</code></pre>
+<p><strong>Bewertung (8 Punkte):</strong> 2 für die Datenmember (privat, eine Summe und ein Zähler), 2 für den Konstruktor, 2 für <code>add_value</code>, 1 für <code>average_value</code> (<code>sum / count</code> ist ein <code>double</code> geteilt durch einen <code>int</code>, also eine <code>double</code>-Division), 1 für <code>const</code> bei <code>average_value</code> und nicht bei <code>add_value</code>. Das Testprogramm liest den Mittelwert über eine <code>const Averager&amp;</code> in <code>show</code>, also kompiliert ein fehlendes <code>const</code> nicht. Jeden Wert in einem Vektor zu speichern funktioniert ebenfalls, braucht aber Speicher, den die Aufgabe nicht benötigt. In der Prüfung gibt das Abzug.</p>
+</div></details>
+
+<h2 id="exam-challenge">Prüfungsaufgaben (optional)</h2>
+<p>Selbstständige Übungen im Prüfungsstil, von StudyHub erstellt. Diese Punkte zählen nicht zur Punktzahl oder zum Abschluss der Lektion. Versuche jede Aufgabe ohne Hilfe und öffne dann ihre Lösung.</p>
+<h3 id="exam-challenge-1">Aufgabe 1: Zugriff auf konstante Member · 6 Punkte</h3>
+<p>Gib für jede Zeile A–D unabhängig von den anderen an, ob sie ausgehend von den gezeigten Deklarationen kompiliert. Falls ja, gib den Wert des x zugewiesenen Ausdrucks an, sofern vorhanden. Begründe jede Zurückweisung.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>class Counter {
+  int n;
+public:
+  Counter(int k) : n(k) {}
+  int get() const { return n; }
+  void add(int k) { n += k; }
+};
+// in main:
+Counter a(4);
+const Counter b(7);
+// A: int x = b.get();
+// B: b.add(2);
+// C: int x = a.n;
+// D: a.add(b.get()); int x = a.get();</code></pre>
+<details><summary>Lösung (6 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Prüfe Zugriffskontrolle, const-Qualifikation und dann den Wert jedes gültigen Aufrufs.</p>
+<p>A kompiliert, x=7. B schlägt fehl: nicht konstante Memberfunktion auf einem konstanten Objekt. C schlägt fehl: n ist privat. D kompiliert, x=11. (1,5 Punkte pro Zeile mit Begründung/Wert.)</p>
+<p class="small">Von StudyHub erstellt.</p>
+</div></details>
+<h3 id="exam-challenge-2">Aufgabe 2: eine Klasse mit erhaltener Invariante · 8 Punkte</h3>
+<p>Definiere eine Klasse Wallet. Der Konstruktor übernimmt einen int-Wert initial in [0,1000]. Öffentliche Operationen: int balance() const; bool spend(int amount) (PRE: amount&gt;0, gibt false zurück, ohne den Zustand zu ändern, falls amount das Guthaben übersteigt); bool credit(int amount) (PRE: amount&gt;0, gibt false zurück, ohne den Zustand zu ändern, falls das neue Guthaben 1000 übersteigen würde). Speichere nur einen privaten int. Erkläre, warum alle Aufrufe mit erfüllter PRE die Invariante 0&lt;=balance&lt;=1000 erhalten, auch bei sehr grossen positiven int-Beträgen.</p>
+<details><summary>Lösung (8 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Der Konstruktor stellt die Invariante her; beide ändernden Funktionen prüfen die Zulässigkeit, bevor sie das private Guthaben ändern.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>class Wallet {
+  int n;
+public:
+  Wallet(int initial) : n(initial) {}
+  int balance() const { return n; }
+  bool spend(int amount) {
+    if (amount &gt; n) return false;
+    n -= amount;
+    return true;
+  }
+  bool credit(int amount) {
+    if (amount &gt; 1000 - n) return false;
+    n += amount;
+    return true;
+  }
+};</code></pre>
+<p>Der Konstruktor setzt den begrenzten Wert. spend zieht nur einen bezahlbaren positiven Betrag ab. credit vergleicht vor der Addition mit der verbleibenden Kapazität und vermeidet so auch bei INT_MAX einen Überlauf. Zurückgewiesene Operationen ändern nichts. (2 Punkte Konstruktor/privater Zustand; 1 konstanter Getter; 2 spend; 2 credit; 1 Invariante/Überlauf.)</p>
+<p class="small">Von StudyHub erstellt.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Aufgabe 3: eine Klasse für begrenzte Transaktionen entwerfen · 10 Punkte</h3>
+<p>Entwirf eine Klasse Meter mit privaten int-Membern total und accepted. Ein standardmässig erzeugtes Objekt beginnt mit beiden auf null. bool record(int x) akzeptiert x genau dann, wenn x in [1,100] liegt und die resultierende Summe höchstens 1000 beträgt; zurückgewiesene Aufrufe müssen beide Felder unverändert lassen. bool undo(int x) ist NICHT verlangt. Stelle konstante Beobachter int sum(), int count() und double mean() bereit (0.0, falls leer). Erkläre die Invariante und berechne die drei Beobachter nach record(20), record(0), record(81), record(101), record(4). Keine öffentlichen Datenfelder.</p>
+<details><summary>Lösung (10 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Prüfe vor der Änderung; führe sowohl Summe als auch Anzahl akzeptierter Eingaben mit und berechne den Mittelwert in double.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>class Meter {
+  int total, accepted;
+public:
+  Meter():total(0),accepted(0) {}
+  bool record(int x) {
+    if (x&lt;1 || x&gt;100) return false;
+    if (x&gt;1000-total) return false;
+    total+=x; ++accepted;
+    return true;
+  }
+  int sum() const { return total; }
+  int count() const { return accepted; }
+  double mean() const {
+    if (accepted==0) return 0.0;
+    return double(total)/accepted;
+  }
+};</code></pre>
+<p>Anfangs sind beide Felder null. Ein gültiger Aufruf erhöht total um 1..100 und count um eins; die Kapazitätsprüfung erhält total&lt;=1000. Also gilt 0&lt;=accepted&lt;=total&lt;=1000; keine Arithmetik läuft über, weil x zuerst geprüft wird. Ungültige Aufrufe ändern keines der Felder. Nur 20,81,4 werden akzeptiert: sum=105, count=3, mean=35.0. (2 Punkte Initialisierung/privater Zustand; 3 Prüfung und Aktualisierung; 2 Beobachter; 1 Fliesskommamittelwert/leerer Fall; 2 Invariante/Beispiel.)</p>
+<p class="small">StudyHub-Aufgabe, verwandt mit IFMP August 2015, Aufgabe 7.</p>
+</div></details>
+
+<h2 id="summary">Zusammenfassung: Was aus Lektion 10 bleibt</h2>
+<div class="box"><ul>
+  <li><strong>Information Hiding:</strong> Funktionalität anbieten, nicht die Darstellung. Vorteile: Invarianten gelten, Benutzer sehen das „Was“, das „Wie“ kann sich ändern.</li>
+  <li><code>class</code> = <code>struct</code> mit private als Standard. <code>public:</code>-Member sind überall verwendbar, <code>private:</code>-Member nur innerhalb der Klasse (in jedem Objekt dieser Klasse).</li>
+  <li><strong>Memberfunktionen</strong> werden als <code>r.f()</code> aufgerufen und sehen die Member von r. <code>const</code> nach der Parameterliste: ändert das Objekt nicht; konstante Objekte und konstante Referenzen können nur diese aufrufen.</li>
+  <li><strong>Konstruktoren:</strong> heissen wie die Klasse, haben keinen Rückgabetyp, die Initialisierungsliste läuft vor dem Rumpf; sie stellen die Invariante her. Ein Default-Konstruktor ermöglicht <code>T t;</code>; er wird nur erzeugt, wenn du gar keinen Konstruktor schreibst.</li>
+  <li>Konstruktoren mit einem Parameter konvertieren implizit; <code>operator double()</code> konvertiert in die andere Richtung.</li>
+  <li>Ausserhalb der Klasse: <code>int rational::numerator() const { … }</code>, Kopf genau wie deklariert.</li>
+</ul></div>
+
+<h2 id="for-wonder">Zum Staunen: die 125-Millionen-Dollar-Einheit <span class="small">(optional, 5 Min.)</span></h2>
+<p>Im September 1999 verglühte der Mars Climate Orbiter der NASA in der Marsatmosphäre. Die Untersuchungskommission stellte fest, dass die Bodensoftware eines Teams die Schubimpulse in Pfundkraftsekunden meldete, während die Navigationssoftware Newtonsekunden erwartete, ein Faktor von etwa 4,45. Beide Programme gaben einander reine Zahlen weiter; nichts im Typ verriet die gemeinte Einheit. Während der neunmonatigen Reise summierten sich die kleinen Fehler, und die Sonde kam viel zu tief an. Programmieraufgabe 4 ist die Lösung im Kleinen: Bei einem <code>temperature</code>-Objekt ist von aussen keine Einheit sichtbar, nur <code>celsius()</code> und <code>fahrenheit()</code>, sodass eine Verwechslung der Skalen durch die Konstruktion ausgeschlossen ist. Bibliotheken, die physikalische Einheiten in Typen aufnehmen, funktionieren genauso und machen solche Fehler zu Kompilierfehlern.</p>
+
+<h2 id="what-we-skipped">Was wir ausgelassen haben</h2>
+<p>Auch auf der <a class="xl" href="skipped.html#informatik">Auslassungsliste</a>.</p>
+<ul>
+  <li><strong>Komplexe Zahlen und der Averager</strong> (Code Expert Exercise 10, Tasks 1 und 3). Priorität: hoch. Zwei Klassen mit einer Invariante und Operatoren; genau die Fertigkeiten dieser Lektion, mit verdeckten Tests.</li>
+  <li><strong>Die Formen der Objektinitialisierung</strong> (S. 167–169, mit * markiert). Priorität: niedrig. Die Gründe dafür und die Unterschiede dazwischen musst du nicht verstehen.</li>
+  <li><strong>Wie Memberfunktionen im Hintergrund funktionieren</strong> (Abb. 13.1, S. 165). Priorität: niedrig. Nicht prüfungsrelevant.</li>
+</ul>
+<p><strong>Als Nächstes:</strong> <a class="xl" href="../inf-11.html">Lektion 11 (EN)</a>, Container und Iteratoren: Wie man einen Vektor, eine Menge oder eine Liste auf einheitliche Weise durchläuft.</p>
+
+<link rel="stylesheet" href="../assets/inf-ide.css?v=inf1123f">
+<script src="../assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="../assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lektionsnavigation">
+<a href="inf-09.html">← Lektion 9: Der Golem klebt Schachteln zusammen</a>
+<a href="informatik.html">Informatik-Übersicht</a>
+<a href="../inf-11.html">Lektion 11 (EN): Der Golem geht jedes Regal ab →</a>
+<span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="feedback.html">Feedback geben</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>
