@@ -339,6 +339,7 @@ function clean_design(array $t): array {
     $o = [];
     if (in_array($t['theme'] ?? null, ['light', 'dark', 'auto'], true)) { $o['theme'] = $t['theme']; }
     if (is_string($t['palette'] ?? null) && preg_match('/^[a-z0-9-]{1,40}$/', $t['palette'])) { $o['palette'] = $t['palette']; }
+    if (in_array($t['style'] ?? null, ['standard', 'script', 'storybook', 'easy'], true)) { $o['style'] = $t['style']; }
     foreach (['accent', 'background', 'text', 'box'] as $k) { if (is_string($t[$k] ?? null) && preg_match('/^#[0-9a-fA-F]{6}$/', $t[$k])) { $o[$k] = $t[$k]; } }
     if (in_array($t['font'] ?? null, MCP_FONTS, true)) { $o['font'] = $t['font']; }
     $size = (float)($t['size'] ?? 0); if ($size >= 80 && $size <= 150) { $o['size'] = (int)round($size); }
@@ -535,7 +536,7 @@ function mcp_personal(string $name, array $a): array {
             $action = $a['action'] ?? 'get';
             if ($action === 'get') {
                 return mcp_text(J(['design' => get_item('design')['content'] ?? new stdClass(), 'options' => ['theme' => ['light', 'dark', 'auto'], 'palette' => 'a Design picker palette name (the site shows the list); light/dark only',
-                    'colours' => 'accent, background, text, box as #rrggbb', 'font' => MCP_FONTS, 'size' => '80-150 (%)', 'density' => ['compact', 'normal', 'airy'], 'width' => ['narrow', 'normal', 'wide'], 'hide' => MCP_HIDE]]));
+                    'colours' => 'accent, background, text, box as #rrggbb', 'font' => MCP_FONTS, 'size' => '80-150 (%)', 'density' => ['compact', 'normal', 'airy'], 'style' => ['standard', 'script', 'storybook', 'easy'], 'width' => ['narrow', 'normal', 'wide'], 'hide' => MCP_HIDE]]));
             }
             if ($action === 'reset') { db(['t' => 'my_items', 'op' => 'delete', 'f' => [['key', 'eq', 'design']]]); return mcp_text("Design reset to the StudyHub default (versions (undo, design) brings it back)."); }
             $cur = get_item('design')['content'] ?? [];

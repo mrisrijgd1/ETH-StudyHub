@@ -57,15 +57,32 @@
       light: { 'bg': '#f7f8fa', 'surface': '#ffffff', 'raised': '#ffffff', 'ink': '#1d2129', 'muted': '#565d69', 'line': '#dfe3e9', 'border': '#868e9a', 'soft': '#edf3f8', 'accent': '#0072b2', 'on-accent': '#ffffff', 'accent-text': '#0068a3', 'accent-bright': '#0072b2', 'accent-soft': '#e1eef7', 'secondary': '#9a5a00', 'highlight': '#e69f00', 'on-highlight': '#1d2129', 'highlight-soft': '#fdf1d8', 'story': '#fdf4dc', 'story-edge': '#a36b00', 'exam': '#e8f3fa', 'exam-edge': '#0072b2', 'success': '#00745a', 'warning': '#8a6400', 'danger': '#b8460c', 'focus': '#0072b2' },
       dark: { 'bg': '#121519', 'surface': '#1a1e24', 'raised': '#21262e', 'ink': '#eef1f5', 'muted': '#b2b9c4', 'line': '#2e3540', 'border': '#76808e', 'soft': '#1d2530', 'accent': '#56b4e9', 'on-accent': '#0b1a26', 'accent-text': '#56b4e9', 'accent-bright': '#56b4e9', 'accent-soft': '#163246', 'secondary': '#f0b53d', 'highlight': '#f0b53d', 'on-highlight': '#121519', 'highlight-soft': '#3a2e14', 'story': '#2c2716', 'story-edge': '#f0c25a', 'exam': '#152836', 'exam-edge': '#56b4e9', 'success': '#3fd0a6', 'warning': '#f0e442', 'danger': '#ff8a50', 'focus': '#56b4e9' } },
   };
+  // Whole design styles (Design menu, Dec 2026): type, shapes and texture. Colours stay a separate choice, so every style works with every palette.
+  const styles = {
+    standard: { label: ['Standard', 'Standard'], note: ['Klar und modern', 'Clear and modern'] },
+    script: { label: ['Skript', 'Script'], note: ['Wie ein gedrucktes Skript', 'Like a printed lecture script'] },
+    storybook: { label: ['Märchenbuch', 'Storybook'], note: ['Garamond und Laternenlicht', 'Garamond and lantern glow'] },
+    easy: { label: ['Leicht lesbar', 'Easy reading'], note: ['Grössere, klare Schrift', 'Larger, clearer type'] }
+  };
+  const STYLE_FONTS = new URL('fonts/styles.css?v=s1204', document.currentScript ? document.currentScript.src : location.href).href;
   const appearanceKey = 'sh-appearance';
   const defaultPalette = 'skymint';
   // Palettes before Nov 2026 (green, violet, blue, orange) map to their nearest new palette.
   const legacyPalettes = { green: 'skymint', blue: 'skymint', violet: 'bubblegum', orange: 'sunshine' };
   const knownPalette = id => palettes[id] ? id : (legacyPalettes[id] || defaultPalette);
-  let appearance = { theme: 'light', palette: defaultPalette };
-  try { const saved = JSON.parse(localStorage.getItem(appearanceKey) || '{}'); if (['light','dark'].includes(saved.theme)) appearance.theme = saved.theme; if (saved.palette) appearance.palette = knownPalette(saved.palette); } catch (_) {}
+  // Before Dec 2026 the Storybook look came with the storybook palettes: those keep it until the student picks another style.
+  const knownStyle = (id, palette) => styles[id] ? id : (palettes[palette] && palettes[palette].group === 'story' ? 'storybook' : 'standard');
+  let appearance = { theme: 'light', palette: defaultPalette, style: 'standard' };
+  try { const saved = JSON.parse(localStorage.getItem(appearanceKey) || '{}'); if (['light','dark'].includes(saved.theme)) appearance.theme = saved.theme; if (saved.palette) appearance.palette = knownPalette(saved.palette); appearance.style = knownStyle(saved.style, appearance.palette); } catch (_) {}
+  function loadFonts(id, href) {
+    if (document.getElementById(id)) return;
+    const l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l);
+  }
   function applyAppearance(persist) {
     const values = palettes[appearance.palette][appearance.theme];
+    // Clear the previous palette first: a token that only some palettes define (glow, spark, story) must not linger.
+    const rootStyle = document.documentElement.style;
+    for (let i = rootStyle.length - 1; i >= 0; i--) if (rootStyle[i].startsWith('--design-')) rootStyle.removeProperty(rootStyle[i]);
     Object.entries(values).forEach(([name, value]) => document.documentElement.style.setProperty('--design-' + name, value));
     palettes[appearance.palette].tints.forEach((value, i) => document.documentElement.style.setProperty('--design-tint-' + (i + 1), value));
     const strength = palettes[appearance.palette].strength, iconMix = palettes[appearance.palette].iconMix;
@@ -79,35 +96,41 @@
     document.documentElement.style.setProperty('--design-shadow-button', dark ? '0 1px 2px rgb(0 0 0 / .4)' : '0 1px 2px rgb(33 36 44 / .12), 0 4px 10px color-mix(in srgb, ' + values.accent + ' 28%, transparent)');
     document.documentElement.dataset.appearanceTheme = appearance.theme;
     document.documentElement.dataset.appearancePalette = appearance.palette;
+    document.documentElement.dataset.appearanceStyle = appearance.style;
+    if (appearance.style === 'storybook') {
+      // Storybook with any palette: palettes without their own lantern tokens borrow them from the accent.
+      if (!values.head) rootStyle.setProperty('--design-head', values.ink);
+      if (!values.glow) rootStyle.setProperty('--design-glow', 'color-mix(in srgb, ' + values.accent + ' ' + (dark ? '22%' : '14%') + ', transparent)');
+      if (!values.spark) rootStyle.setProperty('--design-spark', dark ? '#f0d48a' : '#c99a3c');   // a warm lantern gold, not the palette's highlight
+    }
+    if (appearance.style === 'script' || appearance.style === 'easy') loadFonts('sh-style-fonts', STYLE_FONTS);
     document.documentElement.dataset.theme = appearance.theme;
     if (typeof storyMagic === 'function') storyMagic();
     if (typeof syncPickers === 'function') syncPickers();
-    try { dispatchEvent(new CustomEvent('sh-appearance', { detail: { theme: appearance.theme, palette: appearance.palette } })); } catch (_) {}
+    try { dispatchEvent(new CustomEvent('sh-appearance', { detail: { theme: appearance.theme, palette: appearance.palette, style: appearance.style } })); } catch (_) {}
     // Remember the exact tokens so the inline script in every page <head> can apply them before the first paint (no colour flash).
     try { localStorage.setItem('sh-appearance-css', JSON.stringify({ t: appearance.theme, p: appearance.palette, css: document.documentElement.getAttribute('style') || '' })); } catch (_) {}
     if (persist) {
       try { localStorage.setItem(appearanceKey, JSON.stringify(appearance)); localStorage.setItem('sh-theme', appearance.theme); } catch (_) {}
-      if (window.SHDesign) window.SHDesign.save({ ...window.SHDesign.get(), theme: appearance.theme, palette: appearance.palette, accent: values.accent, background: values.bg, text: values.ink, box: values.surface }).catch(() => {});
+      if (window.SHDesign) window.SHDesign.save({ ...window.SHDesign.get(), theme: appearance.theme, palette: appearance.palette, style: appearance.style, accent: values.accent, background: values.bg, text: values.ink, box: values.surface }).catch(() => {});
     }
   }
   // Storybook schemes: Garamond fonts, lantern glow and fireflies. The layer is part of the page and scrolls with it:
   // hub pages get it over the whole page height (behind the content), reading pages only inside the header.
   const hubPages = /(^|\/)(index|analysis|physics|linalg|practice|more|path|tips|help|download|account|community|credits|contribute|guest|realm|connect)\.html$|\/$/;
   function storyMagic() {
-    const on = palettes[appearance.palette].group === 'story';
+    const on = appearance.style === 'storybook';
     const root = document.documentElement;
     const hub = hubPages.test(location.pathname);
     root.classList.toggle('sh-hub', on && hub);
-    if (on && !document.getElementById('sh-sb-fonts')) {
-      const l = document.createElement('link'); l.id = 'sh-sb-fonts'; l.rel = 'stylesheet';
-      l.href = SH_FONTS;
-      document.head.appendChild(l);
-    }
+    if (on) loadFonts('sh-sb-fonts', SH_FONTS);
     const put = () => {
       const host = hub ? document.body : document.querySelector('header.study-shell');
       let ff = document.querySelector('.sh-ff');
       if (ff && (!on || ff.parentElement !== host)) { ff.remove(); ff = null; }
       if (!on || !host) return;
+      // Reading pages: fireflies in the header only with the parchment palettes; elsewhere they sat on the menu words.
+      if (!hub && palettes[appearance.palette].group !== 'story') return;
       ff = document.createElement('div'); ff.className = 'sh-ff' + (hub ? '' : ' sh-ff--head'); ff.setAttribute('aria-hidden', 'true');
       // A small swarm: about ten fireflies per screen height on hubs (four or five on phones), each at a fixed spot of the page,
       // and a dozen in the header of reading pages (Mridul, 23 Nov: "very few fireflies").
@@ -132,6 +155,7 @@
   }
   // Every Design picker on the page shows the current choice, at once and without a reload.
   function syncPickers() {
+    document.querySelectorAll('[data-style-choice]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.styleChoice === appearance.style)));
     document.querySelectorAll('[data-palette]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.palette === appearance.palette)));
     document.querySelectorAll('[data-theme-choice]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === appearance.theme)));
     document.querySelectorAll('input[name="study-design-theme"]').forEach(input => { input.checked = input.value === appearance.theme; });
@@ -140,8 +164,9 @@
   function reloadAppearance() {
     try {
       const next = JSON.parse(localStorage.getItem(appearanceKey) || 'null');
-      if (next && ['light','dark'].includes(next.theme) && (next.theme !== appearance.theme || knownPalette(next.palette) !== appearance.palette)) {
-        appearance = { theme: next.theme, palette: knownPalette(next.palette) }; applyAppearance(false);
+      const nextStyle = next ? knownStyle(next.style, knownPalette(next.palette)) : '';
+      if (next && ['light','dark'].includes(next.theme) && (next.theme !== appearance.theme || knownPalette(next.palette) !== appearance.palette || nextStyle !== appearance.style)) {
+        appearance = { theme: next.theme, palette: knownPalette(next.palette), style: nextStyle }; applyAppearance(false);
       }
     } catch (_) {}
     syncPickers();
@@ -153,6 +178,8 @@
     palettes: Object.keys(palettes),
     setTheme(theme) { if (!['light', 'dark'].includes(theme)) return; appearance.theme = theme; applyAppearance(true); },
     setPalette(id) { appearance.palette = knownPalette(id); applyAppearance(true); },
+    styles: Object.keys(styles),
+    setStyle(id) { if (!styles[id]) return; appearance.style = id; applyAppearance(true); },
     reload: () => reloadAppearance()   // apply the saved choice again without saving (used when the account's design arrives)
   };
   addEventListener('storage', event => { if (event.key === appearanceKey) reloadAppearance(); });
@@ -436,7 +463,7 @@
   }
   renderReview();
   nav.append(reviewPop.wrap);
-  const practiceLink = link(L('Üben', 'Practise'), destinations(subject).practice, 'study-nav-item');
+  const practiceLink = link(L('Üben', 'Practice'), destinations(subject).practice, 'study-nav-item');
   practiceLink.insertAdjacentHTML('afterbegin', navIcon('pencil-line', 'nav'));
   nav.append(practiceLink);
   const aboutPop = popover('about', L('Mehr', 'More'), false);
@@ -473,9 +500,9 @@
     practiceLink.href = url(destinations(subject).practice);
     const title = subjects.find(s => s.id === subject)?.label;
     cardsLink.title = (title ? title + ' · ' : '') + L('Wiederholen','Review');
-    practiceLink.title = (title ? title + ' · ' : '') + L('Üben','Practise');
+    practiceLink.title = (title ? title + ' · ' : '') + L('Üben','Practice');
     cardsLink.setAttribute('aria-label', L('Wiederholen','Review') + (title ? ' – ' + title : ''));
-    practiceLink.setAttribute('aria-label', L('Üben','Practise') + (title ? ' – ' + title : ''));
+    practiceLink.setAttribute('aria-label', L('Üben','Practice') + (title ? ' – ' + title : ''));
   }
   updateIntent();
   // Picking a path on the home page updates the Subjects panel at once (no reload needed); also follows other open tabs.
@@ -542,6 +569,20 @@
   guestOptions.append(guestSignIn, guestDesignHint, guestPlanner); panel.append(guestOptions);
   // The Design chooser is always open (no dropdown inside the panel): two theme tiles, then one tile per palette.
   const chooser = document.createElement('section'); chooser.className = 'design-chooser'; chooser.setAttribute('aria-label', 'Design');
+  // Style first (the whole look), then light or dark, then colours. Each style tile previews its own type.
+  const styleTitle = document.createElement('p'); styleTitle.className = 'design-group'; styleTitle.textContent = L('Stil', 'Style');
+  const styleOptions = document.createElement('div'); styleOptions.className = 'design-style-options';
+  Object.entries(styles).forEach(([id, value]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'design-style-tile'; b.dataset.styleChoice = id;
+    const sample = document.createElement('span'); sample.className = 'design-style-sample'; sample.setAttribute('aria-hidden', 'true'); sample.textContent = 'Aa ∫';
+    const name = document.createElement('span'); name.className = 'design-style-name'; name.textContent = value.label[de ? 0 : 1];
+    const note = document.createElement('span'); note.className = 'design-style-note'; note.textContent = value.note[de ? 0 : 1];
+    b.append(sample, name, note);
+    b.addEventListener('click', () => window.SHAppearance.setStyle(id));
+    styleOptions.append(b);
+  });
+  chooser.append(styleTitle, styleOptions);
+  loadFonts('sh-sb-fonts', SH_FONTS); loadFonts('sh-style-fonts', STYLE_FONTS);   // tile samples; fonts only download once the menu is shown
   const themeTitle = document.createElement('p'); themeTitle.className = 'design-group'; themeTitle.textContent = L('Hell oder dunkel', 'Light or dark');
   const themeOptions = document.createElement('div'); themeOptions.className = 'design-theme-options';
   [['light', L('Hell', 'Light')], ['dark', L('Dunkel', 'Dark')]].forEach(([value, text]) => {
@@ -552,11 +593,11 @@
   });
   chooser.append(themeTitle, themeOptions);
   const colourOptions = document.createElement('div'); colourOptions.className = 'design-colours';
-  const groups = { story: L('Märchenbuch', 'Storybook'), fun: L('Bunt', 'Bright'), classic: L('Klassisch', 'Classic'), calm: L('Ruhig', 'Calm'), picked: L('Deine Auswahl', 'Your picks'), access: L('Barrierearm', 'Accessible') };
+  const groups = { story: L('Pergament', 'Parchment'), fun: L('Bunt', 'Bright'), classic: L('Klassisch', 'Classic'), calm: L('Ruhig', 'Calm'), picked: L('Deine Auswahl', 'Your picks'), access: L('Barrierearm', 'Accessible') };
   // Five designs up front, the rest folded (Mridul 30 Nov: never too much choice).
   const featured = ['skymint', 'storybook', 'stone', 'sage', 'clear'];
   const more = document.createElement('details'); more.className = 'design-more';
-  const moreSummary = document.createElement('summary'); moreSummary.textContent = L('Mehr Designs', 'More designs') + ' (' + (Object.keys(palettes).length - featured.length) + ')';
+  const moreSummary = document.createElement('summary'); moreSummary.textContent = L('Mehr Farben', 'More colours') + ' (' + (Object.keys(palettes).length - featured.length) + ')';
   const moreGrid = document.createElement('div'); moreGrid.className = 'design-colours';
   more.append(moreSummary, moreGrid);
   more.open = !featured.includes(appearance.palette);
@@ -589,10 +630,11 @@
     button.append(swatch, name); button.addEventListener('click', () => window.SHAppearance.setPalette(id)); target.append(button);
   });
   colourOptions.append(more);
-  chooser.append(colourOptions);
+  const colourTitle = document.createElement('p'); colourTitle.className = 'design-group'; colourTitle.textContent = L('Farben', 'Colours');
+  chooser.append(colourTitle, colourOptions);
   const hint = document.createElement('p'); hint.className = 'design-save-hint'; hint.textContent = L('Wird für alle Fächer in diesem Browser gespeichert.', 'Saved for all subjects in this browser.'); chooser.append(hint);
   const appearanceDetails = document.createElement('details'); appearanceDetails.className = 'study-profile-appearance';
-  const appearanceSummary = document.createElement('summary'); appearanceSummary.innerHTML = '<strong>Design</strong><span class="study-pop-note">' + L('Hell, dunkel und Farben', 'Light, dark and colours') + '</span>';
+  const appearanceSummary = document.createElement('summary'); appearanceSummary.innerHTML = '<strong>Design</strong><span class="study-pop-note">' + L('Stil, hell oder dunkel, Farben', 'Style, light or dark, colours') + '</span>';
   decorateRow(appearanceSummary, 'settings');
   appearanceDetails.append(appearanceSummary, chooser);
   const guestDesignLink = decorateRow(richLink('Design', prefix + 'account.html', L('Zum Ändern des Designs anmelden', 'Sign in to change the design')), 'settings');
