@@ -1,0 +1,1235 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Der Golem zählt mit Lampen">
+<script defer src="../assets/tips.js?v=sa1201"></script>
+<script defer src="../assets/listen.js?v=427792c7"></script>
+<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Golem zählt mit Lampen</title>
+<meta name="description" content="Informatik Lektion 8: Zahlendarstellungen und Fliesskommazahlen. Kostenlose Lernhilfe für das erste Studienjahr an der ETH Zürich.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="../assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Ausgabe"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="../assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="../assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="../assets/studyhub.css?v=dw1201">
+<script defer src="../assets/studyhub.js?v=deinfo1201"></script>
+<link rel="canonical" href="https://study-hub.ch/de/inf-08.html">
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-08.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-08.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-08.html">
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="de"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span><a class="study-nav-item" href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=de">Lernkarten</a><a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Bereiche im Fach"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lektionen</a><a href="inf-method.html" data-mode="practice">Aufgabenmethode</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">Informatik · Lektion 8 von 14</span>
+<h1>Der Golem zählt mit Lampen</h1>
+<p class="lesson-chapter-subtitle"><strong>Darstellung ganzer Zahlen und Fliesskommazahlen</strong></p>
+<p class="lead">Zahlendarstellungen: Binär- und Hexadezimalzahlen, weitere Basen, die Speicherung negativer ganzer Zahlen (Zweierkomplement), Fliesskommazahlensysteme F(β, p, emin, emax), die IEEE-754-Typen float und double, die Umwandlung von Dezimalbrüchen ins Binärsystem und die drei Fliesskommaregeln.</p>
+</header>
+<details class="toc" open><summary>Inhalt</summary><ol>
+<ol>
+<li><a href="#recap">Rückblick auf Lektion 7 (5 Minuten)</a></li>
+</ol></li>
+<li><a href="#words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</a>
+</li>
+<li><a href="#s1-the-story">1. Die Geschichte: der Golem zählt mit Lampen</a>
+</li>
+<li><a href="#s2-binary">2. Binärzahlen</a>
+<ol>
+<li><a href="#converting-between-bases">Eine natürliche Zahl zwischen Basen umwandeln</a></li>
+<li><a href="#we-1">Beispiel 1: 43 ins Binärsystem und zurück</a></li>
+</ol></li>
+<li><a href="#s3-hex">3. Hexadezimalzahlen</a>
+<ol>
+<li><a href="#we-2">Beispiel 2: IFMP Januar 2017, Aufgabe 1 (b) (offizielle Prüfung, 1,5 Punkte)</a></li>
+</ol></li>
+<li><a href="#s4-signed">4. Negative ganze Zahlen: Zweierkomplement (Skript 11.1.1, mit * markiert)</a>
+</li>
+<li><a href="#s5-fp-systems">5. Fliesskommazahlensysteme</a>
+<ol>
+<li><a href="#small-fp-systems-in-five-steps">Ein kleines Fliesskommazahlensystem in fünf Schritten</a></li>
+<li><a href="#we-3">Beispiel 3: eine Addition in $F^*(2, 4, -2, 2)$ (Skript Abb. 11.3, S. 142)</a></li>
+</ol></li>
+<li><a href="#s6-ieee">6. IEEE 754: float und double</a>
+</li>
+<li><a href="#s7-dec-to-bin">7. Dezimalbrüche im Binärsystem (Skript 11.3.2)</a>
+<ol>
+<li><a href="#we-4">Beispiel 4: 1,25 und 1,1 im Binärsystem (Skript S. 145)</a></li>
+</ol></li>
+<li><a href="#s8-rules">8. Die drei Fliesskommaregeln (Skript 11.3.3)</a>
+</li>
+<li><a href="#s9-coding-tasks">9. Zahlen umwandeln: Programmieraufgaben</a>
+<ol>
+<li><a href="#ct-1">Programmieraufgabe 1: rekursiv ins Binärsystem (nach Skript Abschnitt 11.1 und Lektion 7)</a></li>
+<li><a href="#ct-2">Programmieraufgabe 2: jede Basis von 2 bis 16 (Aufwärmaufgabe für Code Expert Exercise 8, Task 2)</a></li>
+<li><a href="#ct-3">Programmieraufgabe 3: das Bitmuster im Zweierkomplement (Skript Abschnitt 11.1.1)</a></li>
+<li><a href="#ct-4">Programmieraufgabe 4: die Binärentwicklung eines Bruchs (Skript S. 145, wie Code Expert Exercise 8, Task 5)</a></li>
+<li><a href="#why-it-s-cool">Was daran spannend ist</a></li>
+</ol></li>
+<li><a href="#worked-examples">Gemischte Beispiele vor den Übungen</a>
+<ol>
+<li><a href="#we-5">Beispiel 5: warum die Umwandlung von <code>int</code> in <code>float</code> den Wert ändern kann (IFMP Januar 2015, Aufgabe 3, erste Aussage)</a></li>
+<li><a href="#we-6">Beispiel 6: die Überraschung aus dem Skript, $16^8 = 0$ (S. 134)</a></li>
+</ol></li>
+<li><a href="#exercises">Übungen</a>
+<ol>
+<li><a href="#ex-1">Übung 1 (IFMP Januar 2015, Aufgabe 3, offizielle Prüfung) · 6 Punkte</a></li>
+<li><a href="#ex-2">Übung 2 (IFMP August 2015, Aufgabe 8, offizielle Prüfung) · 6 Punkte</a></li>
+<li><a href="#ex-3">Übung 3 (IFMP August 2016, Aufgabe 5, offizielle Prüfung) · 8 Punkte</a></li>
+<li><a href="#ex-4">Übung 4 (IFMP Januar 2017, Aufgabe 5, offizielle Prüfung) · 8 Punkte</a></li>
+<li><a href="#ex-5">Übung 5 (IFMP Januar 2018, Aufgabe 5, offizielle Prüfung) · 6 Punkte</a></li>
+<li><a href="#ex-6">Übung 6 (Informatikprüfung Sommer 2019, Aufgabe 3, alte Prüfung) · 10 Punkte</a></li>
+<li><a href="#ex-7">Übung 7 (Prüfungsaufgabe am Computer: Ist Bit i gesetzt? Informatikprüfung Winter 2011/12, Aufgabe 3) · 8 Punkte</a></li>
+</ol></li>
+<li><a href="#exam-challenge">Prüfungsaufgaben (optional)</a><ol><li><a href="#exam-challenge-1">Aufgabe 1: Runden in einem kleinen Binärformat</a></li><li><a href="#exam-challenge-2">Aufgabe 2: Basisumwandlung mit Ziffernprüfung</a></li><li><a href="#exam-challenge-3">Aufgabe 3: Zahlensysteme und benachbarte darstellbare Zahlen</a></li></ol></li>
+<li><a href="#summary">Zusammenfassung: Was aus Lektion 8 bleibt</a>
+</li>
+<li><a href="#for-wonder">Zum Staunen: die Patriot-Rakete und 0,1 <span class="small">(optional, 5 Min.)</span></a>
+</li>
+<li><a href="#what-we-skipped">Was wir ausgelassen haben</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Ein schlechter Tag?</strong> Bearbeite nur die Abschnitte 2 und 5: Lies, wie Binärzahlen funktionieren, und die <a href="#fp-method">Methode für Fliesskommazahlen</a>. Löse dann <a href="#we-3">Beispiel 3</a>. Das zählt. Mach morgen einfach hier weiter: Ein ausgelassener oder kurzer Lerntag bedeutet keinen Neustart.</div></aside>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<dl class="meta">
+  <div><dt>Du bist fertig, wenn du</dt><dd><ol>
+    <li>natürliche Zahlen zwischen Dezimal-, Binär-, Hexadezimal- und anderen Zahlensystemen umwandeln und C++-Literale wie <code>0b101011</code> und <code>0x2c</code> lesen kannst;</li>
+    <li>erklären kannst, warum der Computer modulo $2^B$ rechnet und warum <code>1101</code> sowohl 13 als auch −3 bedeuten kann (<strong>Zweierkomplement</strong>);</li>
+    <li>die Zahlen eines kleinen normalisierten Fliesskommazahlensystems $F^*(\beta, p, e_{\min}, e_{\max})$ auflisten und zählen, die grösste und kleinste angeben und zwei davon korrekt gerundet addieren kannst;</li>
+    <li>angeben kannst, was <code>float</code> und <code>double</code> in IEEE 754 sind;</li>
+    <li>einen Dezimalbruch, auch einen periodischen, ins Binärsystem umwandeln und erklären kannst, warum <code>1.1 - 1.0 == 0.1</code> falsch ist;</li>
+    <li>die drei Fliesskommaregeln anwenden kannst;</li>
+    <li>bei den Übungen <strong>42 von 52 Punkten</strong> erreichst und bei Übung 7, der Prüfungsaufgabe am Computer, <strong>alle Tests bestehst</strong>.</li>
+  </ol></dd></div>
+  <div><dt>Zeit</dt><dd>Etwa 90 Minuten. Dieses Kapitel ist reiner Prüfungsstoff: Jede schriftliche Prüfung enthielt dazu eine Aufgabe, oft zwei.</dd></div>
+  <div><dt>Skript (englisches Vorlesungsskript, gedruckte Seitenzahlen)</dt><dd>
+    <ul>
+      <li><strong>Kapitel 11, Zahlendarstellungen, S. 134–148:</strong> ganze Zahlen: binär, hexadezimal (11.1), Darstellung vorzeichenbehafteter Zahlen (11.1.1, mit * markiert), Fest- und Fliesskommazahlen (11.2), Fliesskommazahlensysteme (11.3), der IEEE-Standard 754 (11.3.1), Dezimal- und Binärsystem (11.3.2), Fliesskommaregeln (11.3.3).</li>
+    </ul></dd></div>
+  <div><dt>In der Vorlesung</dt><dd>Vorlesung 8 (Folienkapitel 13 „Representation of Numbers“). Code Expert <strong>Exercise 8</strong> (Darstellung ganzer Zahlen, Dezimalzahl zu beliebiger Basis, Fliesskommadarstellung, Runden, Binärentwicklung, Ziffern umkehren).</dd></div>
+</dl>
+
+<div class="exam"><span class="label">Warum das für die Prüfung wichtig ist</span>
+<p>In den alten Prüfungen ist das eine besonders verlässliche Punktequelle. Richtig oder falsch zu IEEE 754 (Januar 2015, Aufgabe 3; August 2015, Aufgabe 8: je 6 Punkte), normalisierte Fliesskommazahlensysteme (August 2016, Aufgabe 5; Januar 2017, Aufgabe 5: je 8 Punkte), periodische Binärbrüche (Januar 2018, Aufgabe 5: 6 Punkte) und „Zahlendarstellungen und Fliesskommazahlen“ aus der Sommerprüfung 2019 (10 Punkte: Hexadezimal- und Binärliterale in Basis 10 und Basis 5, normalisierte Binärzahlen, Fragen zu einem kleinen System). Alle kommen auf dieser Seite vor. Die Aufgaben folgen festen Verfahren: Beherrschst du die Schritte, kannst du die volle Punktzahl erreichen.</p></div>
+
+<div class="box"><h3 id="recap">Rückblick auf <a class="xl" href="inf-07.html">Lektion 7</a> (5 Minuten)</h3>
+<p>Eine rekursive Funktion braucht einen Basisfall und Fortschritt in dessen Richtung. Aus <a class="xl" href="inf-02.html">Lektion 2</a>: <code>unsigned int</code> rechnet modulo $2^{32}$, und zwischen Fliesskommazahlen gibt es Lücken. Diese Lektion erklärt beides. Prüfe dich selbst:</p>
+<ol class="gq">
+  <li>Was gibt <code>d(74100)</code> für <code>int d(unsigned x) { if (x &lt; 10) return 1; return 1 + d(x / 10); }</code> zurück?
+  <details><summary>Antwort</summary><div><p>5, die Anzahl der Dezimalziffern. Ersetzt du 10 durch 2, zählt die Funktion Binärziffern; diese Idee kommt in Abschnitt 2 wieder vor.</p></div></details></li>
+  <li>Was ergibt <code>0u - 1u</code> als <code>unsigned int</code>?
+  <details><summary>Antwort</summary><div><p>$2^{32} - 1 = 4\,294\,967\,295$: Vorzeichenlose Arithmetik läuft zyklisch um. Abschnitt 4 zeigt, dass dies genau das Bitmuster von −1 ist.</p></div></details></li>
+</ol></div>
+
+<h2 id="words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Englisch</th><th>Deutsch</th></tr></thead>
+  <tbody>
+    <tr><td>binary, decimal, hexadecimal representation</td><td>Binär-, Dezimal-, Hexadezimaldarstellung</td></tr>
+    <tr><td>base</td><td>Basis</td></tr>
+    <tr><td>bit, most / least significant bit</td><td>Bit, höchstwertiges / niederwertigstes Bit</td></tr>
+    <tr><td>nibble (4 bits), byte (8 bits)</td><td>Nibble, Byte</td></tr>
+    <tr><td>two's complement</td><td>Zweierkomplement</td></tr>
+    <tr><td>carry, overflow</td><td>Übertrag, Überlauf</td></tr>
+    <tr><td>fixed point, floating point number</td><td>Festkomma-, Fliesskommazahl</td></tr>
+    <tr><td>mantissa (significant digits), exponent</td><td>Mantisse (signifikante Stellen), Exponent</td></tr>
+    <tr><td>precision</td><td>Präzision (Genauigkeit)</td></tr>
+    <tr><td>normalized</td><td>normalisiert</td></tr>
+    <tr><td>to round</td><td>runden</td></tr>
+    <tr><td>single / double precision</td><td>einfache / doppelte Genauigkeit</td></tr>
+    <tr><td>periodic</td><td>periodisch</td></tr>
+    <tr><td>cancellation</td><td>Auslöschung</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s1-the-story">1. Die Geschichte: der Golem zählt mit Lampen</h2>
+<div class="story">
+<p>Tief im Innern sind die Schachteln des Golems gar keine Schachteln. Sie bestehen aus Reihen winziger Lampen, die entweder aus sind oder leuchten. Eine Schachtel für ein <code>int</code> ist eine Reihe von 32 Lampen. Alles, was der Golem speichert – Zahlen, Buchstaben, Farben –, ist ein Muster dunkler und leuchtender Lampen.</p>
+<p>Die Schreiber fanden heraus, wie man eine Lampenreihe als Zahl liest: Die Lampe ganz rechts zählt 1, die nächste 2, dann 4, 8, 16, jeweils doppelt so viel wie die vorherige. Die Werte der leuchtenden Lampen werden addiert. Mit 32 Lampen ergibt das jede Zahl von 0 bis etwas über vier Milliarden. Zählt man über das letzte Muster hinaus, springt die Reihe zurück auf lauter dunkle Lampen, wie eine Uhr nach zwölf.</p>
+<p>Brüche waren schwieriger. Die Landvermesser mussten sowohl die Breite eines Sandkorns als auch die Entfernung zum nächsten Königreich angeben können. Deshalb teilten die Schreiber eine lange Lampenreihe in zwei Teile: einen für die Ziffern, einen für die Position des Kommas. Für die Ziffern stehen immer gleich viele Lampen zur Verfügung. So erhält ein Sandkorn ebenso wie ein Königreich drei genaue Ziffern. Zwischen zwei benachbarten Zahlen bleibt aber stets eine Lücke, und je grösser die Zahlen, desto breiter ist sie.</p>
+</div>
+<p>In C++: Die Lampen sind <strong>Bits</strong>, das Lesen mit Zweierpotenzen ist die <strong>Binärdarstellung</strong>, die Uhr steht für Arithmetik <strong>modulo $2^B$</strong>, der Trick für negative Zahlen ist das <strong>Zweierkomplement</strong>, und die geteilte Reihe ist eine <strong>Fliesskommazahl</strong>: eine <strong>Mantisse</strong> und ein <strong>Exponent</strong>. Das Skript beginnt mit einer Überraschung (S. 134): Die achte Potenz von 16, mit <code>int</code> berechnet, ergibt 0. Am Ende von Abschnitt 4 wirst du verstehen, warum.</p>
+
+<h2 id="s2-binary">2. Binärzahlen</h2>
+<div class="box">
+<p><strong>Binärdarstellung</strong> (S. 134): Jede Ziffer ist ein Bit, 0 oder 1, und $$ b_n b_{n-1} \dots b_1 b_0 \quad\text{stands for}\quad b_n\cdot 2^n + \dots + b_1\cdot 2^1 + b_0\cdot 2^0. $$ Beispiel 11.1: <code>101011</code> ist 32 + 8 + 2 + 1 = 43. Ganz links steht das <strong>höchstwertige Bit</strong> (MSB), ganz rechts das <strong>niederwertigste Bit</strong> (LSB). Ein Binärliteral beginnt in C++ mit <code>0b</code>: <code>0b101011</code> ist 43 (S. 135).</p>
+</div>
+<p>Grössenordnungen (S. 135), die sich auswendig zu kennen lohnen:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Potenz</th><th>Wert</th><th>ungefähr</th></tr></thead>
+<tbody>
+<tr><td>$2^{10}$</td><td>1024 = 1 Ki</td><td>$10^3$</td></tr>
+<tr><td>$2^{20}$</td><td>1 Mi</td><td>$10^6$</td></tr>
+<tr><td>$2^{30}$</td><td>1 Gi</td><td>$10^9$</td></tr>
+<tr><td>$2^{32}$</td><td>4 Gi</td><td>$4\cdot 10^9$, die Anzahl der 32-Bit-Muster</td></tr>
+<tr><td>$2^{64}$</td><td>16 Ei</td><td>$1.8\cdot 10^{19}$</td></tr>
+</tbody></table></div>
+<div class="method" id="base-method">
+<h3 id="converting-between-bases">Eine natürliche Zahl zwischen Basen umwandeln</h3>
+<p>Alles Folgende funktioniert für jede Basis b: 2, 3, 5, 10, 16.</p>
+<ol>
+  <li><span class="q">Von Basis b ins Dezimalsystem?</span> Multipliziere jede Ziffer mit der entsprechenden Potenz von b und addiere. Am schnellsten mit dem Horner-Schema: Beginne bei 0; für jede Ziffer von links gilt Wert = Wert · b + Ziffer. <code>1202</code> zur Basis 3: ((1·3 + 2)·3 + 0)·3 + 2 = 47.</li>
+  <li><span class="q">Vom Dezimalsystem zur Basis b?</span> Teile wiederholt durch b; die Reste sind die Ziffern, <strong>die letzte Ziffer zuerst</strong>. Höre bei 0 auf. (Das ist die Schleife zum Abtrennen der letzten Ziffer aus <a class="xl" href="inf-03.html#ct-1">Lektion 3</a>, mit b statt 10.)</li>
+  <li><span class="q">Zwischen Binär- und Hexadezimalsystem?</span> Fasse die Bits von rechts zu Vierergruppen zusammen; jede Gruppe entspricht einer Hexadezimalziffer (Abschnitt 3). Der Umweg über das Dezimalsystem entfällt.</li>
+</ol></div>
+<div class="box"><h3 id="we-1">Beispiel 1: 43 ins Binärsystem und zurück</h3>
+<ol class="gq">
+  <li>Teile 43 wiederholt durch 2. Welche Reste erhältst du?
+  <details><summary>Antwort</summary><div>
+  <div class="table-wrap"><table class="trace" data-fill="1"><thead><tr><th>n</th><th>n / 2</th><th>n % 2</th></tr></thead><tbody>
+  <tr><td>43</td><td>21</td><td>1</td></tr>
+  <tr><td>21</td><td>10</td><td>1</td></tr>
+  <tr><td>10</td><td>5</td><td>0</td></tr>
+  <tr><td>5</td><td>2</td><td>1</td></tr>
+  <tr><td>2</td><td>1</td><td>0</td></tr>
+  <tr><td>1</td><td>0</td><td>1</td></tr>
+  </tbody></table></div>
+  <p>Lies die Reste von unten nach oben: <code>101011</code>.</p></div></details></li>
+  <li>Prüfe mit dem Horner-Schema.
+  <details><summary>Antwort</summary><div><p>1 → 1·2 + 0 = 2 → 2·2 + 1 = 5 → 5·2 + 0 = 10 → 10·2 + 1 = 21 → 21·2 + 1 = 43. Dieselben Zahlen wie in der Tabelle, in umgekehrter Reihenfolge.</p></div></details></li>
+  <li>Wie viele Bits braucht $10^6$?
+  <details><summary>Antwort</summary><div><p>$2^{20} \approx 10^6$ und $2^{20} = 1\,048\,576 &gt; 10^6 &gt; 2^{19}$: 20 Bits.</p></div></details></li>
+</ol></div>
+
+<h2 id="s3-hex">3. Hexadezimalzahlen</h2>
+<p>Lange Bitfolgen sind schwer zu lesen, und die Umwandlung ins Dezimalsystem im Kopf dauert lange. <strong>Hexadezimalzahlen</strong> haben die Basis 16 (S. 135): $h_n \dots h_1 h_0$ steht für $h_n\cdot 16^n + \dots + h_1\cdot 16 + h_0$. Weil 16 = $2^4$ gilt, entspricht jede Hexadezimalziffer genau vier Bits, einem <strong>Nibble</strong>. Die Ziffern über 9 sind Buchstaben (Tabelle 11.1):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>hex</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>a</th><th>b</th><th>c</th><th>d</th><th>e</th><th>f</th></tr></thead>
+<tbody>
+<tr><td>dez</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr>
+<tr><td>bin</td><td>0000</td><td>0001</td><td>0010</td><td>0011</td><td>0100</td><td>0101</td><td>0110</td><td>0111</td><td>1000</td><td>1001</td><td>1010</td><td>1011</td><td>1100</td><td>1101</td><td>1110</td><td>1111</td></tr>
+</tbody></table></div>
+<p>In C++ beginnt ein Hexadezimalliteral mit <code>0x</code>: <code>0xff</code> ist 15·16 + 15 = 255 (S. 135). Eine 32-Bit-Zahl umfasst acht Hexadezimalziffern, von <code>0x00000000</code> bis <code>0xffffffff</code>. Einige wichtige Werte (S. 136): <code>0x400</code> = 1024, bei <code>0x80000000</code> ist nur das höchste der 32 Bits gesetzt, bei <code>0xffffffff</code> sind es alle. Farben auf Webseiten bestehen aus drei Bytes für Rot, Grün und Blau: <code>#FF0050</code> bedeutet volles Rot, kein Grün und etwas Blau (Beispiel 11.3).</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::cout &lt;&lt; 0b101011 &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; 0xff &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; 0x2c &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; 0xa + 0xb &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>43 255 44 21</code></pre>
+<div class="box"><h3 id="we-2">Beispiel 2: IFMP Januar 2017, Aufgabe 1 (b) (offizielle Prüfung, 1,5 Punkte)</h3>
+<p>Typ und Wert von <code>0xa + 0xb</code>?</p>
+<ol class="gq">
+  <li>Was sind die beiden Literale?
+  <details><summary>Antwort</summary><div><p>Hexadezimalliterale vom Typ <code>int</code>: <code>0xa</code> ist 10, <code>0xb</code> ist 11.</p></div></details></li>
+  <li>Das Ergebnis?
+  <details><summary>Antwort</summary><div><p><strong>int, 21</strong> (offiziell). Die Summe ist einfach eine Zahl; C++ gibt sie dezimal aus.</p></div></details></li>
+  <li>Und <code>0x2c</code> binär, ohne Umweg über das Dezimalsystem?
+  <details><summary>Antwort</summary><div><p>2 ist <code>0010</code>, c ist <code>1100</code>: <code>0010 1100</code>, also <code>101100</code> = 44.</p></div></details></li>
+</ol></div>
+
+<h2 id="s4-signed">4. Negative ganze Zahlen: Zweierkomplement (Skript 11.1.1, mit * markiert)</h2>
+<p>Mit B Bits kann der Computer nur $2^B$ Muster speichern. Bitmuster addieren, subtrahieren und multiplizieren und alles verwerfen, was nicht hineinpasst, ist Arithmetik <strong>modulo $m = 2^B$</strong> (S. 136–138). Das Skript zeigt es anhand einer Uhr mit 4 Bits, den Zahlen 0 bis 15:</p>
+<ul>
+  <li>2 + 3: <code>0010 + 0011 = 0101</code> = 5. Nichts Besonderes.</li>
+  <li>7 + 10: <code>0111 + 1010 = (1)0001</code>. Das fünfte Bit passt nicht hinein und geht verloren: Das Ergebnis ist 1, also 17 mod 16. Die Uhr hat eine ganze Runde gedreht.</li>
+  <li>5 − 10: Das Ausleihen hinterlässt links unendlich viele Einsen; behalte vier davon: <code>1011</code> = 11, also −5 mod 16.</li>
+</ul>
+<p>Das Muster <code>1011</code> verhält sich daher bei jeder Addition, Subtraktion und Multiplikation genau wie −5, solange wir modulo 16 rechnen. Weil $-a \equiv m - a \pmod m$ gilt, dürfen wir <em>wählen</em>, für welche Zahlen die Muster stehen. Fast alle Computer verwenden die mittige Aufteilung (S. 138): Die Muster mit MSB 0 stehen für 0 bis $2^{B-1} - 1$, diejenigen mit MSB 1 für die negativen Zahlen $-2^{B-1}$ bis −1. Das ist das <strong>Zweierkomplement</strong>. Für 3 Bits (Abb. 11.1, S. 139):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Bits</th><th>000</th><th>001</th><th>010</th><th>011</th><th>100</th><th>101</th><th>110</th><th>111</th></tr></thead>
+<tbody>
+<tr><td>vorzeichenlos</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+<tr><td>Zweierkomplement</td><td>0</td><td>1</td><td>2</td><td>3</td><td>−4</td><td>−3</td><td>−2</td><td>−1</td></tr>
+</tbody></table></div>
+<div class="box">
+<p><strong>Kurz:</strong> Bei B Bits ist das Muster von −a gleich dem Muster von $2^B - a$. Das MSB gibt das Vorzeichen an. Eine praktische Abkürzung (äquivalent zu $2^B - a$): Kehre alle Bits von a um und addiere 1. −3 mit 4 Bits: 3 = <code>0011</code>, umgekehrt <code>1100</code>, plus 1 = <code>1101</code>, und tatsächlich $16 - 3 = 13$ = <code>1101</code>. Es spielt keine Rolle, ob wir 1101 als 13 oder als −3 auffassen (S. 138): 1 + 13 und 1 + (−3) ergeben dasselbe Muster <code>1110</code>.</p>
+<p>Das erklärt die Wertebereiche aus Lektion 2: Ein 32-Bit-<code>int</code> reicht von $-2^{31}$ bis $2^{31} - 1$, ein <code>unsigned int</code> von 0 bis $2^{32} - 1$, und beide verwenden dieselben $2^{32}$ Muster. Und die Überraschung am Anfang: $16^8 = 2^{32}$, was modulo $2^{32}$ gleich 0 ist. (Für <code>int</code> ist ein solcher Überlauf in C++ undefiniertes Verhalten; in der Praxis sieht man den umgebrochenen Wert. Für <code>unsigned int</code> ist das zyklische Umbrechen garantiert.)</p>
+</div>
+
+<h2 id="s5-fp-systems">5. Fliesskommazahlensysteme</h2>
+<p><strong>Festkommazahlen</strong> haben eine feste Anzahl Ziffern vor und nach dem Komma (S. 140). Bei 7 + 3 Dezimalziffern verliert 0,0824 seine letzte Ziffer; bei 3 + 7 passt 1000 nicht hinein. Kleine und grosse Zahlen brauchen ein bewegliches Komma. Dieselbe Zahl hat viele Darstellungen, $0.0824 = 0.824\cdot 10^{-1} = 8.24\cdot 10^{-2} = 824\cdot 10^{-4}$, aber immer dieselben drei signifikanten Ziffern, die <strong>Mantisse</strong>. Eine <strong>Fliesskommazahl</strong> speichert eine feste Anzahl signifikanter Ziffern und einen Exponenten.</p>
+<div class="box">
+<p><strong>Fliesskommazahlensystem</strong> $F(\beta, p, e_{\min}, e_{\max})$ (S. 140–141), gegeben durch vier natürliche Zahlen: die <strong>Basis</strong> β ≥ 2, die <strong>Präzision</strong> p ≥ 1 (Anzahl Ziffern) sowie den kleinsten und grössten Exponenten. Es enthält die Zahlen $$ \pm\, d_0.d_1 \dots d_{p-1} \cdot \beta^e,\qquad d_i \in \{0, \dots, \beta - 1\},\quad e \in \{e_{\min}, \dots, e_{\max}\}. $$</p>
+<p><strong>Normalisiert</strong> (S. 141): $d_0 \ne 0$, also steht genau eine von null verschiedene Ziffer vor dem Komma. Damit ist die Darstellung eindeutig. Die Menge der normalisierten Zahlen schreibt man $F^*(\beta, p, e_{\min}, e_{\max})$. Der Preis: <strong>0 liegt nicht in $F^*$</strong>, ebenso wenig jede Zahl mit Betrag kleiner als $\beta^{e_{\min}}$; die kleinste positive Zahl ist $1.0\dots0\cdot\beta^{e_{\min}}$.</p>
+</div>
+<p>Das Beispiel aus dem Skript, $F^*(2, 3, -2, 2)$ (Abb. 11.2, S. 142). Bei Basis 2 muss $d_0$ gleich 1 sein, also lauten die Mantissen 1.00, 1.01, 1.10, 1.11, das heisst 1, 1,25, 1,5, 1,75:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Mantisse</th><th>e = −2</th><th>e = −1</th><th>e = 0</th><th>e = 1</th><th>e = 2</th></tr></thead>
+<tbody>
+<tr><td>1.00</td><td>0.25</td><td>0.5</td><td>1</td><td>2</td><td>4</td></tr>
+<tr><td>1.01</td><td>0.3125</td><td>0.625</td><td>1.25</td><td>2.5</td><td>5</td></tr>
+<tr><td>1.10</td><td>0.375</td><td>0.75</td><td>1.5</td><td>3</td><td>6</td></tr>
+<tr><td>1.11</td><td>0.4375</td><td>0.875</td><td>1.75</td><td>3.5</td><td>7</td></tr>
+</tbody></table></div>
+<p>Beachte die Abstände: 0,0625 zwischen Nachbarn bei e = −2, 1 bei e = 2. Der Exponent beeinflusst den Wertebereich und die Verteilung der Zahlen (S. 141): Je grösser die Zahlen, desto weiter liegen sie auseinander.</p>
+<div class="method" id="fp-method">
+<h3 id="small-fp-systems-in-five-steps">Ein kleines Fliesskommazahlensystem in fünf Schritten</h3>
+<ol>
+  <li><span class="q">Wie viele positive Zahlen?</span> Bei Basis 2 ist die erste Ziffer 1, also gibt es $2^{p-1}$ Mantissen; multipliziere mit den $e_{\max} - e_{\min} + 1$ Exponenten. (Basis β: $(\beta - 1)\,\beta^{p-1}$ Mantissen.) Es gibt genauso viele negative Zahlen; 0 liegt nicht in $F^*$.</li>
+  <li><span class="q">Grösste und kleinste positive Zahl?</span> Grösste: alle Ziffern maximal, $e_{\max}$: bei Basis 2, $1.1\dots1 \cdot 2^{e_{\max}}$. Kleinste: $1.0\dots0\cdot 2^{e_{\min}}$.</li>
+  <li><span class="q">Liegt x im System?</span> Schreibe x normalisiert, $1.d_1d_2\dots\cdot 2^e$. Es liegt genau dann in $F^*$, wenn seine Binärmantisse höchstens p Ziffern braucht (einschliesslich der 1 vor dem Komma) und $e_{\min} \le e \le e_{\max}$.</li>
+  <li><span class="q">Wie addiert man?</span> (S. 142) Verschiebe das Komma einer Zahl, bis beide denselben Exponenten haben; addiere die Mantissen; normalisiere erneut; runde auf p Ziffern.</li>
+  <li><span class="q">Wie rundet man?</span> Schau auf die erste Ziffer nach der p-ten: 1 → aufrunden, 0 → abrunden (die in den Prüfungen angegebene Regel). Runde <strong>nach jeder einzelnen Operation</strong>: Die Reihenfolge der Operationen beeinflusst das Ergebnis.</li>
+</ol></div>
+<div class="box"><h3 id="we-3">Beispiel 3: eine Addition in $F^*(2, 4, -2, 2)$ (Skript Abb. 11.3, S. 142)</h3>
+<p>Berechne $1.111\cdot 2^{-2} + 1.011\cdot 2^{-1}$.</p>
+<ol class="gq">
+  <li>Schritt 4a: Bringe beide auf denselben Exponenten.
+  <details><summary>Antwort</summary><div><p>Schreibe die zweite Zahl mit Exponent −2: $1.011\cdot 2^{-1} = 10.110\cdot 2^{-2}$ (Komma eine Stelle nach rechts, Exponent um eins kleiner).</p></div></details></li>
+  <li>Addiere und normalisiere erneut.
+  <details><summary>Antwort</summary><div><p>$1.111 + 10.110 = 100.101$, also $100.101\cdot 2^{-2} = 1.00101\cdot 2^{0}$.</p></div></details></li>
+  <li>Runde auf p = 4 Ziffern.
+  <details><summary>Antwort</summary><div><p>$1.001|01$: Die nächste Ziffer ist 0, runde ab: $1.001\cdot 2^0$ = 1,125. Die exakte Summe war 1,15625: Durch Runden gingen 0,03125 verloren.</p></div></details></li>
+</ol></div>
+
+<h2 id="s6-ieee">6. IEEE 754: float und double</h2>
+<p>Der <strong>IEEE-Standard 754</strong> legt die Fliesskommazahlensysteme und ihre Rundung für praktisch alle Programmiersprachen fest (S. 142–143):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Typ</th><th>System</th><th>Bits</th><th>Vorzeichen</th><th>Exponent</th><th>gespeicherte Mantisse</th></tr></thead>
+<tbody>
+<tr><td><code>float</code></td><td>$F^*(2, 24, -126, 127)$</td><td>32</td><td>1</td><td>8</td><td>23 (+ die führende 1 = 24)</td></tr>
+<tr><td><code>double</code></td><td>$F^*(2, 53, -1022, 1023)$</td><td>64</td><td>1</td><td>11</td><td>52 (+ die führende 1 = 53)</td></tr>
+</tbody></table></div>
+<p>Die führende 1 einer normalisierten Binärmantisse ist immer 1 und wird deshalb nicht gespeichert: ein Bit gespart. <strong>Jede arithmetische Operation berechnet das exakte Ergebnis und rundet es anschliessend auf die nächstgelegene darstellbare Zahl</strong> (S. 143). Dieser eine Satz beantwortet viele Richtig/Falsch-Fragen: <code>a * b == b * a</code> gilt immer (beide runden dasselbe exakte Produkt), aber <code>a + b + c == c + b + a</code> kann falsch sein (die Zwischensummen werden unterschiedlich gerundet).</p>
+<p><strong>Spezielle Werte</strong> (mit * markiert, S. 143–144): Die Exponentenmuster nur aus Nullen oder nur aus Einsen sind reserviert. Nur Einsen codieren ±∞ (Mantisse 0) und NaN, „keine Zahl“ (sonst). Nur Nullen codieren ±0 (Mantisse 0) und die <strong>denormalisierten Zahlen</strong> $0.d_1\dots d_{23}\cdot 2^{-126}$ unterhalb der kleinsten normalisierten Fliesskommazahl. C++ hat also sowohl 0 als auch −0. Dazwischen ergibt sich der Exponent aus den Exponentenbits als Zahl minus 127 (für <code>float</code>): Bits 1 ergeben −126, Bits 254 ergeben 127.</p>
+
+<h2 id="s7-dec-to-bin">7. Dezimalbrüche im Binärsystem (Skript 11.3.2)</h2>
+<p>Wir schreiben Dezimalliterale; der Computer speichert binär. Wie findest du die Bits von $x = b_0.b_1b_2\dots$ für 0 &lt; x &lt; 2 (S. 144)? $b_0$ ist genau dann 1, wenn x ≥ 1. Subtrahierst du $b_0$ und verdoppelst den Rest, verschiebst du ihn eine Stelle nach links: $2(x - b_0) = b_1.b_2b_3\dots$, wieder eine Zahl in [0, 2). Wiederhole. Im Code (S. 145):</p>
+<pre class="code"><code><span class="tk-k">int</span> current_bit;
+<span class="tk-k">while</span> (x != 0) {
+  <span class="tk-k">if</span> (x &gt;= 1) current_bit = 1;
+  <span class="tk-k">else</span> current_bit = 0;
+  <span class="tk-k">std</span>::cout &lt;&lt; current_bit;
+  x = 2 * (x - current_bit);
+}</code></pre>
+<div class="box"><h3 id="we-4">Beispiel 4: 1,25 und 1,1 im Binärsystem (Skript S. 145)</h3>
+<ol class="gq">
+  <li>Fülle die Tabelle für x = 1,25 aus.
+  <details><summary>Antwort</summary><div>
+  <div class="table-wrap"><table class="trace" data-fill="1"><thead><tr><th>x</th><th>Bit</th><th>x − Bit</th><th>2(x − Bit)</th></tr></thead><tbody>
+  <tr><td>1.25</td><td>1</td><td>0.25</td><td>0.5</td></tr>
+  <tr><td>0.5</td><td>0</td><td>0.5</td><td>1.0</td></tr>
+  <tr><td>1.0</td><td>1</td><td>0.0</td><td>0.0</td></tr>
+  </tbody></table></div>
+  <p>1,25 = <code>1.01</code> im Binärsystem, endlich.</p></div></details></li>
+  <li>Nun x = 1,1. Wann bemerkst du eine Wiederholung?
+  <details><summary>Antwort</summary><div>
+  <div class="table-wrap"><table class="trace" data-fill="1"><thead><tr><th>x</th><th>Bit</th><th>x − Bit</th><th>2(x − Bit)</th></tr></thead><tbody>
+  <tr><td>1.1</td><td>1</td><td>0.1</td><td>0.2</td></tr>
+  <tr><td>0.2</td><td>0</td><td>0.2</td><td>0.4</td></tr>
+  <tr><td>0.4</td><td>0</td><td>0.4</td><td>0.8</td></tr>
+  <tr><td>0.8</td><td>0</td><td>0.8</td><td>1.6</td></tr>
+  <tr><td>1.6</td><td>1</td><td>0.6</td><td>1.2</td></tr>
+  <tr><td>1.2</td><td>1</td><td>0.2</td><td>0.4</td></tr>
+  </tbody></table></div>
+  <p>In der letzten Zeile erscheint 0,4 wieder, wie in Zeile 3: Von dort an wiederholt sich alles. 1,1 = $1.0\overline{0011}$ im Binärsystem, periodisch mit Periode <code>0011</code>; ebenso 0,1 = $0.0\overline{0011}$.</p></div></details></li>
+  <li>Was bedeutet das für <code>1.1</code> in C++?
+  <details><summary>Antwort</summary><div><p>Eine periodische Zahl lässt sich nicht mit endlich vielen Bits speichern: <code>1.1</code> wird auf die nächstgelegene <code>double</code>-Zahl gerundet, 1,1000000000000000888…, und <code>1.1f</code> auf die nächstgelegene <code>float</code>-Zahl, 1,1000000238… (S. 146). Daher ist <code>1.1 - 1.0 == 0.1</code> falsch, ebenso <code>0.1f == 0.1</code> (Januar 2017, Aufgabe 1 (f)).</p></div></details></li>
+</ol></div>
+<p class="small">Bei Brüchen p/q kann x nur endlich viele Werte annehmen (x ist stets ein k/q), also ist die Entwicklung endlich oder periodisch. Das erste wiederholte x liefert die genaue Periode; genau danach fragt Januar 2018, Aufgabe 5.</p>
+
+<h2 id="s8-rules">8. Die drei Fliesskommaregeln (Skript 11.3.3)</h2>
+<div class="box">
+<p><strong>Regel 1: Prüfe Fliesskommazahlen nicht auf Gleichheit</strong> (S. 146). Diese Schleife endet nie, weil i nie genau 1.0 wird:</p>
+<pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">float</span> i = 0.1; i != 1.0; i += 0.1)
+  <span class="tk-k">std</span>::cout &lt;&lt; i &lt;&lt; <span class="tk-s">"\n"</span>;</code></pre>
+<p>Prüfe stattdessen einen Bereich, zum Beispiel <code>i &lt; 1.0 - 1e-5f</code>, oder verwende einen <code>int</code>-Zähler und berechne <code>0.1f * k</code>.</p>
+<p><strong>Regel 2: Addiere keine zwei Fliesskommazahlen sehr unterschiedlicher Grössenordnung</strong> (S. 146–148). Bei Basis 2 mit p = 4: $32 + 1 = 1.000\cdot 2^5 + 1.000\cdot 2^0 = 1.00001\cdot 2^5 \approx 1.000\cdot 2^5 = 32$. Die 1 fällt in eine Lücke. Deshalb: Addiere viele Summanden von klein nach gross.</p>
+<p><strong>Regel 3: Subtrahiere keine zwei Fliesskommazahlen mit sehr ähnlichen Werten.</strong> Die führenden Ziffern heben sich auf, und nur die Rundungsfehler bleiben übrig („Auslöschung“, im Skript nicht weiter behandelt).</p>
+</div>
+<p>Die Demonstration von Regel 2 im Skript: die harmonischen Zahlen $H_n = \sum_{i=1}^n 1/i \approx \ln n$, vorwärts und rückwärts in <code>float</code> summiert (S. 147):</p>
+<pre class="code" data-run="1" data-stdin="10000000"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">float</span> fs = 0;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 1; i &lt;= n; ++i)
+    fs += 1.0f / i;                 <span class="tk-c">// grosse Terme zuerst</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"Forward sum = "</span> &lt;&lt; fs &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">float</span> bs = 0;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = n; i &gt;= 1; --i)
+    bs += 1.0f / i;                 <span class="tk-c">// kleine Terme zuerst</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"Backward sum = "</span> &lt;&lt; bs &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>Forward sum = 15.4037
+Backward sum = 16.686</code></pre>
+<p>Der wahre Wert beträgt etwa 16,695. Vorwärts wächst die Teilsumme schnell auf ungefähr 15; danach ist jedes neue $1/i$ zu klein, um sie zu ändern: Die Summe stagniert. Rückwärts werden die kleinen Terme zuerst zu einer kleinen Summe addiert, und jeder Term trägt bei.</p>
+
+<h2 id="s9-coding-tasks">9. Zahlen umwandeln: Programmieraufgaben</h2>
+<p>Jede Aufgabe gibt dir einen Vertrag; du schreibst den Funktionsrumpf mithilfe der sechs Fragen der <a class="xl" href="inf-method.html">Aufgabenmethode</a>. Die vier Aufgaben setzen die Rechenverfahren dieser Lektion in Code um: Hast du sie programmiert, kannst du auch von Hand sicher umwandeln. Neue Muster in dieser Lektion:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Muster</th><th>Form</th></tr></thead>
+<tbody>
+<tr><td>zuerst der Rest, dann die letzte Ziffer</td><td><code>return f(n / b) + last_digit;</code> (die Rekursion schreibt die Ziffern in der richtigen Reihenfolge)</td></tr>
+<tr><td>die Ziffer vorne anfügen</td><td><code>result = digit + result;</code> in der Schleife zum Abtrennen der letzten Ziffer</td></tr>
+<tr><td>negativ als $2^B - a$</td><td><code>if (x &lt; 0) v = m + x;</code> mit <code>m</code> = $2^B$</td></tr>
+<tr><td>verdoppeln und das Bit bestimmen</td><td><code>bit = (x &gt;= 1); x = 2 * (x - bit);</code></td></tr>
+</tbody></table></div>
+
+<div class="task" id="task-1"><h3 id="ct-1">Programmieraufgabe 1: rekursiv ins Binärsystem (nach Skript Abschnitt 11.1 und Lektion 7)</h3>
+<p>Schreibe die Binärdarstellung einer natürlichen Zahl als String, ohne führende Nullen. Verwende Rekursion: keine Schleife.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Division durch 2 entfernt das letzte Bit, <code>n % 2</code> ergibt dieses Bit (<a class="xl" href="#base-method">die Methode zur Basisumwandlung</a>, Schritt 2); die vier Fragen für eine rekursive Funktion (<a class="xl" href="inf-07.html#rec-method">Lektion 7</a>); die Umwandlung einer Ziffer in ein Zeichen, <code>char('0' + d)</code> (<a class="xl" href="inf-06.html#ascii-patterns">Lektion 6</a>).</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> eine natürliche Zahl n einschliesslich 0.</li>
+  <li><strong>Am Ende muss gelten:</strong> Der zurückgegebene String stellt n binär dar, ohne führende Nullen, und ist für n = 0 genau <code>"0"</code>.</li>
+  <li><strong>Die Lücke:</strong> Die Schleife der Basisumwandlung liefert die letzte Ziffer zuerst. In welcher Reihenfolge muss die Rekursion die Teile zusammensetzen, damit der String richtig herum entsteht?</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe den Rumpf von <code>to_binary</code> und drücke dann <em>Prüfen</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;43&quot;,&quot;out&quot;:&quot;101011&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;2&quot;,&quot;out&quot;:&quot;10&quot;},{&quot;in&quot;:&quot;255&quot;,&quot;out&quot;:&quot;11111111&quot;},{&quot;in&quot;:&quot;1024&quot;,&quot;out&quot;:&quot;10000000000&quot;},{&quot;in&quot;:&quot;1000000&quot;,&quot;out&quot;:&quot;11110100001001000000&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// POST: gibt die Binärdarstellung von n ohne führende Nullen zurück</span>
+<span class="tk-c">//       ("0" für n == 0)</span>
+<span class="tk-k">std</span>::string to_binary(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n) {
+  <span class="tk-k">return</span> <span class="tk-s">""</span>; <span class="tk-c">// ergänzen</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::cout &lt;&lt; to_binary(n) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Die vier Fragen.</strong>
+  <details><summary>Meine Antwort</summary><div><p>(1) Teilproblem: n / 2, also n ohne das letzte Bit. (2) Trivial: n &lt; 2, ein Bit, das Zeichen <code>'0'</code> oder <code>'1'</code>. (3) Fortschritt: n / 2 &lt; n für n ≥ 2. (4) Zusammensetzen: die Bits von n / 2, <em>danach</em> das letzte Bit n % 2 rechts.</p></div></details></li>
+  <li><strong>Von Hand: <code>to_binary(6)</code>.</strong>
+  <details><summary>Meine Antwort</summary><div><p>to_binary(6) = to_binary(3) + "0" = (to_binary(1) + "1") + "0" = "1" + "1" + "0" = "110". Die Aufrufe gehen bis zum führenden Bit; bei der Rückkehr hängt jeder Aufruf sein eigenes Bit an.</p></div></details></li>
+  <li><strong>Warum ist der Basisfall n &lt; 2 und nicht n == 0?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Mit n == 0 als Basisfall und Rückgabe von "" würde <code>to_binary(0)</code> den leeren String zurückgeben; bei "0" hätte jede Zahl eine führende Null. Bei einem Bit anzuhalten ergibt beide Fälle richtig.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (von StudyHub erstellt, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Basisfall „ein Bit übrig“; rekursiver Fall „die Bits von n / 2, dann das letzte Bit“.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Nur eine Lampe nötig: dunkel oder leuchtend. Schreibe sie auf.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (n &lt; 2) <span class="tk-k">return</span> <span class="tk-k">std</span>::string(1, <span class="tk-k">char</span>(<span class="tk-s">'0'</span> + n));</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Sonst: Bitte eine neue Werkbank um die Lampen der halben Zahl und setze die letzte Lampe ans rechte Ende.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> to_binary(n / 2) + <span class="tk-k">char</span>(<span class="tk-s">'0'</span> + n % 2);</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="43"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// POST: gibt die Binärdarstellung von n ohne führende Nullen zurück</span>
+<span class="tk-c">//       ("0" für n == 0)</span>
+<span class="tk-k">std</span>::string to_binary(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n) {
+  <span class="tk-k">if</span> (n &lt; 2) <span class="tk-k">return</span> <span class="tk-k">std</span>::string(1, <span class="tk-k">char</span>(<span class="tk-s">'0'</span> + n));     <span class="tk-c">// Basisfall: ein Bit</span>
+  <span class="tk-k">return</span> to_binary(n / 2) + <span class="tk-k">char</span>(<span class="tk-s">'0'</span> + n % 2);          <span class="tk-c">// der Rest, dann das letzte Bit</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::cout &lt;&lt; to_binary(n) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>101011</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>0 und 1 (der Basisfall), 2 (die erste Zahl mit zwei Bits), eine Zweierpotenz (1024: eine 1 und zehn Nullen), lauter Einsen (255), eine grosse Zahl. 1000000 hat 20 Bits, wie Beispiel 1 vorhergesagt hat.</p></div></details></li>
+  <li><strong>Wie tief geht die Rekursion?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Ein Aufruf pro Bit: höchstens 32 bei einem <code>unsigned int</code>. Rekursion ist hier unproblematisch.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-base">Basisfall zuerst</a> <a class="mvl" href="inf-method.html#p-restfirst">zuerst der Rest, dann die letzte Ziffer</a> <a class="mvl" href="inf-method.html#p-digit">die letzte Ziffer abtrennen</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Die letzte Ziffer ist <code>n % b</code>, der Rest ist <code>n / b</code>:</strong> Schreibe das zuerst auf.</li>
+  <li><strong>Rekursion:</strong> Der Rest steht links, also zuerst aufrufen, danach anhängen.</li>
+  <li><strong>Prüfe n = 0 separat:</strong> Es ist die einzige Zahl, deren Darstellung eine 0 ist.</li>
+</ol>
+<p>Kurz: „Rest links, letzte Ziffer rechts“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Gib die Bits von 13 mit der Basisumwandlung an.</p>
+  <details><summary>Antwort</summary><div><p>13 → 6 Rest 1 → 3 Rest 0 → 1 Rest 1 → 0 Rest 1: <code>1101</code>.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe eine rekursive Funktion <code>int count_ones(unsigned int n)</code>: die Anzahl Einsen in der Binärdarstellung von n.</p>
+  <details><summary>Antwort</summary><div><p><code>if (n == 0) return 0; return n % 2 + count_ones(n / 2);</code></p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe bei geschlossenen Antworten <code>to_binary</code> im Editor oben und drücke Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-2"><h3 id="ct-2">Programmieraufgabe 2: jede Basis von 2 bis 16 (Aufwärmaufgabe für Code Expert Exercise 8, Task 2)</h3>
+<p>Nun mit einer Schleife und einer beliebigen Basis b von 2 bis 16. Ziffern über 9 sind die Buchstaben a bis f, wie im Hexadezimalsystem. Das ist die Prüfungsaufgabe „in Basis 5 umwandeln“ (Sommer 2019, Aufgabe 3) als Programm.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Die Schleife zum Abtrennen der letzten Ziffer aus <a class="xl" href="inf-03.html#ct-1">Lektion 3</a>; ein Zeichen per Index aus einem String auswählen, <code>digits[d]</code>, und einen String aufbauen (<a class="xl" href="inf-06.html#ct-1">Lektion 6</a>).</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> n ≥ 0 und eine Basis b mit 2 ≤ b ≤ 16.</li>
+  <li><strong>Am Ende muss gelten:</strong> Der String stellt n zur Basis b dar, ohne führende Nullen, und ist für n = 0 gleich <code>"0"</code>.</li>
+  <li><strong>Die Lücke:</strong> Die Schleife findet die letzte Ziffer zuerst. Wo kommt jede neue Ziffer im String hin?</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe den Rumpf von <code>to_base</code> und drücke dann <em>Prüfen</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;43 2&quot;,&quot;out&quot;:&quot;101011&quot;},{&quot;in&quot;:&quot;255 16&quot;,&quot;out&quot;:&quot;ff&quot;},{&quot;in&quot;:&quot;44 5&quot;,&quot;out&quot;:&quot;134&quot;},{&quot;in&quot;:&quot;9 5&quot;,&quot;out&quot;:&quot;14&quot;},{&quot;in&quot;:&quot;47 3&quot;,&quot;out&quot;:&quot;1202&quot;},{&quot;in&quot;:&quot;0 7&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;100 10&quot;,&quot;out&quot;:&quot;100&quot;},{&quot;in&quot;:&quot;4294967295 16&quot;,&quot;out&quot;:&quot;ffffffff&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// PRE:  2 &lt;= b &lt;= 16</span>
+<span class="tk-c">// POST: gibt die Darstellung von n zur Basis b zurück, ohne führende</span>
+<span class="tk-c">//       Nullen ("0" für n == 0); Ziffern über 9 sind a, b, ..., f</span>
+<span class="tk-k">std</span>::string to_base(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> b) {
+  <span class="tk-k">return</span> <span class="tk-s">""</span>; <span class="tk-c">// ergänzen</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> n;
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> b;
+  <span class="tk-k">std</span>::cin &gt;&gt; n &gt;&gt; b;
+  <span class="tk-k">std</span>::cout &lt;&lt; to_base(n, b) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was ändert sich gegenüber der Ziffernschleife aus Lektion 3?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Teile durch b statt 10 und wandle jeden Rest mithilfe eines Nachschlagestrings <code>"0123456789abcdef"</code> in ein Zeichen um: Aus Rest 12 wird <code>'c'</code>.</p></div></details></li>
+  <li><strong>Wohin kommt jede Ziffer?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Vorne: <code>result = digits[n % b] + result;</code>. Die zuerst gefundene Ziffer ist die letzte Ziffer der Zahl; jede weitere kommt deshalb links davon.</p></div></details></li>
+  <li><strong>Und n = 0?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Die Schleife <code>while (n &gt; 0)</code> würde nicht ausgeführt, und das Ergebnis wäre leer. Behandle diesen Fall vor der Schleife.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (von StudyHub erstellt, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Sonderfall 0; danach die Schleife zum Abtrennen der letzten Ziffer, jede Ziffer vorne anfügen.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Der Golem hat eine Karte mit den sechzehn Ziffernzeichen; die Antwort für nichts ist „0“.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">const</span> <span class="tk-k">std</span>::string digits = <span class="tk-s">"0123456789abcdef"</span>;
+<span class="tk-k">if</span> (n == 0) <span class="tk-k">return</span> <span class="tk-s">"0"</span>;
+<span class="tk-k">std</span>::string result = <span class="tk-s">""</span>;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Solange etwas übrig ist: Der Rest wählt ein Zeichen von der Karte, das vorne angefügt wird; der übrige Wert wird durch b geteilt.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">while</span> (n &gt; 0) {
+  result = digits[n % b] + result;
+  n = n / b;
+}
+<span class="tk-k">return</span> result;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="44 5"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// PRE:  2 &lt;= b &lt;= 16</span>
+<span class="tk-c">// POST: gibt die Darstellung von n zur Basis b zurück, ohne führende</span>
+<span class="tk-c">//       Nullen ("0" für n == 0); Ziffern über 9 sind a, b, ..., f</span>
+<span class="tk-k">std</span>::string to_base(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> b) {
+  <span class="tk-k">const</span> <span class="tk-k">std</span>::string digits = <span class="tk-s">"0123456789abcdef"</span>;
+  <span class="tk-k">if</span> (n == 0) <span class="tk-k">return</span> <span class="tk-s">"0"</span>;
+  <span class="tk-k">std</span>::string result = <span class="tk-s">""</span>;
+  <span class="tk-k">while</span> (n &gt; 0) {
+    result = digits[n % b] + result;   <span class="tk-c">// die letzte Ziffer kommt nach vorne</span>
+    n = n / b;
+  }
+  <span class="tk-k">return</span> result;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> n;
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> b;
+  <span class="tk-k">std</span>::cin &gt;&gt; n &gt;&gt; b;
+  <span class="tk-k">std</span>::cout &lt;&lt; to_base(n, b) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>134</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Basis 2 (vergleiche mit Aufgabe 1), Basis 16 mit Buchstaben, die Basis-5-Werte der Prüfung 44 → 134 und 9 → 14, Basis 3, n = 0, Basis 10 (muss n zurückgeben) und der grösste <code>unsigned int</code>, $2^{32} - 1$ = <code>ffffffff</code>.</p></div></details></li>
+  <li><strong>Warum liegt <code>digits[n % b]</code> nie ausserhalb des gültigen Bereichs?</strong>
+  <details><summary>Meine Antwort</summary><div><p>n % b liegt zwischen 0 und b − 1 ≤ 15, und der String hat 16 Zeichen. Daher kommt die Vorbedingung b ≤ 16.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-digit">die letzte Ziffer abtrennen</a> <a class="mvl" href="inf-method.html#p-front">die Ziffer vorne anfügen</a> <a class="mvl" href="inf-method.html#p-build">einen neuen Text aufbauen</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Nachschlagestring</strong> für die Ziffernzeichen.</li>
+  <li><strong>Zuerst 0,</strong> dann die Schleife.</li>
+  <li><strong>Vorne anfügen,</strong> nicht hinten. (Oder hinten anfügen und am Ende umkehren; beides geht.)</li>
+</ol>
+<p>Kurz: „Rest nach vorne, mit dem Quotienten weiter“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> 1000 hexadezimal, von Hand.</p>
+  <details><summary>Antwort</summary><div><p>1000 = 62 · 16 + 8, 62 = 3 · 16 + 14: <code>3e8</code>.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Die andere Richtung: Schreibe <code>unsigned int from_base(const std::string&amp; s, unsigned int b)</code> nur für Ziffern 0–9, mit dem Horner-Schema.</p>
+  <details><summary>Antwort</summary><div><p><code>unsigned int v = 0; for (char c : s) v = v * b + (c - '0'); return v;</code></p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe bei geschlossenen Antworten <code>to_base</code> im Editor oben und drücke Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-3"><h3 id="ct-3">Programmieraufgabe 3: das Bitmuster im Zweierkomplement (Skript Abschnitt 11.1.1)</h3>
+<p>Gib das B-Bit-Zweierkomplementmuster einer ganzen Zahl x aus, höchstwertiges Bit zuerst, mit allen B Bits (einschliesslich führender Nullen).</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Die Regel „−a wird als $2^B - a$ gespeichert“ (<a class="xl" href="#s4-signed">Abschnitt 4</a>) und die Schleife zum Abtrennen der letzten Ziffer aus Aufgabe 2, nun mit genau B Durchläufen.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> 1 ≤ B ≤ 16 und x im Wertebereich des B-Bit-Zweierkomplements, $-2^{B-1} \le x &lt; 2^{B-1}$.</li>
+  <li><strong>Am Ende muss gelten:</strong> Ein String aus genau B Zeichen <code>0</code>/<code>1</code>, das Bitmuster von x.</li>
+  <li><strong>Die Lücke:</strong> Welche natürliche Zahl hat dieses Muster? Bestimme dann ihre Bits.</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe den Rumpf von <code>twos_complement</code> und drücke dann <em>Prüfen</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;-3 4&quot;,&quot;out&quot;:&quot;1101&quot;},{&quot;in&quot;:&quot;3 4&quot;,&quot;out&quot;:&quot;0011&quot;},{&quot;in&quot;:&quot;-5 4&quot;,&quot;out&quot;:&quot;1011&quot;},{&quot;in&quot;:&quot;-1 8&quot;,&quot;out&quot;:&quot;11111111&quot;},{&quot;in&quot;:&quot;-4 3&quot;,&quot;out&quot;:&quot;100&quot;},{&quot;in&quot;:&quot;0 3&quot;,&quot;out&quot;:&quot;000&quot;},{&quot;in&quot;:&quot;-128 8&quot;,&quot;out&quot;:&quot;10000000&quot;},{&quot;in&quot;:&quot;127 8&quot;,&quot;out&quot;:&quot;01111111&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// PRE:  1 &lt;= B &lt;= 16 und -2^(B-1) &lt;= x &lt; 2^(B-1)</span>
+<span class="tk-c">// POST: gibt das B-Bit-Zweierkomplement von x zurück, MSB zuerst</span>
+<span class="tk-k">std</span>::string twos_complement(<span class="tk-k">int</span> x, <span class="tk-k">int</span> B) {
+  <span class="tk-k">return</span> <span class="tk-s">""</span>; <span class="tk-c">// ergänzen</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> x;
+  <span class="tk-k">int</span> B;
+  <span class="tk-k">std</span>::cin &gt;&gt; x &gt;&gt; B;
+  <span class="tk-k">std</span>::cout &lt;&lt; twos_complement(x, B) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Welche natürliche Zahl v hat das Muster von x?</strong>
+  <details><summary>Meine Antwort</summary><div><p>v = x für x ≥ 0 und v = $2^B + x$ für x &lt; 0 (also $2^B - a$ mit a = −x). Dann gilt 0 ≤ v &lt; $2^B$, und die B Bits von v sind das gesuchte Muster.</p></div></details></li>
+  <li><strong>Wie erhältst du genau B Bits, mit führenden Nullen?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Führe die Schleife zum Abtrennen der letzten Ziffer genau B-mal aus statt „solange v &gt; 0“. Für v = 3 und B = 4 ergibt das 1, 1, 0, 0, also <code>0011</code>.</p></div></details></li>
+  <li><strong>Prüfe −3 mit B = 4 anhand von Abschnitt 4.</strong>
+  <details><summary>Meine Antwort</summary><div><p>v = 16 − 3 = 13 = <code>1101</code>, dasselbe wie „0011 umkehren und 1 addieren“.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (von StudyHub erstellt, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Berechne $m = 2^B$; verschiebe x in den Bereich 0 … m − 1; danach B Durchläufe der Schleife zum Abtrennen der letzten Ziffer.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Zähle, wie viele Muster B Lampen haben: Verdopple 1 genau B-mal.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> m = 1;
+<span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; B; ++i) m = 2 * m;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Eine negative Zahl geht einmal rund um die Uhr: Aus −a wird m − a.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> v = x;
+<span class="tk-k">if</span> (x &lt; 0) v = m + x;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Lies nun genau B Lampen ab, die letzte zuerst, und füge jede neue vorne an.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">std</span>::string bits = <span class="tk-s">""</span>;
+<span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; B; ++i) {
+  bits = <span class="tk-k">char</span>(<span class="tk-s">'0'</span> + v % 2) + bits;
+  v = v / 2;
+}
+<span class="tk-k">return</span> bits;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="-3 4"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-c">// PRE:  1 &lt;= B &lt;= 16 und -2^(B-1) &lt;= x &lt; 2^(B-1)</span>
+<span class="tk-c">// POST: gibt das B-Bit-Zweierkomplement von x zurück, MSB zuerst</span>
+<span class="tk-k">std</span>::string twos_complement(<span class="tk-k">int</span> x, <span class="tk-k">int</span> B) {
+  <span class="tk-k">int</span> m = 1;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; B; ++i) m = 2 * m;    <span class="tk-c">// m = 2^B</span>
+  <span class="tk-k">int</span> v = x;
+  <span class="tk-k">if</span> (x &lt; 0) v = m + x;                     <span class="tk-c">// -a wird als 2^B - a gespeichert</span>
+  <span class="tk-k">std</span>::string bits = <span class="tk-s">""</span>;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; B; ++i) {
+    bits = <span class="tk-k">char</span>(<span class="tk-s">'0'</span> + v % 2) + bits;        <span class="tk-c">// letztes Bit nach vorne</span>
+    v = v / 2;
+  }
+  <span class="tk-k">return</span> bits;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> x;
+  <span class="tk-k">int</span> B;
+  <span class="tk-k">std</span>::cin &gt;&gt; x &gt;&gt; B;
+  <span class="tk-k">std</span>::cout &lt;&lt; twos_complement(x, B) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1101</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Ein Paar x und −x (3 und −3), −1 (lauter Einsen), 0 (lauter Nullen) und die beiden Enden des Wertebereichs: −128 = <code>10000000</code> und 127 = <code>01111111</code> für B = 8. Die 3-Bit-Tabelle aus Abschnitt 4 liefert weitere Fälle.</p></div></details></li>
+  <li><strong>Warum würde <code>v % 2</code> ohne die Zeile <code>v = m + x</code> schiefgehen?</strong>
+  <details><summary>Meine Antwort</summary><div><p>In C++ gilt −3 % 2 = −1 und −3 / 2 = −1 (Rundung gegen 0, <a class="xl" href="inf-02.html#modulo">Lektion 2</a>): Die „Ziffern“ wären −1. Der Übergang zu natürlichen Zahlen vermeidet negative Reste.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-wrap">negative Zahl als 2^B − a</a> <a class="mvl" href="inf-method.html#p-front">die Ziffer vorne anfügen</a> <a class="mvl" href="inf-method.html#p-acc">Akkumulator</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Negativ?</strong> Addiere $2^B$. Dann ist es eine gewöhnliche natürliche Zahl.</li>
+  <li><strong>Genau B Durchläufe,</strong> so erscheinen führende Nullen von selbst.</li>
+  <li><strong>Prüfe das MSB:</strong> Es muss genau für negative x gleich 1 sein.</li>
+</ol>
+<p>Kurz: „2 hoch B addieren, dann B Bits“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Das 8-Bit-Muster von −2, von Hand.</p>
+  <details><summary>Antwort</summary><div><p>256 − 2 = 254 = <code>11111110</code>.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Andersherum: Welche Zahl stellt das 4-Bit-Muster <code>1010</code> dar? Schreibe die Regel als Code für einen vorzeichenlos gelesenen Wert v.</p>
+  <details><summary>Antwort</summary><div><p><code>1010</code> = 10 ohne Vorzeichen; MSB 1, also 10 − 16 = −6. Im Code: <code>if (v &gt;= m / 2) v = v - m;</code></p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe bei geschlossenen Antworten <code>twos_complement</code> im Editor oben und drücke Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-4"><h3 id="ct-4">Programmieraufgabe 4: die Binärentwicklung eines Bruchs (Skript S. 145, wie Code Expert Exercise 8, Task 5)</h3>
+<p>Gib $b_0.b_1b_2\dots b_k$ aus, die Binärentwicklung einer Zahl 0 ≤ x &lt; 2, abgeschnitten nach k Stellen hinter dem Punkt. Anders als die Schleife aus dem Skript muss das Programm nach k Stellen aufhören, auch bei einer periodischen Zahl.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Den Schritt „verdoppeln und subtrahieren“ aus <a class="xl" href="#s7-dec-to-bin">Abschnitt 7</a> und <a class="xl" href="#we-4">Beispiel 4</a>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> ein <code>double</code> x mit 0 ≤ x &lt; 2 und k ≥ 1.</li>
+  <li><strong>Am Ende muss gelten:</strong> Die Ausgabe besteht aus dem Bit $b_0$, einem Punkt und genau k weiteren Bits, dann einem Zeilenumbruch.</li>
+  <li><strong>Die Lücke:</strong> Die Schleife aus dem Skript hält bei x == 0 an, was für 1,1 nie eintritt. Was steuert stattdessen die Anzahl Durchläufe?</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe den Rumpf von <code>print_binary</code> und drücke dann <em>Prüfen</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;1.25 4&quot;,&quot;out&quot;:&quot;1.0100&quot;},{&quot;in&quot;:&quot;1.1 8&quot;,&quot;out&quot;:&quot;1.00011001&quot;},{&quot;in&quot;:&quot;0.75 3&quot;,&quot;out&quot;:&quot;0.110&quot;},{&quot;in&quot;:&quot;0.375 5&quot;,&quot;out&quot;:&quot;0.01100&quot;},{&quot;in&quot;:&quot;0.1 9&quot;,&quot;out&quot;:&quot;0.000110011&quot;},{&quot;in&quot;:&quot;0.5714285714285714 6&quot;,&quot;out&quot;:&quot;0.100100&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE:  0 &lt;= x &lt; 2 und k &gt;= 1</span>
+<span class="tk-c">// POST: gibt b0.b1b2...bk aus, die Binärentwicklung von x bis</span>
+<span class="tk-c">//       k Stellen nach dem Punkt (abgeschnitten, nicht gerundet)</span>
+<span class="tk-k">void</span> print_binary(<span class="tk-k">double</span> x, <span class="tk-k">int</span> k) {
+  <span class="tk-c">// ergänzen</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">double</span> x;
+  <span class="tk-k">int</span> k;
+  <span class="tk-k">std</span>::cin &gt;&gt; x &gt;&gt; k;
+  print_binary(x, k);
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was macht ein Durchlauf?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Das aktuelle Bit ist genau dann 1, wenn x ≥ 1. Gib es aus, subtrahiere es und verdopple: <code>x = 2 * (x - bit)</code>. Das neue x liegt wieder in [0, 2) und beginnt mit dem nächsten Bit.</p></div></details></li>
+  <li><strong>Wie viele Durchläufe, und wohin kommt der Punkt?</strong>
+  <details><summary>Meine Antwort</summary><div><p>k + 1 Durchläufe: einer für $b_0$, dann der Punkt, danach k. Eine <code>for</code>-Schleife mit Zähler ersetzt die <code>while (x != 0)</code>-Schleife aus dem Skript; der Zähler garantiert das Ende (Regel 1: Verlass dich nie darauf, dass eine Fliesskommazahl genau 0 wird).</p></div></details></li>
+  <li><strong>Sind Subtraktion und Verdoppelung in <code>double</code> exakt?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Ja: 1 von einer Zahl in [1, 2) abzuziehen und mit 2 zu multiplizieren verschiebt nur Bits, es muss nichts gerundet werden. Das Programm gibt also die tatsächlichen Bits des <em>gespeicherten</em> x aus; für 1,1 ist das der gerundete <code>double</code>-Wert. Seine ersten 50 Bits entsprechen denen von 1,1.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (von StudyHub erstellt, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Ein Durchlauf für $b_0$, den Punkt ausgeben, dann k Durchläufe; jeder Durchlauf besteht aus „Bit bestimmen, ausgeben, subtrahieren, verdoppeln“.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Die Lampe vor dem Punkt: Sie leuchtet, falls die Zahl mindestens 1 ist. Schreibe sie und den Punkt auf, ziehe dann ihren Wert ab und verdopple den Rest.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> bit = 0;
+<span class="tk-k">if</span> (x &gt;= 1) bit = 1;
+<span class="tk-k">std</span>::cout &lt;&lt; bit &lt;&lt; <span class="tk-s">"."</span>;
+x = 2 * (x - bit);</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Noch genau k-mal: derselbe Schritt, eine Lampe pro Durchlauf.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; k; ++i) {
+  <span class="tk-k">if</span> (x &gt;= 1) bit = 1;
+  <span class="tk-k">else</span> bit = 0;
+  <span class="tk-k">std</span>::cout &lt;&lt; bit;
+  x = 2 * (x - bit);
+}
+<span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="1.1 8"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE:  0 &lt;= x &lt; 2 und k &gt;= 1</span>
+<span class="tk-c">// POST: gibt b0.b1b2...bk aus, die Binärentwicklung von x bis</span>
+<span class="tk-c">//       k Stellen nach dem Punkt (abgeschnitten, nicht gerundet)</span>
+<span class="tk-k">void</span> print_binary(<span class="tk-k">double</span> x, <span class="tk-k">int</span> k) {
+  <span class="tk-k">int</span> bit = 0;
+  <span class="tk-k">if</span> (x &gt;= 1) bit = 1;
+  <span class="tk-k">std</span>::cout &lt;&lt; bit &lt;&lt; <span class="tk-s">"."</span>;
+  x = 2 * (x - bit);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; k; ++i) {
+    <span class="tk-k">if</span> (x &gt;= 1) bit = 1;
+    <span class="tk-k">else</span> bit = 0;
+    <span class="tk-k">std</span>::cout &lt;&lt; bit;
+    x = 2 * (x - bit);
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">double</span> x;
+  <span class="tk-k">int</span> k;
+  <span class="tk-k">std</span>::cin &gt;&gt; x &gt;&gt; k;
+  print_binary(x, k);
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1.00011001</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Endliche Entwicklungen (1,25, 0,75, 0,375: danach müssen Nullen folgen), periodische (1,1 und 0,1 mit Periode 0011) und 4/7 = 0.(100), der Wert aus der Prüfung Januar 2018, eingegeben als 0.5714285714285714.</p></div></details></li>
+  <li><strong>Könntest du stattdessen <code>float</code> verwenden?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Ja, aber der gespeicherte Wert 1.1f stimmt nur für 24 Bits mit 1,1 überein; danach siehst du die Rundung von <code>float</code> statt der Periode. Probiere <code>1.1 30</code> mit beiden Typen.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-double">verdoppeln und das Bit bestimmen</a> <a class="mvl" href="inf-method.html#p-acc">Akkumulator</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Schreibe zuerst für einen Wert die Tabelle aus Beispiel 4</strong> auf: x, Bit, x − Bit, 2(x − Bit).</li>
+  <li><strong>Der Schleifenrumpf entspricht einer Zeile</strong> dieser Tabelle.</li>
+  <li><strong>Zähle die Durchläufe,</strong> warte nie auf x == 0.</li>
+</ol>
+<p>Kurz: „Bit bestimmen, ausgeben, subtrahieren, verdoppeln; k-mal“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> 0,625 binär, von Hand.</p>
+  <details><summary>Antwort</summary><div><p>0,625 → 1,25 (Bit 1) → 0,5 (Bit 0) → 1,0 (Bit 1): <code>0.101</code>.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Ändere die Schleife so, dass sie bei endlichen Entwicklungen nach der letzten 1 vorzeitig anhält (weiterhin höchstens k Stellen).</p>
+  <details><summary>Antwort</summary><div><p><code>for (int i = 0; i &lt; k &amp;&amp; x != 0; ++i)</code>. Hier ist der Vergleich mit 0 sicher, weil die Schritte exakt sind und der Zähler die Schleife weiterhin begrenzt.</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe bei geschlossenen Antworten <code>print_binary</code> im Editor oben und drücke Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<h3 id="why-it-s-cool">Was daran spannend ist</h3>
+<p>Vor 1985 rundete jeder Computerhersteller Fliesskommazahlen auf seine eigene Weise. Dasselbe Programm konnte auf zwei Rechnern unterschiedliche Ergebnisse ausgeben. Der IEEE-754-Standard aus Abschnitt 6 beendete das: Seither liefert $0.1 + 0.2$ überall denselben (leicht ungenauen) double-Wert, vom Laptop bis zum Supercomputer. William Kahan, sein Hauptarchitekt, erhielt dafür 1989 den Turing Award. Ein 64-Bit-double deckt Zahlen von etwa $10^{-308}$ bis $10^{308}$ mit ungefähr 16 signifikanten Ziffern ab. Es ist wissenschaftliche Schreibweise, nur binär.</p>
+
+<h2 id="worked-examples">Gemischte Beispiele vor den Übungen</h2>
+<div class="box"><h3 id="we-5">Beispiel 5: warum die Umwandlung von <code>int</code> in <code>float</code> den Wert ändern kann (IFMP Januar 2015, Aufgabe 3, erste Aussage)</h3>
+<p>„Jede Zahl vom Typ <code>int</code> lässt sich ohne Wertänderung in den Typ <code>float</code> umwandeln.“ Richtig oder falsch?</p>
+<ol class="gq">
+  <li>Wie viele signifikante Bits hat ein <code>float</code>, und wie viele ein <code>int</code>?
+  <details><summary>Antwort</summary><div><p><code>float</code>: p = 24. <code>int</code>: 31 Bits für den Wert plus das Vorzeichen.</p></div></details></li>
+  <li>Finde einen <code>int</code>, der mehr als 24 signifikante Bits braucht.
+  <details><summary>Antwort</summary><div><p>$2^{24} + 1 = 16\,777\,217$ = <code>1</code> gefolgt von 23 Nullen und einer <code>1</code>: 25 signifikante Bits. Als <code>float</code> wird die Zahl auf $2^{24}$ = 16 777 216 gerundet. Probiere es aus:</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> i = 16777217;
+  <span class="tk-k">float</span> f = i;
+  <span class="tk-k">std</span>::cout &lt;&lt; (f == 16777216.0f) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1</code></pre>
+  <p>Die Aussage ist also <strong>falsch</strong> (offiziell). Jeder <code>int</code> passt hingegen in einen <code>double</code> (53 Bits).</p></div></details></li>
+</ol></div>
+
+<div class="box"><h3 id="we-6">Beispiel 6: die Überraschung aus dem Skript, $16^8 = 0$ (S. 134)</h3>
+<ol class="gq">
+  <li>Schreibe 16 binär. Was bewirkt die Multiplikation mit 16 bei den Bits?
+  <details><summary>Antwort</summary><div><p>16 = <code>10000</code> = $2^4$. Die Multiplikation mit 16 verschiebt alle Bits vier Stellen nach links und füllt mit Nullen auf.</p></div></details></li>
+  <li>Welche Bits sind in $16^8$ gesetzt, und was bleibt in 32 Bits übrig?
+  <details><summary>Antwort</summary><div><p>$16^8 = 2^{32}$: Eine einzige 1 an Position 32, eine Stelle jenseits der 32 Bits (Positionen 0 bis 31). Alle 32 gespeicherten Bits sind 0. Modulo $2^{32}$ ist das Ergebnis 0; $16^7 = 2^{28}$ passt noch hinein.</p></div></details></li>
+  <li>Und hexadezimal?
+  <details><summary>Antwort</summary><div><p>Jeder Faktor 16 hängt eine Hexadezimalziffer 0 an: $16^7$ = <code>0x10000000</code> (acht Hexadezimalziffern), $16^8$ = <code>0x100000000</code> braucht neun. Die neunte Ziffer, die 1, wird abgeschnitten.</p></div></details></li>
+</ol></div>
+
+<h2 id="exercises">Übungen</h2>
+<p>Antworten aus den offiziellen Lösungen, wo gekennzeichnet, sonst von StudyHub; Werte durch Kompilieren geprüft.</p>
+<div class="check">
+  <p><strong>Selbstbewertung:</strong> Verwende die angegebenen Punkte; Übungen 1–7 ergeben 52 Punkte. Mit <strong>42 von 52 Punkten und allen bestandenen Tests in Übung 7 bist du fertig</strong> mit Lektion 8. Übung 7 ist die Prüfungsaufgabe am Computer: Ohne sie reichen Multiple Choice und das Nachvollziehen von Code nicht aus.</p>
+</div>
+
+<h3 id="ex-1">Übung 1 (IFMP Januar 2015, Aufgabe 3, offizielle Prüfung) · 6 Punkte</h3>
+<p>Setze IEEE 754 voraus. Richtig oder falsch? (je 1 Punkt)</p>
+<ol>
+  <li>Jede Zahl vom Typ <code>int</code> lässt sich ohne Wertänderung in den Typ <code>float</code> umwandeln.</li>
+  <li>Für vier beliebige Fliesskommavariablen a, b, c und d gilt: <code>a * b + c * d == d * c + b * a</code>.</li>
+  <li>Der Ausdruck <code>1.1 - 1.0 == 0.1</code> hat den Wert true.</li>
+  <li>Eine normalisierte Fliesskommazahl hat einen Wert von mindestens 1.</li>
+  <li>Es gibt Werte a vom Typ <code>double</code>, für die <code>a + 1 == a</code> gilt.</li>
+  <li>Die beiden Literale <code>1.1e1</code> und <code>1.1e1f</code> haben denselben Wert.</li>
+</ol>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Frage dich bei jeder Aussage: Gibt es einen Rundungsschritt, der etwas verändern könnte? IEEE rundet das exakte Ergebnis jeder einzelnen Operation.</p>
+<p>1. <strong>Falsch</strong> (offiziell): <a class="xl" href="#we-5">Beispiel 5</a>. 2. <strong>Richtig</strong> (offiziell): <code>a * b</code> und <code>b * a</code> runden dasselbe exakte Produkt, ebenso die beiden Summen mit denselben gerundeten Produkten in vertauschter Reihenfolge. 3. <strong>Falsch</strong> (offiziell): 1,1 ist binär periodisch (<a class="xl" href="#we-4">Beispiel 4</a>). 4. <strong>Falsch</strong> (offiziell): Normalisiert bedeutet nur $d_0 \ne 0$; $1.0\cdot 2^{-1} = 0.5$ ist normalisiert. 5. <strong>Richtig</strong> (offiziell): Bei grossem a, etwa $10^{20}$, fällt die 1 in eine Lücke (Regel 2). 6. <strong>Richtig</strong> (offiziell): Beide sind 11, eine ganze Zahl mit wenigen Bits, in beiden Typen exakt.</p></div></details>
+
+<h3 id="ex-2">Übung 2 (IFMP August 2015, Aufgabe 8, offizielle Prüfung) · 6 Punkte</h3>
+<p>Setze den IEEE-Standard voraus. Richtig oder falsch? (je 1 Punkt)</p>
+<ol>
+  <li>Das Literal <code>1e7f</code> hat denselben Wert wie das Literal <code>8e4f</code>.</li>
+  <li>Für zwei beliebige Fliesskommavariablen a und b gilt: <code>a * b == b * a</code>.</li>
+  <li>Für drei beliebige Fliesskommavariablen a, b und c gilt: <code>a + b + c == c + b + a</code>.</li>
+  <li>Für jede Fliesskommavariable a gilt: <code>a + 1/2 == a + 0.5</code>.</li>
+  <li>Der Typ <code>double</code> hat genau doppelt so viele signifikante Bits wie <code>float</code>.</li>
+  <li>Für a &gt; 0 vom Typ <code>double</code> ist <code>std::sqrt(a)</code> die exakte Quadratwurzel aus a.</li>
+</ol>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Lies jedes Literal und jeden Operator genau; frage dann, wo gerundet wird.</p>
+<p>1. <strong>Falsch</strong> (offiziell): $10^7$ und $8\cdot 10^4$ sind schlicht unterschiedliche Zahlen. Lies die Literale genau. 2. <strong>Richtig</strong> (offiziell): Eine Operation, dasselbe exakte Produkt. (Eine Anmerkung zur Genauigkeit: Ist a NaN, ist NaN mit nichts gleich, nicht einmal mit sich selbst.) 3. <strong>Falsch</strong> (offiziell): <code>a + b + c</code> ist <code>(a + b) + c</code>, und die Zwischensummen werden unterschiedlich gerundet; probiere a = $10^{20}$, b = −$10^{20}$, c = 1. 4. <strong>Falsch</strong> (offiziell): <code>1/2</code> ist ganzzahlige Division, also 0. 5. <strong>Falsch</strong> (offiziell): 53 gegenüber 24. 6. <strong>Falsch</strong> (offiziell): <code>std::sqrt(2.0)</code> ist irrational; es kann nur der nächstgelegene <code>double</code>-Wert sein.</p></div></details>
+
+<h3 id="ex-3">Übung 3 (IFMP August 2016, Aufgabe 5, offizielle Prüfung) · 8 Punkte</h3>
+<p>Betrachte das normalisierte Fliesskommazahlensystem $F^*(2, 3, -3, 3)$. Runde wie folgt: Eine 1 direkt nach der letzten signifikanten Ziffer rundet auf, eine 0 rundet ab. (Beispiel: 1.010… wird zu 1.01, 1.011… zu 1.10.)</p>
+<ol>
+  <li>Wie viele verschiedene positive Werte enthält $F^*$? (1 Punkt)</li>
+  <li>Gib die grösste Zahl und die kleinste positive Zahl in $F^*$ dezimal an. (2 Punkte)</li>
+  <li>Berechne <code>(0.75 + 0.5) + 10</code> und <code>(10 + 0.75) + 0.5</code> gemäss der Klammerung und stelle jedes Zwischenergebnis in $F^*$ binär und dezimal dar. (5 Punkte)</li>
+</ol>
+<details class="hint"><summary>Hinweis 1</summary><div><p>Schreibe zunächst jede Zahl als $1.d_1d_2\cdot 2^e$: 0,75 = $1.10\cdot 2^{-1}$, 0,5 = $1.00\cdot 2^{-1}$, 10 = $1.01\cdot 2^3$.</p></div></details>
+<details class="hint"><summary>Hinweis 2</summary><div><p>Um $1.10\cdot 2^{-1}$ zu $1.01\cdot 2^3$ zu addieren, schreibe die kleine Zahl mit Exponent 3: Verschiebe ihr Komma vier Stellen nach links, $0.000110\cdot 2^3$. Addiere und betrachte dann die vierte Ziffer zum Runden.</p></div></details>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Die <a class="xl" href="#fp-method">fünf Schritte</a>: Anzahl, Extremwerte, dann addieren durch Angleichen der Exponenten, Addieren, erneutes Normalisieren und Runden nach jeder Operation.</p>
+<p>(a) 4 Mantissen (1.00, 1.01, 1.10, 1.11) mal 7 Exponenten (−3 … 3): <strong>28</strong> (offiziell).</p>
+<p>(b) Grösste: $1.11\cdot 2^3 = 1.75\cdot 8 =$ <strong>14</strong>. Kleinste positive: $1.00\cdot 2^{-3} =$ <strong>1/8</strong> (offiziell).</p>
+<p>(c) Links: $1.10\cdot 2^{-1} + 1.00\cdot 2^{-1} = 10.10\cdot 2^{-1} = 1.01\cdot 2^0$ (1,25, exakt). Dann $+\,1.01\cdot 2^3$: $0.00101\cdot 2^3 + 1.01000\cdot 2^3 = 1.01101\cdot 2^3$; die Ziffer nach 1.01 ist 1, runde auf: $1.10\cdot 2^3$ = <strong>12</strong>.</p>
+<p>Rechts: $1.01\cdot 2^3 + 1.10\cdot 2^{-1}$: $1.010000 + 0.000110 = 1.010110$; die Ziffer nach 1.01 ist 0, runde ab: $1.01\cdot 2^3$ = 10. Dann $+\,1.00\cdot 2^{-1}$: $1.0100 + 0.0001 = 1.0101$, runde ab: $1.01\cdot 2^3$ = <strong>10</strong> (offiziell). Der exakte Wert ist 11,25; die eine Reihenfolge ergibt 12, die andere 10. Hier wirkt Regel 2: Kleine Zahlen, die einzeln zu einer grossen addiert werden, verschwinden.</p></div></details>
+
+<h3 id="ex-4">Übung 4 (IFMP Januar 2017, Aufgabe 5, offizielle Prüfung) · 8 Punkte</h3>
+<p>Betrachte $f(a, b, c, e) = (1 + a\cdot 2^{-1} + b\cdot 2^{-2} + c\cdot 2^{-3})\cdot 2^e$ mit $a, b, c \in \{0, 1\}$ und $e \in \mathbb{Z}$. Gib Werte für a, b, c und e an, sodass der Funktionswert die angegebene Zahl ist (je 2 Punkte):</p>
+<p>(a) 2 &nbsp; (b) 7/8 &nbsp; (c) 30 &nbsp; (d) 4,5</p>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> f ist die normalisierte Zahl $1.abc\cdot 2^e$ in $F^*(2, 4, \dots)$: Schreibe jeden Wert binär, normalisiere und lies ab.</p>
+<p>(a) 2 = $1.000\cdot 2^1$: <strong>(0, 0, 0, 1)</strong>. (b) 7/8 = 0.111 = $1.110\cdot 2^{-1}$: <strong>(1, 1, 0, −1)</strong>. (c) 30 = 11110 = $1.111\cdot 2^4$: <strong>(1, 1, 1, 4)</strong>. (d) 4,5 = 100.1 = $1.001\cdot 2^2$: <strong>(0, 0, 1, 2)</strong>. Alle offiziell.</p></div></details>
+
+<h3 id="ex-5">Übung 5 (IFMP Januar 2018, Aufgabe 5, offizielle Prüfung) · 6 Punkte</h3>
+<p>Berechne die Binärdarstellungen $b_0.b_1b_2\dots$ der folgenden rationalen Zahlen in (0, 2). Ist die Darstellung nicht endlich, gib die genaue Periode an. Beispiele: 3/2 = 1.1, 7/8 = 0.111, 4/3 = 1.(01). (je 1,5 Punkte)</p>
+<p>(a) 5/4 &nbsp; (b) 31/32 &nbsp; (c) 4/7 &nbsp; (d) 3/7</p>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Die Tabelle aus <a class="xl" href="#we-4">Beispiel 4</a> mit Brüchen; höre auf, wenn sich ein x wiederholt.</p>
+<p>(a) 5/4 = 1 + 1/4: <strong>1.01</strong>. (b) 31/32 = 1/2 + 1/4 + 1/8 + 1/16 + 1/32: <strong>0.11111</strong>. (c) 4/7: Bit 0, dann x = 8/7: Bit 1, x = 2/7: Bit 0, x = 4/7: Bit 0, wieder x = 8/7. Also <strong>0.(100)</strong>. (d) 3/7: Bit 0, x = 6/7: 0, x = 12/7: 1, x = 10/7: 1, wieder x = 6/7: <strong>0.(011)</strong>. Alle offiziell.</p></div></details>
+
+<h3 id="ex-6">Übung 6 (Informatikprüfung Sommer 2019, Aufgabe 3, alte Prüfung) · 10 Punkte</h3>
+<p>(a) Wandle jedes C++-Literal in Basis 10 und Basis 5 um (Beispiel: <code>0b111</code> ist 7, in Basis 5 <code>12</code>): <code>0x2c</code>, <code>0b1001</code>. (4 Punkte)</p>
+<p>(b) Schreibe 2,25 und 0,375 als normalisierte binäre Fliesskommazahlen $d_0.d_1d_2\dots\cdot 2^e$. (3 Punkte)</p>
+<p>(c) Für $F^*(\beta = 2, p = 4, e_{\min} = -1, e_{\max} = 3)$, richtig oder falsch: 2,25 ist exakt darstellbar; 0,375 ist exakt darstellbar; 15 ist die grösste positive Zahl in $F^*$. Und: Wie viele negative Zahlen enthält $F^*$? (4 Punkte)</p>
+<p class="small">Die Teilpunkte der Prüfung ergeben 11, im Titel stehen 10; wir zählen 10.</p>
+<details class="hint"><summary>Hinweis 1</summary><div><p>Verwende für (c) deine Antworten aus (b): Zähle die signifikanten Ziffern und vergleiche den Exponenten mit $e_{\min}$ und $e_{\max}$.</p></div></details>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> (a) die <a class="xl" href="#base-method">Basisumwandlung</a> zweimal; (b) und (c) die <a class="xl" href="#fp-method">fünf Schritte</a>. Es liegt keine offizielle Lösung vor; von StudyHub erstellt, durch Kompilieren der Programmieraufgabe 2 geprüft.</p>
+<p>(a) <code>0x2c</code> = 2 · 16 + 12 = <strong>44</strong>; 44 = 8 · 5 + 4, 8 = 1 · 5 + 3: <strong>134</strong> in Basis 5. <code>0b1001</code> = <strong>9</strong> = 1 · 5 + 4: <strong>14</strong> in Basis 5.</p>
+<p>(b) 2,25 = 10.01 = <strong>$1.001\cdot 2^1$</strong>. 0,375 = 0.011 = <strong>$1.1\cdot 2^{-2}$</strong>.</p>
+<p>(c) 2,25: vier Ziffern 1.001 und Exponent 1: <strong>richtig</strong>. 0,375: Exponent −2 &lt; $e_{\min}$ = −1: <strong>falsch</strong>. 15: Die grösste Zahl ist $1.111\cdot 2^3$ = 1,875 · 8 = 15: <strong>richtig</strong>. Negative Zahlen: $2^3$ = 8 Mantissen mal 5 Exponenten = <strong>40</strong>.</p></div></details>
+
+<h3 id="ex-7">Übung 7 (Prüfungsaufgabe am Computer: Ist Bit i gesetzt? Informatikprüfung Winter 2011/12, Aufgabe 3) · 8 Punkte</h3>
+<p class="small"><strong>Prüfungsbedingungen:</strong> Keine Hinweise und keine Leitfragen. So ist die Aufgabe am Computer gestellt. Schreibe sie im Editor und drücke <em>Prüfen</em>. Sie zählt nur, wenn jeder Test besteht und du sie vor dem Öffnen der Lösung geschrieben hast. Die echte Prüfung bewertet auch mit Tests, die du nicht siehst. Probiere daher zuerst einen eigenen Randfall.</p>
+<p>Die Binärdarstellung einer natürlichen Zahl $n \ge 0$ ist die eindeutige Bitfolge $(b_0, b_1, \dots)$ mit $b_i \in \{0, 1\}$ und $\sum_{i \ge 0} b_i 2^i = n$. Nur endlich viele $b_i$ sind 1. Bit $i$ ist <strong>gesetzt</strong>, falls $b_i = 1$. Schreibe die Funktion <code>has_bit</code> unten. Beispiel: $13 = 1101_2$, also sind die Bits 0, 2 und 3 gesetzt und Bit 1 nicht.</p>
+<p class="small">Quelle: Informatikprüfung Winter 2011/12, Aufgabe 3 (20 von 120 Punkten). Die Vorbedingung $i &lt; 32$ stammt von StudyHub: Ein <code>unsigned int</code> hat hier 32 Bits (<a class="xl" href="#s2-binary">Abschnitt 2</a>).</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;13 0&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;13 1&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;13 2&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;13 3&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;13 4&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;0 0&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;4294967295 31&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;2147483648 31&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;2147483648 30&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;1 31&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;1 0&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;0 31&quot;,&quot;out&quot;:&quot;0&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE: i &lt; 32</span>
+<span class="tk-c">// POST: gibt genau dann true zurück, wenn Bit i gesetzt ist</span>
+<span class="tk-c">//       in der Binärdarstellung von n</span>
+<span class="tk-k">bool</span> has_bit(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> i) {
+  <span class="tk-c">// dein Code</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> n;
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> i;
+  <span class="tk-k">std</span>::cin &gt;&gt; n &gt;&gt; i;
+  <span class="tk-k">std</span>::cout &lt;&lt; has_bit(n, i) &lt;&lt; <span class="tk-s">"\n"</span>;   <span class="tk-c">// gibt 1 oder 0 aus</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details><summary>Lösung (StudyHub, kompiliert und getestet)</summary><div>
+<p><em>Rahmen:</em> Das ist die Umwandlungsmethode aus <a class="xl" href="#s2-binary">Abschnitt 2</a> rückwärts. <code>n % 2</code> ist das letzte Bit $b_0$, und <code>n / 2</code> entfernt es, wodurch jedes Bit um eine Stelle nach unten rückt. Nach genau $i$ Divisionen durch 2 ist Bit $i$ das letzte Bit, also lautet die Antwort <code>n % 2 == 1</code>. Kontrolle von Hand mit $n = 13$, $i = 2$: 13, dann 6, dann 3, und $3 \% 2 = 1$, also ist das Bit gesetzt. <code>n</code> ist eine Kopie (Wertübergabe), das Ändern verändert daher die Zahl des Aufrufers nicht.</p>
+<pre class="code" data-run="1" data-stdin="13 2"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE: i &lt; 32</span>
+<span class="tk-c">// POST: gibt genau dann true zurück, wenn Bit i gesetzt ist</span>
+<span class="tk-c">//       in der Binärdarstellung von n</span>
+<span class="tk-k">bool</span> has_bit(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> i) {
+  <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> k = 0; k &lt; i; ++k) {
+    n = n / 2;              <span class="tk-c">// letztes Bit entfernen</span>
+  }
+  <span class="tk-k">return</span> n % 2 == 1;        <span class="tk-c">// Bit i ist jetzt das letzte Bit</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> n;
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> i;
+  <span class="tk-k">std</span>::cin &gt;&gt; n &gt;&gt; i;
+  <span class="tk-k">std</span>::cout &lt;&lt; has_bit(n, i) &lt;&lt; <span class="tk-s">"\n"</span>;   <span class="tk-c">// gibt 1 oder 0 aus</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1</code></pre>
+<p><strong>Bewertung (8 Punkte):</strong> 4 dafür, Bit $i$ ans Ende zu verschieben (genau $i$-mal durch 2 teilen, nicht öfter), 3 für das Ablesen des letzten Bits, 1 für die Rückgabe eines <code>bool</code> auf jedem Pfad. In einer Zeile, mit Operatoren, die das Skript nur am Rande erwähnt, geht es auch korrekt: <code>return (n &gt;&gt; i) % 2 == 1;</code>. Eine Lösung, die $2^i$ in einem <code>int</code> berechnet, läuft für $i = 31$ über. Das ist undefiniertes Verhalten, das die Tests sogar zufällig bestehen kann. Rechne deshalb mit <code>unsigned int</code> oder teile wie oben.</p>
+</div></details>
+
+<h2 id="exam-challenge">Prüfungsaufgaben (optional)</h2>
+<p>Selbstständige Übungen im Prüfungsstil, von StudyHub erstellt. Diese Punkte zählen nicht zur Punktzahl oder zum Abschluss der Lektion. Versuche jede Aufgabe ohne Hilfe und öffne dann ihre Lösung.</p>
+<h3 id="exam-challenge-1">Aufgabe 1: Runden in einem kleinen Binärformat · 6 Punkte</h3>
+<p>Ein normalisiertes positives Binärformat hat genau drei signifikante Bits (einschliesslich der führenden 1) und einen unbeschränkten Exponenten. Runde 13/8 und 15/8 auf die nächstgelegenen darstellbaren Werte; bei Gleichstand zur geraden letzten beibehaltenen Mantissenziffer. Gib jeweils den exakten absoluten Fehler an. Welcher der Brüche 1/5 und 5/16 hat eine endliche Binärentwicklung? Begründe.</p>
+<details><summary>Lösung (6 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Bestimme benachbarte darstellbare Werte. Ein gekürzter Bruch hat genau dann eine endliche Binärentwicklung, wenn sein Nenner eine Zweierpotenz ist.</p>
+<p>13/8=1.101₂ liegt genau zwischen 1.10₂ und 1.11₂; wähle 1.10₂=3/2. 15/8=1.111₂ liegt genau zwischen 1.11₂ und 1.00₂×2; wähle 2. Beide Fehler betragen 1/8. Nur 5/16 hat eine endliche Entwicklung (0.0101₂). (Je 2 Punkte für Rundung/Fehler; 2 für die Endlichkeit.)</p>
+<p class="small">Von StudyHub erstellt.</p>
+</div></details>
+<h3 id="exam-challenge-2">Aufgabe 2: Basisumwandlung mit Ziffernprüfung · 7 Punkte</h3>
+<p>Schreibe int parseOctal(unsigned int digits). Interpretiere die Dezimalziffern von digits als Oktalzahl und gib ihren Wert zurück; gib -1 zurück, falls eine Ziffer 8 oder 9 ist. PRE: digits&lt;=7777777. Verwende nur ganzzahlige Arithmetik und keine Strings. Erkläre, warum alle Ziffern geprüft werden.</p>
+<details><summary>Lösung (7 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Entnimm pro Durchlauf eine Dezimalziffer und gewichte sie mit der entsprechenden Potenz von 8.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int parseOctal(unsigned int digits) {
+  int value = 0, place = 1;
+  while (digits != 0) {
+    int d = digits % 10;
+    if (d &gt;= 8) return -1;
+    value += d * place;
+    place *= 8;
+    digits /= 10;
+  }
+  return value;
+}</code></pre>
+<p>Jeder Durchlauf verbraucht die letzte Dezimalziffer und erhöht das Oktalgewicht. Eine abgelehnte Ziffer macht die gesamte Darstellung ungültig. 0→0, 127→87, 708→-1. Höchstens sieben Ziffern; alle Zwischenwerte passen in einen 32-Bit-int. (2 Punkte für Entnahme; 2 für Prüfung; 2 für Gewichte; 1 für Randfälle.)</p>
+<p class="small">Von StudyHub erstellt.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Aufgabe 3: Zahlensysteme und benachbarte darstellbare Zahlen · 10 Punkte</h3>
+<p>(a) Wandle hexadezimal 0x2D und binär 0b11010 ins Dezimalsystem und in Basis 5 um. (b) Ein positives normalisiertes Binärformat hat vier signifikante Bits einschliesslich der führenden 1, Exponenten -2..3 und keine subnormalen Zahlen. Entscheide, ob 11/8, 19/8 und 1/8 darstellbar sind. Gib die exakte normalisierte Form oder eine Begründung an. (c) Bestimme die aufeinanderfolgenden darstellbaren Nachbarn von 19/8, runde zur nächsten Zahl (bei Gleichstand zur geraden letzten Ziffer) und gib den absoluten Fehler an.</p>
+<details><summary>Lösung (10 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Wandle mit den Stellenwerten um, normalisiere und prüfe sowohl die Präzision als auch die Exponentengrenzen.</p>
+<p>(a) 0x2D=45=140(Basis 5); 0b11010=26=101(Basis 5). (b) 11/8=1.011₂×2^0 ist exakt. 19/8=1.0011₂×2^1 braucht fünf signifikante Bits, ist also nicht exakt darstellbar. 1/8=1.000₂×2^-3 hat einen zu kleinen Exponenten. (c) Nachbarn: 1.001₂×2^1=9/4 und 1.010₂×2^1=5/2. 19/8 ist die Mitte; der zweite Nachbar hat ein gerades letztes Bit, also wird 5/2 gewählt und der absolute Fehler ist 1/8. (4 Punkte Umwandlungen; 3 Darstellbarkeit; 3 Nachbarn/Rundung/Fehler.)</p>
+<p class="small">StudyHub-Aufgabe, verwandt mit Informatik Winter 2018/19, Aufgabe 3.</p>
+</div></details>
+
+<h2 id="summary">Zusammenfassung: Was aus Lektion 8 bleibt</h2>
+<div class="box"><ul>
+  <li><strong>Basis b</strong>: Ins Dezimalsystem mit Horner (Wert · b + Ziffer); vom Dezimalsystem durch Division durch b, die Reste liefern die letzte Ziffer zuerst. Binär ↔ hexadezimal: Vierergruppen von Bits. Literale <code>0b…</code> und <code>0x…</code>.</li>
+  <li>B Bits ergeben $2^B$ Muster, und die Arithmetik ist <strong>modulo $2^B$</strong>. Im <strong>Zweierkomplement</strong> wird −a als $2^B - a$ gespeichert (Bits umkehren und 1 addieren); das MSB gibt das Vorzeichen an. Deshalb reicht <code>int</code> von $-2^{31}$ bis $2^{31} - 1$.</li>
+  <li>$F(\beta, p, e_{\min}, e_{\max})$: p signifikante Ziffern, ein Exponent in einem Wertebereich. <strong>Normalisiert</strong> $F^*$: $d_0 \ne 0$; keine 0, kleinste positive Zahl $\beta^{e_{\min}}$. In Basis 2: $2^{p-1}$ Mantissen pro Exponent.</li>
+  <li><strong>Addition</strong>: Gleicher Exponent, addieren, erneut normalisieren, runden; nach jeder Operation runden, daher spielt die Reihenfolge eine Rolle.</li>
+  <li><strong>IEEE 754</strong>: <code>float</code> = $F^*(2, 24, -126, 127)$ in 32 Bits, <code>double</code> = $F^*(2, 53, -1022, 1023)$ in 64 Bits; jede Operation rundet das exakte Ergebnis.</li>
+  <li>Dezimalbrüche sind oft <strong>binär periodisch</strong> (0,1 = $0.0\overline{0011}$), daher wird <code>0.1</code> nie exakt gespeichert.</li>
+  <li><strong>Regeln</strong>: Keine Gleichheitstests; nicht Zahlen sehr unterschiedlicher Grössenordnungen addieren (von klein nach gross summieren); nicht fast gleiche Zahlen subtrahieren.</li>
+</ul></div>
+
+<h2 id="for-wonder">Zum Staunen: die Patriot-Rakete und 0,1 <span class="small">(optional, 5 Min.)</span></h2>
+<p>Im Februar 1991, während des Golfkriegs, versagte in Dhahran ein Luftabwehrsystem; 28 Soldaten starben. Die Untersuchung (US General Accounting Office, 1992) stellte einen Fehler in der Zahlendarstellung fest. Das System zählte die Zeit in Zehntelsekunden und multiplizierte mit 0,1, gespeichert in einem 24-Bit-Festkommaregister. Da 0,1 binär periodisch ist, wich der gespeicherte Wert um etwa 0,000000095 ab. Bei 100 Stunden ununterbrochenem Betrieb war dieser winzige Fehler auf etwa 0,34 Sekunden angewachsen. Die Zielverfolgung suchte dadurch an der falschen Stelle. Ein Softwareupdate, das den Fehler behob, kam am folgenden Tag an. Die Bits aus Beispiel 4, $0.0\overline{0011}$, sind also nicht nur Prüfungsstoff.</p>
+
+<h2 id="what-we-skipped">Was wir ausgelassen haben</h2>
+<p>Auch auf der <a class="xl" href="skipped.html#informatik">Auslassungsliste</a>.</p>
+<ul>
+  <li><strong>Rundungsübungen</strong> (Code Expert Exercise 8, Task 4). Priorität: mittel. Einen <code>double</code> korrekt auf die nächste ganze Zahl runden, auch bei negativen Werten und halben Zahlen; gute Übung für die Umwandlungen aus <a class="xl" href="inf-02.html">Lektion 2</a>.</li>
+  <li><strong>Bitaufbau spezieller Werte</strong> (denormalisierte Zahlen, ±∞, NaN; Skript S. 143–144, mit * markiert). Priorität: niedrig. Kenne ihre Existenz; die bisherigen Prüfungen haben nicht nach ihren Bitmustern gefragt.</li>
+  <li><strong>Fehleranalyse der Auslöschung</strong> (Regel 3). Priorität: niedrig. Im Skript nicht weiter behandelt; gehört zur numerischen Mathematik.</li>
+</ul>
+<p><strong>Als Nächstes:</strong> <a class="xl" href="../inf-09.html">Lektion 9 (EN)</a>, structs und Operatorüberladung: Wie der Golem seine eigenen Typen baut.</p>
+
+<link rel="stylesheet" href="../assets/inf-ide.css?v=inf1123f">
+<script src="../assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="../assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lektionsnavigation">
+<a href="inf-07.html">← Lektion 7: Der Zauber, der sich selbst wirkt</a>
+<a href="informatik.html">Informatik-Übersicht</a>
+<a href="../inf-09.html">Lektion 9 (EN): Der Golem klebt Schachteln zusammen →</a>
+<span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="feedback.html">Feedback geben</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>
