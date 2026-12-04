@@ -102,7 +102,7 @@ function sh_run(PDO $pdo, ?array $u, array $q) {
                 $exists = sh_keys($pdo, $table, $kf)[0] ?? null;
             }
             if ($exists && in_array($table, ['forum_threads', 'forum_posts', 'suggestions'], true)) { throw new ShError('Not allowed.'); }
-            if ($table === 'my_items') { sh_planner_guard($pdo, $u['id'], (string)($r['key'] ?? ''), array_key_exists('content', $r), $r['content'] ?? null); }
+            if ($table === 'my_items') { sh_planner_guard($pdo, $u['id'], (string)($r['key'] ?? ''), array_key_exists('content', $r), $r['content'] ?? null); sh_addons_guard((string)($r['key'] ?? ''), array_key_exists('content', $r), $r['content'] ?? null); }
             if ($exists) {
                 $set = []; $vals = [];
                 foreach ($r as $c => $v) { if (!in_array($c, $t['pk'], true)) { $set[] = "`$c` = ?"; $vals[] = sh_in($t['cols'][$c], $v); } }
@@ -139,7 +139,7 @@ function sh_run(PDO $pdo, ?array $u, array $q) {
         if ($table === 'my_items') {
             // A row's key is its identity: an update may not rename it (that would slip past the planner consent check).
             if (array_key_exists('key', $v)) { throw new ShError('Not allowed.'); }
-            foreach ($keys as $k) { sh_planner_guard($pdo, $u['id'], (string)$k['key'], array_key_exists('content', $v), $v['content'] ?? null); }
+            foreach ($keys as $k) { sh_planner_guard($pdo, $u['id'], (string)$k['key'], array_key_exists('content', $v), $v['content'] ?? null); sh_addons_guard((string)$k['key'], array_key_exists('content', $v), $v['content'] ?? null); }
         }
         $set = []; $vals = [];
         foreach ($v as $c => $x) { $set[] = sh_ident($table, (string)$c) . ' = ?'; $vals[] = sh_in($t['cols'][$c], $x); }

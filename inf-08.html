@@ -294,6 +294,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <li><a href="#ex-6">Exercise 6 (Informatik exam summer 2019, task 3, old exam) · 10 points</a></li>
 <li><a href="#ex-7">Exercise 7 (exam task at the computer: is bit i set? Informatik exam winter 2011/12, task 3) · 8 points</a></li>
 </ol></li>
+<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Rounding in a miniature binary format</a></li><li><a href="#exam-challenge-2">Problem 2: Base conversion with digit validation</a></li><li><a href="#exam-challenge-3">Problem 3: Number systems and representable neighbors</a></li></ol></li>
 <li><a href="#summary">Summary: what to keep from lesson 8</a>
 </li>
 <li><a href="#for-wonder">For wonder: the Patriot missile and 0.1 <span class="small">(optional, 5 min)</span></a>
@@ -1124,6 +1125,42 @@ x = 2 * (x - bit);</code></pre>
 }</code></pre>
 <pre class="out"><code>1</code></pre>
 <p><strong>Marking (8 points):</strong> 4 for moving bit $i$ to the end (dividing by 2 exactly $i$ times, no more), 3 for reading the last bit, 1 for returning a <code>bool</code> on every path. The same in one line, with operators the script mentions only in passing, is <code>return (n &gt;&gt; i) % 2 == 1;</code>, which is also correct. A solution that computes $2^i$ in an <code>int</code> overflows for $i = 31$. That is undefined behaviour, and it may even pass the tests by luck, so compute with <code>unsigned int</code> or divide as above.</p>
+</div></details>
+
+<h2 id="exam-challenge">Exam challenge (optional)</h2>
+<p>Independent exam-style practice, written by StudyHub. These points do not count towards the lesson score or completion. Try each problem without help, then open its solution.</p>
+<h3 id="exam-challenge-1">Problem 1: Rounding in a miniature binary format · 6 points</h3>
+<p>A normalized positive binary format has exactly three significant bits (including the leading 1) and an unrestricted exponent. Round 13/8 and 15/8 to nearest representable values, ties to even (even last retained significand bit). Give the exact absolute error in each case. Which of 1/5 and 5/16 has a terminating binary expansion? Justify.</p>
+<details><summary>Solution (6 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Locate adjacent representable values; a reduced fraction terminates in base 2 iff its denominator is a power of two.</p>
+<p>13/8=1.101₂ is halfway between 1.10₂ and 1.11₂; choose 1.10₂=3/2. 15/8=1.111₂ is halfway between 1.11₂ and 1.00₂×2; choose 2. Both errors are 1/8. Only 5/16 terminates (0.0101₂). (2 points each rounding/error; 2 termination.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+<h3 id="exam-challenge-2">Problem 2: Base conversion with digit validation · 7 points</h3>
+<p>Write int parseOctal(unsigned int digits). Interpret the decimal digits of digits as an octal numeral and return its value; return -1 if a digit is 8 or 9. PRE: digits&lt;=7777777. Use integer arithmetic only and no strings. Explain why all digits are validated.</p>
+<details><summary>Solution (7 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Extract one decimal digit per iteration; place it at the corresponding power of 8.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int parseOctal(unsigned int digits) {
+  int value = 0, place = 1;
+  while (digits != 0) {
+    int d = digits % 10;
+    if (d &gt;= 8) return -1;
+    value += d * place;
+    place *= 8;
+    digits /= 10;
+  }
+  return value;
+}</code></pre>
+<p>Each iteration consumes the last decimal digit and advances its octal weight. A rejected digit makes the whole representation invalid. 0→0, 127→87, 708→-1. At most seven digits; all intermediate values fit 32-bit int. (2 points extraction; 2 validation; 2 weights; 1 boundary.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Problem 3: Number systems and representable neighbors · 10 points</h3>
+<p>(a) Convert hexadecimal 0x2D and binary 0b11010 to decimal and base 5. (b) A positive normalized binary format has four significant bits including the leading 1, exponents -2..3, no subnormals. Decide whether 11/8, 19/8 and 1/8 are representable. Give the exact normalized form or reason. (c) Find the consecutive representable neighbors of 19/8, round to nearest ties-to-even, and give absolute error.</p>
+<details><summary>Solution (10 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Convert using positional weights, then normalize and enforce both precision and exponent limits.</p>
+<p>(a) 0x2D=45=140(base 5); 0b11010=26=101(base 5). (b) 11/8=1.011₂×2^0 is exact. 19/8=1.0011₂×2^1 needs five significant bits, not exact. 1/8=1.000₂×2^-3 has too small an exponent. (c) Neighbors: 1.001₂×2^1=9/4 and 1.010₂×2^1=5/2. 19/8 is the midpoint; the second neighbor has even final bit, so 5/2 is selected and absolute error is 1/8. (4 points conversions; 3 representability; 3 neighbors/rounding/error.)</p>
+<p class="small">StudyHub problem, related to Informatik winter 2018/19, task 3.</p>
 </div></details>
 
 <h2 id="summary">Summary: what to keep from lesson 8</h2>
