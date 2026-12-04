@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Linear Algebra I">
+<script defer src="assets/tips.js?v=sa1201"></script>
+<script defer src="assets/listen.js?v=427792c7"></script>
+<script src="assets/move.js"></script><script defer src="assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Refresher 5: Rank, elimination and inverse matrices</title>
+<link rel="canonical" href="https://study-hub.ch/linalg-refresher-05.html">
+<meta name="description" content="Refresher 5: Rank, elimination and inverse matrices – StudyHub">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+</style>
+
+<link rel="stylesheet" href="assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="assets/studyhub.css?v=dw1201">
+<script defer src="assets/studyhub.js?v=deinfo1201"></script>
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/linalg-refresher-05.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/linalg-refresher-05.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/linalg-refresher-05.html">
+</head>
+<body class="studyhub-app sh-unified" data-subject="linalg">
+<header class="study-shell" data-lang="en"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Main"><span class="study-nav-item">Subjects</span><a class="study-nav-item" href="FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=en">Flashcards</a><a class="study-nav-item" href="practice.html">Practice</a><span class="study-nav-item">About</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Subject modes"><a href="linalg.html#lessons" data-mode="lessons" aria-current="page">Lessons</a><a href="linalg-moves.html" data-mode="practice">Proof techniques</a><a href="linalg-plan.html" data-mode="plan">Exam plan</a><a href="linalg-script.html" data-mode="script">Script</a></nav></header>
+
+<main><header><span class="eyebrow">Linear Algebra I · Refresher 5/6</span><h1>Refresher 5: Rank, elimination and inverse matrices</h1><p class="lead">Write first, compare afterwards.</p></header><details class="toc" open><summary>Contents</summary><ol><li><a href="#r1">Warm-up</a></li><li><a href="#r2">Recap card</a></li><li><a href="#r3">Flashcards</a></li><li><a href="#r4">Proofs on paper</a><ol><li><a href="#proof-1">Proof 1</a></li><li><a href="#proof-2">Proof 2</a></li><li><a href="#proof-3">Proof 3</a></li></ol></li><li><a href="#r5">Spot the mistake</a></li><li><a href="#r6">Exam-style exercises</a><ol><li><a href="#practice-1">Exercise 1</a></li><li><a href="#practice-2">Exercise 2</a></li><li><a href="#practice-3">Exercise 3</a></li></ol></li><li><a href="#r7">Tick off</a></li></ol></details><aside class="box" role="note"><strong>Bad day?</strong> Warm-up and one proof are enough. A light day is not a restart.</aside><dl class="meta"><dt>Covers</dt><dd><a href="linalg-15.html">Lesson 15</a>, <a href="linalg-16.html">Lesson 16</a>, <a href="linalg-17.html">Lesson 17</a></dd><dt>Script scope</dt><dd><a href="linalg-plan.html">Course plan</a>: 3.2, 2.3.3, 3.4, 3.6; Halbeisen §10 and following. Printed pages are listed in the lessons.</dd><dt>Time</dt><dd>90–120 min</dd><dt>You're done when</dt><dd>you have attempted all three proofs and all three problems on paper and corrected them.</dd></dl><p>Original StudyHub problems and solutions; not official exam questions. <a href="de/linalg-refresher-05.html" hreflang="de">Deutsch</a></p><h2 id="r1">1. Warm-up (5 min)</h2><p>Rank of [[1,2],[2,4]]?</p><details><summary>Solution</summary><div><p><strong>Frame:</strong> Use the definition.</p><p>$\operatorname{rank}=1$.</p></div></details><p>A linear map R⁵→R³ has rank 2. What is its kernel dimension?</p><details><summary>Answer</summary><div><p>Subtract the rank from the domain dimension, not the codomain dimension.</p><p>$\dim\ker T=5-2=3$.</p></div></details><p>A row of the augmented matrix is (0,0|1). What does this mean?</p><details><summary>Answer</summary><div><p>The row encodes an impossible equation, so no solution exists.</p><p>$0=1$.</p></div></details><h2 id="r2">2. Recap card (10 min)</h2><div class="box"><h3><a href="linalg-15.html#s3-the-rank-nullity-theorem">Lesson 15</a> · printed pp. 72–74 ff.</h3><ul><li>Rank is dimension of the image. Nullity is dimension of the kernel. Extending a kernel basis to the domain gives a basis of the image from the remaining vectors. Rank of a composition cannot exceed either individual rank; equivalence under invertible left and right factors preserves rank.<p>$\dim V=\dim\ker T+\operatorname{rank}T$, $\operatorname{rank}(ST)\le\min(\operatorname{rank}S,\operatorname{rank}T)$.</p></li><li>Injective means zero kernel; surjective means full image. For finite equal dimensions the two properties coincide. The rank normal form is obtained by choosing a kernel basis and complementary domain basis, then taking the images as the first codomain basis vectors; in those bases the matrix is an identity block and zeros.<p>$[T]\sim\begin{pmatrix}I_r&amp;0\\0&amp;0\end{pmatrix}$ (equivalence).</p></li></ul></div><div class="box"><h3><a href="linalg-16.html#s6-one-elimination-four-answers">Lesson 16</a> · printed pp. 57–58; elimination section</h3><ul><li>Elementary row operations preserve row space and homogeneous column relations, not necessarily the actual column space. In echelon form the number of pivots is rank; free variables parameterise the kernel. To get an image basis select the corresponding columns of the original matrix.<p>$EAx=0\iff Ax=0$ (invertible E).</p></li><li>A row echelon form identifies pivot indices and free variables. Elementary row operations preserve row span because new rows are combinations of old rows and the operations are invertible. A basis of the row space consists of the nonzero echelon rows; the corresponding original pivot columns form an image basis.<p>$\operatorname{rank}_{\rm row}A=\operatorname{rank}_{\rm col}A$.</p></li></ul></div><div class="box"><h3><a href="linalg-17.html#s2-solution-sets">Lesson 17</a> · printed pp. 100–102 ff.</h3><ul><li>The system Ax=b is solvable exactly when the augmented rank equals the matrix rank. Once a particular solution x₀ exists, every solution is x₀ plus a kernel vector. For square matrices invertibility, full rank and trivial kernel are equivalent. Gauss–Jordan on [A|I] gives [I|A⁻¹] if A is invertible.<p>$\operatorname{rank}A=\operatorname{rank}(A|b)$, $\mathcal L=x_0+\ker A$.</p></li><li>The elementary matrices for swapping rows, scaling by a nonzero factor and adding a multiple of a different row are all invertible; undo the corresponding operation for their inverses. A product of elementary matrices taking a square matrix to identity is its inverse. Never divide by a parameter until separating its zero case.<p>$E_k\cdots E_1A=I\Rightarrow A^{-1}=E_k\cdots E_1$.</p></li></ul></div><h2 id="r3">3. Flashcards (5 min)</h2><p>Recall the key results and hypotheses without looking; then review the matching <a href="FlashcardsAnalysis_designspace/Analysis_Lerplatform/linalg/index.html?lang=en">flashcards</a>.</p><h2 id="r4">4. Proofs on paper (30 min)</h2><p>Write from the frame alone. Compare each implication and its hypothesis with the marking list. Use the ladder to rehearse the gap.</p><div class="box"><h3 id="proof-1">Proof 1: Rank–nullity (7 points)</h3><p>Prove rank–nullity for a linear map T with finite-dimensional domain.</p><div class="frame"><strong>Frame</strong><p>Extend a kernel basis and prove that images of added vectors span and are independent.</p></div><p><a href="linalg-moves.html">Proof moves</a></p><details><summary>Solution and grader's list</summary><div><p><strong>Frame:</strong> Extend a kernel basis and prove that images of added vectors span and are independent.</p><ol><li>Choose a kernel basis and extend to a domain basis, possible in finite dimension.<p>$B=(k_1,\ldots,k_r,v_1,\ldots,v_s)$.</p></li><li>Apply T to a general basis expansion; the kernel terms vanish, so remaining images span.<p>$T(x)=\sum_j b_jT(v_j)$.</p></li><li>A zero combination of image vectors means the corresponding domain combination belongs to the kernel, hence equals a combination of kᵢ.<p>$\sum_j b_j T(v_j)=0\Rightarrow\sum_j b_jv_j=\sum_i a_i k_i$.</p></li><li>Subtract the combinations and use independence of the extended basis; all bⱼ vanish.<p>$b_j=0\quad\forall j$.</p></li><li>The images form a basis of length s; the domain basis has length r+s.<p>$\dim V=r+s=\dim\ker T+\dim\operatorname{im}T$.</p></li></ol><p><strong>Grader's list</strong></p><ol><li>1 points: Choose a kernel basis and extend to a domain basis, possible in finite dimension.</li><li>2 points: Apply T to a general basis expansion; the kernel terms vanish, so remaining images span.</li><li>2 points: A zero combination of image vectors means the corresponding domain combination belongs to the kernel, hence equals a combination of kᵢ.</li><li>1 points: Subtract the combinations and use independence of the extended basis; all bⱼ vanish.</li><li>1 points: The images form a basis of length s; the domain basis has length r+s.</li></ol></div></details><p>Under exam pressure: recall the frame, write each implication and state the hypothesis used.</p><details><summary>Rung 1 — first step</summary><div><ol><li>Choose a kernel basis and extend to a domain basis, possible in finite dimension.<p>$B=(k_1,\ldots,k_r,v_1,\ldots,v_s)$.</p></li></ol></div></details><details><summary>Rung 2 — first half</summary><div><ol><li>Choose a kernel basis and extend to a domain basis, possible in finite dimension.<p>$B=(k_1,\ldots,k_r,v_1,\ldots,v_s)$.</p></li><li>Apply T to a general basis expansion; the kernel terms vanish, so remaining images span.<p>$T(x)=\sum_j b_jT(v_j)$.</p></li><li>A zero combination of image vectors means the corresponding domain combination belongs to the kernel, hence equals a combination of kᵢ.<p>$\sum_j b_j T(v_j)=0\Rightarrow\sum_j b_jv_j=\sum_i a_i k_i$.</p></li></ol></div></details><details><summary>Rung 3 — entire proof</summary><div><ol><li>Choose a kernel basis and extend to a domain basis, possible in finite dimension.<p>$B=(k_1,\ldots,k_r,v_1,\ldots,v_s)$.</p></li><li>Apply T to a general basis expansion; the kernel terms vanish, so remaining images span.<p>$T(x)=\sum_j b_jT(v_j)$.</p></li><li>A zero combination of image vectors means the corresponding domain combination belongs to the kernel, hence equals a combination of kᵢ.<p>$\sum_j b_j T(v_j)=0\Rightarrow\sum_j b_jv_j=\sum_i a_i k_i$.</p></li><li>Subtract the combinations and use independence of the extended basis; all bⱼ vanish.<p>$b_j=0\quad\forall j$.</p></li><li>The images form a basis of length s; the domain basis has length r+s.<p>$\dim V=r+s=\dim\ker T+\dim\operatorname{im}T$.</p></li></ol></div></details></div><div class="box"><h3 id="proof-2">Proof 2: Row operations and solutions (6 points)</h3><p>Prove that elementary row operations preserve all column relations, and derive the affine form of a consistent system's solution set.</p><div class="frame"><strong>Frame</strong><p>Represent row operations by invertible E; then subtract a particular solution.</p></div><p><a href="linalg-moves.html">Proof moves</a></p><details><summary>Solution and grader's list</summary><div><p><strong>Frame:</strong> Represent row operations by invertible E; then subtract a particular solution.</p><ol><li>An elementary row operation is invertible, so multiplying either equation by E or E⁻¹ gives equivalence.<p>$EAx=0\iff Ax=0$.</p></li><li>Zero combinations of columns correspond exactly to these coefficient vectors, establishing preservation.<p>$\ker(EA)=\ker A$.</p></li><li>If Ax₀=b, subtract it from any solution; conversely add any kernel vector to x₀.<p>$Ax=b\iff A(x-x_0)=0$.</p></li><li>This equivalence establishes both inclusions in the affine solution description.<p>$\mathcal L=x_0+\ker A$.</p></li></ol><p><strong>Grader's list</strong></p><ol><li>2 points: An elementary row operation is invertible, so multiplying either equation by E or E⁻¹ gives equivalence.</li><li>1 points: Zero combinations of columns correspond exactly to these coefficient vectors, establishing preservation.</li><li>2 points: If Ax₀=b, subtract it from any solution; conversely add any kernel vector to x₀.</li><li>1 points: This equivalence establishes both inclusions in the affine solution description.</li></ol></div></details><p>Under exam pressure: recall the frame, write each implication and state the hypothesis used.</p><details><summary>Rung 1 — first step</summary><div><ol><li>An elementary row operation is invertible, so multiplying either equation by E or E⁻¹ gives equivalence.<p>$EAx=0\iff Ax=0$.</p></li></ol></div></details><details><summary>Rung 2 — first half</summary><div><ol><li>An elementary row operation is invertible, so multiplying either equation by E or E⁻¹ gives equivalence.<p>$EAx=0\iff Ax=0$.</p></li><li>Zero combinations of columns correspond exactly to these coefficient vectors, establishing preservation.<p>$\ker(EA)=\ker A$.</p></li></ol></div></details><details><summary>Rung 3 — entire proof</summary><div><ol><li>An elementary row operation is invertible, so multiplying either equation by E or E⁻¹ gives equivalence.<p>$EAx=0\iff Ax=0$.</p></li><li>Zero combinations of columns correspond exactly to these coefficient vectors, establishing preservation.<p>$\ker(EA)=\ker A$.</p></li><li>If Ax₀=b, subtract it from any solution; conversely add any kernel vector to x₀.<p>$Ax=b\iff A(x-x_0)=0$.</p></li><li>This equivalence establishes both inclusions in the affine solution description.<p>$\mathcal L=x_0+\ker A$.</p></li></ol></div></details></div><div class="box"><h3 id="proof-3">Proof 3: Invertibility and full rank (7 points)</h3><p>Let A be an n×n matrix over a field. Prove the equivalence of trivial kernel, full image, and invertibility, and explain why Gauss–Jordan yields its inverse.</p><div class="frame"><strong>Frame</strong><p>Apply rank–nullity in equal dimension, then use the linear inverse; connect elimination to invertible row operations.</p></div><p><a href="linalg-moves.html">Proof moves</a></p><details><summary>Solution and grader's list</summary><div><p><strong>Frame:</strong> Apply rank–nullity in equal dimension, then use the linear inverse; connect elimination to invertible row operations.</p><ol><li>Rank–nullity shows that a zero kernel forces rank n; conversely rank n forces kernel dimension zero.<p>$n=\dim\ker A+\operatorname{rank}A$.</p></li><li>The image is a subspace of Kⁿ; dimension n means it equals Kⁿ. Thus injectivity and surjectivity are equivalent.<p>$\operatorname{im}A=K^n\iff\operatorname{rank}A=n$.</p></li><li>A bijective linear map has a linear inverse; its matrix satisfies both inverse identities. Conversely an inverse immediately implies trivial kernel.<p>$BA=AB=I_n$, $Ax=0\Rightarrow x=BAx=0$.</p></li><li>With n pivots Gaussian elimination followed by reduction sends A to identity. Applying the same left multipliers to I yields their product, which is the inverse.<p>$EA=I_n\Rightarrow E=A^{-1}$.</p></li></ol><p><strong>Grader's list</strong></p><ol><li>2 points: Rank–nullity shows that a zero kernel forces rank n; conversely rank n forces kernel dimension zero.</li><li>1 points: The image is a subspace of Kⁿ; dimension n means it equals Kⁿ. Thus injectivity and surjectivity are equivalent.</li><li>2 points: A bijective linear map has a linear inverse; its matrix satisfies both inverse identities. Conversely an inverse immediately implies trivial kernel.</li><li>2 points: With n pivots Gaussian elimination followed by reduction sends A to identity. Applying the same left multipliers to I yields their product, which is the inverse.</li></ol></div></details><p><strong>Reconstruction ladder</strong></p><p>Write the first formal line, then the first half without looking, then the whole proof from the frame alone.</p><details><summary>Rung 1</summary><div><ol><li>Rank–nullity shows that a zero kernel forces rank n; conversely rank n forces kernel dimension zero.<p>$n=\dim\ker A+\operatorname{rank}A$.</p></li></ol></div></details><details><summary>Rung 2</summary><div><ol><li>Rank–nullity shows that a zero kernel forces rank n; conversely rank n forces kernel dimension zero.<p>$n=\dim\ker A+\operatorname{rank}A$.</p></li><li>The image is a subspace of Kⁿ; dimension n means it equals Kⁿ. Thus injectivity and surjectivity are equivalent.<p>$\operatorname{im}A=K^n\iff\operatorname{rank}A=n$.</p></li></ol></div></details><details><summary>Rung 3</summary><div><ol><li>Rank–nullity shows that a zero kernel forces rank n; conversely rank n forces kernel dimension zero.<p>$n=\dim\ker A+\operatorname{rank}A$.</p></li><li>The image is a subspace of Kⁿ; dimension n means it equals Kⁿ. Thus injectivity and surjectivity are equivalent.<p>$\operatorname{im}A=K^n\iff\operatorname{rank}A=n$.</p></li><li>A bijective linear map has a linear inverse; its matrix satisfies both inverse identities. Conversely an inverse immediately implies trivial kernel.<p>$BA=AB=I_n$, $Ax=0\Rightarrow x=BAx=0$.</p></li><li>With n pivots Gaussian elimination followed by reduction sends A to identity. Applying the same left multipliers to I yields their product, which is the inverse.<p>$EA=I_n\Rightarrow E=A^{-1}$.</p></li></ol></div></details></div><h2 id="r5">5. Spot the mistake (5 min)</h2><div class="box"><p><strong>Mistake 1:</strong> Pivot columns of echelon form give a basis of the original image.</p><details><summary>Correction</summary><div><p>Their indices are correct, but row operations change the vectors themselves. For instance the image line of the original first column can change under a swap.</p><p>$(1,0)^T\mapsto(0,1)^T$.</p></div></details></div><div class="box"><p><strong>Mistake 2:</strong> A nonzero solution of Ax=b proves a nontrivial kernel.</p><details><summary>Correction</summary><div><p>The kernel requires b=0. An invertible matrix has a unique solution for nonzero b, but trivial kernel.</p><p>$A=I,\ b=e_1,\ \ker A=\{0\}$.</p></div></details></div><div class="box"><p><strong>Mistake 3:</strong> When eliminating a parameter, divide by t−2 immediately.</p><details><summary>Correction</summary><div><p>Separate zero and nonzero cases first; division would lose the infinite-solution or inconsistent case.</p><p>$(t-2)y=0$.</p></div></details></div><h2 id="r6">6. Exam-style exercises (40 min)</h2><p>Attempt all multipart StudyHub problems without hints, then use each separate grader's list.</p><div class="box"><h3 id="practice-1">Exercise 1: One matrix, four spaces (8 points)</h3><p>A=[[1,2,1],[2,4,3],[0,0,1]]. (a) Row-reduce and find rank. (b) Find kernel and image bases. (c) Find a row-space basis. (d) Solve Ax=(3,7,1) and decide if Ax=(3,8,1) is solvable.</p><details><summary>Solution and grader's list</summary><div><p><strong>Frame:</strong> Eliminate consistently, keep original pivot columns and test augmented equations.</p><ol><li>Subtract twice row 1 from row 2, then subtract the resulting row 2 from row 3.<p>$R=\begin{pmatrix}1&amp;2&amp;1\\0&amp;0&amp;1\\0&amp;0&amp;0\end{pmatrix}$, $\operatorname{rank}=2$.</p></li><li>Homogeneous equations give z=0 and x=−2y; select original first and third columns.<p>$\ker A=\operatorname{span}(-2,1,0)$, $\operatorname{im}A=\operatorname{span}((1,2,0),(1,3,1))$.</p></li><li>The two nonzero echelon rows are independent and span the row space.<p>$B_{\rm row}=((1,2,1),(0,0,1))$.</p></li><li>For the first right-hand side, z=1 and x+2y=2; the second equation agrees.<p>$x=(2-2s,s,1)^T$.</p></li><li>The second proposed right-hand side would require row 2 minus twice row 1 equal 2, inconsistent with z=1.<p>$8-2\cdot3=2\ne1$.</p></li></ol><p><strong>Grader's list</strong></p><ol><li>2 points: Subtract twice row 1 from row 2, then subtract the resulting row 2 from row 3.</li><li>2 points: Homogeneous equations give z=0 and x=−2y; select original first and third columns.</li><li>1 points: The two nonzero echelon rows are independent and span the row space.</li><li>2 points: For the first right-hand side, z=1 and x+2y=2; the second equation agrees.</li><li>1 points: The second proposed right-hand side would require row 2 minus twice row 1 equal 2, inconsistent with z=1.</li></ol></div></details></div><div class="box"><h3 id="practice-2">Exercise 2: Two parameters (8 points)</h3><p>Solve x+y=2, 2x+ty=b for all real t,b. (a) Give all unique solutions. (b) Give all infinite-solution cases. (c) Give all inconsistent cases. (d) Identify rank A and rank augmented in each case.</p><details><summary>Solution and grader's list</summary><div><p><strong>Frame:</strong> Subtract twice the first row; classify parameter before dividing.</p><ol><li>Eliminate x without dividing by t−2.<p>$(t-2)y=b-4$.</p></li><li>If t≠2 the second pivot is nonzero and the unique y determines x.<p>$y=(b-4)/(t-2)$, $x=2-y$.</p></li><li>If t=2 and b=4 the second row vanishes; y is free. If b≠4 the row is contradictory.<p>$(x,y)=(2-s,s)$ (consistent singular case).</p></li><li>Count coefficient and augmented pivots; unique case has two, singular consistent case one, contradictory augmented case two but coefficient rank one.<p>$(r,r_{\rm aug})=(2,2),(1,1),(1,2)$ (respectively).</p></li></ol><p><strong>Grader's list</strong></p><ol><li>2 points: Eliminate x without dividing by t−2.</li><li>2 points: If t≠2 the second pivot is nonzero and the unique y determines x.</li><li>2 points: If t=2 and b=4 the second row vanishes; y is free. If b≠4 the row is contradictory.</li><li>2 points: Count coefficient and augmented pivots; unique case has two, singular consistent case one, contradictory augmented case two but coefficient rank one.</li></ol></div></details></div><div class="box"><h3 id="practice-3">Exercise 3: Inverse by elementary operations (8 points)</h3><p>A=[[2,1],[1,1]]. (a) Find inverse by elementary operations on [A|I]. (b) Give elementary matrices whose product is A⁻¹. (c) Solve Ax=(5,3). (d) Check both results.</p><details><summary>Solution and grader's list</summary><div><p><strong>Frame:</strong> Apply the same operations to the identity; order matters.</p><ol><li>Subtract second row from first, then the new first row from second. Left side becomes identity.<p>$R_1\gets R_1-R_2,\ R_2\gets R_2-R_1$.</p></li><li>Each operation is left multiplication by its elementary matrix; apply them in sequence.<p>$E_1=\begin{pmatrix}1&amp;-1\\0&amp;1\end{pmatrix}$, $E_2=\begin{pmatrix}1&amp;0\\-1&amp;1\end{pmatrix}$.</p></li><li>Their product is the inverse, then multiply the right-hand side by it.<p>$A^{-1}=E_2E_1=\begin{pmatrix}1&amp;-1\\-1&amp;2\end{pmatrix}$, $x=(2,1)^T$.</p></li><li>Direct multiplication verifies the inverse and the solution.<p>$AA^{-1}=I_2$, $A(2,1)^T=(5,3)^T$.</p></li></ol><p><strong>Grader's list</strong></p><ol><li>2 points: Subtract second row from first, then the new first row from second. Left side becomes identity.</li><li>2 points: Each operation is left multiplication by its elementary matrix; apply them in sequence.</li><li>2 points: Their product is the inverse, then multiply the right-hand side by it.</li><li>2 points: Direct multiplication verifies the inverse and the solution.</li></ol></div></details></div><div class="box"><h3>Related exercise sheets</h3><p>The current seven Linear Algebra sheets do not cover rank, Gaussian elimination and inverse matrices directly. Use the linked lesson sections and their exercises.</p></div><h2 id="r7">7. Tick off</h2><ul><li>All three proofs written independently.</li><li>Three problems attempted and errors corrected.</li><li>Checked skipped topics in the lessons and marked those recovered.</li></ul><nav class="site foot"><a href="linalg.html">Linear Algebra home</a><a href="linalg-refresher-04.html">Previous</a><a href="linalg-refresher-06.html">Next</a></nav></main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Informatik">
+<script defer src="../assets/tips.js?v=sa1201"></script>
+<script defer src="../assets/listen.js?v=427792c7"></script>
+<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Repetition 2: Vektoren, Zeichenketten, Rekursion und Zahlendarstellungen</title>
+<link rel="canonical" href="https://study-hub.ch/de/inf-refresher-02.html">
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-refresher-02.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-refresher-02.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-refresher-02.html">
+<meta name="description" content="Repetition 2: Vektoren, Zeichenketten, Rekursion und Zahlendarstellungen – StudyHub">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="../assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Output"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="../assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="../assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="../assets/studyhub.css?v=dw1201">
+<script defer src="../assets/studyhub.js?v=deinfo1201"></script>
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="de"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span><a class="study-nav-item" href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=de">Lernkarten</a><a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Bereiche im Fach"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lektionen</a><a href="../inf-method.html" data-mode="practice">Aufgabenmethode</a></nav></header>
+
+<main><header><span class="eyebrow">Informatik · Repetition 2/4</span><h1>Repetition 2: Vektoren, Zeichenketten, Rekursion und Zahlendarstellungen</h1><p class="lead">Schreibe und verfolge Programme zuerst selbst; prüfe dann die Lösung.</p></header><details class="toc" open><summary>Inhalt</summary><ol><li><a href="#r1">Aufwärmen</a></li><li><a href="#r2">Rückblick-Karte</a></li><li><a href="#r3">Lernkarten</a></li><li><a href="#r4">Programme aus dem Rahmen</a></li><li><a href="#r5">Finde den Fehler</a></li><li><a href="#r6">Prüfungsnahe Aufgaben</a></li><li><a href="#r7">Abhaken</a></li></ol></details><aside class="box" role="note"><strong>Schlechter Tag?</strong> Aufwärmen und ein Programm genügen. Ein leichter Tag ist kein Neustart.</aside><dl class="meta"><dt>Umfasst</dt><dd><a href="../inf-05.html">Lektion 5 (EN)</a>, <a href="../inf-06.html">Lektion 6 (EN)</a>, <a href="../inf-07.html">Lektion 7 (EN)</a>, <a href="../inf-08.html">Lektion 8 (EN)</a></dd><dt>Skriptbezug</dt><dd>Introduction to Computer Science (HS26), Kapitel 7–11; gedruckte Seiten bei den Lektionen. <a href="../inf-method.html">Aufgabenmethode (EN)</a></dd><dt>Zeit</dt><dd>90–120 min</dd><dt>Du bist fertig, wenn</dt><dd>du beide Programme und drei Aufgaben bearbeitet und mit den Lösungen geprüft hast.</dd></dl><p>Originale Aufgaben und Lösungen von StudyHub; keine offiziellen Prüfungsaufgaben. <a href="../inf-refresher-02.html" hreflang="en">English</a></p><h2 id="r1">1. Aufwärmen (5 min)</h2><p>Was ist 10110₂ dezimal?</p><details><summary>Lösung</summary><div><p><strong>Rahmen:</strong> Werte den Ausdruck aus.</p><p>16+4+2=22.</p></div></details><h2 id="r2">2. Rückblick-Karte (10 min)</h2><div class="box"><h3><a href="../inf-05.html#s3-bounds">Lektion 5 (EN)</a> · gedruckte S. 97–113</h3><ul><li>Gültige Vektorindizes sind [0,size()). operator[] verlangt gültigen Index; at prüft Grenzen. push_back kann Iteratoren und Referenzen durch Reallokation ungültig machen. Übergib grosse schreibgeschützte Eingaben per const-Referenz; nichtkonstante Referenz nur wenn Änderung Teil von POST ist. Liefere nie Referenz auf lokale Variable.</li></ul></div><div class="box"><h3><a href="../inf-06.html#s6-strings">Lektion 6 (EN)</a> · gedruckte S. 114–118</h3><ul><li>Ein char ist eine Codeeinheit, nicht notwendig ganzes Unicodezeichen. std::string ist Folge von char-Werten mit gültigen Indizes [0,size()); Vergleich und Indexierung arbeiten auf Codeeinheiten. ASCII-Ziffern durch Subtraktion von '0' erst nach Ziffernprüfung umwandeln. In Bereichsschleife ist char c Kopie; char&amp; c Alias zum Element.</li></ul></div><div class="box"><h3><a href="../inf-07.html#s2-recursion">Lektion 7 (EN)</a> · gedruckte S. 119–133</h3><ul><li>Rekursive Funktion braucht Basisfall und strikten Fortschritt dorthin. Jeder aktive Aufruf hat eigenen lokalen Zustand. Für Korrektheitsbeweis nutze Induktion über abnehmendes Mass; Terminierung folgt nicht allein aus rekursivem Aufruf. Verzweigte Rekursion kann Teilprobleme wiederholen; iterative Versionen können Zustand wiederverwenden.</li></ul></div><div class="box"><h3><a href="../inf-08.html#s4-signed">Lektion 8 (EN)</a> · gedruckte S. 134–148</h3><ul><li>In Basis b repräsentiert Ziffernfolge Summe Ziffer mal Potenzen von b. Wiederholte Division extrahiert Ganzzahlziffern rückwärts; wiederholte Multiplikation Bruchziffern. Bei w-Bit-Zweierkomplement ist Bereich −2^(w−1) bis 2^(w−1)−1; negatives x wird durch Rest 2^w+x kodiert. Gleitkommawerte haben endliche Präzision und Rundung; exakte reelle Identitäten müssen Auswertung nicht überstehen.</li></ul></div><h2 id="r3">3. Lernkarten (5 min)</h2><p>Erkläre Resultate und Voraussetzungen ohne Nachschauen; wiederhole dann die passenden <a href="../flashcards.html#i1-14" hreflang="en">Lernkarten (EN)</a>.</p><h2 id="r4">4. Programme aus dem Rahmen (30 min)</h2><p>Beantworte zu jedem Programm alle sechs Methodenfragen auf Papier vor Öffnen vollständiger Lösung. Nutze Korrekturliste und übe danach Leiter.</p><div class="box"><h3 id="program-1">Programm 1: Blöcke zählen (6 Punkte)</h3><p>Implementiere count_runs(v) für int-Vektor: zähle maximale aufeinanderfolgende Blöcke gleicher Elemente. Leere Eingabe liefert 0. Begründe Grenzen und Korrektheit.</p><div class="frame"><strong>Rahmen — der Vertrag</strong><p>PRE: beliebiger Vektor. POST: Anzahl maximaler gleicher Blöcke. Zähle einen Anfangsblock, dann je einen für jeden Nachbarwechsel.</p></div><p><a href="../inf-method.html">Aufgabenmethode und Muster (EN)</a></p><ol><li>Eingabe/Ausgabe<details><summary>Meine Antwort</summary><div><p>Eingabe/Ausgabe: const-Referenz auf Vektor, size_t-Zähler zwischen null und Vektorgrösse.</p><p><code>std::size_t count_runs(const std::vector&lt;int&gt;&amp; v)</code></p></div></details></li><li>Handbeispiel<details><summary>Meine Antwort</summary><div><p>Handbeispiel [2,2,5,5,2] hat drei Blöcke; vergleiche Nachbarn, nicht global verschiedene Werte.</p><p><code>2,2 | 5,5 | 2</code></p></div></details></li><li>Schritte<details><summary>Meine Antwort</summary><div><p>Schritte: leer liefert null; sonst Zähler auf eins und Vergleiche ab Index 1.</p><p><code>if(v.empty()) return 0;</code></p></div></details></li><li>Randfall<details><summary>Meine Antwort</summary><div><p>Randfälle: leer, einelementig, alle gleich, alle verschieden. Schleife sichert i&lt;size und i≥1; beide Indizes gültig.</p><p><code>v[i] != v[i-1]</code></p></div></details></li><li>Muster<details><summary>Meine Antwort</summary><div><p>Muster: durchlaufe Nachbarpaare und zähle Grenzen; kein Sortieren nötig (Sortieren zerstört Blöcke).</p><p><code>++n</code></p></div></details></li><li>Korrektheit<details><summary>Meine Antwort</summary><div><p>Korrektheit: Nach Bearbeitung bis Index i entspricht Zähler Blockanzahl des Präfixes bis i. Jeder Wechsel beginnt genau einen neuen Block; Terminierung aus wachsendem i.</p><p><code>return n;</code></p></div></details></li></ol><details><summary>Vollständige Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> PRE: beliebiger Vektor. POST: Anzahl maximaler gleicher Blöcke. Zähle einen Anfangsblock, dann je einen für jeden Nachbarwechsel.</p><pre><code class="language-cpp">std::size_t count_runs(const std::vector&lt;int&gt;&amp; v) {
+  if (v.empty()) return 0;
+  std::size_t n = 1;
+  for (std::size_t i = 1; i &lt; v.size(); ++i)
+    if (v[i] != v[i-1]) ++n;
+  return n;
+}</code></pre><ol><li>Eingabe/Ausgabe: const-Referenz auf Vektor, size_t-Zähler zwischen null und Vektorgrösse.<p><code>std::size_t count_runs(const std::vector&lt;int&gt;&amp; v)</code></p></li><li>Handbeispiel [2,2,5,5,2] hat drei Blöcke; vergleiche Nachbarn, nicht global verschiedene Werte.<p><code>2,2 | 5,5 | 2</code></p></li><li>Schritte: leer liefert null; sonst Zähler auf eins und Vergleiche ab Index 1.<p><code>if(v.empty()) return 0;</code></p></li><li>Randfälle: leer, einelementig, alle gleich, alle verschieden. Schleife sichert i&lt;size und i≥1; beide Indizes gültig.<p><code>v[i] != v[i-1]</code></p></li><li>Muster: durchlaufe Nachbarpaare und zähle Grenzen; kein Sortieren nötig (Sortieren zerstört Blöcke).<p><code>++n</code></p></li><li>Korrektheit: Nach Bearbeitung bis Index i entspricht Zähler Blockanzahl des Präfixes bis i. Jeder Wechsel beginnt genau einen neuen Block; Terminierung aus wachsendem i.<p><code>return n;</code></p></li></ol><p><strong>Korrekturliste</strong></p><ol><li>1 Punkte: Eingabe/Ausgabe: const-Referenz auf Vektor, size_t-Zähler zwischen null und Vektorgrösse.</li><li>1 Punkte: Handbeispiel [2,2,5,5,2] hat drei Blöcke; vergleiche Nachbarn, nicht global verschiedene Werte.</li><li>1 Punkte: Schritte: leer liefert null; sonst Zähler auf eins und Vergleiche ab Index 1.</li><li>1 Punkte: Randfälle: leer, einelementig, alle gleich, alle verschieden. Schleife sichert i&lt;size und i≥1; beide Indizes gültig.</li><li>1 Punkte: Muster: durchlaufe Nachbarpaare und zähle Grenzen; kein Sortieren nötig (Sortieren zerstört Blöcke).</li><li>1 Punkte: Korrektheit: Nach Bearbeitung bis Index i entspricht Zähler Blockanzahl des Präfixes bis i. Jeder Wechsel beginnt genau einen neuen Block; Terminierung aus wachsendem i.</li></ol></div></details><p>Rekonstruiere Programm aus Vertrag: schreibe Basis oder Anfangszustand, Aktualisierung, Abbruchtest, dann Rückgabe. Prüfe Handverfolgung vor Codevergleich.</p><details><summary>Stufe 1 — Signatur und erster Schritt</summary><div><ol><li>Eingabe/Ausgabe: const-Referenz auf Vektor, size_t-Zähler zwischen null und Vektorgrösse.<p><code>std::size_t count_runs(const std::vector&lt;int&gt;&amp; v)</code></p></li></ol></div></details><details><summary>Stufe 2 — erste Hälfte des Algorithmus</summary><div><ol><li>Eingabe/Ausgabe: const-Referenz auf Vektor, size_t-Zähler zwischen null und Vektorgrösse.<p><code>std::size_t count_runs(const std::vector&lt;int&gt;&amp; v)</code></p></li><li>Handbeispiel [2,2,5,5,2] hat drei Blöcke; vergleiche Nachbarn, nicht global verschiedene Werte.<p><code>2,2 | 5,5 | 2</code></p></li><li>Schritte: leer liefert null; sonst Zähler auf eins und Vergleiche ab Index 1.<p><code>if(v.empty()) return 0;</code></p></li></ol></div></details><details><summary>Stufe 3 — ganzes Programm</summary><div><pre><code class="language-cpp">std::size_t count_runs(const std::vector&lt;int&gt;&amp; v) {
+  if (v.empty()) return 0;
+  std::size_t n = 1;
+  for (std::size_t i = 1; i &lt; v.size(); ++i)
+    if (v[i] != v[i-1]) ++n;
+  return n;
+}</code></pre></div></details></div><div class="box"><h3 id="program-2">Programm 2: Rekursive Bitanzahl (6 Punkte)</h3><p>Implementiere popcount(n) für unsigned n rekursiv ohne bitset oder Bibliotheks-Bitzählfunktionen. Beweise Terminierung und Korrektheit.</p><div class="frame"><strong>Rahmen — der Vertrag</strong><p>PRE: beliebiges unsigned n. POST: Anzahl Einsen in Binärdarstellung. Entferne pro rekursivem Aufruf ein niedriges Bit.</p></div><p><a href="../inf-method.html">Aufgabenmethode und Muster (EN)</a></p><ol><li>Eingabe/Ausgabe<details><summary>Meine Antwort</summary><div><p>Eingabe/Ausgabe: unsigned n; unsigned-Anzahl höchstens Bitbreite des Typs.</p><p><code>unsigned popcount(unsigned n)</code></p></div></details></li><li>Handbeispiel<details><summary>Meine Antwort</summary><div><p>Handbeispiel 13→6→3→1→0; Reste 1,0,1,1 ergeben 3.</p><p><code>popcount(13)==3</code></p></div></details></li><li>Schritte<details><summary>Meine Antwort</summary><div><p>Schritte: behandle n=0, sonst addiere niederwertigstes Bit zur Anzahl höherer Bits.</p><p><code>return n%2 + popcount(n/2);</code></p></div></details></li><li>Randfall<details><summary>Meine Antwort</summary><div><p>Randfall: null hat keine Einsen, Zweierpotenz genau eine. Kein Shift oder Division durch null.</p><p><code>if(n==0) return 0;</code></p></div></details></li><li>Muster<details><summary>Meine Antwort</summary><div><p>Muster: Verkleinern und lösen; nächstes Problem ist floor(n/2), strikt kleiner bei positivem n.</p><p><code>n/2 &lt; n // n &gt; 0</code></p></div></details></li><li>Korrektheit<details><summary>Meine Antwort</summary><div><p>Korrektheit: Induktion über n. Binärdarstellung von n/2 ist Darstellung von n ohne letztes Bit; n%2 liefert dieses Bit. Summe zählt alle Bits einmal.</p><p><code>popcount(n) = popcount(n/2) + n%2</code></p></div></details></li></ol><details><summary>Vollständige Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> PRE: beliebiges unsigned n. POST: Anzahl Einsen in Binärdarstellung. Entferne pro rekursivem Aufruf ein niedriges Bit.</p><pre><code class="language-cpp">unsigned popcount(unsigned n) {
+  if (n == 0) return 0;
+  return n % 2 + popcount(n / 2);
+}</code></pre><ol><li>Eingabe/Ausgabe: unsigned n; unsigned-Anzahl höchstens Bitbreite des Typs.<p><code>unsigned popcount(unsigned n)</code></p></li><li>Handbeispiel 13→6→3→1→0; Reste 1,0,1,1 ergeben 3.<p><code>popcount(13)==3</code></p></li><li>Schritte: behandle n=0, sonst addiere niederwertigstes Bit zur Anzahl höherer Bits.<p><code>return n%2 + popcount(n/2);</code></p></li><li>Randfall: null hat keine Einsen, Zweierpotenz genau eine. Kein Shift oder Division durch null.<p><code>if(n==0) return 0;</code></p></li><li>Muster: Verkleinern und lösen; nächstes Problem ist floor(n/2), strikt kleiner bei positivem n.<p><code>n/2 &lt; n // n &gt; 0</code></p></li><li>Korrektheit: Induktion über n. Binärdarstellung von n/2 ist Darstellung von n ohne letztes Bit; n%2 liefert dieses Bit. Summe zählt alle Bits einmal.<p><code>popcount(n) = popcount(n/2) + n%2</code></p></li></ol><p><strong>Korrekturliste</strong></p><ol><li>1 Punkte: Eingabe/Ausgabe: unsigned n; unsigned-Anzahl höchstens Bitbreite des Typs.</li><li>1 Punkte: Handbeispiel 13→6→3→1→0; Reste 1,0,1,1 ergeben 3.</li><li>1 Punkte: Schritte: behandle n=0, sonst addiere niederwertigstes Bit zur Anzahl höherer Bits.</li><li>1 Punkte: Randfall: null hat keine Einsen, Zweierpotenz genau eine. Kein Shift oder Division durch null.</li><li>1 Punkte: Muster: Verkleinern und lösen; nächstes Problem ist floor(n/2), strikt kleiner bei positivem n.</li><li>1 Punkte: Korrektheit: Induktion über n. Binärdarstellung von n/2 ist Darstellung von n ohne letztes Bit; n%2 liefert dieses Bit. Summe zählt alle Bits einmal.</li></ol></div></details><p>Rekonstruiere Programm aus Vertrag: schreibe Basis oder Anfangszustand, Aktualisierung, Abbruchtest, dann Rückgabe. Prüfe Handverfolgung vor Codevergleich.</p><details><summary>Stufe 1 — Signatur und erster Schritt</summary><div><ol><li>Eingabe/Ausgabe: unsigned n; unsigned-Anzahl höchstens Bitbreite des Typs.<p><code>unsigned popcount(unsigned n)</code></p></li></ol></div></details><details><summary>Stufe 2 — erste Hälfte des Algorithmus</summary><div><ol><li>Eingabe/Ausgabe: unsigned n; unsigned-Anzahl höchstens Bitbreite des Typs.<p><code>unsigned popcount(unsigned n)</code></p></li><li>Handbeispiel 13→6→3→1→0; Reste 1,0,1,1 ergeben 3.<p><code>popcount(13)==3</code></p></li><li>Schritte: behandle n=0, sonst addiere niederwertigstes Bit zur Anzahl höherer Bits.<p><code>return n%2 + popcount(n/2);</code></p></li></ol></div></details><details><summary>Stufe 3 — ganzes Programm</summary><div><pre><code class="language-cpp">unsigned popcount(unsigned n) {
+  if (n == 0) return 0;
+  return n % 2 + popcount(n / 2);
+}</code></pre></div></details></div><h2 id="r5">5. Finde den Fehler (5 min)</h2><div class="box"><p><strong>Fehler 1:</strong> v[v.size()-1] ist selbst bei leerem v sicher.</p><details><summary>Korrektur</summary><div><p>size_t ist vorzeichenlos und Subtraktion bei null läuft um. Prüfe Leerheit zuerst.</p><p><code>if (!v.empty()) { auto x=v.back(); }</code></p></div></details></div><div class="box"><p><strong>Fehler 2:</strong> for(char c:s) if(c=='a') c='x'; ändert s.</p><details><summary>Korrektur</summary><div><p>c ist Kopie. Referenz ist Alias gespeicherten Elements; nutze sie nur bei beabsichtigter Änderung.</p><p><code>for(char&amp; c:s) if(c=='a') c='x';</code></p></div></details></div><div class="box"><p><strong>Fehler 3:</strong> unsigned f(unsigned n){ return n%2+f(n/2); } terminiert immer.</p><details><summary>Korrektur</summary><div><p>Bei null ruft Funktion sich mit null endlos auf; ergänze Basisfall vor Rekursion.</p><p><code>if(n==0) return 0;</code></p></div></details></div><h2 id="r6">6. Prüfungsnahe Aufgaben (40 min)</h2><p>Diese mehrteiligen originalen StudyHub-Aufgaben sind unabhängig vom obigen Sechsfragen-Training. Bearbeite ohne Tipps und bewerte jeden Teil einzeln.</p><div class="box"><h3 id="practice-1">Aufgabe 1: Zeichenkettenaliase und Grenzen (8 Punkte)</h3><p>Sei std::string s="abca". (a) Verfolge for(char c:s) if(c=='a') c='x'; dann dieselbe Schleife mit char&amp; c. (b) Gib Endzeichenketten nach jeder Schleife. (c) Erkläre Verhalten bei leerer Zeichenkette. (d) Schreibe sicheren Ausdruck für Test, ob letztes Zeichen 'x' ist.</p><details><summary>Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> Unterscheide gespeicherte Werte von lokalen Kopien und schütze Zugriffe.</p><ol><li>Erste Schleife kopiert jedes Zeichen; lokales c ändert sich an Stellen null und drei, s nicht.<p><code>s == "abca"</code></p></li><li>Referenzschleife weist tatsächlichen Elementen zu; nach erstem Treffer xbca, nach letztem xbcx.<p><code>s == "xbcx"</code></p></li><li>Bereichsschleife bei leerer Zeichenkette hat begin==end und keinen Durchlauf; Index size−1 wäre ungültig.<p><code>s.empty()</code></p></li><li>Nutze Kurzschlussauswertung, sodass back() nur bei nichtleerer Zeichenkette erreicht wird.<p><code>!s.empty() &amp;&amp; s.back()=='x'</code></p></li></ol><p><strong>Korrekturliste</strong></p><ol><li>2 Punkte: Erste Schleife kopiert jedes Zeichen; lokales c ändert sich an Stellen null und drei, s nicht.</li><li>2 Punkte: Referenzschleife weist tatsächlichen Elementen zu; nach erstem Treffer xbca, nach letztem xbcx.</li><li>2 Punkte: Bereichsschleife bei leerer Zeichenkette hat begin==end und keinen Durchlauf; Index size−1 wäre ungültig.</li><li>2 Punkte: Nutze Kurzschlussauswertung, sodass back() nur bei nichtleerer Zeichenkette erreicht wird.</li></ol></div></details></div><div class="box"><h3 id="practice-2">Aufgabe 2: Darstellungen fester Breite (8 Punkte)</h3><p>Für 8-Bit-Zweierkomplement: (a) gib Bereich mit Vorzeichen und Kodiere −13. (b) Dekodiere 11110011₂ vorzeichenlos und mit Vorzeichen. (c) Addiere 5 zum Muster modulo 256 und dekodiere. (d) Entscheide, ob 120+15 mit Vorzeichen darstellbar ist; unterscheide mathematischen Wert von C++-Überlaufregeln.</p><details><summary>Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> Arbeite mit vorzeichenlosem Rest, interpretiere dann höchstes Bit für Vorzeichendekodierung.</p><ol><li>Vorzeichenbereich −128…127. Kodierung von −13 nutzt Rest 256−13=243.<p><code>11110011</code></p></li><li>Höchstes Bit eins, also entspricht vorzeichenloser Wert 243 vorzeichenbehaftet 243−256=−13.<p><code>243; -13</code></p></li><li>Addition von fünf ergibt 248, dessen Muster mit Vorzeichen als 248−256=−8 dekodiert.<p><code>11111000; -8</code></p></li><li>135 liegt ausserhalb Vorzeichenbereichs; Modulo-Modell liefert Rest 135, erlaubt aber keinen vorzeichenbehafteten Überlauf in C++. Kleine Ganzzahltypen können vor Rechnung zu int befördert werden.<p><code>120+15 == 135 (mathematisch)</code></p></li></ol><p><strong>Korrekturliste</strong></p><ol><li>2 Punkte: Vorzeichenbereich −128…127. Kodierung von −13 nutzt Rest 256−13=243.</li><li>2 Punkte: Höchstes Bit eins, also entspricht vorzeichenloser Wert 243 vorzeichenbehaftet 243−256=−13.</li><li>2 Punkte: Addition von fünf ergibt 248, dessen Muster mit Vorzeichen als 248−256=−8 dekodiert.</li><li>2 Punkte: 135 liegt ausserhalb Vorzeichenbereichs; Modulo-Modell liefert Rest 135, erlaubt aber keinen vorzeichenbehafteten Überlauf in C++. Kleine Ganzzahltypen können vor Rechnung zu int befördert werden.</li></ol></div></details></div><div class="box"><h3 id="practice-3">Aufgabe 3: Wörtliches Palindrom (8 Punkte)</h3><p>(a) Implementiere is_palindrome(s) mit wörtlichen Zeichenvergleichen. (b) Verfolge abba und abca. (c) Beweise, warum halbe Vergleiche genügen. (d) Erkläre leere und einelementige Fälle sowie Grenzensicherheit.</p><details><summary>Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> Vergleiche gespiegelte Indexpaaren über erste Hälfte.</p><ol><li>Eingabe const-Zeichenkettenreferenz; Ausgabe genau dann wahr, wenn alle gespiegelten Zeichenpaare übereinstimmen. Keine Gross-/Kleinschreibung- oder Satzzeichenumwandlung.<p><code>bool is_palindrome(const std::string&amp; s)</code></p></li><li>abba: Paare (a,a),(b,b) bestehen. abca: (a,a) besteht, (b,c) scheitert; sofort false.<p><code>is_palindrome("abba")==true; is_palindrome("abca")==false</code></p></li><li>Jedes Spiegelpaar wird genau einmal besucht. Mittelzeichen bei ungerader Länge paart sich mit sich selbst; kein Zusatztest nötig.<p><code>i &lt; s.size()/2</code></p></li><li>Bei Länge null oder eins kein Durchlauf, Ergebnis wahr; sonst sind i und size−1−i beide gültig.<p><code>is_palindrome("")==true; is_palindrome("a")==true</code></p></li></ol><pre><code class="language-cpp">bool is_palindrome(const std::string&amp; s) {
+  for (std::size_t i = 0; i &lt; s.size()/2; ++i)
+    if (s[i] != s[s.size()-1-i]) return false;
+  return true;
+}</code></pre><p><strong>Korrekturliste</strong></p><ol><li>2 Punkte: Eingabe const-Zeichenkettenreferenz; Ausgabe genau dann wahr, wenn alle gespiegelten Zeichenpaare übereinstimmen. Keine Gross-/Kleinschreibung- oder Satzzeichenumwandlung.</li><li>2 Punkte: abba: Paare (a,a),(b,b) bestehen. abca: (a,a) besteht, (b,c) scheitert; sofort false.</li><li>2 Punkte: Jedes Spiegelpaar wird genau einmal besucht. Mittelzeichen bei ungerader Länge paart sich mit sich selbst; kein Zusatztest nötig.</li><li>2 Punkte: Bei Länge null oder eins kein Durchlauf, Ergebnis wahr; sonst sind i und size−1−i beide gültig.</li></ol></div></details></div><div class="box"><h3>Passende Serien</h3><p>Übe verlinkte Serien für dieselben Methoden. Alle obigen Aufgaben sind originale StudyHub-Übung.</p><p><a href="../serie-i05.html">Serie 5 (EN)</a> · <a href="../serie-i06.html">Serie 6 (EN)</a> · <a href="../serie-i07.html">Serie 7 (EN)</a> · <a href="../serie-i08.html">Serie 8 (EN)</a></p></div><h2 id="r7">7. Abhaken</h2><ul><li>Beide Programme selbst geschrieben.</li><li>Drei Aufgaben bearbeitet und Fehler korrigiert.</li><li>Ausgelassene Themen in den Lektionen geprüft und nachgeholte markiert.</li></ul><nav class="site foot"><a href="informatik.html">Informatik – Übersicht</a><a href="inf-refresher-01.html">Zurück</a></nav></main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>
