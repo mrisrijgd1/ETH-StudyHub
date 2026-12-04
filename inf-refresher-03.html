@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Informatik">
+<script defer src="assets/tips.js?v=sa1201"></script>
+<script defer src="assets/listen.js?v=427792c7"></script>
+<script src="assets/move.js"></script><script defer src="assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Refresher 3: Structures, classes and containers</title>
+<link rel="canonical" href="https://study-hub.ch/inf-refresher-03.html">
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-refresher-03.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-refresher-03.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-refresher-03.html">
+<meta name="description" content="Refresher 3: Structures, classes and containers – StudyHub">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Output"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="assets/studyhub.css?v=dw1201">
+<script defer src="assets/studyhub.js?v=deinfo1201"></script>
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="en"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Main"><span class="study-nav-item">Subjects</span><a class="study-nav-item" href="FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=en">Flashcards</a><a class="study-nav-item" href="practice.html">Practice</a><span class="study-nav-item">About</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Subject modes"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lessons</a><a href="inf-method.html" data-mode="practice">Task method</a></nav></header>
+
+<main><header><span class="eyebrow">Informatik · Refresher 3/4</span><h1>Refresher 3: Structures, classes and containers</h1><p class="lead">Write and trace programs yourself first; then check the solution.</p></header><details class="toc" open><summary>Contents</summary><ol><li><a href="#r1">Warm-up</a></li><li><a href="#r2">Recap card</a></li><li><a href="#r3">Flashcards</a></li><li><a href="#r4">Programs from the frame</a></li><li><a href="#r5">Spot the mistake</a></li><li><a href="#r6">Exam-style exercises</a></li><li><a href="#r7">Tick off</a></li></ol></details><aside class="box" role="note"><strong>Bad day?</strong> Warm-up and one program are enough. A light day is not a restart.</aside><dl class="meta"><dt>Covers</dt><dd><a href="inf-09.html">Lesson 9</a>, <a href="inf-10.html">Lesson 10</a>, <a href="inf-11.html">Lesson 11</a></dd><dt>Script scope</dt><dd>Introduction to Computer Science (HS26), chapters 12–14; printed pages in the lessons. <a href="inf-method.html">Task method</a></dd><dt>Time</dt><dd>90–120 min</dd><dt>You're done when</dt><dd>you have attempted both programs and three problems and checked them against the solutions.</dd></dl><p>Original StudyHub problems and solutions; not official exam questions. <a href="de/inf-refresher-03.html" hreflang="de">Deutsch</a></p><h2 id="r1">1. Warm-up (5 min)</h2><p>Which container stores distinct keys in sorted order: vector, list or set?</p><details><summary>Solution</summary><div><p><strong>Frame:</strong> Evaluate the expression.</p><p>std::set.</p></div></details><h2 id="r2">2. Recap card (10 min)</h2><div class="box"><h3><a href="inf-09.html#s6-operators">Lesson 9</a> · printed pp. 149–159</h3><ul><li>A struct groups data into a new type. Initialise every field before reading it; assignment and copying are memberwise by default. Passing by const reference avoids copying while preventing ordinary mutation of the original. Overloaded functions must differ in parameter lists, not just return type. An overloaded operator should obey its expected mathematical or comparison semantics.</li><li>For a binary operator on two objects, define a result from both operands without mutating them unless the operator is an assignment variant. For operator+= return a reference to the updated object when chaining is part of its expected interface.</li></ul></div><div class="box"><h3><a href="inf-10.html#s6-constructors">Lesson 10</a> · printed pp. 160–170</h3><ul><li>A representation invariant is a property of every valid object state. The constructor establishes it and every public mutating operation must preserve it. Private data prevent arbitrary outside writes, but do not themselves guarantee the invariant: the class implementation must check inputs and handle failure without leaving an invalid state.</li><li>A const member function may be called on a const object and does not mutate ordinary members. Class declarations and out-of-class definitions must agree in parameter types and const qualification. Constructors have no return type; initialisation lists initialise members before the constructor body.</li></ul></div><div class="box"><h3><a href="inf-11.html#s3-iterators">Lesson 11</a> · printed pp. 171–177</h3><ul><li>A vector provides random access; a list supports traversal and insertion through iterators; a set stores unique keys in sorted order, while unordered_set does not promise sorted iteration. An iterator range [begin,end) includes begin when nonempty but never end. Dereference only a valid element iterator; check both bounds before comparing values in a two-range scan.</li><li>Algorithms such as find operate on iterator ranges. The appropriate container follows the required operations, not the size alone. Inserting into an ordered set does not invalidate existing element iterators; erasing an element invalidates its iterator. Vector growth may invalidate all references and iterators, so do not retain them across possible reallocation.</li></ul></div><h2 id="r3">3. Flashcards (5 min)</h2><p>Recall the results and conditions without looking; then review the matching <a href="flashcards.html#i1-14">flashcards</a>.</p><h2 id="r4">4. Programs from the frame (30 min)</h2><p>For each program, answer all six task-method questions on paper before opening the complete solution. Use the grading list and then practise the ladder.</p><div class="box"><h3 id="program-1">Program 1: Count points on the axis (6 points)</h3><p>Define Point with integer coordinates and implement on_axis(v), counting points of a vector lying on the x-axis. Justify constness, the loop invariant and empty input.</p><div class="frame"><strong>Frame — the contract</strong><p>PRE: any vector of initialized Points. POST: number of elements whose y is zero, with v unchanged. Use a read-only traversal and a prefix count.</p></div><p><a href="inf-method.html">Task method and patterns</a></p><ol><li>Input/output<details><summary>My answer</summary><div><p>Input/output: Point contains x and y; the vector is passed as a const reference and the result is a size_t count.</p><p><code>struct Point { int x,y; };</code></p></div></details></li><li>Hand example<details><summary>My answer</summary><div><p>Hand example {(2,0),(0,3),(0,0)} yields counts 1,1,2. The origin is on both axes, so it qualifies.</p><p><code>p.y == 0</code></p></div></details></li><li>Steps<details><summary>My answer</summary><div><p>Steps: initialise n=0, inspect each Point by const reference, increment only when y is zero; return after the scan.</p><p><code>for(const Point&amp; p:v) if(p.y==0) ++n;</code></p></div></details></li><li>Edge case<details><summary>My answer</summary><div><p>Edge case: empty yields zero. Repeated equal points are counted separately because the contract counts vector elements, not distinct coordinates.</p><p><code>on_axis({}) == 0</code></p></div></details></li><li>Pattern<details><summary>My answer</summary><div><p>Pattern: filter-and-count. Read only the y field; x is irrelevant to membership of the x-axis.</p><p><code>std::size_t n = 0;</code></p></div></details></li><li>Correctness<details><summary>My answer</summary><div><p>Correctness: after each visit, n equals the number of qualifying visited elements. Each next visit changes the count by exactly the needed indicator. The finite range ends after v.size() visits.</p><p><code>return n;</code></p></div></details></li></ol><details><summary>Complete solution and grader's list</summary><div><p><strong>Frame:</strong> PRE: any vector of initialized Points. POST: number of elements whose y is zero, with v unchanged. Use a read-only traversal and a prefix count.</p><pre><code class="language-cpp">struct Point { int x, y; };
+std::size_t on_axis(const std::vector&lt;Point&gt;&amp; v) {
+  std::size_t n = 0;
+  for (const Point&amp; p : v)
+    if (p.y == 0) ++n;
+  return n;
+}</code></pre><ol><li>Input/output: Point contains x and y; the vector is passed as a const reference and the result is a size_t count.<p><code>struct Point { int x,y; };</code></p></li><li>Hand example {(2,0),(0,3),(0,0)} yields counts 1,1,2. The origin is on both axes, so it qualifies.<p><code>p.y == 0</code></p></li><li>Steps: initialise n=0, inspect each Point by const reference, increment only when y is zero; return after the scan.<p><code>for(const Point&amp; p:v) if(p.y==0) ++n;</code></p></li><li>Edge case: empty yields zero. Repeated equal points are counted separately because the contract counts vector elements, not distinct coordinates.<p><code>on_axis({}) == 0</code></p></li><li>Pattern: filter-and-count. Read only the y field; x is irrelevant to membership of the x-axis.<p><code>std::size_t n = 0;</code></p></li><li>Correctness: after each visit, n equals the number of qualifying visited elements. Each next visit changes the count by exactly the needed indicator. The finite range ends after v.size() visits.<p><code>return n;</code></p></li></ol><p><strong>Grader's list</strong></p><ol><li>1 points: Input/output: Point contains x and y; the vector is passed as a const reference and the result is a size_t count.</li><li>1 points: Hand example {(2,0),(0,3),(0,0)} yields counts 1,1,2. The origin is on both axes, so it qualifies.</li><li>1 points: Steps: initialise n=0, inspect each Point by const reference, increment only when y is zero; return after the scan.</li><li>1 points: Edge case: empty yields zero. Repeated equal points are counted separately because the contract counts vector elements, not distinct coordinates.</li><li>1 points: Pattern: filter-and-count. Read only the y field; x is irrelevant to membership of the x-axis.</li><li>1 points: Correctness: after each visit, n equals the number of qualifying visited elements. Each next visit changes the count by exactly the needed indicator. The finite range ends after v.size() visits.</li></ol></div></details><p>Reconstruct the program from the contract: write the initial state, the guarded update, the stopping test, then the return or final ownership state. Trace an edge case before comparing code.</p><details><summary>Rung 1 — signature and first step</summary><div><ol><li>Input/output: Point contains x and y; the vector is passed as a const reference and the result is a size_t count.<p><code>struct Point { int x,y; };</code></p></li></ol></div></details><details><summary>Rung 2 — write the algorithm's first half</summary><div><ol><li>Input/output: Point contains x and y; the vector is passed as a const reference and the result is a size_t count.<p><code>struct Point { int x,y; };</code></p></li><li>Hand example {(2,0),(0,3),(0,0)} yields counts 1,1,2. The origin is on both axes, so it qualifies.<p><code>p.y == 0</code></p></li><li>Steps: initialise n=0, inspect each Point by const reference, increment only when y is zero; return after the scan.<p><code>for(const Point&amp; p:v) if(p.y==0) ++n;</code></p></li></ol></div></details><details><summary>Rung 3 — full program</summary><div><pre><code class="language-cpp">struct Point { int x, y; };
+std::size_t on_axis(const std::vector&lt;Point&gt;&amp; v) {
+  std::size_t n = 0;
+  for (const Point&amp; p : v)
+    if (p.y == 0) ++n;
+  return n;
+}</code></pre></div></details></div><div class="box"><h3 id="program-2">Program 2: Counter with invariant (8 points)</h3><p>Implement Counter with initially zero value and invariant 0≤value≤100. add(k) must accept exactly nonnegative additions fitting the remaining capacity, and return success; failure leaves value unchanged. Provide a const accessor.</p><div class="frame"><strong>Frame — the contract</strong><p>PRE: any int k on a valid object. POST: success iff 0≤k≤100−old value; on success increase by k, otherwise unchanged. Keep the field private and guard before addition.</p></div><p><a href="inf-method.html">Task method and patterns</a></p><ol><li>Input/output<details><summary>My answer</summary><div><p>Input/output: private int value_, const value(), bool add(int). Default member initialisation establishes the starting invariant.</p><p><code>int value_ = 0;</code></p></div></details></li><li>Hand example<details><summary>My answer</summary><div><p>Hand example add(90) succeeds at zero, add(11) fails at 90, add(10) succeeds at 90, add(0) succeeds at 100.</p><p><code>0 -&gt; 90 -&gt; 90 -&gt; 100 -&gt; 100</code></p></div></details></li><li>Steps<details><summary>My answer</summary><div><p>Steps: compare with remaining capacity rather than first computing value_+k, which could overflow for a huge k. On rejection return before mutation; otherwise add and return true.</p><p><code>if(k&lt;0 || k&gt;100-value_) return false;</code></p></div></details></li><li>Edge case<details><summary>My answer</summary><div><p>Edge cases: negative int, zero, exactly remaining capacity, one beyond capacity and INT_MAX. Rejection preserves the old state; zero is accepted.</p><p><code>value_ += k;</code></p></div></details></li><li>Pattern<details><summary>My answer</summary><div><p>Pattern: encapsulated representation plus validate-before-mutate. The accessor is const because it reads the state without changing it.</p><p><code>int value() const { return value_; }</code></p></div></details></li><li>Correctness<details><summary>My answer</summary><div><p>Correctness: from the invariant, 100−value_ is between zero and 100. Accepted k has that same bound; addition stays within [0,100] and cannot overflow. Failure has not changed the state. Induction over calls preserves the invariant.</p><p><code>return true;</code></p></div></details></li></ol><details><summary>Complete solution and grader's list</summary><div><p><strong>Frame:</strong> PRE: any int k on a valid object. POST: success iff 0≤k≤100−old value; on success increase by k, otherwise unchanged. Keep the field private and guard before addition.</p><pre><code class="language-cpp">class Counter {
+  int value_ = 0;
+public:
+  int value() const { return value_; }
+  bool add(int k) {
+    if (k &lt; 0 || k &gt; 100-value_) return false;
+    value_ += k;
+    return true;
+  }
+};</code></pre><ol><li>Input/output: private int value_, const value(), bool add(int). Default member initialisation establishes the starting invariant.<p><code>int value_ = 0;</code></p></li><li>Hand example add(90) succeeds at zero, add(11) fails at 90, add(10) succeeds at 90, add(0) succeeds at 100.<p><code>0 -&gt; 90 -&gt; 90 -&gt; 100 -&gt; 100</code></p></li><li>Steps: compare with remaining capacity rather than first computing value_+k, which could overflow for a huge k. On rejection return before mutation; otherwise add and return true.<p><code>if(k&lt;0 || k&gt;100-value_) return false;</code></p></li><li>Edge cases: negative int, zero, exactly remaining capacity, one beyond capacity and INT_MAX. Rejection preserves the old state; zero is accepted.<p><code>value_ += k;</code></p></li><li>Pattern: encapsulated representation plus validate-before-mutate. The accessor is const because it reads the state without changing it.<p><code>int value() const { return value_; }</code></p></li><li>Correctness: from the invariant, 100−value_ is between zero and 100. Accepted k has that same bound; addition stays within [0,100] and cannot overflow. Failure has not changed the state. Induction over calls preserves the invariant.<p><code>return true;</code></p></li></ol><p><strong>Grader's list</strong></p><ol><li>1 points: Input/output: private int value_, const value(), bool add(int). Default member initialisation establishes the starting invariant.</li><li>1 points: Hand example add(90) succeeds at zero, add(11) fails at 90, add(10) succeeds at 90, add(0) succeeds at 100.</li><li>2 points: Steps: compare with remaining capacity rather than first computing value_+k, which could overflow for a huge k. On rejection return before mutation; otherwise add and return true.</li><li>1 points: Edge cases: negative int, zero, exactly remaining capacity, one beyond capacity and INT_MAX. Rejection preserves the old state; zero is accepted.</li><li>1 points: Pattern: encapsulated representation plus validate-before-mutate. The accessor is const because it reads the state without changing it.</li><li>2 points: Correctness: from the invariant, 100−value_ is between zero and 100. Accepted k has that same bound; addition stays within [0,100] and cannot overflow. Failure has not changed the state. Induction over calls preserves the invariant.</li></ol></div></details><p>Reconstruct the program from the contract: write the initial state, the guarded update, the stopping test, then the return or final ownership state. Trace an edge case before comparing code.</p><details><summary>Rung 1 — signature and first step</summary><div><ol><li>Input/output: private int value_, const value(), bool add(int). Default member initialisation establishes the starting invariant.<p><code>int value_ = 0;</code></p></li></ol></div></details><details><summary>Rung 2 — write the algorithm's first half</summary><div><ol><li>Input/output: private int value_, const value(), bool add(int). Default member initialisation establishes the starting invariant.<p><code>int value_ = 0;</code></p></li><li>Hand example add(90) succeeds at zero, add(11) fails at 90, add(10) succeeds at 90, add(0) succeeds at 100.<p><code>0 -&gt; 90 -&gt; 90 -&gt; 100 -&gt; 100</code></p></li><li>Steps: compare with remaining capacity rather than first computing value_+k, which could overflow for a huge k. On rejection return before mutation; otherwise add and return true.<p><code>if(k&lt;0 || k&gt;100-value_) return false;</code></p></li></ol></div></details><details><summary>Rung 3 — full program</summary><div><pre><code class="language-cpp">class Counter {
+  int value_ = 0;
+public:
+  int value() const { return value_; }
+  bool add(int k) {
+    if (k &lt; 0 || k &gt; 100-value_) return false;
+    value_ += k;
+    return true;
+  }
+};</code></pre></div></details></div><h2 id="r5">5. Spot the mistake (5 min)</h2><div class="box"><p><strong>Mistake 1:</strong> An iterator equal to s.end() can be dereferenced to get the last set element.</p><details><summary>Correction</summary><div><p>end is a sentinel, not an element. For a nonempty ordered set decrement a copy of end first.</p><p><code>if(!s.empty()){ auto i=s.end(); --i; auto x=*i; }</code></p></div></details></div><div class="box"><p><strong>Mistake 2:</strong> if(value_+k&lt;=100) value_+=k; preserves the invariant for all int k.</p><details><summary>Correction</summary><div><p>Negative k can violate the lower bound, and evaluating the sum may overflow before the test. Check k against remaining capacity first.</p><p><code>if(k&gt;=0 &amp;&amp; k&lt;=100-value_) value_+=k;</code></p></div></details></div><div class="box"><p><strong>Mistake 3:</strong> Point p; int x=p.x; is safe for the simple Point struct without member initializers.</p><details><summary>Correction</summary><div><p>Default-initialised ordinary int fields in this aggregate are indeterminate. Initialise explicitly before reading.</p><p><code>Point p{0,0}; int x=p.x;</code></p></div></details></div><h2 id="r6">6. Exam-style exercises (40 min)</h2><p>These multipart original StudyHub tasks are independent of the six-question training above. Attempt them without hints and score each part separately.</p><div class="box"><h3 id="practice-1">Exercise 1: Set operations and iterator trace (8 points)</h3><p>Let std::set&lt;int&gt; s{3,1,3,2}. (a) Give initial iteration order and size. (b) Execute erase(2), insert(4), insert(1), giving intermediate sets. (c) Give the result of a scan counting odd keys. (d) Explain whether end() is a valid element and why the order cannot be assumed for unordered_set.</p><details><summary>Solution and grader's list</summary><div><p><strong>Frame:</strong> Apply uniqueness and sorted order; trace each operation and use half-open iterator bounds.</p><ol><li>Duplicate 3 is stored only once; order is ascending, not insertion order.<p><code>{1,2,3}, size()==3</code></p></li><li>Erase removes 2; inserting 4 adds it; inserting existing 1 changes nothing.<p><code>{1,3} -&gt; {1,3,4} -&gt; {1,3,4}</code></p></li><li>The scan visits 1,3,4 exactly once, and the first two pass the odd test. Begin with count zero.<p><code>for(int x:s) if(x%2!=0) ++count; // count=2</code></p></li><li>end() denotes the one-past-end position; it must never be dereferenced. unordered_set has uniqueness but no sorted iteration guarantee.<p><code>for(auto i=s.begin();i!=s.end();++i) { /* use *i */ }</code></p></li></ol><p><strong>Grader's list</strong></p><ol><li>2 points: Duplicate 3 is stored only once; order is ascending, not insertion order.</li><li>2 points: Erase removes 2; inserting 4 adds it; inserting existing 1 changes nothing.</li><li>2 points: The scan visits 1,3,4 exactly once, and the first two pass the odd test. Begin with count zero.</li><li>2 points: end() denotes the one-past-end position; it must never be dereferenced. unordered_set has uniqueness but no sorted iteration guarantee.</li></ol></div></details></div><div class="box"><h3 id="practice-2">Exercise 2: Encapsulation review (8 points)</h3><p>A proposed class stores a private int n=0 with invariant n≥0. Its public setter uses n=x without checking. (a) Explain why private does not enforce the invariant. (b) Give a bool setter that rejects negative x. (c) Trace calls set(5), set(−2), set(0). (d) State PRE/POST and explain a const getter.</p><details><summary>Solution and grader's list</summary><div><p><strong>Frame:</strong> Separate access control from semantic validity; validate before assignment.</p><ol><li>Private blocks arbitrary outside writes but the setter is a member and can still assign an invalid value. A call set(−1) breaks the original version.<p><code>n=-1;</code></p></li><li>Reject negative x without modifying n; otherwise assign and report success.<p><code>bool set(int x){ if(x&lt;0) return false; n=x; return true; }</code></p></li><li>Starting from zero, the three calls return true,false,true and leave values 5,5,0. Every state is nonnegative.<p><code>5 -&gt; 5 -&gt; 0</code></p></li><li>PRE: any int on valid object. POST: success iff x≥0, new n=x on success else old n. Getter does not mutate, so declare it const.<p><code>int get() const { return n; }</code></p></li></ol><p><strong>Grader's list</strong></p><ol><li>2 points: Private blocks arbitrary outside writes but the setter is a member and can still assign an invalid value. A call set(−1) breaks the original version.</li><li>2 points: Reject negative x without modifying n; otherwise assign and report success.</li><li>2 points: Starting from zero, the three calls return true,false,true and leave values 5,5,0. Every state is nonnegative.</li><li>2 points: PRE: any int on valid object. POST: success iff x≥0, new n=x on success else old n. Getter does not mutate, so declare it const.</li></ol></div></details></div><div class="box"><h3 id="practice-3">Exercise 3: Intersection with two iterators (8 points)</h3><p>(a) Implement common(a,b) for two std::set&lt;int&gt; inputs using one forward scan of both, returning their intersection. (b) Trace a={1,3,5,7}, b={2,3,7,8}. (c) Prove no common key is skipped. (d) Give a bound on key comparisons and discuss result insertion cost and empty ranges.</p><details><summary>Solution and grader's list</summary><div><p><strong>Frame:</strong> Use sortedness: advance the smaller key and emit equality.</p><ol><li>The loop guard checks both sentinels before dereference; on smaller key advance only its iterator, on equal insert and advance both.<p><code>while(i!=a.end() &amp;&amp; j!=b.end())</code></p></li><li>Trace pairs (1,2),(3,2),(3,3),(5,7),(7,7); emit 3 and 7. First range ends after equality at 7.<p><code>{3,7}</code></p></li><li>A smaller key cannot match any later key in the other sorted range. Earlier keys have been disposed of; equality emits exactly one shared key. This maintains the intersection of processed prefixes with no missed candidates.<p><code>if(*i&lt;*j) ++i; else if(*j&lt;*i) ++j;</code></p></li><li>Every iteration advances at least one iterator, so at most |a|+|b| iterations and twice as many key comparisons. Ordinary set insertion costs logarithmic time per emitted key; the scan itself is linear. An empty range exits immediately.<p><code>return out;</code></p></li></ol><pre><code class="language-cpp">std::set&lt;int&gt; common(const std::set&lt;int&gt;&amp; a,
+                     const std::set&lt;int&gt;&amp; b) {
+  std::set&lt;int&gt; out;
+  auto i = a.begin(), j = b.begin();
+  while (i != a.end() &amp;&amp; j != b.end()) {
+    if (*i &lt; *j) ++i;
+    else if (*j &lt; *i) ++j;
+    else { out.insert(*i); ++i; ++j; }
+  }
+  return out;
+}</code></pre><p><strong>Grader's list</strong></p><ol><li>2 points: The loop guard checks both sentinels before dereference; on smaller key advance only its iterator, on equal insert and advance both.</li><li>2 points: Trace pairs (1,2),(3,2),(3,3),(5,7),(7,7); emit 3 and 7. First range ends after equality at 7.</li><li>2 points: A smaller key cannot match any later key in the other sorted range. Earlier keys have been disposed of; equality emits exactly one shared key. This maintains the intersection of processed prefixes with no missed candidates.</li><li>2 points: Every iteration advances at least one iterator, so at most |a|+|b| iterations and twice as many key comparisons. Ordinary set insertion costs logarithmic time per emitted key; the scan itself is linear. An empty range exits immediately.</li></ol></div></details></div><div class="box"><h3>Related exercise sheets</h3><p>Practise the linked worksheets for the same methods. All problems above are original StudyHub practice.</p><p><a href="serie-i09.html">Serie 9</a> · <a href="serie-i10.html">Serie 10</a></p></div><h2 id="r7">7. Tick off</h2><ul><li>Both programs written independently.</li><li>Three problems attempted and errors corrected.</li><li>Checked skipped topics in the lessons and marked those recovered.</li></ul><nav class="site foot"><a href="informatik.html">Informatik home</a><a href="inf-refresher-02.html">Previous</a><a href="inf-refresher-04.html">Next</a></nav></main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>
