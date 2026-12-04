@@ -321,13 +321,53 @@
     chevron: icon('<path d="m7 10 5 5 5-5"/>'),
     palette: icon('<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.1-1.6-1.1-2.8 0-1 .8-1.8 1.9-1.8h2.1a3.8 3.8 0 0 0 3.8-3.8C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.6" cy="11" r="1.1"/><circle cx="10.4" cy="7.4" r="1.1"/><circle cx="14.8" cy="7.6" r="1.1"/>')
   };
+  // Pinned Lucide SVG geometry: 2f44fd7ca3943a86f73de4416ab316c8261eb232. See assets/lucide-navigation-LICENSE.txt.
+  const NAV_ICONS = {
+  "book-open": "<path d=\"M12 5v16\" /><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />",
+  "layers": "<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" /><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" /><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" />",
+  "pencil-line": "<path d=\"M13 21h8\" /><path d=\"m15 5 4 4\" /><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" />",
+  "chevron-down": "<path d=\"m6 9 6 6 6-6\" />",
+  "chart-spline": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /><path d=\"M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7\" />",
+  "grid-2x2": "<path d=\"M12 3v18\" /><path d=\"M3 12h18\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" />",
+  "atom": "<circle cx=\"12\" cy=\"12\" r=\"1\" /><path d=\"M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5\" /><path d=\"M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5\" />",
+  "code-xml": "<path d=\"m18 16 4-4-4-4\" /><path d=\"m6 8-4 4 4 4\" /><path d=\"m14.5 4-5 16\" />",
+  "flask-conical": "<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\" /><path d=\"M6.453 15h11.094\" /><path d=\"M8.5 2h7\" />",
+  "signpost": "<path d=\"M12 13v8\" /><path d=\"M12 3v3\" /><path d=\"M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z\" />",
+  "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />",
+  "refresh-ccw": "<path d=\"M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" /><path d=\"M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16\" /><path d=\"M16 16h5v5\" />",
+  "network": "<rect x=\"16\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /><rect x=\"2\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /><rect x=\"9\" y=\"2\" width=\"6\" height=\"6\" rx=\"1\" /><path d=\"M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3\" /><path d=\"M12 12V8\" />",
+  "list-checks": "<path d=\"M13 5h8\" /><path d=\"M13 12h8\" /><path d=\"M13 19h8\" /><path d=\"m3 17 2 2 4-4\" /><path d=\"m3 7 2 2 4-4\" />",
+  "list-ordered": "<path d=\"M11 5h10\" /><path d=\"M11 12h10\" /><path d=\"M11 19h10\" /><path d=\"M4 4h1v5\" /><path d=\"M4 9h2\" /><path d=\"M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02\" />",
+  "calendar-days": "<path d=\"M8 2v3\" /><path d=\"M16 2v3\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /><path d=\"M3 9h18\" /><path d=\"M8 13h.01\" /><path d=\"M12 13h.01\" /><path d=\"M16 13h.01\" /><path d=\"M8 17h.01\" /><path d=\"M12 17h.01\" /><path d=\"M16 17h.01\" />",
+  "layout-dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" /><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />",
+  "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />",
+  "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />",
+  "users-round": "<path d=\"M18 21a8 8 0 0 0-16 0\" /><circle cx=\"10\" cy=\"8\" r=\"5\" /><path d=\"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3\" />",
+  "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />",
+  "bot": "<path d=\"M12 8V4H8\" /><rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\" /><path d=\"M2 14h2\" /><path d=\"M20 14h2\" /><path d=\"M15 13v2\" /><path d=\"M9 13v2\" />",
+  "layout-grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />",
+  "user-round-cog": "<path d=\"m14.305 19.53.923-.382\" /><path d=\"m15.228 16.852-.923-.383\" /><path d=\"m16.852 15.228-.383-.923\" /><path d=\"m16.852 20.772-.383.924\" /><path d=\"m19.148 15.228.383-.923\" /><path d=\"m19.53 21.696-.382-.924\" /><path d=\"M2 21a8 8 0 0 1 10.434-7.62\" /><path d=\"m20.772 16.852.924-.383\" /><path d=\"m20.772 19.148.924.383\" /><circle cx=\"10\" cy=\"8\" r=\"5\" /><circle cx=\"18\" cy=\"18\" r=\"3\" />",
+  "log-out": "<path d=\"m16 17 5-5-5-5\" /><path d=\"M21 12H9\" /><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />",
+  "log-in": "<path d=\"m10 17 5-5-5-5\" /><path d=\"M15 12H3\" /><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\" />",
+  "circle-question-mark": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /><path d=\"M12 17h.01\" />"
+};
+  const navIcon = (name, kind = 'row') => '<svg class="study-' + kind + '-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + NAV_ICONS[name] + '</svg>';
+  const subjectIcons = {analysis:'chart-spline',linalg:'grid-2x2',physics:'atom',informatik:'code-xml',chemie:'flask-conical'};
+  function decorateRow(el, name) {
+    const content = document.createElement('span'); content.className = 'study-row-copy';
+    content.append(...el.childNodes);
+    el.classList.add('study-icon-row');
+    el.innerHTML = navIcon(name); el.append(content);
+    return el;
+  }
   const nav = document.createElement('nav'); nav.className = 'study-nav'; nav.setAttribute('aria-label', L('Hauptmenü', 'Main'));
   const pops = [];
-  function popover(id, label, current) {
+  function popover(id, label, current, symbol) {
     const wrap = document.createElement('div'); wrap.className = 'study-pop';
     const button = document.createElement('button'); button.type = 'button'; button.className = 'study-nav-item study-pop-button';
     button.id = 'study-' + id + '-button'; button.setAttribute('aria-expanded', 'false'); button.setAttribute('aria-controls', 'study-' + id + '-panel');
-    button.innerHTML = '<span></span>' + ICONS.chevron; button.firstChild.textContent = label;
+    button.innerHTML = '<span></span>' + navIcon('chevron-down', 'chevron'); button.firstChild.textContent = label;
+    if (symbol) button.insertAdjacentHTML('afterbegin', navIcon(symbol, 'nav'));
     if (current) button.setAttribute('aria-current', 'true');
     const panelEl = document.createElement('div'); panelEl.className = 'study-pop-panel'; panelEl.id = 'study-' + id + '-panel'; panelEl.hidden = true;
     panelEl.setAttribute('role', 'region'); panelEl.setAttribute('aria-labelledby', button.id);
@@ -351,62 +391,90 @@
   }
   // Subjects: the learner's own subjects first (from the path picked on the home page), then everything else.
   const subjectNotes = { analysis: L('22 Lektionen', '22 lessons'), linalg: L('21 Lektionen', '21 lessons'), physics: L('16 Lektionen', '16 lessons'), chemie: L('27 Lektionen, auf Deutsch', '27 lessons, in German'), informatik: L('14 Lektionen, auf Englisch', '14 lessons') };
-  const subjectsPop = popover('subjects', L('Lernen', 'Learn'), false);
+  const subjectsPop = popover('subjects', L('Lernen', 'Learn'), false, 'book-open');
   function renderSubjects(p) {
     const mine = savedSubjects(p);
     const others = subjects.filter(s => !mine.includes(s.id));
-    const item = s => { const a = richLink(s.label, s.href, subjectNotes[s.id]); if (subject === s.id) a.setAttribute('aria-current', 'true'); if (s.id === 'chemie') a.dataset.subj = 'chemie'; return a; };
+    const item = s => { const a = decorateRow(richLink(s.label, s.href, subjectNotes[s.id]), subjectIcons[s.id]); if (subject === s.id) a.setAttribute('aria-current', 'true'); if (s.id === 'chemie') a.dataset.subj = 'chemie'; return a; };
     const ordered = mine.map(id => subjects.find(s => s.id === id));
     subjectsPop.panel.replaceChildren(
       group(p ? L('Deine Fächer', 'Your subjects') : L('Fächer im ersten Jahr', 'First-year subjects'), ordered.map(item)),
       group(L('Alle Fächer entdecken', 'Explore all subjects'), others.map(item).concat([
-        richLink(L('Deinen Weg wählen', 'Choose your path'), prefix + 'index.html#' + (p || 'math'), L('Mathematik, Physik oder Interdisziplinär', 'Mathematics, Physics or Interdisciplinary'))
+        decorateRow(richLink(L('Deinen Weg wählen', 'Choose your path'), prefix + 'index.html#' + (p || 'math'), L('Mathematik, Physik oder Interdisziplinär', 'Mathematics, Physics or Interdisciplinary')), 'signpost')
       ]))
     );
   }
   renderSubjects(studyPath);
   nav.append(subjectsPop.wrap);
-  // Review follows the current subject; without context it opens the all-subject card hub.
-  const cardsLink = link(L('Wiederholen', 'Review'), destinations(subject).review, 'study-nav-item');
-  nav.append(cardsLink);
+  // Review offers only consolidation tools already available for this subject.
+  const reviewPop = popover('review', L('Wiederholen', 'Review'), false, 'layers');
+  const cardsLink = reviewPop.wrap.querySelector('button');
+  const reviewTools = [
+    [L('Lernkarten', 'Flashcards'), 'copy'], [L('Lernkarten (auf Englisch)', 'Flashcards'), 'copy'],
+    [L('Repetition', 'Refresher'), 'refresh-ccw'], [L('Stammbaum der Sätze', 'Theorem tree'), 'network'],
+    [L('Beweiskniffe', 'Proof moves'), 'list-checks'], [L('Beweistechnik', 'Proof techniques'), 'list-checks'],
+    [L('Rezepte', 'Recipes'), 'list-ordered']
+  ];
+  let renderedReviewSubject;
+  function renderReview() {
+    if (renderedReviewSubject === subject) return;
+    renderedReviewSubject = subject;
+    const groups = [];
+    if (subject) {
+      const tools = courseTabs[subject].resources[0][1];
+      const items = [];
+      for (const symbol of ['copy','refresh-ccw','network','list-checks','list-ordered']) {
+        const item = tools.find(([label]) => reviewTools.some(([name, icon]) => name === label && icon === symbol));
+        if (item) items.push(decorateRow(richLink(item[0], item[1], item[2]), symbol));
+      }
+      groups.push(group(subjects.find(s => s.id === subject).label, items));
+    } else {
+      groups.push(group(L('Alle Fächer', 'All subjects'), subjects.map(s => decorateRow(richLink(s.label, destinations(s.id).review), subjectIcons[s.id]))));
+    }
+    groups.push(group('', [decorateRow(richLink(L('Alle Lernkarten', 'All flashcards'), destinations(null).review), 'copy')]));
+    reviewPop.panel.replaceChildren(...groups);
+  }
+  renderReview();
+  nav.append(reviewPop.wrap);
   const practiceLink = link(L('Üben', 'Practise'), destinations(subject).practice, 'study-nav-item');
+  practiceLink.insertAdjacentHTML('afterbegin', navIcon('pencil-line', 'nav'));
   nav.append(practiceLink);
   const aboutPop = popover('about', L('Mehr', 'More'), false);
   aboutPop.panel.append(
     group(L('Planen und Fortschritt', 'Plan and progress'), [
-      richLink(L('Lernplaner', 'Study planner'), 'plan.html'),
-      richLink(L('Mein StudyHub', 'My StudyHub'), prefix + 'account.html')
+      decorateRow(richLink(L('Lernplaner', 'Study planner'), 'plan.html'), 'calendar-days'),
+      decorateRow(richLink(L('Mein StudyHub', 'My StudyHub'), prefix + 'account.html'), 'layout-dashboard')
     ]),
     group(L('Über StudyHub', 'About StudyHub'), [
-      richLink(L('Über diesen Hub', 'About this hub'), prefix + 'about.html'),
-      richLink(L('Team und Dank', 'Team and credits'), 'credits.html'),
-      richLink(L('Datenschutz', 'Privacy'), 'privacy.html')
+      decorateRow(richLink(L('Über diesen Hub', 'About this hub'), prefix + 'about.html'), 'info'),
+      decorateRow(richLink(L('Team und Dank', 'Team and credits'), 'credits.html'), 'users-round'),
+      decorateRow(richLink(L('Datenschutz', 'Privacy'), 'privacy.html'), 'shield-check')
     ]),
     group(L('Hilfe', 'Help'), [
-      richLink(L('Brauchst du Hilfe?', 'Need help?'), prefix + 'help.html'),
-      richLink(L('Mit deiner KI lernen', 'Study with your AI'), prefix + 'connect.html')
+      decorateRow(richLink(L('Brauchst du Hilfe?', 'Need help?'), prefix + 'help.html'), 'circle-question-mark'),
+      decorateRow(richLink(L('Mit deiner KI lernen', 'Study with your AI'), prefix + 'connect.html'), 'bot')
     ]),
     // Community, contributing and the rest live on the one full list (Mridul 1 Dec: More is the one list).
-    group('', [richLink(L('Alle Seiten', 'All pages'), prefix + 'more.html')])
+    group('', [decorateRow(richLink(L('Alle Seiten', 'All pages'), prefix + 'more.html'), 'layout-grid')])
   );
   nav.append(aboutPop.wrap);
   upper.append(nav);
   brand.setAttribute('aria-label', L('StudyHub – Heute', 'StudyHub – Today'));
   function updateIntent() {
     const route = location.hash.slice(1).split('/')[0];
-    const review = fcApp || physCards || (chemistry && route === 'review');
+    const review = fcApp || physCards || (chemistry && route === 'review') || /^(?:refresher-|linalg-refresher-|phys-refresher-|inf-refresher-|tree\.html$|moves\.html$|linalg-moves\.html$|linalg-recipes\.html$)/.test(file) || location.hash === '#refresher';
     const practise = file === 'practice.html' || file === 'mock.html' || /^serie-/.test(file) || (chemistry && ['exams','training'].includes(route));
     const current = review ? cardsLink : practise ? practiceLink : subject ? subjectsPop.wrap.querySelector('button') : null;
     for (const el of [cardsLink, practiceLink, subjectsPop.wrap.querySelector('button')]) {
       if (el === current) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current');
     }
     if (file === 'index.html' && topLevel) brand.setAttribute('aria-current','page');
-    cardsLink.href = url(destinations(subject).review);
+    renderReview();
     practiceLink.href = url(destinations(subject).practice);
     const title = subjects.find(s => s.id === subject)?.label;
-    cardsLink.title = (title ? title + ' · ' : '') + L('Lernkarten','Flashcards') + (de && subject === 'informatik' ? ' (auf Englisch)' : '');
+    cardsLink.title = (title ? title + ' · ' : '') + L('Wiederholen','Review');
     practiceLink.title = (title ? title + ' · ' : '') + L('Üben','Practise');
-    cardsLink.setAttribute('aria-label', L('Wiederholen','Review') + ' – ' + cardsLink.title);
+    cardsLink.setAttribute('aria-label', L('Wiederholen','Review') + (title ? ' – ' + title : ''));
     practiceLink.setAttribute('aria-label', L('Üben','Practise') + (title ? ' – ' + title : ''));
   }
   updateIntent();
@@ -470,6 +538,7 @@
   const guestSignIn = link(L('Mit SWITCH edu-ID anmelden', 'Sign in with SWITCH edu-ID'), prefix + 'account.html', 'study-login');
   const guestDesignHint = document.createElement('p'); guestDesignHint.textContent = L('Melde dich mit SWITCH edu-ID an, um das Design zu ändern.', 'Sign in with SWITCH edu-ID to change the design.');
   const guestPlanner = link(L('Lernplaner (auch ohne Anmeldung)', 'Study planner (also without signing in)'), 'plan.html', 'study-guest-planner');
+  decorateRow(guestSignIn, 'log-in'); decorateRow(guestPlanner, 'calendar-days');
   guestOptions.append(guestSignIn, guestDesignHint, guestPlanner); panel.append(guestOptions);
   // The Design chooser is always open (no dropdown inside the panel): two theme tiles, then one tile per palette.
   const chooser = document.createElement('section'); chooser.className = 'design-chooser'; chooser.setAttribute('aria-label', 'Design');
@@ -505,8 +574,15 @@
   chooser.append(colourOptions);
   const hint = document.createElement('p'); hint.className = 'design-save-hint'; hint.textContent = L('Wird für alle Fächer in diesem Browser gespeichert.', 'Saved for all subjects in this browser.'); chooser.append(hint);
   const appearanceDetails = document.createElement('details'); appearanceDetails.className = 'study-profile-appearance';
-  const appearanceSummary = document.createElement('summary'); appearanceSummary.innerHTML = '<strong>' + L('Farbgebung', 'Appearance') + '</strong><span>' + L('Hell, dunkel und Farben', 'Light, dark and colours') + '</span>';
-  appearanceDetails.append(appearanceSummary, chooser); panel.append(appearanceDetails);
+  const appearanceSummary = document.createElement('summary'); appearanceSummary.innerHTML = '<strong>Design</strong><span class="study-pop-note">' + L('Hell, dunkel und Farben', 'Light, dark and colours') + '</span>';
+  decorateRow(appearanceSummary, 'settings');
+  appearanceDetails.append(appearanceSummary, chooser);
+  const guestDesignLink = decorateRow(richLink('Design', prefix + 'account.html', L('Zum Ändern des Designs anmelden', 'Sign in to change the design')), 'settings');
+  guestDesignLink.classList.add('study-design-guest');
+  appearanceDetails.hidden = true;
+  const appearanceGroup = group(L('Einstellungen', 'Preferences'), [appearanceDetails, guestDesignLink]);
+  appearanceGroup.classList.add('study-design-entry');
+  aboutPop.panel.insertBefore(appearanceGroup, aboutPop.panel.children[1]);
   const profileActions = document.createElement('div'); profileActions.className = 'study-profile-actions';
   const editStudySetup = document.createElement('button'); editStudySetup.type = 'button'; editStudySetup.className = 'study-profile-action';
   editStudySetup.innerHTML = '<strong>' + L('Nutzer', 'User') + '</strong><span>' + L('Fächer und Lernzeit ändern', 'Change subjects and study time') + '</span>';
@@ -532,6 +608,7 @@
       signOutButton.disabled = false;
     }
   });
+  decorateRow(editStudySetup, 'user-round-cog'); decorateRow(progressLink, 'layout-dashboard'); decorateRow(plannerLink, 'calendar-days'); decorateRow(signOutButton, 'log-out');
   profileActions.append(editStudySetup, progressLink, plannerLink, signOutButton, signOutStatus);
   panel.append(profileActions);
   design.append(panel); utilities.append(design);
@@ -657,6 +734,7 @@
   // Generated pages already contain this header (make_github.py writes the same markup); swap in the live one without a layout jump.
   const prebuilt = document.querySelector('header.study-shell');
   if (prebuilt) prebuilt.replaceWith(shell); else document.body.prepend(shell);
+  syncPickers();
   shell.addEventListener('click', event => { if (event.target.closest('.study-pop-panel a')) pops.forEach(p => p.set(false)); });
   // Storybook fireflies on reading pages live inside the header, so they scroll away with it.
   if (typeof storyMagic === 'function') storyMagic();
@@ -977,12 +1055,12 @@
     profileActions.hidden = !signedIn;
     signOutButton.disabled = !signedIn || !account?.signOut;
     if (!signedIn) signOutStatus.textContent = '';
-    appearanceDetails.classList.toggle('study-profile-appearance-guest', !signedIn);
-    appearanceDetails.open = false;
+    // Appearance is in More; authentication still controls whether it can be changed.
+    if (!signedIn) appearanceDetails.open = false;
     heading.textContent = signedIn ? L('Profil', 'Profile') : L('Anmelden', 'Sign in');
     toggle.classList.toggle('study-profile-toggle', signedIn);
     toggle.style.cssText = signedIn ? '' : 'min-width:min(88px,22vw)!important;width:auto!important;padding-inline:clamp(8px,3vw,12px)!important';
-    toggle.setAttribute('aria-label', signedIn ? L('Nutzerprofil öffnen', 'Open user profile') : L('Anmelden und Sprache', 'Sign in and language'));
+    toggle.setAttribute('aria-label', signedIn ? L('Nutzerprofil öffnen', 'Open user profile') : L('Anmelden', 'Sign in'));
     toggle.innerHTML = signedIn ? '<span class="study-profile-icon" aria-hidden="true"></span>' : '<span>' + L('Anmelden', 'Sign in') + '</span>';
     login.hidden = true;
     languageLink.hidden = false;   // EN / DE switch stays in the header for everyone (Rachel, 30 Nov)
