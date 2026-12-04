@@ -284,6 +284,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <li><a href="#ex-4">Exercise 4 (IFMP exam August 2016, task 8 (a) and (b), old exam) · 6 points</a></li>
 <li><a href="#ex-5">Exercise 5 (exam task at the computer: reverse an array with two pointers, Informatik exam winter 2010/11, task 6) · 8 points</a></li>
 </ol></li>
+<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Growth and copy count</a></li><li><a href="#exam-challenge-2">Problem 2: Remove duplicates in a pointer range</a></li><li><a href="#exam-challenge-3">Problem 3: Insert into a growing dynamic array</a></li></ol></li>
 <li><a href="#summary">Summary: what to keep from lesson 14</a>
 </li>
 <li><a href="#for-wonder">For wonder: why exactly double? <span class="small">(optional, 5 min)</span></a>
@@ -1283,6 +1284,57 @@ our_vector&amp; our_vector::<span class="tk-k">operator</span>=(<span class="tk-
 }</code></pre>
 <pre class="out"><code>1 5 4 2 3 </code></pre>
 <p><strong>Marking (8 points):</strong> 3 for the swap of <code>*begin</code> and the last element, 2 for moving both pointers inwards, 3 for a stopping condition that is right for even, odd and empty arrays. The version above stops with <code>!=</code> only. First it checks that the range is not empty, then it steps <code>end</code> back and checks that the pointers have not met. <code>while (begin &lt; end - 1)</code>, with <code>--end</code> at the end of the body, works too. The common mistake is <code>*end</code> without stepping back first: it reads the element after the array.</p>
+</div></details>
+
+<h2 id="exam-challenge">Exam challenge (optional)</h2>
+<p>Independent exam-style practice, written by StudyHub. These points do not count towards the lesson score or completion. Try each problem without help, then open its solution.</p>
+<h3 id="exam-challenge-1">Problem 1: Growth and copy count · 6 points</h3>
+<p>A dynamic array starts with size 0 and capacity 1. Before inserting an element into a full array, double its capacity and copy exactly the existing elements into fresh storage. Count only these relocation copies, not the new element writes. After 19 insertions, give the final capacity and the total number of relocation copies. Explain why n insertions from empty require fewer than 2n relocation copies for every n&gt;=1.</p>
+<details><summary>Solution (6 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Growth occurs at powers of two; sum the old full capacities, not the new capacities.</p>
+<p>Growth copies 1+2+4+8+16=31 elements; final capacity is 32. For n=1 there are no copies. Otherwise let c be the final capacity; c/2&lt;n, and the geometric sum 1+2+...+c/2=c-1&lt;2n. (2 points capacity; 2 sum; 2 general bound.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+<h3 id="exam-challenge-2">Problem 2: Remove duplicates in a pointer range · 8 points</h3>
+<p>Write int* uniqueSorted(int* first, int* last). PRE: [first,last) is a valid nondecreasing range in a single live int array, possibly empty. POST: compact the distinct values in ascending order into the prefix, return the new logical end, and leave the rest unspecified. No allocation, indexing, or library algorithms; linear time. Explain why no read or write goes out of bounds.</p>
+<details><summary>Solution (8 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> The written prefix contains exactly the distinct values of the processed prefix; the write cursor never overtakes the read cursor.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int* uniqueSorted(int* first, int* last) {
+  if (first == last) return first;
+  int* out = first + 1;
+  for (int* it = first + 1; it != last; ++it) {
+    if (*it != *(out - 1)) {
+      *out = *it;
+      ++out;
+    }
+  }
+  return out;
+}</code></pre>
+<p>An empty range returns immediately. The first value stays. At each later element, compare with the last retained value; copy only on change. Sorted order makes duplicates adjacent. At every write out&lt;=it&lt;last; out-1 names an already written value, and it is never dereferenced at last. Return out, possibly equal to last. [1,1,3,3,4] becomes prefix [1,3,4] with logical length 3. (2 points empty/initial; 3 comparison and compaction; 2 safety/invariant; 1 return/complexity.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Problem 3: Insert into a growing dynamic array · 11 points</h3>
+<p>A class Buffer owns an array int* data allocated with new int[cap], with std::size_t len,cap and 0&lt;=len&lt;=cap, 1&lt;=cap&lt;=2000000. Implement its member void insert(std::size_t pos,int value). PRE: pos&lt;=len, len&lt;1000000. POST: insert value at pos, shift the old suffix right, preserve all other values, increase len by one. If full, double cap before insertion; otherwise do not allocate. Assume allocation succeeds. Use delete[] correctly. Explain how insertion avoids overwriting unread elements, and trace starting capacity 3 and values [2,4,6]: insert(1,9), then insert(4,8).</p>
+<details><summary>Solution (11 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Ensure one free slot first; shift the occupied suffix from right to left before writing the new value.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>void Buffer::insert(std::size_t pos,int value) {
+  if (len==cap) {
+    std::size_t nextCap=2*cap;
+    int* next=new int[nextCap];
+    for (std::size_t i=0;i&lt;len;++i)
+      next[i]=data[i];
+    delete[] data;
+    data=next;
+    cap=nextCap;
+  }
+  for (std::size_t i=len;i&gt;pos;--i)
+    data[i]=data[i-1];
+  data[pos]=value;
+  ++len;
+}</code></pre>
+<p>If full, allocate 2*cap slots, copy the len old elements, release the old array with delete[], and update data and cap. Since len&lt;1000000, doubling when full is safe for std::size_t on ordinary 32- or 64-bit platforms. In the shift, data[i-1] is read before any later step can overwrite it; i starts at len&lt;cap and stops above pos. At pos=len no shift occurs. Finally write value and increase len. The first insertion gives [2,9,4,6], cap=6, len=4. The second appends 8, giving [2,9,4,6,8], cap=6, len=5. (3 points growth and copy; 2 ownership/capacity; 3 safe shift; 1 length/value; 2 argument/trace.)</p>
+<p class="small">StudyHub problem, related to Informatik winter 2018/19, task 6.</p>
 </div></details>
 
 <h2 id="summary">Summary: what to keep from lesson 14</h2>
