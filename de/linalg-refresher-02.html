@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Lineare Algebra I">
+<script defer src="../assets/tips.js?v=sa1201"></script>
+<script defer src="../assets/listen.js?v=427792c7"></script>
+<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Repetition 2: Vektorräume, Basen und Dimension</title>
+<link rel="canonical" href="https://study-hub.ch/de/linalg-refresher-02.html">
+<meta name="description" content="Repetition 2: Vektorräume, Basen und Dimension – StudyHub">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="../assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+</style>
+
+<link rel="stylesheet" href="../assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="../assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="../assets/studyhub.css?v=dw1201">
+<script defer src="../assets/studyhub.js?v=deinfo1201"></script>
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/linalg-refresher-02.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/linalg-refresher-02.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/linalg-refresher-02.html">
+</head>
+<body class="studyhub-app sh-unified" data-subject="linalg">
+<header class="study-shell" data-lang="de"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span><a class="study-nav-item" href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=de">Lernkarten</a><a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Bereiche im Fach"><a href="linalg.html#lessons" data-mode="lessons" aria-current="page">Lektionen</a><a href="../linalg-moves.html?lang=de" data-mode="practice">Beweistechnik</a><a href="linalg-plan.html" data-mode="plan">Prüfungsplan</a><a href="../linalg-script.html?lang=de" data-mode="script">Skript</a></nav></header>
+
+<main><header><span class="eyebrow">Lineare Algebra I · Repetition 2/6</span><h1>Repetition 2: Vektorräume, Basen und Dimension</h1><p class="lead">Schreibe zuerst, vergleiche danach.</p></header><details class="toc" open><summary>Inhalt</summary><ol><li><a href="#r1">Aufwärmen</a></li><li><a href="#r2">Rückblick-Karte</a></li><li><a href="#r3">Lernkarten</a></li><li><a href="#r4">Beweise auf Papier</a><ol><li><a href="#proof-1">Beweis 1</a></li><li><a href="#proof-2">Beweis 2</a></li><li><a href="#proof-3">Beweis 3</a></li></ol></li><li><a href="#r5">Finde den Fehler</a></li><li><a href="#r6">Prüfungsnahe Aufgaben</a><ol><li><a href="#practice-1">Aufgabe 1</a></li><li><a href="#practice-2">Aufgabe 2</a></li><li><a href="#practice-3">Aufgabe 3</a></li></ol></li><li><a href="#r7">Abhaken</a></li></ol></details><aside class="box" role="note"><strong>Schlechter Tag?</strong> Aufwärmen und ein Beweis genügen. Ein leichter Tag ist kein Neustart.</aside><dl class="meta"><dt>Umfasst</dt><dd><a href="../linalg-05.html">Lektion 5 (EN)</a>, <a href="../linalg-06.html">Lektion 6 (EN)</a>, <a href="../linalg-07.html">Lektion 7 (EN)</a></dd><dt>Skriptbezug</dt><dd><a href="../linalg-plan.html">Kursplan (EN)</a>: 2.1–2.3; Halbeisen §3–4. Gedruckte Seiten stehen bei den Lektionen.</dd><dt>Zeit</dt><dd>90–120 min</dd><dt>Du bist fertig, wenn</dt><dd>du alle drei Beweise und alle drei Aufgaben auf Papier bearbeitet und korrigiert hast.</dd></dl><p>Originale Aufgaben und Lösungen von StudyHub; keine offiziellen Prüfungsaufgaben. <a href="../linalg-refresher-02.html" hreflang="en">English</a></p><h2 id="r1">1. Aufwärmen (5 min)</h2><p>Sind (1,0) und (0,2) in R² unabhängig?</p><details><summary>Lösung</summary><div><p><strong>Rahmen:</strong> Verwende die Definition.</p><p>$a(1,0)+b(0,2)=0\Rightarrow a=b=0$.</p></div></details><p>Ist Menge aller Vektoren in R² mit erster Koordinate null ein Unterraum?</p><details><summary>Antwort</summary><div><p>Sie enthält null und erste Koordinate jeder Linearkombination verschwindet weiterhin.</p><p>$U=\operatorname{span}(e_2)$.</p></div></details><p>Können vier Vektoren in R³ linear unabhängig sein?</p><details><summary>Antwort</summary><div><p>Nein: Austausch beschränkt Grösse unabhängiger Familie durch Dimension.</p><p>$4&gt;3=\dim\mathbb R^3$.</p></div></details><h2 id="r2">2. Rückblick-Karte (10 min)</h2><div class="box"><h3><a href="../linalg-05.html#s6-subspaces">Lektion 5 (EN)</a> · gedruckte S. 33–41</h3><ul><li>Ein Vektorraum besitzt abelsche additive Gruppe und verträgliche Skalarmultiplikation; insbesondere gilt 1v=v und beide Distributivgesetze. Unterraumtest verlangt Nullvektor und Abgeschlossenheit unter beliebigen Linearkombinationen über angegebenem Körper.<p>$a(u+v)=au+av$, $(a+b)v=av+bv$.</p></li><li>Nullvektor und additive Inverse folgen aus Axiomen. Homogene lineare Koordinatengleichungen definieren Unterräume; inhomogene enthalten meist null nicht.<p>$0v=0_V$, $(-1)v=-v$.</p></li><li>Zur Prüfung vorgeschlagener Skalarmultiplikation teste beide Distributivgesetze, Assoziativität mit Skalarmultiplikation und Einheitsskalar. Ein verletztes Axiom genügt für Gegenbeispiel. Vereinigung zweier Unterräume muss nicht abgeschlossen sein; Schnitt beliebiger Familie von Unterräumen ist Unterraum, bei leerem Schnitt Umgebungsraum.<p>$(ab)v=a(bv)$, $1v=v$.</p></li></ul></div><div class="box"><h3><a href="../linalg-06.html#s5-bases-and-coordinates">Lektion 6 (EN)</a> · gedruckte S. 42–50</h3><ul><li>Der Spann ist Menge aller endlichen Linearkombinationen und kleinster Unterraum mit gegebenen Vektoren. Eine unabhängige Familie besitzt nur triviale Nullkombination. Eine Basis ist unabhängig und erzeugend; daher hat jeder Vektor eindeutige Koordinaten.<p>$\operatorname{span}(v_i)=\{\sum a_iv_i\}$, $\sum a_iv_i=0\Rightarrow a_i=0$.</p></li><li>Zur Entscheidung der Spannzugehörigkeit löse Koordinatensystem für gegebenes Ziel. Zur Entscheidung der Unabhängigkeit löse nur homogenes System. Vektor im Spann der anderen ist redundant: Entfernen erhält Spann, aber nichttriviale Relation bedeutet, dass volle Liste keine Basis sein kann.<p>$v_j=\sum_{i\ne j}c_iv_i\Rightarrow\operatorname{span}(v_1,\ldots,v_n)=\operatorname{span}(v_i:i\ne j)$.</p></li></ul></div><div class="box"><h3><a href="../linalg-07.html#s5-equilibrium-vectors-in-an-dimensional">Lektion 7 (EN)</a> · gedruckte S. 51–58</h3><ul><li>Steinitz-Austausch beschränkt Länge unabhängiger Familie durch jede endliche erzeugende Familie; daher haben endliche Basen gleiche Mächtigkeit. In Dimension n erzeugen n unabhängige Vektoren den Raum, n Erzeuger sind unabhängig. Ergänze unabhängige Familie durch Vektoren ausserhalb ihres Spanns.<p>$|I|\le\dim V\le|S|$ (unabhängiges I, erzeugendes S).</p></li><li>Unterraum endlichdimensionalen Raums besitzt endliche Basis und Dimension höchstens der des Umgebungsraums. Für Gleichheit von Unterräumen genügen eine Inklusion und gleiche endliche Dimension. Vektorraum der Dimension d über endlichem Körper mit q Elementen hat q^d Vektoren, da Koordinaten eindeutig sind.<p>$U\subseteq V,\ \dim U=\dim V&lt;\infty\Rightarrow U=V$.</p></li></ul></div><h2 id="r3">3. Lernkarten (5 min)</h2><p>Gib die wichtigsten Resultate und Voraussetzungen ohne Nachschauen wieder; wiederhole danach die passenden <a href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/linalg/index.html?lang=de">Lernkarten</a>.</p><h2 id="r4">4. Beweise auf Papier (30 min)</h2><p>Schreibe allein aus dem Rahmen. Vergleiche jede Folgerung und Voraussetzung mit Korrekturliste. Übe die Lücke mit der Leiter.</p><div class="box"><h3 id="proof-1">Beweis 1: Schnittunterraum (6 Punkte)</h3><p>Beweise, dass Schnitt zweier Unterräume ein Unterraum ist, und erkläre, warum ihre Vereinigung dies nicht sein muss.</p><div class="frame"><strong>Rahmen</strong><p>Verwende Nichtleere und Linearkombinationsabschluss für beide Unterräume; vergleiche mit Gegenbeispiel.</p></div><p><a href="../linalg-moves.html">Beweismethoden (EN)</a></p><details><summary>Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> Verwende Nichtleere und Linearkombinationsabschluss für beide Unterräume; vergleiche mit Gegenbeispiel.</p><ol><li>Beide Räume enthalten Nullvektor.<p>$0\in U\cap W$.</p></li><li>Für u,v im Schnitt und beliebige Skalare enthält jeder einzelne Unterraum ihre Linearkombination.<p>$au+bv\in U,\quad au+bv\in W$.</p></li><li>Die Kombination liegt damit im Schnitt, also gilt Unterraumtest.<p>$au+bv\in U\cap W$.</p></li><li>Für Vereinigung nimm beide Koordinatenachsen in R². Standardvektoren liegen in Vereinigung, Summe nicht.<p>$e_1+e_2\notin\operatorname{span}(e_1)\cup\operatorname{span}(e_2)$.</p></li></ol><p><strong>Korrekturliste</strong></p><ol><li>1 Punkte: Beide Räume enthalten Nullvektor.</li><li>2 Punkte: Für u,v im Schnitt und beliebige Skalare enthält jeder einzelne Unterraum ihre Linearkombination.</li><li>1 Punkte: Die Kombination liegt damit im Schnitt, also gilt Unterraumtest.</li><li>2 Punkte: Für Vereinigung nimm beide Koordinatenachsen in R². Standardvektoren liegen in Vereinigung, Summe nicht.</li></ol></div></details><p>Unter Prüfungsdruck: Rufe den Rahmen ab; schreibe jede Folgerung der Reihe nach mit verwendeter Voraussetzung.</p><details><summary>Stufe 1 — erster Schritt</summary><div><ol><li>Beide Räume enthalten Nullvektor.<p>$0\in U\cap W$.</p></li></ol></div></details><details><summary>Stufe 2 — erste Hälfte</summary><div><ol><li>Beide Räume enthalten Nullvektor.<p>$0\in U\cap W$.</p></li><li>Für u,v im Schnitt und beliebige Skalare enthält jeder einzelne Unterraum ihre Linearkombination.<p>$au+bv\in U,\quad au+bv\in W$.</p></li></ol></div></details><details><summary>Stufe 3 — ganzer Beweis</summary><div><ol><li>Beide Räume enthalten Nullvektor.<p>$0\in U\cap W$.</p></li><li>Für u,v im Schnitt und beliebige Skalare enthält jeder einzelne Unterraum ihre Linearkombination.<p>$au+bv\in U,\quad au+bv\in W$.</p></li><li>Die Kombination liegt damit im Schnitt, also gilt Unterraumtest.<p>$au+bv\in U\cap W$.</p></li><li>Für Vereinigung nimm beide Koordinatenachsen in R². Standardvektoren liegen in Vereinigung, Summe nicht.<p>$e_1+e_2\notin\operatorname{span}(e_1)\cup\operatorname{span}(e_2)$.</p></li></ol></div></details></div><div class="box"><h3 id="proof-2">Beweis 2: Basisaustausch an einer Stelle (6 Punkte)</h3><p>Sei (v₁,…,vₙ) eine Basis und w=∑cᵢvᵢ. Beweise, dass Ersetzen von vⱼ durch w genau bei cⱼ≠0 wieder eine Basis ergibt.</p><div class="frame"><strong>Rahmen</strong><p>Stelle entfernten Vektor für Hinrichtung dar; nutze nichttriviale Relation für Rückrichtung.</p></div><p><a href="../linalg-moves.html">Beweismethoden (EN)</a></p><details><summary>Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> Stelle entfernten Vektor für Hinrichtung dar; nutze nichttriviale Relation für Rückrichtung.</p><ol><li>Falls cⱼ≠0, löse Koordinatenausdruck nach fehlendem Vektor auf.<p>$v_j=c_j^{-1}(w-\sum_{i\ne j}c_iv_i)$.</p></li><li>Alle alten Basisvektoren liegen nun im Spann neuer Familie, diese erzeugt ganzen Raum.<p>$\operatorname{span}(v_1,\ldots,w,\ldots,v_n)=V$.</p></li><li>Sie hat n Vektoren in Dimension n; erzeugende Familie dieser Grösse ist Basis.<p>$|B'|=\dim V$.</p></li><li>Falls cⱼ=0 liefert ursprünglicher Ausdruck Nullkombination mit Koeffizient 1 bei w; also Abhängigkeit.<p>$w-\sum_{i\ne j}c_iv_i=0$.</p></li></ol><p><strong>Korrekturliste</strong></p><ol><li>2 Punkte: Falls cⱼ≠0, löse Koordinatenausdruck nach fehlendem Vektor auf.</li><li>1 Punkte: Alle alten Basisvektoren liegen nun im Spann neuer Familie, diese erzeugt ganzen Raum.</li><li>1 Punkte: Sie hat n Vektoren in Dimension n; erzeugende Familie dieser Grösse ist Basis.</li><li>2 Punkte: Falls cⱼ=0 liefert ursprünglicher Ausdruck Nullkombination mit Koeffizient 1 bei w; also Abhängigkeit.</li></ol></div></details><p>Unter Prüfungsdruck: Rufe den Rahmen ab; schreibe jede Folgerung der Reihe nach mit verwendeter Voraussetzung.</p><details><summary>Stufe 1 — erster Schritt</summary><div><ol><li>Falls cⱼ≠0, löse Koordinatenausdruck nach fehlendem Vektor auf.<p>$v_j=c_j^{-1}(w-\sum_{i\ne j}c_iv_i)$.</p></li></ol></div></details><details><summary>Stufe 2 — erste Hälfte</summary><div><ol><li>Falls cⱼ≠0, löse Koordinatenausdruck nach fehlendem Vektor auf.<p>$v_j=c_j^{-1}(w-\sum_{i\ne j}c_iv_i)$.</p></li><li>Alle alten Basisvektoren liegen nun im Spann neuer Familie, diese erzeugt ganzen Raum.<p>$\operatorname{span}(v_1,\ldots,w,\ldots,v_n)=V$.</p></li></ol></div></details><details><summary>Stufe 3 — ganzer Beweis</summary><div><ol><li>Falls cⱼ≠0, löse Koordinatenausdruck nach fehlendem Vektor auf.<p>$v_j=c_j^{-1}(w-\sum_{i\ne j}c_iv_i)$.</p></li><li>Alle alten Basisvektoren liegen nun im Spann neuer Familie, diese erzeugt ganzen Raum.<p>$\operatorname{span}(v_1,\ldots,w,\ldots,v_n)=V$.</p></li><li>Sie hat n Vektoren in Dimension n; erzeugende Familie dieser Grösse ist Basis.<p>$|B'|=\dim V$.</p></li><li>Falls cⱼ=0 liefert ursprünglicher Ausdruck Nullkombination mit Koeffizient 1 bei w; also Abhängigkeit.<p>$w-\sum_{i\ne j}c_iv_i=0$.</p></li></ol></div></details></div><div class="box"><h3 id="proof-3">Beweis 3: Eindeutige Koordinaten und Unabhängigkeit (6 Punkte)</h3><p>Sei B=(v₁,…,vₙ) erzeugend für V. Beweise, dass jeder Vektor genau ein Koordinatentupel bezüglich B besitzt genau dann, wenn B unabhängig ist. Erkläre, wie nichttriviale Abhängigkeit zwei Darstellungen erzeugt.</p><div class="frame"><strong>Rahmen</strong><p>Existenz ist durch Erzeugung gegeben. Subtrahiere zwei mögliche Entwicklungen für Eindeutigkeit; nutze Nullvektor für Umkehrung.</p></div><p><a href="../linalg-moves.html">Beweismethoden (EN)</a></p><details><summary>Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> Existenz ist durch Erzeugung gegeben. Subtrahiere zwei mögliche Entwicklungen für Eindeutigkeit; nutze Nullvektor für Umkehrung.</p><ol><li>Da B V erzeugt, besitzt jeder Vektor v mindestens eine endliche Darstellung.<p>$v=\sum_i a_iv_i$.</p></li><li>Falls Familie unabhängig ist und zwei Entwicklungen existieren, subtrahiere sie für Nullkombination.<p>$\sum_i a_iv_i=\sum_i b_iv_i\Rightarrow\sum_i(a_i-b_i)v_i=0$.</p></li><li>Unabhängigkeit erzwingt jede Differenz null, also stimmen Koordinatentupel überein.<p>$a_i=b_i\quad\forall i$.</p></li><li>Umgekehrt gibt nichttriviale Nullkombination dem Nullvektor sowohl Nulltupel als auch verschiedenes Nichtnulltupel. Dies widerspricht Eindeutigkeit, also muss B unabhängig sein.<p>$0=\sum_i c_iv_i=\sum_i0v_i,\quad(c_1,\ldots,c_n)\ne0$.</p></li></ol><p><strong>Korrekturliste</strong></p><ol><li>1 Punkte: Da B V erzeugt, besitzt jeder Vektor v mindestens eine endliche Darstellung.</li><li>2 Punkte: Falls Familie unabhängig ist und zwei Entwicklungen existieren, subtrahiere sie für Nullkombination.</li><li>1 Punkte: Unabhängigkeit erzwingt jede Differenz null, also stimmen Koordinatentupel überein.</li><li>2 Punkte: Umgekehrt gibt nichttriviale Nullkombination dem Nullvektor sowohl Nulltupel als auch verschiedenes Nichtnulltupel. Dies widerspricht Eindeutigkeit, also muss B unabhängig sein.</li></ol></div></details><p><strong>Rekonstruktionsleiter</strong></p><p>Schreibe erste formale Zeile, dann erste Hälfte ohne Nachschauen, dann ganzen Beweis allein aus Rahmen.</p><details><summary>Stufe 1</summary><div><ol><li>Da B V erzeugt, besitzt jeder Vektor v mindestens eine endliche Darstellung.<p>$v=\sum_i a_iv_i$.</p></li></ol></div></details><details><summary>Stufe 2</summary><div><ol><li>Da B V erzeugt, besitzt jeder Vektor v mindestens eine endliche Darstellung.<p>$v=\sum_i a_iv_i$.</p></li><li>Falls Familie unabhängig ist und zwei Entwicklungen existieren, subtrahiere sie für Nullkombination.<p>$\sum_i a_iv_i=\sum_i b_iv_i\Rightarrow\sum_i(a_i-b_i)v_i=0$.</p></li></ol></div></details><details><summary>Stufe 3</summary><div><ol><li>Da B V erzeugt, besitzt jeder Vektor v mindestens eine endliche Darstellung.<p>$v=\sum_i a_iv_i$.</p></li><li>Falls Familie unabhängig ist und zwei Entwicklungen existieren, subtrahiere sie für Nullkombination.<p>$\sum_i a_iv_i=\sum_i b_iv_i\Rightarrow\sum_i(a_i-b_i)v_i=0$.</p></li><li>Unabhängigkeit erzwingt jede Differenz null, also stimmen Koordinatentupel überein.<p>$a_i=b_i\quad\forall i$.</p></li><li>Umgekehrt gibt nichttriviale Nullkombination dem Nullvektor sowohl Nulltupel als auch verschiedenes Nichtnulltupel. Dies widerspricht Eindeutigkeit, also muss B unabhängig sein.<p>$0=\sum_i c_iv_i=\sum_i0v_i,\quad(c_1,\ldots,c_n)\ne0$.</p></li></ol></div></details></div><h2 id="r5">5. Finde den Fehler (5 min)</h2><div class="box"><p><strong>Fehler 1:</strong> Beliebige n Vektoren in Dimension n bilden Basis.</p><details><summary>Korrektur</summary><div><p>Grössenbedingung allein genügt nicht; die drei angegebenen Vektoren sind abhängig und erzeugen R³ nicht.</p><p>$e_1+e_2-(e_1+e_2)=0$.</p></div></details></div><div class="box"><p><strong>Fehler 2:</strong> Lösungsmenge inhomogener Gleichung ist automatisch Unterraum.</p><details><summary>Korrektur</summary><div><p>Prüfe zuerst null. Nichtleere Lösungsmenge kann affin ohne linear zu sein sein.</p><p>$W=\{(x,y):x+y=1\}$, $0\notin W$.</p></div></details></div><div class="box"><p><strong>Fehler 3:</strong> Koordinaten sind unabhängig von geordneter Basis.</p><details><summary>Korrektur</summary><div><p>Derselbe Vektor hat nach Vertauschung der Basisvektoren andere Koordinaten.</p><p>$[e_1]_{(e_1,e_2)}=(1,0)$, $[e_1]_{(e_2,e_1)}=(0,1)$.</p></div></details></div><h2 id="r6">6. Prüfungsnahe Aufgaben (40 min)</h2><p>Bearbeite alle mehrteiligen StudyHub-Aufgaben ohne Tipps und nutze danach jede separate Korrekturliste.</p><div class="box"><h3 id="practice-1">Aufgabe 1: Homogene Ebene (8 Punkte)</h3><p>Sei U={(x,y,z)∈R³:x+2y−z=0}. (a) Beweise Unterraumeigenschaft. (b) Bestimme Basis und Dimension. (c) Gib Koordinaten von (1,1,3) bezüglich deiner Basis an. (d) Ergänze Basis zu R³.</p><details><summary>Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> Verwende Unterraumtest, dann freie Variablen und einen Vektor ausserhalb der Ebene.</p><ol><li>Nullvektor erfüllt Gleichung und definierender linearer Ausdruck erhält Linearkombinationen.<p>$L(au+bv)=aL(u)+bL(v)=0$.</p></li><li>Löse nach x; freie y,z liefern Erzeuger mit unabhängigen letzten beiden Koordinaten.<p>$(x,y,z)=y(-2,1,0)+z(1,0,1)$, $\dim U=2$.</p></li><li>Freie Koordinaten des gegebenen Vektors sind 1 und 3; prüfe erste Koordinate.<p>$(1,1,3)=(-2,1,0)+3(1,0,1)$.</p></li><li>Vektor e₁ liegt ausserhalb U, da definierender Ausdruck 1 ist. Ergänzung liefert drei unabhängige Vektoren in Dimension drei.<p>$B=((-2,1,0),(1,0,1),(1,0,0))$.</p></li></ol><p><strong>Korrekturliste</strong></p><ol><li>2 Punkte: Nullvektor erfüllt Gleichung und definierender linearer Ausdruck erhält Linearkombinationen.</li><li>2 Punkte: Löse nach x; freie y,z liefern Erzeuger mit unabhängigen letzten beiden Koordinaten.</li><li>2 Punkte: Freie Koordinaten des gegebenen Vektors sind 1 und 3; prüfe erste Koordinate.</li><li>2 Punkte: Vektor e₁ liegt ausserhalb U, da definierender Ausdruck 1 ist. Ergänzung liefert drei unabhängige Vektoren in Dimension drei.</li></ol></div></details></div><div class="box"><h3 id="practice-2">Aufgabe 2: Parameterbasis (8 Punkte)</h3><p>Sei Bₜ=((1,1,0),(0,1,1),(1,0,t)). (a) Klassifiziere t, für die Bₜ Basis von R³ ist. (b) Bestimme für t=2 Koordinaten von (2,3,4). (c) Bestimme bei t=−1 Basis des Spanns und explizite nichttriviale Relation.</p><details><summary>Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> Vergleiche Koordinatengleichungen; dividiere nicht vor Klassifikation der Nullstellen eines Ausdrucks.</p><ol><li>Nullkombination erzwingt drei skalare Gleichungen; Elimination zweier Koeffizienten liefert Parameterbedingung.<p>$a+c=0,\ a+b=0,\ b+tc=0\Rightarrow-(1+t)a=0$.</p></li><li>Für t≠−1 verschwinden alle Koeffizienten; drei unabhängige Vektoren bilden Basis. Bei t=−1 sind angegebene Koeffizienten nichttrivial.<p>$(a,b,c)=(1,-1,-1)$ (beim Ausnahmeparameter).</p></li><li>Bei t=2 löse inhomogene Koordinatengleichungen und prüfe durch Linearkombination.<p>$a+c=2,\ a+b=3,\ b+2c=4$, $(a,b,c)=(1,2,1)$.</p></li><li>Bei t=−1 ist dritter Vektor gleich erster minus zweiter. Die ersten beiden sind wegen erster und dritter Koordinate unabhängig.<p>$\operatorname{span}B_{-1}=\operatorname{span}((1,1,0),(0,1,1))$, $\dim=2$.</p></li></ol><p><strong>Korrekturliste</strong></p><ol><li>2 Punkte: Nullkombination erzwingt drei skalare Gleichungen; Elimination zweier Koeffizienten liefert Parameterbedingung.</li><li>2 Punkte: Für t≠−1 verschwinden alle Koeffizienten; drei unabhängige Vektoren bilden Basis. Bei t=−1 sind angegebene Koeffizienten nichttrivial.</li><li>2 Punkte: Bei t=2 löse inhomogene Koordinatengleichungen und prüfe durch Linearkombination.</li><li>2 Punkte: Bei t=−1 ist dritter Vektor gleich erster minus zweiter. Die ersten beiden sind wegen erster und dritter Koordinate unabhängig.</li></ol></div></details></div><div class="box"><h3 id="practice-3">Aufgabe 3: Basen über endlichem Körper zählen (8 Punkte)</h3><p>In F₂³ seien u=(1,0,1), v=(0,1,1). (a) Beweise Unabhängigkeit und liste ihren Spann. (b) Zähle Ergänzungsvektoren zur Basis und gib einen an. (c) Zähle alle geordneten Basen von F₂³ mit Begründung.</p><details><summary>Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> Ein neuer unabhängiger Vektor muss ausserhalb bisherigen Spanns liegen. Zähle Wahlen der Reihe nach.</p><ol><li>Erste zwei Koordinaten erzwingen beide Koeffizienten einer Nullkombination null; zähle vier Koeffizientenpaare auf.<p>$\operatorname{span}(u,v)=\{0,(1,0,1),(0,1,1),(1,1,0)\}$.</p></li><li>Raum hat acht Vektoren, vier im Spann; angegebener Vektor liegt ausserhalb.<p>$8-4=4$, $w=(0,0,1)$.</p></li><li>Erster Basisvektor muss ungleich null sein, zweiter ausserhalb seines zweielementigen Spanns.<p>$7\cdot6$.</p></li><li>Für jedes unabhängige Paar hat Spann vier Elemente, also vier Wahlen. Jede geordnete Wahl zählt einmal.<p>$7\cdot6\cdot4=168$.</p></li></ol><p><strong>Korrekturliste</strong></p><ol><li>2 Punkte: Erste zwei Koordinaten erzwingen beide Koeffizienten einer Nullkombination null; zähle vier Koeffizientenpaare auf.</li><li>2 Punkte: Raum hat acht Vektoren, vier im Spann; angegebener Vektor liegt ausserhalb.</li><li>2 Punkte: Erster Basisvektor muss ungleich null sein, zweiter ausserhalb seines zweielementigen Spanns.</li><li>2 Punkte: Für jedes unabhängige Paar hat Spann vier Elemente, also vier Wahlen. Jede geordnete Wahl zählt einmal.</li></ol></div></details></div><div class="box"><h3>Passende Serien</h3><p>Übe dieselben Ideen mit verlinkten Serienerläuterungen; keine Aufgabe hier wurde aus einer Serie kopiert.</p><p><a href="serie-l02.html">Serie 2</a> · <a href="serie-l03.html">Serie 3</a> · <a href="serie-l04.html">Serie 4</a></p></div><h2 id="r7">7. Abhaken</h2><ul><li>Alle drei Beweise selbst geschrieben.</li><li>Drei Aufgaben bearbeitet und Fehler korrigiert.</li><li>Ausgelassene Themen in den Lektionen geprüft und nachgeholte markiert.</li></ul><nav class="site foot"><a href="linalg.html">Lineare Algebra – Übersicht</a><a href="linalg-refresher-01.html">Zurück</a><a href="linalg-refresher-03.html">Weiter</a></nav></main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>
