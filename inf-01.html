@@ -296,6 +296,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <li><a href="#ex-5">Exercise 5 (write it: sum and difference) · 2 points</a></li>
 <li><a href="#ex-6">Exercise 6 (exam task at the computer: a polynomial with two multiplications, StudyHub's) · 4 points</a></li>
 </ol></li>
+<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Trace overwritten values</a></li><li><a href="#exam-challenge-2">Problem 2: Evaluate with a limited operation budget</a></li><li><a href="#exam-challenge-3">Problem 3: Trace three programs and repair an assignment</a></li></ol></li>
 <li><a href="#summary">Summary: what to keep from lesson 1</a>
 </li>
 <li><a href="#for-wonder">For wonder: the question no compiler can answer <span class="small">(optional, 5 min)</span></a>
@@ -1011,6 +1012,65 @@ difference: -2</code></pre>
 }</code></pre>
 <pre class="out"><code>27</code></pre>
 <p><strong>Marking (4 points):</strong> 1 for reading the four numbers in the right order, 2 for a correct value with at most two multiplications (only 1 with three), 1 for the exact output. Negative numbers need no special case. The test with a = −2 shows it: $(-10 + 3) \cdot 5 + 0 = -35$.</p>
+</div></details>
+
+<h2 id="exam-challenge">Exam challenge (optional)</h2>
+<p>Independent exam-style practice, written by StudyHub. These points do not count towards the lesson score or completion. Try each problem without help, then open its solution.</p>
+<h3 id="exam-challenge-1">Problem 1: Trace overwritten values · 4 points</h3>
+<p>Give the final values of a, b and c, and the exact output. Explain why the two assignments to a are not interchangeable.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int a = 4, b = 7, c = a + b;
+a = b - a;
+b = c - b;
+a = a + b;
+std::cout &lt;&lt; c &lt;&lt; ":" &lt;&lt; a - b;</code></pre>
+<details><summary>Solution (4 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Track each statement using the current values, not the initial values.</p>
+<p>Initially c=11. After the first assignment a=3; then b=4; then a=7. The output is 11:3. Swapping the two assignments to a changes the first read of a and gives a different final a. (1 point each for a, b, c; 1 for output and reason.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+<h3 id="exam-challenge-2">Problem 2: Evaluate with a limited operation budget · 6 points</h3>
+<p>Read integers x and y in [-20,20]. Print 3(x+y)^2 - 2(x-y)^2 using at most two multiplications, no loops, and no calls other than input/output. Give a complete program.</p>
+<details><summary>Solution (6 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> input x,y; output the specified polynomial with two multiplications.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>#include &lt;iostream&gt;
+int main() {
+  int x, y;
+  std::cin &gt;&gt; x &gt;&gt; y;
+  int p = x + y, q = x - y;
+  int u = p * p, v = q * q;
+  std::cout &lt;&lt; u + u + u - v - v;
+}</code></pre>
+<p>Square each sum once. The remaining factors 3 and 2 are repeated addition. All intermediate values fit int; for x=2,y=-1 the result is -15. (2 points for two squares; 2 for arithmetic; 2 for complete I/O and budget.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Problem 3: Trace three programs and repair an assignment · 10 points</h3>
+<p>Each fragment starts independently with int x=6, y=2, z=9. Give exact output and all final values for A, B and C. In D, repair the fragment using one extra int so x and y exchange values and z is unchanged. Explain the failure of the original.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>// A
+z = x - y;
+x = y + z;
+y = x - z;
+std::cout &lt;&lt; x &lt;&lt; "," &lt;&lt; y &lt;&lt; "," &lt;&lt; z;
+// B
+z = z - x;
+x = z + y;
+y = x + z;
+std::cout &lt;&lt; z &lt;&lt; ":" &lt;&lt; y;
+// C
+x = x + y;
+y = x - y;
+x = x - y;
+std::cout &lt;&lt; x &lt;&lt; y;
+// D
+x = y;
+y = x;</code></pre>
+<details><summary>Solution (10 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Evaluate each statement using the state immediately before it; preserve a value before overwriting it.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int saved = x;
+x = y;
+y = saved;</code></pre>
+<p>A: (x,y,z)=(6,2,4), output 6,2,4. B: (5,8,3), output 3:8. C: (2,6,9), output 26. D loses the old x=6 at the first assignment, so both become 2. Save x first, assign y to x and the saved value to y. (2 points per A–C state/output, 3 for repair, 1 explanation.)</p>
+<p class="small">StudyHub problem, related to IFMP August 2017, task 4.</p>
 </div></details>
 
 <h2 id="summary">Summary: what to keep from lesson 1</h2>

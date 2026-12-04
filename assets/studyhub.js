@@ -179,8 +179,8 @@
   // Every other top-level page is English only: in German mode it stays the same page with ?lang=de, so the header and the
   // links stay German and the EN / DE switch never lands on a missing de/ page (Rachel, 30 Nov).
   const range = (stem, n) => Array.from({ length: n }, (_, i) => stem + String(i + 1).padStart(2, '0') + '.html');
-  const dePages = new Set('about account analysis chemie community connect contribute credits docs download exam-map feedback flashcards focus guest help index informatik linalg linalg-plan linalg-script mock more moves my path phys-board phys-docs phys-moves phys-plan phys-script physics practice privacy realm script skipped start tips toolbox tree'
-    .split(' ').map(f => f + '.html').concat(range('lesson-', 22), range('phys-', 16), range('serie-a', 6), range('serie-p', 7), range('refresher-', 12)));
+  const dePages = new Set('about account analysis chemie community connect contribute credits docs download exam-map feedback flashcards focus guest help index informatik linalg linalg-plan linalg-script mock more moves my path phys-board phys-docs phys-moves phys-plan phys-script physics practice privacy realm script serie-l00 skipped start tips toolbox tree'
+    .split(' ').map(f => f + '.html').concat(range('lesson-', 22), range('phys-', 16), range('serie-a', 6), range('serie-p', 7), range('serie-l', 6), range('refresher-', 12)));
   const topLevel = !path.includes('/') || /^de\/[^/]+$/.test(path);
   const sharedPages = { has: f => /^[\w.-]+\.html$/.test(f) && !dePages.has(f) };
   const url = value => {
@@ -279,7 +279,7 @@
       [L('Kursmaterial', 'Course material'), [[L('Prüfungsplan', 'Exam plan'), prefix + 'phys-plan.html'], [L('Tafel & Skript', 'Board & script'), prefix + 'phys-board.html'], [L('Skript', 'Script'), 'phys-script.html'], [L('Prüfungen', 'Exams'), prefix + 'phys-docs.html']]]
     ] },
     linalg: { overview: prefix + 'linalg.html', lessons: prefix + 'linalg.html#lessons', practice: prefix + 'practice.html#linalg', resources: [
-      [L('Mehr üben', 'Practise more'), [[L('Lernkarten', 'Flashcards'), fcDeck('linalg'), L('123 Karten zum Skript', '123 cards on the script')], [L('Beweistechnik', 'Proof techniques'), 'linalg-moves.html'], [L('Serien erklärt', 'Serien explained'), 'serie-l00.html'], [L('Rezepte', 'Recipes'), 'linalg-recipes.html', L('16 Rechnungen Schritt für Schritt', '16 calculations step by step')], [L('Probeprüfungen', 'Timed mocks'), destinations('linalg').exams]]],
+      [L('Mehr üben', 'Practise more'), [[L('Lernkarten', 'Flashcards'), fcDeck('linalg'), L('123 Karten zum Skript', '123 cards on the script')], [L('Beweistechnik', 'Proof techniques'), 'linalg-moves.html'], [L('Serien erklärt', 'Serien explained'), prefix + 'serie-l00.html'], [L('Rezepte', 'Recipes'), 'linalg-recipes.html', L('16 Rechnungen Schritt für Schritt', '16 calculations step by step')], [L('Probeprüfungen', 'Timed mocks'), destinations('linalg').exams]]],
       [L('Kursmaterial', 'Course material'), [[L('Plan und Prüfungslandkarte', 'Plan and exam map'), 'linalg-plan.html'], [L('Prüfungen', 'Exams'), 'linalg-exams.html'], [L('Tafel & Skript', 'Board & script'), 'linalg-board.html'], [L('Skript', 'Script'), 'linalg-script.html'], [L('Ausgelassene Themen', 'Skipped topics'), 'skipped.html#linalg']]]
     ] },
     informatik: { overview: prefix + 'informatik.html', lessons: prefix + 'informatik.html#lessons', practice: destinations('informatik').practice, resources: [

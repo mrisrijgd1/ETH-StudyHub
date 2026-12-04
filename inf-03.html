@@ -295,6 +295,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <li><a href="#ex-6">Exercise 6 (switch) · 2 points</a></li>
 <li><a href="#ex-7">Exercise 7 (exam task at the computer: is n a cube? Informatik exam winter 2009/10, task 3, adapted) · 8 points</a></li>
 </ol></li>
+<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Nested loop trace</a></li><li><a href="#exam-challenge-2">Problem 2: Count divisors in an interval</a></li><li><a href="#exam-challenge-3">Problem 3: Loop output and termination</a></li></ol></li>
 <li><a href="#summary">Summary: what to keep from lesson 3</a>
 </li>
 <li><a href="#for-wonder">For wonder: a three-line loop nobody understands <span class="small">(optional, 5 min)</span></a>
@@ -1210,6 +1211,71 @@ Found 10 Fibonacci primes</code></pre>
 }</code></pre>
 <pre class="out"><code>yes</code></pre>
 <p><strong>Marking (8 points):</strong> 3 for a loop that finds the right $a$ (including $n = 0$, where the loop body never runs), 2 for the correct test after the loop, 2 for the comment that says why the loop stops, 1 for the exact output. A solution that tries every $a$ from 0 to $n$ is correct but slow for $n = 10^9$. It may also overflow, since $a^3$ is computed for $a$ far beyond 1000. In the real exam, that costs points even if a small test passes.</p>
+</div></details>
+
+<h2 id="exam-challenge">Exam challenge (optional)</h2>
+<p>Independent exam-style practice, written by StudyHub. These points do not count towards the lesson score or completion. Try each problem without help, then open its solution.</p>
+<h3 id="exam-challenge-1">Problem 1: Nested loop trace · 5 points</h3>
+<p>Give the exact output and final value of s. How often is the statement s += j executed?</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int s = 0;
+for (int i = 1; i &lt;= 4; ++i) {
+  for (int j = i; j &lt;= 4; ++j) {
+    if ((i + j) % 3 == 0) continue;
+    s += j;
+    if (s &gt; 10) break;
+  }
+  std::cout &lt;&lt; s &lt;&lt; " ";
+}</code></pre>
+<details><summary>Solution (5 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> continue skips the current inner iteration; break exits only the inner loop.</p>
+<p>i=1 adds 1,3,4 (s=8); i=2 adds 2,3 (s=13) and breaks; i=3 skips 3 and adds 4 (s=17); i=4 adds 4 (s=21). Output: 8 13 17 21 followed by a space. Seven additions. (4 points for outputs, 1 for count.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+<h3 id="exam-challenge-2">Problem 2: Count divisors in an interval · 7 points</h3>
+<p>Given 1 &lt;= n &lt;= 100000, print the number of positive divisors of n that are strictly between 1 and n, without examining more than floor(sqrt(n)) candidate divisors. Use integer arithmetic only.</p>
+<details><summary>Solution (7 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> each divisor d is paired with n/d; exclude 1 and n and count a square root once.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>#include &lt;iostream&gt;
+int main() {
+  int n;
+  std::cin &gt;&gt; n;
+  int count = 0;
+  for (int d = 2; d &lt;= n / d; ++d)
+    if (n % d == 0)
+      count += d == n / d ? 1 : 2;
+  std::cout &lt;&lt; count;
+}</code></pre>
+<p>Start at d=2; only d&lt;=n/d is needed. A pair gives two divisors unless d==n/d. n=1,2,13 give 0; n=36 gives 7. The bound also avoids multiplying d*d. (2 points loop bound; 2 divisibility/pair; 2 square case; 1 boundaries.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Problem 3: Loop output and termination · 10 points</h3>
+<p>For A and B give exact output and the number of output statements executed. For C determine whether it terminates and, if not, give the repeating state and repair exactly one expression so it prints 12, 6, 3, 1 on separate lines and terminates. All variables are int.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>// A
+int s = 0;
+for (int i=1; i&lt;=5; ++i) {
+  if (i%2==0) continue;
+  s += i;
+  std::cout &lt;&lt; s &lt;&lt; "\n";
+}
+// B
+for (int i=2; i&lt;=4; ++i) {
+  int j=i;
+  while (j&gt;0) {
+    std::cout &lt;&lt; j &lt;&lt; " ";
+    j -= 2;
+  }
+}
+// C
+int n=12;
+while (n&gt;0) {
+  std::cout &lt;&lt; n &lt;&lt; "\n";
+  n = (n+1)/2;
+}</code></pre>
+<details><summary>Solution (10 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Track the loop guard and updates; in C a fixed point prevents termination.</p>
+<p>A prints 1, 4, 9 on separate lines (3 writes). B prints 2 3 1 4 2 followed by a space (5 writes). C visits 12,6,3,2,1, then 1 forever because (1+1)/2=1. Change the update to n=n/2: 12,6,3,1,0, so the guard fails at zero. (3 points A, 3 B, 2 fixed point, 2 repair.)</p>
+<p class="small">StudyHub problem, related to IFMP January 2017, task 2.</p>
 </div></details>
 
 <h2 id="summary">Summary: what to keep from lesson 3</h2>

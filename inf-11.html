@@ -282,6 +282,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <li><a href="#ex-5">Exercise 5 (true or false) · 4 points</a></li>
 <li><a href="#ex-6">Exercise 6 (exam task at the computer: least common multiple of a range, Informatik exam winter 2012/13, task 4, adapted) · 8 points</a></li>
 </ol></li>
+<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Iterator validity and reference semantics</a></li><li><a href="#exam-challenge-2">Problem 2: Count distinct sorted values using iterators</a></li><li><a href="#exam-challenge-3">Problem 3: Merge sorted iterator ranges without duplicates</a></li></ol></li>
 <li><a href="#summary">Summary: what to keep from lesson 11</a>
 </li>
 <li><a href="#for-wonder">For wonder: one loop, a hundred algorithms <span class="small">(optional, 5 min)</span></a>
@@ -1117,6 +1118,67 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 }</code></pre>
 <pre class="out"><code>60</code></pre>
 <p><strong>Marking (8 points):</strong> <code>lcm</code> 3 (a correct method, a loop that stops, the statement limit), <code>sequence_lcm</code> 5: 1 for starting at 1, so the empty range gives 1 without a special case, 2 for walking the range with <code>!=</code>, <code>*</code> and <code>++</code> (<a class="xl" href="#s3-iterators">section 3</a>), 2 for combining with <code>lcm</code>. Starting at <code>*begin</code> instead of 1 dereferences <code>end</code> for an empty range. That is undefined behaviour, and the test with $n = 0$ catches it.</p>
+</div></details>
+
+<h2 id="exam-challenge">Exam challenge (optional)</h2>
+<p>Independent exam-style practice, written by StudyHub. These points do not count towards the lesson score or completion. Try each problem without help, then open its solution.</p>
+<h3 id="exam-challenge-1">Problem 1: Iterator validity and reference semantics · 6 points</h3>
+<p>Each operation A–D runs independently with a fresh vector and iterator. Decide whether it compiles and is guaranteed to be well-defined. For valid operations give the resulting vector and, if dereferenced, the value. Explain failures.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>std::vector&lt;int&gt; v{2, 4, 6};
+auto it = v.begin();
+// A: *it = 9;
+// B: for (int x : v) x += 1;
+// C: v.clear(); int x = *it;
+// D: const auto ci = v.cbegin(); *ci = 9;</code></pre>
+<details><summary>Solution (6 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Separate value copies, mutable iterators, const iterators and invalidated iterators.</p>
+<p>A: valid, v=[9,4,6], *it=9. B: valid, v=[2,4,6], x is a copy. C: compiles but clear invalidates it, dereferencing is undefined. D: does not compile because a const_iterator cannot modify its element. (1.5 points per operation.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+<h3 id="exam-challenge-2">Problem 2: Count distinct sorted values using iterators · 7 points</h3>
+<p>Write std::size_t distinct(std::list&lt;int&gt;::const_iterator first, std::list&lt;int&gt;::const_iterator last). PRE: [first,last) is a valid nondecreasing range. Count its distinct values in one traversal, without indexing, copying the list or allocating another container. Explain the empty range.</p>
+<details><summary>Solution (7 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Count the first element once, then count a new value only at a change from the previous value.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>std::size_t distinct(
+    std::list&lt;int&gt;::const_iterator first,
+    std::list&lt;int&gt;::const_iterator last) {
+  if (first == last) return 0;
+  int prev = *first;
+  std::size_t count = 1;
+  for (++first; first != last; ++first) {
+    if (*first != prev) {
+      ++count;
+      prev = *first;
+    }
+  }
+  return count;
+}</code></pre>
+<p>The empty range returns before dereferencing. In a sorted range each value forms one contiguous run, so the first element and each change count exactly one run. [-2,-2,0,5,5] gives 3. Linear time, constant extra storage. (2 points empty/initial; 3 traversal/comparison; 2 proof and complexity.)</p>
+<p class="small">Written by StudyHub.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Problem 3: Merge sorted iterator ranges without duplicates · 11 points</h3>
+<p>Write std::list&lt;int&gt; unite(It a, It ae, It b, It be), where It is std::list&lt;int&gt;::const_iterator. Both half-open ranges are valid and nondecreasing. Return their sorted union with each value exactly once. Do not use indexing, sorting, sets, or additional containers apart from the result. Each input iterator may move only forward. Explain the invariant, complexity and empty cases; compute the result for [1,1,4,8] and [1,3,3,8,9].</p>
+<details><summary>Solution (11 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> Take the smaller next element and append it only when it differs from the last result element.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>using It=std::list&lt;int&gt;::const_iterator;
+std::list&lt;int&gt; unite(It a,It ae,
+                     It b,It be) {
+  std::list&lt;int&gt; out;
+  while (a!=ae || b!=be) {
+    int x;
+    if (b==be || (a!=ae &amp;&amp; *a&lt;=*b)) {
+      x=*a; ++a;
+    } else {
+      x=*b; ++b;
+    }
+    if (out.empty() || out.back()!=x)
+      out.push_back(x);
+  }
+  return out;
+}</code></pre>
+<p>The next chosen value is the least unprocessed value in either input. The result therefore remains sorted; repeated equal values occur consecutively and only the first is appended. At least one cursor advances each iteration, and neither end iterator is dereferenced. The example gives [1,3,4,8,9]; two empty ranges give empty output. Time O(n+m), O(1) auxiliary storage besides the result. (3 points safe selection; 3 duplicate handling/advance; 2 edge cases; 2 proof/complexity; 1 example.)</p>
+<p class="small">StudyHub problem, related to Informatik summer 2019, task 9.</p>
 </div></details>
 
 <h2 id="summary">Summary: what to keep from lesson 11</h2>

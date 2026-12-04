@@ -122,6 +122,8 @@
         studySetupSkipped = false;
         authPending = false;
         accountDataPending = !!user;
+        // Clear personal catalogue immediately, before deferred auth publication.
+        document.dispatchEvent(new Event('sh-addons-reset'));
         setTimeout(function () { publishAccount(); afterAuth(); }, 0); // Supabase calls must run outside the auth callback.
       });
       return afterAuth();
@@ -727,6 +729,13 @@
   }
 
   function render() { banner(); refreshPanel(); ticks(); accountPage(); forumPage(); leaderboardPage(); publishAccount(); }
+  var catalogueLoading = false;
+  function loadCatalogue() {
+    if (!user || authPending || accountDataPending || catalogueLoading || !/^\/(?:de\/)?(?:account|my|analysis|physics|linalg|informatik|(?:lesson|phys|linalg|inf|refresher)-\d{2}|serie-[apli](?:c)?\d{1,2})\.html$/.test(location.pathname)) return;
+    catalogueLoading = true;
+    var s = document.createElement('script'); s.src = BASE + 'addons-catalogue.js?v=cat1203a';
+    s.onerror = function () { catalogueLoading = false; s.remove(); }; document.head.appendChild(s);
+  }
   function publishAccount() {
     window.SH = { sb: sb, user: user, profile: profile, authPending: authPending, accountDataPending: accountDataPending, signIn: signIn, loginLabel: loginLabel, ethLogin: ethLogin, sdk: sdk, L: L, esc: esc,
       updateProfile: updateProfile, signOut: function () { return sb.auth.signOut(); },
@@ -734,7 +743,7 @@
       resume: { read: readResume, write: writeResume }, courseProgress: load, saveCourseProgress: function(entries) {
       var p=load(), changed=[]; Object.keys(entries).forEach(function(k){if(!/^chemie-\d+\.html$/.test(k))return;var v=entries[k];if(!p[k] || !!p[k].done!==!!v.done){p[k]=Object.assign(p[k]||{},v,{t:Date.now()});changed.push(k)}});store(p);
       if(sb&&user&&changed.length)sb.from('progress').upsert(changed.map(row)).then(function(r){if(r.error)status(L('Could not sync, saved in this browser.','Sync fehlgeschlagen, im Browser gespeichert.'))});
-    } }; try { document.dispatchEvent(new Event('sh-auth')); } catch (e) {} }
+    } }; try { document.dispatchEvent(new Event('sh-auth')); } catch (e) {} loadCatalogue(); }
 
   /* ---------- styles ---------- */
   var css = document.createElement('style');
