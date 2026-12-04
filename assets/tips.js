@@ -43,10 +43,19 @@
   ];
   var L = de ? DE : EN;
   // What's new: newest first. Add an entry whenever a lesson or feature goes live (id must be unique).
-  // Shown once per visitor as a "New" card, only within 21 days of its date; all entries are listed on tips.html.
+  // Shown once per visitor as a "New" card, for up to 21 days on other hubs. The homepage uses the last two weeks; tips.html keeps everything.
   // pin: N = an announcement shown on every page view for N days from its date until the visitor closes it,
   // also when tips are switched off; closing it brings up the next card (Rachel, 27 Nov).
   var NEWS = [
+    { id: 'review-navigation', d: '2026-12-04',
+      en: '<strong>A clearer menu.</strong> Open Review for study tools by subject, or jump to your results in <a href="account.html#performance">My StudyHub</a>.',
+      de: '<strong>Schneller zurechtfinden.</strong> Unter «Wiederholen» findest du Lernhilfen für dein Fach. Deine Resultate siehst du in <a href="account.html#performance">Mein StudyHub</a>.' },
+    { id: 'analysis-satzbaum', d: '2026-12-04',
+      en: '<strong>How do the theorems fit together?</strong> Explore the <a href="tree.html">Analysis I Satzbaum</a> (in German) and bookmark a proof to revisit.',
+      de: '<strong>Wie hängen die Sätze zusammen?</strong> Erkunde den <a href="tree.html">Satzbaum für Analysis I</a> und merke dir einen Beweis für später.' },
+    { id: 'bilingual-worksheets', d: '2026-12-03',
+      en: '<strong>Exercise sheets in English and German.</strong> Try a worked sheet in <a href="serie-a01.html">Analysis</a>, <a href="serie-l00.html">Linear Algebra</a> or <a href="serie-p01.html">Physics</a>.',
+      de: '<strong>Übungsserien auf Deutsch und Englisch.</strong> Übe mit Lösungswegen für <a href="serie-a01.html">Analysis</a>, <a href="serie-l00.html">Lineare Algebra</a> oder <a href="serie-p01.html">Physik</a>.' },
   { id: 'focus-ink-1', d: '2026-11-30', pin: 4, en: 'New: write by hand on the PDF page with a tablet pen in the <a href="focus.html?s=analysis">Focus area</a> (tap <b>✎ Write</b>).', de: 'Neu: Schreib mit dem Tablet-Stift direkt auf die PDF-Seite, im <a href="focus.html?s=analysis">Fokusbereich</a> (tippe auf <b>✎ Schreiben</b>).' },
   { id: 'focus-1', d: '2026-11-29', pin: 4, en: 'New: the <a href="focus.html?s=analysis">Focus area</a> opens a script full screen, and every highlight lands in your notes.', de: 'Neu: Der <a href="focus.html?s=analysis">Fokusbereich</a> öffnet ein Skript im Vollbild, und jede Markierung landet in deinen Notizen.' },
   { id: 'planner-1', d: '2026-11-27', pin: 4, en: 'New: the <a href="plan.html">study planner</a> makes you a day-by-day plan up to your exams.', de: 'Neu: Der <a href="../plan.html">Lernplaner</a> macht dir einen Plan Tag für Tag bis zu den Prüfungen (vorerst auf Englisch).' },
@@ -78,14 +87,25 @@
     { id: 'dense', d: '2026-11-07', en: '<a href="lesson-06.html">Lesson 6</a> now shows the three equivalent versions of “dense”, with proof.', de: '<a href="lesson-06.html">Lektion 6</a> zeigt jetzt die drei äquivalenten Versionen von „dicht“, mit Beweis.' },
     { id: 'german', d: '2026-11-07', en: 'The whole StudyHub is now also in German: switch with <b>EN | DE</b> at the top.', de: 'Der ganze StudyHub ist jetzt auch auf Deutsch: Wechsle oben mit <b>EN | DE</b>.' }
   ];
+  var newsBox = document.getElementById('sh-news');
+  var cardNews = NEWS;
+  if (newsBox) {
+    // Release dates are Swiss calendar dates. UTC arithmetic on the date labels avoids DST shifts.
+    var swissDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zurich' }).format(new Date());
+    var today = Date.parse(swissDate + 'T00:00:00Z');
+    cardNews = NEWS.filter(function (it) {
+      var daysAgo = (today - Date.parse(it.d + 'T00:00:00Z')) / 864e5;
+      return daysAgo >= 0 && daysAgo <= 14;
+    });
+  }
   var newsSeen = {};
   try { newsSeen = JSON.parse(get('sh-news-seen') || '{}') || {}; } catch (e) { newsSeen = {}; }
   var pinDone = {};
   try { pinDone = JSON.parse(get('sh-news-pin-done') || '{}') || {}; } catch (e) { pinDone = {}; }
   function pinned() {
     var now = Date.now();
-    for (var n = 0; n < NEWS.length; n++) {
-      var it = NEWS[n];
+    for (var n = 0; n < cardNews.length; n++) {
+      var it = cardNews[n];
       if (it.pin && !pinDone[it.id] && now - Date.parse(it.d + 'T00:00:00Z') < it.pin * 864e5) return { t: de ? it.de : it.en, news: it.id, pin: 1 };
     }
     return null;
@@ -93,8 +113,8 @@
   function unpin(t) { if (t && t.pin) { pinDone[t.news] = 1; newsSeen[t.news] = 1; set('sh-news-pin-done', JSON.stringify(pinDone)); set('sh-news-seen', JSON.stringify(newsSeen)); } }
   function freshNews() {
     var now = Date.now();
-    for (var n = 0; n < NEWS.length; n++) {
-      var it = NEWS[n];
+    for (var n = 0; n < cardNews.length; n++) {
+      var it = cardNews[n];
       if (it.pin && !pinDone[it.id]) continue;
       if (!newsSeen[it.id] && now - Date.parse(it.d + 'T00:00:00Z') < 21 * 864e5) {
         newsSeen[it.id] = 1; set('sh-news-seen', JSON.stringify(newsSeen));
@@ -105,11 +125,10 @@
   }
   var answered = {};
   try { answered = JSON.parse(get('sh-polls') || '{}') || {}; } catch (e) { answered = {}; }
-  var newsBox = document.getElementById('sh-news');
   if (newsBox) {
     var nh = '';
-    NEWS.slice(0, 2).forEach(function (it) { nh += '<li><small class="sh-news-date">' + it.d.split('-').reverse().join('.') + '</small> ' + (de ? it.de : it.en) + '</li>'; });
-    newsBox.innerHTML = '<ul class="sh-news-list">' + nh + '</ul><p class="sh-news-all"><a href="tips.html">' + (de ? 'Alle Neuigkeiten und Tipps' : 'All updates and tips') + '</a></p>';
+    cardNews.slice(0, 3).forEach(function (it) { nh += '<li><small class="sh-news-date">' + it.d.split('-').reverse().join('.') + '</small> ' + (de ? it.de : it.en) + '</li>'; });
+    newsBox.innerHTML = (nh ? '<ul class="sh-news-list">' + nh + '</ul>' : '') + '<p class="sh-news-all"><a href="tips.html">' + (de ? 'Alle Neuigkeiten und Tipps' : 'All updates and tips') + '</a></p>';
   }
   var page = document.getElementById('sh-tips-page');
   if (page) {
@@ -151,6 +170,7 @@
   function key(n) { var c = L[n]; return c.id ? c.id.split(':')[0] : 't' + n; }
   var i = -1, tip = null;
   function pick() {
+    if (newsBox) return null; // Evergreen tips stay in the archive and on other hubs.
     var free = [];
     for (var n = 0; n < L.length; n++) if (!seen[key(n)] && !(L[n].id && answered[L[n].id])) free.push(n);
     if (!free.length) return null;
