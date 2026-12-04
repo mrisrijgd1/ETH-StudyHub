@@ -357,9 +357,9 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <thead><tr><th>Container</th><th>Stärken</th><th>Schwächen</th><th>Ausserdem</th></tr></thead>
 <tbody>
 <tr><td><code>std::vector&lt;T&gt;</code></td><td>Indexzugriff <code>v[i]</code>; wenig Speicherbedarf</td><td>Einfügen oder Entfernen in der Mitte; Suchen</td><td>Duplikate erlaubt; Einfügereihenfolge</td></tr>
-<tr><td><code>std::list&lt;T&gt;</code></td><td>überall Einfügen und Entfernen (<code>push_front</code>, <code>push_back</code>, …)</td><td>kein Indexzugriff; mehr Speicherbedarf</td><td>Duplikate erlaubt; Einfügereihenfolge</td></tr>
-<tr><td><code>std::unordered_set&lt;T&gt;</code></td><td>„Ist e enthalten?“, Einfügen, Entfernen</td><td>keine Reihenfolge; kein Indexzugriff</td><td>keine Duplikate</td></tr>
-<tr><td><code>std::set&lt;T&gt;</code></td><td>wie unordered_set, und die Elemente sind <strong>sortiert</strong></td><td>etwas langsamer als unordered_set</td><td>keine Duplikate</td></tr>
+<tr><td><code>std::list&lt;T&gt;</code></td><td>einzelne Elemente an bekannter Iteratorposition in konstanter Zeit einfügen/entfernen (<code>push_front</code>, <code>push_back</code>, …)</td><td>kein Indexzugriff; mehr Speicherbedarf</td><td>Duplikate erlaubt; Einfügereihenfolge</td></tr>
+<tr><td><code>std::unordered_set&lt;T&gt;</code></td><td>„Ist e enthalten?“, Einfügen, Entfernen (im Mittel konstante Zeit; im schlechtesten Fall linear)</td><td>keine Reihenfolge; kein Indexzugriff</td><td>keine Duplikate</td></tr>
+<tr><td><code>std::set&lt;T&gt;</code></td><td>wie unordered_set, und die Elemente sind <strong>sortiert</strong></td><td>Suche, Einfügen und Entfernen nach Schlüssel benötigen logarithmische Zeit (nicht in jedem Fall langsamer)</td><td>keine Duplikate</td></tr>
 </tbody></table></div>
 <p>Ein set modelliert eine mathematische Menge: $\{1, 2, 1\} = \{1, 2\} = \{2, 1\}$ (S. 172). <code>s.insert(x)</code> fügt x hinzu, falls es noch nicht enthalten ist. Wie die Container intern funktionieren (Hashtabellen, Rot-Schwarz-Bäume), ist Thema späterer Veranstaltungen. Das Anwendungsbeispiel des Skripts (S. 172–173): Lies Paare „Name Punktzahl“ und liste alle mit mindestens 50 Punkten einmal auf, was ein <code>std::set&lt;std::string&gt;</code> selbst erledigt: Duplikate verschwinden, und die Namen erscheinen alphabetisch. Das ist Programmieraufgabe 1.</p>
 <div class="box"><h3 id="we-1">Beispiel 1: Welcher Container?</h3>
@@ -369,9 +369,9 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
   <li>Alle verschiedenen Wörter eines Buches, alphabetisch ausgegeben.
   <details><summary>Antwort</summary><div><p><code>std::set&lt;std::string&gt;</code>: keine Duplikate, sortiert.</p></div></details></li>
   <li>Eine Warteschlange am Ticketschalter: Leute stellen sich hinten an, verlassen sie vorne, und manchmal gibt jemand in der Mitte auf.
-  <details><summary>Antwort</summary><div><p><code>std::list</code>: Einfügen und Entfernen an beliebiger Stelle ist günstig, und niemand fragt nach „der 57. Person“.</p></div></details></li>
+  <details><summary>Antwort</summary><div><p><code>std::list</code>: Einfügen und Entfernen an einer bekannten Position ist günstig; das Finden dieser Position kann einen linearen Durchlauf erfordern.</p></div></details></li>
   <li>Hat diese Studierendennummer bereits abgestimmt? (Tausende Abfragen)
-  <details><summary>Antwort</summary><div><p><code>std::unordered_set</code>: die schnellste „enthalten?“-Abfrage, Reihenfolge unwichtig.</p></div></details></li>
+  <details><summary>Antwort</summary><div><p><code>std::unordered_set</code>: Mitgliedschaftsabfrage in im Mittel konstanter Zeit; Reihenfolge unwichtig.</p></div></details></li>
 </ol></div>
 
 <h2 id="s3-iterators">3. Iteratoren (Skript 14.2)</h2>
@@ -1031,7 +1031,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <p>Welcher Container? Je ein Satz. (Je 1 Punkt.)</p>
 <p>(a) Die 365 täglichen Schrittzahlen eines Jahres, mit der häufigen Frage «Wie viele Schritte am Tag 100?». (b) Die verschiedenen E-Mail-Adressen eines Protokolls, in sortierter Reihenfolge ausgegeben. (c) Eine Wiedergabeliste, in der häufig Lieder zwischen anderen eingefügt werden. (d) Eine Liste gesperrter Benutzer-IDs, die bei jeder Anmeldung geprüft wird; Reihenfolge egal.</p>
 <details><summary>Lösung</summary><div><p><em>Rahmen:</em> Welche Operation ist häufig, und spielen Reihenfolge oder Eindeutigkeit eine Rolle? (Abschnitt 2.)</p>
-<p>(a) <strong>vector</strong>: Indexzugriff. (b) <strong>set</strong>: eindeutig und sortiert. (c) <strong>list</strong>: Einfügen an beliebiger Stelle ist günstig. (d) <strong>unordered_set</strong>: am schnellsten für «enthalten?».</p></div></details>
+<p>(a) <strong>vector</strong>: Indexzugriff. (b) <strong>set</strong>: eindeutig und sortiert. (c) <strong>list</strong>: Einfügen an einer bekannten Position ist günstig. (d) <strong>unordered_set</strong>: Mitgliedschaftsabfrage in im Mittel konstanter Zeit.</p></div></details>
 
 <h3 id="ex-4">Übung 4 (Was wird ausgegeben?) · 4 Punkte</h3>
 <pre class="code"><code><span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; v = {5, 3, 8, 1};

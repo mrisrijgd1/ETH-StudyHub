@@ -378,7 +378,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
   <span class="tk-k">int</span> n;
   <span class="tk-k">int</span> d; <span class="tk-c">// INV: d != 0</span>
 };</code></pre>
-<p>Die Schlüsselwörter <code>public:</code> und <code>private:</code> steuern, welche Member ausserhalb der Klasse verwendet werden können. Alles nach <code>public:</code> ist überall verwendbar; alles nach <code>private:</code> nur innerhalb der Klasse. <strong>Der einzige Unterschied</strong> zwischen struct und class (S. 161–162): In einem Struct sind Member standardmässig öffentlich, in einer Klasse standardmässig privat. Also ist <code>struct rational { private: int n; int d; };</code> dasselbe wie <code>class rational { int n; int d; };</code>, und <code>class rational { public: int n; int d; };</code> entspricht dem Struct aus Lektion 9.</p>
+<p>Die Schlüsselwörter <code>public:</code> und <code>private:</code> steuern, welche Member ausserhalb der Klasse verwendet werden können. Auf alles nach <code>public:</code> kann auch Code ausserhalb der Klasse zugreifen; private Member sind für Member der Klasse und ihre Freunde (friends) zugänglich. <strong>Der Unterschied im Standardzugriff</strong> zwischen struct und class (S. 161–162): In einem Struct sind Member standardmässig öffentlich, in einer Klasse standardmässig privat. Dasselbe gilt für den Standardzugriff bei Vererbung (ausserhalb dieser Lektion). Also ist <code>struct rational { private: int n; int d; };</code> dasselbe wie <code>class rational { int n; int d; };</code>, und <code>class rational { public: int n; int d; };</code> entspricht dem Struct aus Lektion 9.</p>
 <div class="box"><h3 id="we-1">Beispiel 1: unzugängliche Member (Skript Beispiel 13.1, S. 162)</h3>
 <pre class="code"><code><span class="tk-k">class</span> rational {
   <span class="tk-k">int</span> n;
@@ -424,7 +424,7 @@ r.d = 2;      <span class="tk-c">// (2)</span>
   <span class="tk-k">int</span> n;
   <span class="tk-k">int</span> d; <span class="tk-c">// INV: d != 0</span>
 };</code></pre>
-<p>Sie werden mit Memberzugriff aufgerufen: <code>r.set_denominator(1); int n = r.numerator();</code>. Darin bezeichnet <code>n</code> das n des Objekts, auf dem die Funktion aufgerufen wurde, r. Der Gültigkeitsbereich von Membern umfasst die gesamte Klasse, also dürfen private Member nach den Funktionen deklariert werden, die sie verwenden. <code>set_denominator</code> schützt die Invariante mit einem <code>assert</code>: Kein Benutzer kann d mehr zu null machen (ausser ganz am Anfang, was Abschnitt 6 behebt).</p>
+<p>Sie werden mit Memberzugriff aufgerufen: <code>r.set_denominator(1); int n = r.numerator();</code>. Darin bezeichnet <code>n</code> das n des Objekts, auf dem die Funktion aufgerufen wurde, r. Der Gültigkeitsbereich von Membern umfasst die gesamte Klasse, also dürfen private Member nach den Funktionen deklariert werden, die sie verwenden. <code>set_denominator</code> prüft die Vorbedingung mit einem <code>assert</code>, sofern Assertions aktiviert sind. Aufrufender Code muss diese Vorbedingung weiterhin einhalten; Abschnitt 6 stellt die Invariante bei der Konstruktion her.</p>
 <div class="box">
 <p><strong>Konstante Memberfunktionen</strong> (S. 164): Das <code>const</code> nach der Parameterliste verspricht, dass die Funktion das Objekt nicht ändert. Ein <code>const</code>-Objekt kann nur <code>const</code>-Memberfunktionen aufrufen. Im Hintergrund ist das Objekt ein implizites Argument namens <code>this</code>, und <code>n</code> ist die Kurzform von <code>this-&gt;n</code>; <code>this</code> ist ein Zeiger (Lektion 12). Das <code>const</code> bezieht sich auf dieses implizite Argument.</p>
 </div>
@@ -438,8 +438,9 @@ r.d = 2;      <span class="tk-c">// (2)</span>
   <li><span class="q">Kann eine öffentliche Funktion die Invariante verletzen?</span> Prüfe jede Funktion, die Member ändert; schütze sie mit einem <code>assert</code> oder einer Vorbedingung.</li>
 </ol></div>
 <div class="box"><h3 id="we-2">Beispiel 2: const-Objekte (Skript S. 164)</h3>
-<p>Mit der Klasse von oben:</p>
+<p>Mit der Klasse von oben: Setze beide Member, bevor du x kopierst:</p>
 <pre class="code"><code>rational x;
+x.set_denominator(1);
 x.set_numerator(10);      <span class="tk-c">// (1)</span>
 <span class="tk-k">const</span> rational y = x;
 <span class="tk-k">int</span> n = y.numerator();    <span class="tk-c">// (2)</span>
@@ -466,7 +467,7 @@ y.set_numerator(10);      <span class="tk-c">// (3)</span></code></pre>
 rational r = rational(2, 3);  <span class="tk-c">// r = 2/3</span>
 rational s(1, 2);             <span class="tk-c">// s = 1/2</span></code></pre>
 <p>Nach der Parameterliste und einem Doppelpunkt folgt die <strong>Initialisierungsliste</strong>: Sie initialisiert die Member, <em>bevor</em> der Konstruktorrumpf ausgeführt wird (S. 166). Dann prüft der Rumpf die Invariante.</p>
-<p>Der <strong>Default-Konstruktor</strong> ist derjenige ohne Parameter. Er wird bei <code>rational r;</code> aufgerufen, und wenn er nicht existiert, kompiliert diese Zeile nicht. Hat eine Klasse überhaupt keine Konstruktoren, erzeugt der Compiler einen, der fundamentale Member uninitialisiert lässt. Ein eigener behebt das:</p>
+<p>Der <strong>Default-Konstruktor</strong> kann ohne Argumente aufgerufen werden (er darf Parameter mit Standardargumenten haben). Er wird bei <code>rational r;</code> aufgerufen, und wenn er nicht existiert, kompiliert diese Zeile nicht. Hat eine Klasse überhaupt keine Konstruktoren, erzeugt der Compiler einen, der fundamentale Member uninitialisiert lässt. Ein eigener behebt das:</p>
 <pre class="code"><code>rational() : n(0), d(1) {}   <span class="tk-c">// rational r;  ist nun 0/1</span></code></pre>
 <p>Oder verbiete <code>rational r;</code> ganz mit <code>rational() = delete;</code> (S. 166–167). So gibt es in beiden Fällen keine uninitialisierten rationalen Zahlen mehr.</p>
 <p><strong>Benutzerdefinierte Konversionen</strong> (S. 167): Ein Konstruktor mit einem Parameter konvertiert. Mit <code>rational(int num) : n(num), d(1) {}</code> funktionieren sowohl <code>rational r = rational(2);</code> als auch <code>rational s = 2;</code>. Die andere Richtung, von rational zu <code>double</code>, braucht einen Konversionsoperator, eine Memberfunktion ohne geschriebenen Rückgabetyp: <code>operator double() { return double(n) / d; }</code>, sodass <code>double b = a;</code> funktioniert.</p>
@@ -1238,11 +1239,12 @@ rational b = 3;
 <h3 id="ex-2">Übung 2 (Welche Zeilen kompilieren?) · 4 Punkte</h3>
 <p>Mit der Klasse <code>rational</code> aus <a class="xl" href="#s5-member-functions">Abschnitt 5</a> (Getter const, Setter nicht, n und d privat) ohne geschriebene Konstruktoren (je 1 Punkt):</p>
 <pre class="code"><code>rational r;                     <span class="tk-c">// (1)</span>
+r.set_numerator(0);
 r.set_denominator(4);           <span class="tk-c">// (2)</span>
 <span class="tk-k">const</span> rational c = r;           <span class="tk-c">// (3)</span>
 <span class="tk-k">std</span>::cout &lt;&lt; c.d;               <span class="tk-c">// (4)</span></code></pre>
 <details><summary>Lösung</summary><div><p><em>Rahmen:</em> Für jede Zeile: Ist ein Konstruktor vorhanden, ist der Member öffentlich, ist das Objekt const?</p>
-<p>(1) <strong>Kompiliert</strong>: Keine Konstruktoren geschrieben, also erzeugt der Compiler einen Default-Konstruktor (r.n und r.d sind uninitialisiert). (2) <strong>Kompiliert</strong>: öffentlich, nicht konstantes Objekt. (3) <strong>Kompiliert</strong>: Kopie in ein konstantes Objekt. (4) <strong>Fehler</strong>: d ist privat; <code>c.denominator()</code> würde funktionieren, da const.</p></div></details>
+<p>(1) <strong>Kompiliert</strong>: Keine Konstruktoren geschrieben, also erzeugt der Compiler einen Default-Konstruktor (r.n und r.d sind uninitialisiert). (2) <strong>Kompiliert</strong>: öffentlich, nicht konstantes Objekt. (3) <strong>Kompiliert</strong>: Kopie in ein konstantes Objekt. Beide int-Member wurden vor der Kopie gesetzt, sodass keiner uninitialisiert gelesen wird. (4) <strong>Fehler</strong>: d ist privat; <code>c.denominator()</code> würde funktionieren, da const.</p></div></details>
 
 <h3 id="ex-3">Übung 3 (Definitionen ausserhalb der Klasse) · 3 Punkte</h3>
 <p>Die Klasse deklariert <code>int numerator() const;</code> und <code>void set_numerator(int value);</code>. Was stimmt an jeder Definition nicht? (je 1 Punkt)</p>
