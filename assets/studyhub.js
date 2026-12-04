@@ -166,8 +166,7 @@
   const fcAppPath = 'FlashcardsAnalysis_designspace/Analysis_Lerplatform/';
   const fcApp = path.startsWith(fcAppPath);
   const fcRel = fcApp ? path.slice(fcAppPath.length) : '';
-  const fcStart = fcApp && /^(index\.html)?$/.test(fcRel);
-  const fcSubject = !fcApp || fcStart ? null : /^linalg[/.]/.test(fcRel) ? 'linalg' : 'analysis';
+
   // The Chemie course itself is German; its header follows the language of the last StudyHub page (sh-lang).
   let lastLang = null; try { lastLang = localStorage.getItem('sh-lang'); } catch (_) {}
   const langParam = new URLSearchParams(location.search).get('lang');
@@ -180,11 +179,19 @@
   // Every other top-level page is English only: in German mode it stays the same page with ?lang=de, so the header and the
   // links stay German and the EN / DE switch never lands on a missing de/ page (Rachel, 30 Nov).
   const range = (stem, n) => Array.from({ length: n }, (_, i) => stem + String(i + 1).padStart(2, '0') + '.html');
-  const dePages = new Set('about account analysis chemie community connect contribute credits docs download exam-map feedback flashcards focus help index informatik linalg mock more moves my path phys-board phys-docs phys-moves phys-plan physics practice privacy realm skipped tips toolbox tree'
-    .split(' ').map(f => f + '.html').concat(range('lesson-', 22), range('phys-', 16), range('serie-a', 6), range('serie-p', 7), range('refresher-', 12)));
+  const dePages = new Set('about account analysis chemie community connect contribute credits docs download exam-map feedback flashcards focus guest help index informatik linalg linalg-plan linalg-script mock more moves my path phys-board phys-docs phys-moves phys-plan phys-script physics practice privacy realm script serie-l00 skipped start tips toolbox tree'
+    .split(' ').map(f => f + '.html').concat(range('lesson-', 22), range('phys-', 16), range('serie-a', 6), range('serie-p', 7), range('serie-l', 6), range('inf-refresher-', 4), range('linalg-refresher-', 6), range('phys-refresher-', 6), range('refresher-', 12)));
   const topLevel = !path.includes('/') || /^de\/[^/]+$/.test(path);
   const sharedPages = { has: f => /^[\w.-]+\.html$/.test(f) && !dePages.has(f) };
-  const url = value => { const target = new URL(value, base); if (de && sharedPages.has(value)) target.searchParams.set('lang', 'de'); return target.href; };
+  const url = value => {
+    const target = new URL(value, base);
+    const page = /^([\w.-]+\.html)(?:[?#]|$)/.exec(value)?.[1];
+    if (de && page && !target.searchParams.has('lang')) {
+      if (dePages.has(page)) target.pathname = base.pathname + 'de/' + page;
+      else target.searchParams.set('lang','de');
+    }
+    return target.href;
+  };
   // The header follows the path picked on the home page (sh-path): Chemie only on the Interdisciplinary path.
   let studyPath = null; try { studyPath = localStorage.getItem('sh-path'); } catch (_) {}
   const subjectIds = ['analysis', 'linalg', 'physics', 'informatik', 'chemie'];
@@ -201,9 +208,9 @@
   const subjects = [
     { id: 'analysis', label: 'Analysis I', href: prefix + 'analysis.html' },
     { id: 'physics', label: L('Physik I', 'Physics I'), href: prefix + 'physics.html' },
-    { id: 'chemie', label: 'Chemie I (PC)', href: 'chemie/' },
+    { id: 'chemie', label: 'Chemie I (PC)', href: 'chemie/?lang=' + (de ? 'de' : 'en') },
     { id: 'linalg', label: L('Lineare Algebra I', 'Linear Algebra I'), href: prefix + 'linalg.html' },
-    { id: 'informatik', label: 'Informatik', href: 'informatik.html' }
+    { id: 'informatik', label: 'Informatik', href: prefix + 'informatik.html' }
   ];
   // flashcards.html#p1-16 is the Physics deck (StudyHub's own cards); it stays on this page.
   let returnHash = '';
@@ -211,41 +218,85 @@
     const destination = JSON.parse(sessionStorage.getItem('sh-login-return'));
     if (destination?.path === location.pathname && /access_token=|[?&]code=/.test(location.hash + location.search)) returnHash = destination.hash;
   } catch (_) {}
-  const physCards = !fcApp && !de && file === 'flashcards.html' && (/^#[pi]\d/.test(location.hash) || /^#[pi]\d/.test(returnHash));   // Physics or Informatik cards on this page
-  const practiceFor = file === 'practice.html' ? ({ '#analysis': 'analysis', '#physics': 'physics', '#linalg': 'linalg' })[location.hash] : null;
-  const subject = chemistry ? 'chemie' : practiceFor ? practiceFor : fcApp ? fcSubject : physCards ? (/^#i\d/.test(location.hash || returnHash) ? 'informatik' : 'physics') : /^(linalg(?:-|\.)|serie-l)/.test(file) ? 'linalg' : /^(informatik\.html|inf-|serie-i)/.test(file) ? 'informatik' : /^(physics\.html|phys-|serie-p)/.test(file) ? 'physics' : /^(analysis\.html|lesson-|refresher-|serie-a|mock\.html|flashcards\.html|moves\.html|tree\.html|exam-map\.html|skipped\.html|script\.html|docs\.html)$/.test(file) || /^(lesson-|refresher-|serie-a)/.test(file) ? 'analysis' : null;
+  // Subject context comes from the actual destination, not the previous app or a global preference.
+  // BEGIN SUBJECT ROUTING (pure helpers, covered by tools/tests/subject-navigation.test.cjs)
+  function resolveStudySubject(path, hash, search, returnHash = '') {
+    const file = path.split('/').pop() || 'index.html';
+    const activity = /access_token=|error_description=/.test(hash) || (!hash && returnHash) ? returnHash : hash;
+    const ids = ['analysis', 'physics', 'linalg', 'informatik', 'chemie'];
+    if (path.startsWith('chemie/')) return 'chemie';
+    if (path.startsWith(fcAppPath)) {
+      const folder = path.slice(fcAppPath.length).split('/')[0];
+      const id = ({analysis:'analysis', linalg:'linalg', physik:'physics', physics:'physics', informatik:'informatik', chemie:'chemie'})[folder];
+      return ids.includes(id) ? id : null;
+    }
+    if (file === 'practice.html') return ids.includes(activity.slice(1)) ? activity.slice(1) : null;
+    if (file === 'skipped.html' && ids.includes(activity.slice(1))) return activity.slice(1);
+    if (file === 'mock.html') {
+      const id = new URLSearchParams(search).get('s');
+      return ids.includes(id) && id !== 'chemie' ? id : null;
+    }
+    if (file === 'flashcards.html') return /^#i\d/.test(activity) ? 'informatik' : /^#p\d/.test(activity) ? 'physics' : 'analysis';
+    if (/^(linalg(?:-|\.)|serie-l)/.test(file)) return 'linalg';
+    if (/^(informatik\.html|inf-|serie-i)/.test(file)) return 'informatik';
+    if (/^(physics\.html|phys-|serie-p)/.test(file)) return 'physics';
+    if (/^(lesson-|refresher-|serie-a)/.test(file) || /^(analysis|moves|tree|exam-map|skipped|script|docs)\.html$/.test(file)) return 'analysis';
+    return null;
+  }
+  function subjectDestinations(id, german, translated) {
+    if (!['analysis','physics','linalg','informatik','chemie'].includes(id)) id = null;
+    const lang = german ? 'de' : 'en';
+    const page = (file, suffix = '') => german && translated.has(file) ? 'de/' + file + suffix :
+      file + (german ? '?lang=de' + (suffix.startsWith('?') ? '&' + suffix.slice(1) : suffix) : suffix);
+    const chem = 'chemie/?lang=' + lang;
+    const deck = folder => fcAppPath + folder + '/index.html?lang=' + lang;
+    const review = ({analysis:deck('analysis'), linalg:deck('linalg'), physics:deck('physik'),
+      informatik:'flashcards.html?lang=' + lang + '#i1-14', chemie:chem+'#review'})[id];
+    const hub = ({analysis:'analysis.html', linalg:'linalg.html', physics:'physics.html', informatik:'informatik.html'})[id];
+    return {
+      learn: id === 'chemie' ? chem+'#home' : hub ? page(hub) : null,
+      review: review || fcAppPath + 'index.html?lang=' + lang,
+      practice: id === 'chemie' ? chem+'#exams' : page('practice.html', id && hub ? '#'+id : ''),
+      exams: id === 'chemie' ? chem+'#exams' : page('mock.html', hub ? '?s='+id : '')
+    };
+  }
+  // END SUBJECT ROUTING
+  let subject = resolveStudySubject(path, location.hash, location.search, returnHash);
+  const physCards = !fcApp && file === 'flashcards.html' && ['physics','informatik'].includes(subject);
   if (!fcApp && file === 'flashcards.html' && !physCards) { location.replace(new URL(fcAppPath + 'analysis/index.html?lang=' + (de ? 'de' : 'en') + '#/proof-practice', base).href); return; }
   document.body.classList.add('studyhub-app', 'sh-unified');
-  if (subject) document.body.dataset.subject = subject;
+  if (subject) document.body.dataset.subject = subject; else delete document.body.dataset.subject;
+  const destinations = id => subjectDestinations(id, de, dePages);
   // Course tabs: the same four everywhere (Overview | Lessons | Practice | Resources); Resources opens a small panel.
-  const fcHref = fcAppPath + 'index.html?lang=' + (de ? 'de' : 'en');   // the start page
-  const fcDeck = id => fcAppPath + id + '/index.html?lang=' + (de ? 'de' : 'en');   // one subject's cards
+  const fcDeck = id => destinations(id).review;   // one subject's cards
   const courseTabs = {
     analysis: { overview: prefix + 'analysis.html', lessons: prefix + 'analysis.html#lessons', practice: prefix + 'practice.html#analysis', resources: [
-      [L('Mehr üben', 'Practise more'), [[L('Repetition', 'Refresher'), prefix + 'analysis.html#refresher', L('12 Einheiten, eine pro Tag', '12 units, one a day')], [L('Lernkarten', 'Flashcards'), fcDeck('analysis')], [L('Beweiskniffe', 'Proof moves'), prefix + 'moves.html'], [L('Stammbaum der Sätze', 'Theorem tree'), prefix + 'tree.html'], [L('Übungsblätter erklärt', 'Übungsblätter explained'), prefix + 'serie-a01.html'], [L('Probeprüfungen', 'Timed mocks'), prefix + 'mock.html']]],
+      [L('Mehr üben', 'Practise more'), [[L('Repetition', 'Refresher'), prefix + 'analysis.html#refresher', L('12 Einheiten, eine pro Tag', '12 units, one a day')], [L('Lernkarten', 'Flashcards'), fcDeck('analysis')], [L('Beweiskniffe', 'Proof moves'), prefix + 'moves.html'], [L('Stammbaum der Sätze', 'Theorem tree'), prefix + 'tree.html'], [L('Übungsblätter erklärt', 'Übungsblätter explained'), prefix + 'serie-a01.html'], [L('Probeprüfungen', 'Timed mocks'), destinations('analysis').exams]]],
       [L('Kursmaterial', 'Course material'), [[L('Prüfungsplan', 'Exam plan'), prefix + 'exam-map.html'], [L('Skript', 'Script'), 'script.html'], [L('Prüfungen und Formelsammlung', 'Exams and formula sheets'), prefix + 'docs.html'], [L('Ausgelassene Themen', 'Skipped topics'), prefix + 'skipped.html']]]
     ] },
-    physics: { overview: prefix + 'physics.html', lessons: prefix + 'physics.html#lessons', practice: prefix + 'physics.html#tools', resources: [
-      [L('Mehr üben', 'Practise more'), [[L('Lernkarten', 'Flashcards'), fcAppPath + 'physik/index.html?lang=' + (de ? 'de' : 'en')], [L('Serien erklärt', 'Serien explained'), prefix + 'serie-p01.html'], [L('Probeprüfungen', 'Timed mocks'), prefix + 'mock.html']]],
+    physics: { overview: prefix + 'physics.html', lessons: prefix + 'physics.html#lessons', practice: destinations('physics').practice, resources: [
+      [L('Mehr üben', 'Practise more'), [[L('Repetition', 'Refresher'), prefix + 'physics.html#refresher', L('6 Einheiten nach Lektion 16', '6 units after lesson 16')], [L('Lernkarten', 'Flashcards'), destinations('physics').review], [L('Serien erklärt', 'Serien explained'), prefix + 'serie-p01.html'], [L('Probeprüfungen', 'Timed mocks'), destinations('physics').exams]]],
       [L('Kursmaterial', 'Course material'), [[L('Prüfungsplan', 'Exam plan'), prefix + 'phys-plan.html'], [L('Tafel & Skript', 'Board & script'), prefix + 'phys-board.html'], [L('Skript', 'Script'), 'phys-script.html'], [L('Prüfungen', 'Exams'), prefix + 'phys-docs.html']]]
     ] },
     linalg: { overview: prefix + 'linalg.html', lessons: prefix + 'linalg.html#lessons', practice: prefix + 'practice.html#linalg', resources: [
-      [L('Mehr üben', 'Practise more'), [[L('Lernkarten', 'Flashcards'), fcDeck('linalg'), L('123 Karten zum Skript', '123 cards on the script')], [L('Beweistechnik', 'Proof techniques'), 'linalg-moves.html'], [L('Serien erklärt', 'Serien explained'), 'serie-l00.html'], [L('Rezepte', 'Recipes'), 'linalg-recipes.html', L('16 Rechnungen Schritt für Schritt', '16 calculations step by step')], [L('Probeprüfungen', 'Timed mocks'), prefix + 'mock.html']]],
+      [L('Mehr üben', 'Practise more'), [[L('Repetition', 'Refresher'), prefix + 'linalg.html#refresher', L('6 Einheiten über alle Lektionen', '6 units across all lessons')], [L('Lernkarten', 'Flashcards'), fcDeck('linalg'), L('123 Karten zum Skript', '123 cards on the script')], [L('Beweistechnik', 'Proof techniques'), 'linalg-moves.html'], [L('Serien erklärt', 'Serien explained'), prefix + 'serie-l00.html'], [L('Rezepte', 'Recipes'), 'linalg-recipes.html', L('16 Rechnungen Schritt für Schritt', '16 calculations step by step')], [L('Probeprüfungen', 'Timed mocks'), destinations('linalg').exams]]],
       [L('Kursmaterial', 'Course material'), [[L('Plan und Prüfungslandkarte', 'Plan and exam map'), 'linalg-plan.html'], [L('Prüfungen', 'Exams'), 'linalg-exams.html'], [L('Tafel & Skript', 'Board & script'), 'linalg-board.html'], [L('Skript', 'Script'), 'linalg-script.html'], [L('Ausgelassene Themen', 'Skipped topics'), 'skipped.html#linalg']]]
     ] },
-    informatik: { overview: 'informatik.html', lessons: 'informatik.html#lessons', practice: 'inf-method.html', resources: [
-      [L('Mehr üben', 'Practise more'), [[L('Aufgabenmethode', 'Task method'), 'inf-method.html'], [L('Serien erklärt', 'Serien explained'), 'serie-i01.html'], ...(de ? [] : [['Flashcards', 'flashcards.html#i1-14', '52 cards: definitions, C++ rules, traps']]), [L('Probeprüfungen', 'Timed mocks'), prefix + 'mock.html?s=informatik']]],
+    informatik: { overview: prefix + 'informatik.html', lessons: prefix + 'informatik.html#lessons', practice: destinations('informatik').practice, resources: [
+      [L('Mehr üben', 'Practise more'), [[L('Repetition', 'Refresher'), prefix + 'informatik.html#refresher', L('4 Einheiten über alle Lektionen', '4 units across all lessons')], [L('Aufgabenmethode', 'Task method'), 'inf-method.html'], [L('Serien erklärt', 'Serien explained'), 'serie-i01.html'], [L('Lernkarten (auf Englisch)', 'Flashcards'), destinations('informatik').review, L('52 Karten zu Definitionen und C++', '52 cards: definitions, C++ rules, traps')], [L('Probeprüfungen', 'Timed mocks'), prefix + 'mock.html?s=informatik']]],
       [L('Kursmaterial', 'Course material'), [[L('Ausgelassene Themen', 'Skipped topics'), 'skipped.html#informatik']]]
     ] },
-    chemie: { lessons: 'chemie/#home', practice: 'chemie/#exams', resources: [
-      ['', [[L('Wiederholen', 'Refresher'), 'chemie/#review'], [L('Materialien', 'Library'), 'chemie/#library']]]
+    chemie: { lessons: destinations('chemie').learn, practice: destinations('chemie').practice, resources: [
+      ['', [[L('Lernkarten', 'Flashcards'), destinations('chemie').review], [L('Materialien', 'Library'), 'chemie/?lang=' + (de ? 'de' : 'en') + '#library']]]
     ] }
   };
   function activeMode() {
+    if (fcApp || physCards) return 'resources';
     if (subject === 'chemie') {
       const route = location.hash.slice(1).split('/')[0];
       return ({ review: 'resources', library: 'resources', sources: 'resources', exams: 'practice', training: 'practice' })[route] || 'lessons';
     }
+    if (file === 'practice.html' || file === 'mock.html') return 'practice';
     const hub = { analysis: 'analysis.html', physics: 'physics.html', linalg: 'linalg.html', informatik: 'informatik.html' }[subject];
     if (file === hub) return location.hash === '#lessons' ? 'lessons' : location.hash === '#tools' ? 'practice' : location.hash === '#refresher' ? 'resources' : 'overview';
     if (/^(lesson|phys|linalg|inf)-\d+\.html$/.test(file)) return 'lessons';
@@ -300,34 +351,32 @@
   }
   // Subjects: the learner's own subjects first (from the path picked on the home page), then everything else.
   const subjectNotes = { analysis: L('22 Lektionen', '22 lessons'), linalg: L('21 Lektionen', '21 lessons'), physics: L('16 Lektionen', '16 lessons'), chemie: L('27 Lektionen, auf Deutsch', '27 lessons, in German'), informatik: L('14 Lektionen, auf Englisch', '14 lessons') };
-  const subjectsPop = popover('subjects', L('Fächer', 'Subjects'), !!subject);
+  const subjectsPop = popover('subjects', L('Lernen', 'Learn'), false);
   function renderSubjects(p) {
     const mine = savedSubjects(p);
     const others = subjects.filter(s => !mine.includes(s.id));
-    const item = s => { const a = richLink(s.label, s.href, subjectNotes[s.id]); if (subject === s.id) a.setAttribute('aria-current', 'page'); if (s.id === 'chemie') a.dataset.subj = 'chemie'; return a; };
+    const item = s => { const a = richLink(s.label, s.href, subjectNotes[s.id]); if (subject === s.id) a.setAttribute('aria-current', 'true'); if (s.id === 'chemie') a.dataset.subj = 'chemie'; return a; };
     const ordered = mine.map(id => subjects.find(s => s.id === id));
     subjectsPop.panel.replaceChildren(
       group(p ? L('Deine Fächer', 'Your subjects') : L('Fächer im ersten Jahr', 'First-year subjects'), ordered.map(item)),
       group(L('Alle Fächer entdecken', 'Explore all subjects'), others.map(item).concat([
         richLink(L('Deinen Weg wählen', 'Choose your path'), prefix + 'index.html#' + (p || 'math'), L('Mathematik, Physik oder Interdisziplinär', 'Mathematics, Physics or Interdisciplinary'))
-      ])),
-      group(L('Auch', 'Also'), [
-        richLink(L('Mein StudyHub', 'My StudyHub'), prefix + 'account.html', L('Dein Fortschritt und deine Notizen', 'Your progress and notes')),
-        richLink('Exam Dive', 'dive/', L('Das Prüfungsspiel', 'The exam game'))
-      ])
+      ]))
     );
   }
   renderSubjects(studyPath);
   nav.append(subjectsPop.wrap);
-  // Flashcards for all subjects: one entry next to the subjects, opening the Lernkarten start page.
-  const cardsLink = link(L('Lernkarten', 'Flashcards'), fcHref, 'study-nav-item');
-  if (fcApp) cardsLink.setAttribute('aria-current', 'page');
+  // Review follows the current subject; without context it opens the all-subject card hub.
+  const cardsLink = link(L('Wiederholen', 'Review'), destinations(subject).review, 'study-nav-item');
   nav.append(cardsLink);
-  const practiceLink = link(L('Üben', 'Practice'), prefix + 'practice.html', 'study-nav-item');
-  if (file === 'practice.html' || file === 'mock.html') practiceLink.setAttribute('aria-current', 'page');
+  const practiceLink = link(L('Üben', 'Practise'), destinations(subject).practice, 'study-nav-item');
   nav.append(practiceLink);
-  const aboutPop = popover('about', L('Über', 'About'), false);
+  const aboutPop = popover('about', L('Mehr', 'More'), false);
   aboutPop.panel.append(
+    group(L('Planen und Fortschritt', 'Plan and progress'), [
+      richLink(L('Lernplaner', 'Study planner'), 'plan.html'),
+      richLink(L('Mein StudyHub', 'My StudyHub'), prefix + 'account.html')
+    ]),
     group(L('Über StudyHub', 'About StudyHub'), [
       richLink(L('Über diesen Hub', 'About this hub'), prefix + 'about.html'),
       richLink(L('Team und Dank', 'Team and credits'), 'credits.html'),
@@ -342,6 +391,25 @@
   );
   nav.append(aboutPop.wrap);
   upper.append(nav);
+  brand.setAttribute('aria-label', L('StudyHub – Heute', 'StudyHub – Today'));
+  function updateIntent() {
+    const route = location.hash.slice(1).split('/')[0];
+    const review = fcApp || physCards || (chemistry && route === 'review');
+    const practise = file === 'practice.html' || file === 'mock.html' || /^serie-/.test(file) || (chemistry && ['exams','training'].includes(route));
+    const current = review ? cardsLink : practise ? practiceLink : subject ? subjectsPop.wrap.querySelector('button') : null;
+    for (const el of [cardsLink, practiceLink, subjectsPop.wrap.querySelector('button')]) {
+      if (el === current) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current');
+    }
+    if (file === 'index.html' && topLevel) brand.setAttribute('aria-current','page');
+    cardsLink.href = url(destinations(subject).review);
+    practiceLink.href = url(destinations(subject).practice);
+    const title = subjects.find(s => s.id === subject)?.label;
+    cardsLink.title = (title ? title + ' · ' : '') + L('Lernkarten','Flashcards') + (de && subject === 'informatik' ? ' (auf Englisch)' : '');
+    practiceLink.title = (title ? title + ' · ' : '') + L('Üben','Practise');
+    cardsLink.setAttribute('aria-label', L('Wiederholen','Review') + ' – ' + cardsLink.title);
+    practiceLink.setAttribute('aria-label', L('Üben','Practise') + (title ? ' – ' + title : ''));
+  }
+  updateIntent();
   // Picking a path on the home page updates the Subjects panel at once (no reload needed); also follows other open tabs.
   const pathChanged = p => { studyPath = p; renderSubjects(p); };
   addEventListener('sh-path', e => pathChanged(e.detail));
@@ -360,12 +428,21 @@
   searchButton.title = L('Suchen (Strg+K)', 'Search (Ctrl+K)');
   searchButton.innerHTML = ICONS.search;
   utilities.append(searchButton);
-  const activityHash = /access_token=|error_description=/.test(location.hash) ? returnHash : location.hash;
   const language = de ? 'en' : 'de';
-  const currentApp = file + '?lang=' + language + activityHash;
-  const languageTarget = chemistry ? 'chemie/?lang=' + language + activityHash : physCards ? 'de/index.html' : fcApp ? fcAppPath + fcRel.replace(/[^/]*$/, '') + currentApp : topLevel && sharedPages.has(file) ? currentApp : (de ? file : 'de/' + file);
+  function languageDestination() {
+    const hash = /access_token=|error_description=/.test(location.hash) ? returnHash : location.hash;
+    const params = new URLSearchParams(location.search);
+    ['lang','code','access_token','error','error_description'].forEach(key => params.delete(key));
+    const shared = physCards || (topLevel && sharedPages.has(file));
+    if (chemistry || fcApp || shared) params.set('lang', language);
+    const search = params.toString();
+    const target = chemistry ? 'chemie/' : fcApp ? fcAppPath + fcRel.replace(/[^/]*$/, '') + file : shared ? file : (de ? file : 'de/' + file);
+    return target + (search ? '?' + search : '') + hash;
+  }
+  const languageTarget = languageDestination();
   // EN / DE switch next to the profile icon, shown to everyone (Rachel, 30 Nov): the current language is highlighted, a click opens the same page in the other one.
   const languageLink = link('', languageTarget, 'study-guest-language');
+  languageLink.href = new URL(languageTarget, base).href;
   languageLink.innerHTML = '<span' + (de ? '' : ' class="is-current"') + '>EN</span><span aria-hidden="true">/</span><span' + (de ? ' class="is-current"' : '') + '>DE</span>';
   languageLink.hreflang = de ? 'en' : 'de';
   languageLink.setAttribute('aria-label', de ? 'Switch to English' : 'Auf Deutsch wechseln');
@@ -438,7 +515,24 @@
   // Study planner (plan.html): opened from the profile menu (Rachel, 27 Nov)
   const plannerLink = richLink(L('Lernplaner', 'Study planner'), 'plan.html', L('Dein Plan bis zu den Prüfungen (vorerst auf Englisch)', 'Your plan up to the exams'));
   plannerLink.classList.add('study-profile-progress', 'study-profile-planner');
-  profileActions.append(editStudySetup, progressLink, plannerLink);
+  const signOutButton = document.createElement('button'); signOutButton.type = 'button'; signOutButton.className = 'study-profile-action';
+  signOutButton.innerHTML = '<strong>' + L('Abmelden', 'Sign out') + '</strong>';
+  const signOutStatus = document.createElement('p'); signOutStatus.className = 'study-profile-signout-status'; signOutStatus.setAttribute('role', 'status');
+  signOutButton.addEventListener('click', async () => {
+    if (!window.SH?.user || signOutButton.disabled) return;
+    signOutButton.disabled = true;
+    signOutStatus.textContent = '';
+    try {
+      const result = await window.SH.signOut();
+      if (result?.error) throw result.error;
+      design.open = false;
+    } catch (_) {
+      signOutStatus.textContent = L('Abmelden fehlgeschlagen. Bitte versuche es erneut.', 'Could not sign out. Please try again.');
+    } finally {
+      signOutButton.disabled = false;
+    }
+  });
+  profileActions.append(editStudySetup, progressLink, plannerLink, signOutButton, signOutStatus);
   panel.append(profileActions);
   design.append(panel); utilities.append(design);
   // Every picker on the page (header panel, settings, My StudyHub) shows the same choice at once, without a reload.
@@ -526,8 +620,14 @@
   editStudySetup.addEventListener('click', () => openStudySetup(false));
   window.SHStudySetup = { open: () => openStudySetup(false) };
   upper.append(utilities); shell.append(upper);
-  if (subject) {
-    const lower = document.createElement('nav'); lower.className = 'study-modes'; lower.setAttribute('aria-label', L('Bereiche im Fach', 'Subject modes'));
+  let lower = null;
+  function renderCourseModes() {
+    if (lower) {
+      for (let i = pops.length - 1; i >= 0; i--) if (lower.contains(pops[i].wrap)) pops.splice(i, 1);
+      lower.remove(); lower = null;
+    }
+    if (!subject) return;
+    lower = document.createElement('nav'); lower.className = 'study-modes'; lower.setAttribute('aria-label', L('Bereiche im Fach', 'Subject modes') + ': ' + subjects.find(s => s.id === subject).label);
     const t = courseTabs[subject];
     [['overview', L('Übersicht', 'Overview')], ['lessons', L('Lektionen', 'Lessons')], ['practice', L('Üben', 'Practice')]].forEach(([id, label]) => {
       if (!t[id]) return; const a = link(label, t[id]); a.dataset.mode = id; lower.append(a);
@@ -538,10 +638,26 @@
     lower.append(res.wrap);
     shell.append(lower);
   }
+  renderCourseModes();
+  function syncSubject() {
+    const next = resolveStudySubject(path, location.hash, location.search, returnHash);
+    if (next !== subject) {
+      subject = next;
+      if (subject) document.body.dataset.subject = subject; else delete document.body.dataset.subject;
+      renderSubjects(studyPath);
+      renderCourseModes();
+    }
+    updateIntent();
+    languageLink.href = new URL(languageDestination(), base).href;
+    updateMode();
+  }
+  addEventListener('hashchange', syncSubject);
+  addEventListener('popstate', syncSubject);
+  addEventListener('sh-mock-context', syncSubject);
   // Generated pages already contain this header (make_github.py writes the same markup); swap in the live one without a layout jump.
   const prebuilt = document.querySelector('header.study-shell');
   if (prebuilt) prebuilt.replaceWith(shell); else document.body.prepend(shell);
-  shell.querySelectorAll('.study-pop-panel a').forEach(a => a.addEventListener('click', () => pops.forEach(p => p.set(false))));
+  shell.addEventListener('click', event => { if (event.target.closest('.study-pop-panel a')) pops.forEach(p => p.set(false)); });
   // Storybook fireflies on reading pages live inside the header, so they scroll away with it.
   if (typeof storyMagic === 'function') storyMagic();
 
@@ -658,7 +774,7 @@
     return dialog;
   }
   function updateMode() { shell.querySelectorAll('[data-mode]').forEach(a => { if (a.dataset.mode === activeMode()) a.setAttribute('aria-current', a.tagName === 'A' ? 'page' : 'true'); else a.removeAttribute('aria-current'); }); }
-  updateMode(); addEventListener('hashchange', updateMode);
+  updateMode();
   const main = document.querySelector('main');
   const lessonMatch = /^(lesson|phys|refresher|linalg|serie|inf)-[ap]?\d+\.html$/.test(file);
   const publicLearningPage = fcApp || lessonMatch || /^(flashcards|practice|mock|moves|linalg-moves|tree|toolbox|skipped)\.html$/.test(file);
@@ -772,6 +888,40 @@
       return { href: new URL(fcDeck('analysis') + value.hash, base).href, at: value.at };
     } catch (_) { return null; }
   }
+  // A resume record belongs to a lesson, not to its last-opened language.
+  // Resolve titles from the actual public lesson, without rewriting the student's record.
+  const resumeLessonMetadata = new Map();
+  function resumeLessonTarget(kind, target) {
+    const stem = ({'analysis-lesson':'lesson', 'physics-lesson':'phys',
+      'linalg-lesson':'linalg', 'informatik-lesson':'inf'})[kind];
+    if (!stem) return null;
+    const rel = target.pathname.slice(base.pathname.length);
+    const match = new RegExp('^(?:de/)?(' + stem + '-(\\d{2})\\.html)$').exec(rel);
+    if (!match) return null;
+    const file = match[1], german = de && dePages.has(file);
+    const href = new URL((german ? 'de/' : '') + file, base);
+    const fallback = L('Lektion ' + Number(match[2]) + (german ? '' : ' (auf Englisch)'), 'Lesson ' + Number(match[2]));
+    return { href, fallback };
+  }
+  function readResumeLessonMetadata(href) {
+    const key = href.href;
+    if (!resumeLessonMetadata.has(key)) {
+      const pending = fetch(key).then(response => {
+        if (!response.ok || response.url !== key) throw new Error('Lesson unavailable');
+        return response.text();
+      }).then(html => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const title = doc.querySelector('main h1')?.textContent.trim();
+        if (!title) throw new Error('Lesson title unavailable');
+        return { title, anchors: new Set(Array.from(doc.querySelectorAll('[id]'), el => el.id)) };
+      }).catch(() => {
+        resumeLessonMetadata.delete(key);
+        return null;
+      });
+      resumeLessonMetadata.set(key, pending);
+    }
+    return resumeLessonMetadata.get(key);
+  }
   function renderContinue() {
     if (!continueSection.isConnected) return;
     const available = continueKinds.map(kind => ({ kind, entry: window.SH?.resume?.read(kind) || (kind === 'analysis-cards' ? analysisFlashcardResume() : null) })).filter(item => item.entry?.href);
@@ -781,13 +931,33 @@
       const target = new URL(entry.href, base);
       if (target.origin !== base.origin || !target.pathname.startsWith(base.pathname)) return;
       const item = document.createElement('a');
-      item.href = target.href;
+      const lesson = resumeLessonTarget(kind, target);
+      const destination = lesson ? new URL(lesson.href) : target;
+      if (lesson) {
+        // Keep the original query and fragment until the destination's anchors are known.
+        destination.search = target.search;
+        destination.searchParams.delete('lang');
+        if (de && !dePages.has(lesson.href.pathname.split('/').pop())) destination.searchParams.set('lang', 'de');
+        destination.hash = target.hash;
+      }
+      item.href = destination.href;
       const label = document.createElement('strong');
       label.textContent = continueLabels[kind];
       const title = document.createElement('span');
-      title.textContent = entry.title || L('Fortsetzen', 'Resume');
+      title.textContent = lesson ? lesson.fallback : entry.title || L('Fortsetzen', 'Resume');
       item.append(label, title);
       continueList.append(item);
+      if (lesson) readResumeLessonMetadata(lesson.href).then(metadata => {
+        if (!metadata || !item.isConnected) return;
+        title.textContent = metadata.title + (de && !dePages.has(lesson.href.pathname.split('/').pop()) ? ' (auf Englisch)' : '');
+        // Translations usually share anchors. If they differ, open the correct lesson at its beginning.
+        if (destination.hash) {
+          let anchor = destination.hash.slice(1);
+          try { anchor = decodeURIComponent(anchor); } catch (_) {}
+          if (!metadata.anchors.has(anchor)) destination.hash = '';
+        }
+        item.href = destination.href;
+      });
     });
     continueSection.hidden = !continueList.childElementCount;
   }
@@ -805,6 +975,8 @@
     heading.style.marginBottom = signedIn ? '' : '12px';
     appearanceDetails.hidden = !signedIn;
     profileActions.hidden = !signedIn;
+    signOutButton.disabled = !signedIn || !account?.signOut;
+    if (!signedIn) signOutStatus.textContent = '';
     appearanceDetails.classList.toggle('study-profile-appearance-guest', !signedIn);
     appearanceDetails.open = false;
     heading.textContent = signedIn ? L('Profil', 'Profile') : L('Anmelden', 'Sign in');

@@ -6,6 +6,7 @@
 // Secrets live only in <home>/studyhub-data/db-config.php (made by hand on the server, never in GitHub).
 
 declare(strict_types=1);
+require_once __DIR__ . '/addons-catalogue.php';
 
 const SH_SUPABASE_URL = 'https://qgntwqqmpdiwexnwsmnm.supabase.co';
 const SH_SUPABASE_KEY = 'sb_publishable_Kox04-HlRIieoQbhDlqSuw_ko2783NR'; // public by design
@@ -276,7 +277,7 @@ function sh_check(string $table, array $r): void {
             if (isset($r['rating']) && ($r['rating'] < 1 || $r['rating'] > 5)) { throw new ShError('Rating must be 1 to 5.'); } break;
         case 'forum_threads': $len('topic', 0, 100); $len('title', 3, 150); $len('body', 1, 5000); break;
         case 'forum_posts': $len('body', 1, 5000); break;
-        case 'my_items': $in('key', array_merge(['plan', 'notes', 'questions', 'flashcards', 'design', 'study_setup', 'memory', 'focus'], SH_PLANNER_KEYS));
+        case 'my_items': $in('key', array_merge(['plan', 'notes', 'questions', 'flashcards', 'design', 'study_setup', 'memory', 'focus', 'addons'], SH_PLANNER_KEYS));
             $in('source', ['site', 'ai', 'undo', 'restore', 'reset']); $big('content'); break;
         case 'attempts': $len('attempt', 0, 20000); break;
         case 'results': $in('kind', ['exercise', 'exam', 'mock', 'check']); $len('summary', 0, 5000); break;

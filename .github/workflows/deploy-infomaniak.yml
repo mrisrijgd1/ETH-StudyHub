@@ -33,6 +33,7 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: production   # deploy secrets live in this environment, usable only from main
     steps:
       - name: Check out main
         uses: actions/checkout@v4
@@ -70,7 +71,8 @@ jobs:
             echo "DRY RUN: nothing will be changed on the server."
           fi
           # Not copied: git data, workflows, the connector source and handoff notes.
-          # Protected on the server: Infomaniak's own settings file and the private feedback folder.
+          # Protected on the server: Infomaniak's own settings file, the private feedback folder and the
+          # Kindle books (rebuild-on-merge.yml uploads them straight to the server; they are not in git).
           rsync $FLAGS \
             --exclude='.git/' \
             --exclude='.github/' \
@@ -78,6 +80,7 @@ jobs:
             --exclude='handoff/' \
             --filter='P /.user.ini' \
             --filter='P /_private/' \
+            --filter='P /ebooks/' \
             -e "ssh -i $HOME/.ssh/deploy_key -o BatchMode=yes" \
             ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
 

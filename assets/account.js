@@ -122,6 +122,8 @@
         studySetupSkipped = false;
         authPending = false;
         accountDataPending = !!user;
+        // Clear personal catalogue immediately, before deferred auth publication.
+        document.dispatchEvent(new Event('sh-addons-reset'));
         setTimeout(function () { publishAccount(); afterAuth(); }, 0); // Supabase calls must run outside the auth callback.
       });
       return afterAuth();
@@ -448,7 +450,8 @@
         '<input type="text" maxlength="30" value="' + esc(nick) + '" placeholder="' + L('e.g. quiet-fox', 'z. B. stiller-fuchs') + '"></label>' +
         '<label class="sh-field sh-check"><input type="checkbox"' + (lb ? ' checked' : '') + '> ' + L('Show my nickname on the leaderboard (consistency, not speed). Off by default.', 'Meinen Spitznamen in der Bestenliste zeigen (Regelmässigkeit, nicht Tempo). Standardmässig aus.') + '</label>' +
         '<p><button type="button" class="start-btn sh-save">' + L('Save', 'Speichern') + '</button> <span class="sh-msg"></span></p>' +
-        '<p><button type="button" class="sh-plain sh-out">' + L('Sign out', 'Abmelden') + '</button> · <button type="button" class="sh-plain sh-del">' + L('Delete my account', 'Mein Konto löschen') + '</button></p>' +
+        '<p><button type="button" class="sh-plain sh-out">' + L('Sign out', 'Abmelden') + '</button></p>' +
+        '<details class="account-danger"><summary>' + L('Delete account and synced data', 'Konto und synchronisierte Daten löschen') + '</summary><div><p>' + L('This permanently removes your account and synced progress. Progress saved in this browser stays.', 'Dadurch werden dein Konto und dein synchronisierter Fortschritt endgültig gelöscht. Der Fortschritt in diesem Browser bleibt erhalten.') + '</p><p><button type="button" class="sh-plain sh-del">' + L('Delete my account', 'Mein Konto löschen') + '</button></p></div></details>' +
         (ethLogin && !isEduId(user) ? '<div class="sh-import"><p><strong>' + L('Google sign-in is ending.', 'Die Anmeldung mit Google endet.') + '</strong> ' +
           L('Sign out, sign in with SWITCH edu-ID, then press "Bring over my Google data" on this page. Your progress comes with you.', 'Melde dich ab, melde dich mit SWITCH edu-ID an und tippe dann hier auf „Meine Google-Daten übernehmen“. Dein Fortschritt kommt mit.') + '</p></div>' : '') +
         (isEduId(user) ? '<div class="sh-import"><p><strong>' + L('Used StudyHub with Google before?', 'StudyHub früher mit Google genutzt?') + '</strong> ' +
@@ -501,7 +504,7 @@
         ['chemie', 'Allgemeine Chemie I (PC)', ROOT + 'chemie/', [['chemie-', 27, L('Lessons', 'Lektionen')]]],
         ['physics', L('Physics I', 'Physik I'), 'physics.html', [['phys-', 16, L('Lessons', 'Lektionen')], ['serie-p', 7, L('Serien explained', 'Serien erklärt')]]],
         ['linalg', L('Linear Algebra I', 'Lineare Algebra I'), 'linalg.html', [['linalg-', 21, L('Lessons', 'Lektionen')], ['serie-l', 7, L('Serien explained', 'Serien erklärt')]]],
-        ['informatik', 'Informatik', ROOT + 'informatik.html', [['inf-', 14, L('Lessons', 'Lektionen')]]]];
+        ['informatik', 'Informatik', 'informatik.html', [['inf-', 14, L('Lessons', 'Lektionen')]]]];
       // Only the person's own subjects (study setup, else their path: Chemie only on the Interdisciplinary path).
       // A subject with saved progress is always shown, so nothing ever disappears.
       var mine = null;
@@ -536,27 +539,46 @@
           fin = fin.concat(ks.filter(function (k) { return p[k].done || p[k].rating || p[k].note; }).sort());
         });
         html += '<div class="box shs"><h3><a href="' + g[1] + '">' + g[0] + '</a></h3>' + rows +
-          (fin.length ? '<details><summary>' + L('Pages with ticks, ratings or notes', 'Seiten mit Häkchen, Bewertungen oder Notizen') + ' (' + fin.length + ')</summary><ul>' + fin.map(function (k) {
+          (fin.length ? '<details><summary>' + L('Activity details', 'Aktivitätsdetails') + ' (' + fin.length + ')</summary><ul>' + fin.map(function (k) {
             return '<li><a href="' + (/^chemie-/.test(k) ? ROOT + 'chemie/#lesson/' + parseInt(k.match(/\d+/)[0], 10) : k) + '">' + esc(nameOf(k)) + '</a>' + (p[k].done ? ' ✓' : '') + (p[k].rating ? ' · ' + L('difficulty ', 'Schwierigkeit ') + p[k].rating + '/5' : '') + (p[k].note ? ' · ' + L('note: ', 'Notiz: ') + '<em>' + esc(String(p[k].note).slice(0, 80)) + (String(p[k].note).length > 80 ? '…' : '') + '</em>' : '') + '</li>';
           }).join('') + '</ul></details>' : '') + '</div>';
       });
-      sum.innerHTML = (any ? '' : '<p>' + L('Nothing ticked yet. At the end of each lesson and each explained sheet there is a small “Your progress” box.', 'Noch nichts abgehakt. Am Ende jeder Lektion und jedes erklärten Blatts gibt es ein kleines Feld „Dein Fortschritt“.') + '</p>') + html;
+      sum.innerHTML = (any ? '' : '<p>' + L('No completed lessons yet. Mark a lesson or exercise as completed to see your progress here.', 'Noch keine abgeschlossenen Lektionen. Markiere eine Lektion oder Übung als abgeschlossen, um deinen Fortschritt hier zu sehen.') + '</p>') + html;
       if (!document.getElementById('shs-css')) { var c = document.createElement('style'); c.id = 'shs-css'; c.textContent = '.shs h3{margin:0 0 .5rem}.shs-row{display:grid;grid-template-columns:minmax(8rem,12rem) 1fr auto;gap:.6rem;align-items:center;margin:.35rem 0}.shs-bar{height:.55rem;border-radius:99px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden}.shs-bar i{display:block;height:100%;background:var(--accent,#5b5bd6);border-radius:99px}.shs-num{font-variant-numeric:tabular-nums;white-space:nowrap}.shs-num small{opacity:.75}@media(max-width:560px){.shs-row{grid-template-columns:1fr auto}.shs-bar{grid-column:1/-1;order:3}}.shs details{margin-top:.5rem}.shs-perf table{width:100%;border-collapse:collapse;font-size:.92rem}.shs-perf td,.shs-perf th{text-align:left;padding:.35rem .4rem;border-bottom:1px solid var(--rule,#ccd)}.shs-perf .meta{font-size:.82rem;opacity:.75}'; document.head.appendChild(c); }
     }
     var pf = document.getElementById('sh-perf');
     if (pf) {
-      if (!(sb && user)) pf.innerHTML = '<p>' + L('Marks from your AI, timed mocks and your mistake fingerprint appear here once you <a href="#account">sign in</a>. They are saved in your account, not in the browser.', 'Resultate deiner KI, Probeprüfungen und dein Fehler-Fingerabdruck erscheinen hier, sobald du dich <a href="#account">anmeldest</a>. Sie werden in deinem Konto gespeichert, nicht im Browser.') + '</p>';
-      else Promise.all([sb.from('results').select('item_id,kind,score,max_score,summary,mistakes,created_at').order('created_at', { ascending: false }).limit(100),
+      var resultOwner = user && user.id;
+      var resultRequest = (pf._request || 0) + 1; pf._request = resultRequest;
+      if (authPending || (user && accountDataPending)) pf.innerHTML = '<p role="status">' + L('Loading results…', 'Resultate werden geladen …') + '</p>';
+      else if (!(sb && user)) pf.innerHTML = '<p>' + L('Sign in to see marked exercises, mock exams and recurring mistakes saved to your account.', 'Melde dich an, um korrigierte Aufgaben, Probeprüfungen und häufige Fehler aus deinem Konto zu sehen.') + '</p><p><a class="account-action" href="#account">' + L('Sign in', 'Anmelden') + '</a></p>';
+      else {
+        pf.innerHTML = '<p role="status">' + L('Loading results…', 'Resultate werden geladen …') + '</p>';
+        var failedResults = function () {
+          if (!user || user.id !== resultOwner || pf._request !== resultRequest) return;
+          pf.innerHTML = '<p role="alert">' + L('Results could not be loaded. Check your connection and try again.', 'Resultate konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.') + '</p><button type="button" class="start-btn">' + L('Try again', 'Erneut versuchen') + '</button>';
+          pf.querySelector('button').onclick = accountPage;
+        };
+        Promise.all([sb.from('results').select('item_id,kind,score,max_score,summary,mistakes,created_at').order('created_at', { ascending: false }).limit(100),
         sb.from('mocks').select('exam_id,minutes,started_at,submitted_at,score,max_score').order('started_at', { ascending: false }).limit(20)]).then(function (r) {
+        if (!user || user.id !== resultOwner || pf._request !== resultRequest) return;
+        if (r.some(function (entry) { return entry.error; })) return failedResults();
         var res = r[0].data || [], mocks = r[1].data || [], scored = res.filter(function (x) { return x.max_score > 0; });
         var avg = scored.length ? Math.round(100 * scored.reduce(function (s, x) { return s + x.score / x.max_score; }, 0) / scored.length) : null;
-        var types = {}; res.forEach(function (x) { (x.mistakes || []).forEach(function (m) { types[m.type] = (types[m.type] || 0) + 1; }); });
+        var types = Object.create(null); res.forEach(function (x) { (Array.isArray(x.mistakes) ? x.mistakes : []).forEach(function (m) { if (m && typeof m.type === 'string' && m.type.trim()) types[m.type] = (types[m.type] || 0) + 1; }); });
         var tl = Object.keys(types).sort(function (a, b) { return types[b] - types[a]; });
-        pf.innerHTML = '<div class="shs-perf"><p><strong>' + scored.length + '</strong> ' + L('marked attempts', 'korrigierte Versuche') + (avg !== null ? ' · ' + L('average ', 'Durchschnitt ') + '<strong>' + avg + '%</strong>' : '') + ' · <strong>' + mocks.length + '</strong> ' + L('mocks', 'Probeprüfungen') + '</p>' +
-          '<h3>' + L('Mistake fingerprint', 'Fehler-Fingerabdruck') + '</h3>' + (tl.length ? '<p>' + tl.map(function (t) { return esc(t) + ' <strong>' + types[t] + '×</strong>'; }).join(' · ') + '</p>' : '<p class="meta">' + L('Appears once your AI has marked some of your work (through the StudyHub connector).', 'Erscheint, sobald deine KI einige Arbeiten korrigiert hat (über den StudyHub-Connector).') + '</p>') +
-          (mocks.length ? '<h3>' + L('Timed mocks', 'Probeprüfungen') + '</h3><table><tr><th>' + L('Exam', 'Prüfung') + '</th><th>' + L('Date', 'Datum') + '</th><th>' + L('Score', 'Punkte') + '</th></tr>' + mocks.map(function (m) { return '<tr><td>' + esc(m.exam_id) + '</td><td>' + new Date(m.started_at).toLocaleDateString() + '</td><td>' + (m.max_score ? m.score + ' / ' + m.max_score : (m.submitted_at ? L('not marked yet', 'noch nicht korrigiert') : L('running', 'läuft'))) + '</td></tr>'; }).join('') + '</table>' : '') +
-          (res.length ? '<h3>' + L('Latest marks', 'Neueste Resultate') + '</h3><table><tr><th>' + L('What', 'Was') + '</th><th>' + L('Score', 'Punkte') + '</th><th>' + L('Feedback', 'Rückmeldung') + '</th></tr>' + res.slice(0, 20).map(function (x) { return '<tr><td>' + esc(x.item_id) + '<div class="meta">' + new Date(x.created_at).toLocaleDateString() + '</div></td><td>' + (x.max_score ? x.score + ' / ' + x.max_score : '–') + '</td><td>' + esc((x.summary || '').slice(0, 220)) + '</td></tr>'; }).join('') + '</table>' : '') + '</div>';
-      });
+        if (!res.length && !mocks.length) {
+          pf.innerHTML = '<p>' + L('No results yet. Your marked exercises and mock exams will appear here.', 'Noch keine Resultate. Deine korrigierten Aufgaben und Probeprüfungen erscheinen hier.') + '</p><p><a class="account-action" href="mock.html">' + L('Try a mock exam','Probeprüfung starten') + '</a></p>';
+          return;
+        }
+        // Keep the existing score semantics; don't compare unlike exams as if they were equivalent.
+        pf.innerHTML = '<div class="shs-perf"><div class="account-result-counts"><p><strong>' + scored.length + '</strong> ' + L('marked attempts', 'korrigierte Versuche') + '</p><p><strong>' + mocks.length + '</strong> ' + L('mock exams', 'Probeprüfungen') + '</p></div>' +
+          '<h3>' + L('Recurring mistakes', 'Häufige Fehler') + '</h3>' + (tl.length ? '<ul class="account-mistakes">' + tl.map(function (t) { return '<li><span>' + esc(t) + '</span><strong>' + types[t] + '×</strong></li>'; }).join('') + '</ul>' : '<p>' + L('No mistake categories recorded yet. They appear after your connected AI marks your work.', 'Noch keine Fehlerkategorien erfasst. Sie erscheinen, wenn deine verbundene KI Aufgaben korrigiert.') + '</p>') +
+          (mocks.length ? '<h3>' + L('Mock exam results', 'Resultate der Probeprüfungen') + '</h3><div class="account-table"><table><thead><tr><th scope="col">' + L('Exam', 'Prüfung') + '</th><th scope="col">' + L('Date', 'Datum') + '</th><th scope="col">' + L('Score', 'Punkte') + '</th></tr></thead><tbody>' + mocks.map(function (m) { return '<tr><td>' + esc(m.exam_id) + '</td><td>' + new Date(m.started_at).toLocaleDateString(DE ? 'de-CH' : 'en-GB') + '</td><td>' + (m.max_score ? esc(m.score) + ' / ' + esc(m.max_score) : (m.submitted_at ? L('not marked yet', 'noch nicht korrigiert') : L('running', 'läuft'))) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+          (res.length ? '<h3>' + L('Recent marked exercises', 'Zuletzt korrigierte Aufgaben') + '</h3><div class="account-table"><table><thead><tr><th scope="col">' + L('Task', 'Aufgabe') + '</th><th scope="col">' + L('Score', 'Punkte') + '</th><th scope="col">' + L('Feedback', 'Rückmeldung') + '</th></tr></thead><tbody>' + res.slice(0, 20).map(function (x) { return '<tr><td>' + esc(x.item_id) + '<div class="meta">' + new Date(x.created_at).toLocaleDateString(DE ? 'de-CH' : 'en-GB') + '</div></td><td>' + (x.max_score ? esc(x.score) + ' / ' + esc(x.max_score) : '–') + '</td><td>' + esc((x.summary || '').slice(0, 220)) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') +
+          (avg !== null ? '<details><summary>' + L('Overall score details', 'Gesamtübersicht der Punkte') + '</summary><div><p>' + L('Average across the marked attempts shown here: ', 'Durchschnitt der hier erfassten korrigierten Versuche: ') + '<strong>' + avg + '%</strong>. ' + L('Tasks may have different difficulty and weighting.', 'Aufgaben können unterschiedliche Schwierigkeit und Gewichtung haben.') + '</p></div></details>' : '') + '</div>';
+      }).catch(failedResults);
+      }
     }
   }
 
@@ -707,6 +729,13 @@
   }
 
   function render() { banner(); refreshPanel(); ticks(); accountPage(); forumPage(); leaderboardPage(); publishAccount(); }
+  var catalogueLoading = false;
+  function loadCatalogue() {
+    if (!user || authPending || accountDataPending || catalogueLoading || !/^\/(?:de\/)?(?:account|my|analysis|physics|linalg|informatik|(?:lesson|phys|linalg|inf|refresher)-\d{2}|serie-[apli](?:c)?\d{1,2})\.html$/.test(location.pathname)) return;
+    catalogueLoading = true;
+    var s = document.createElement('script'); s.src = BASE + 'addons-catalogue.js?v=cat1203a';
+    s.onerror = function () { catalogueLoading = false; s.remove(); }; document.head.appendChild(s);
+  }
   function publishAccount() {
     window.SH = { sb: sb, user: user, profile: profile, authPending: authPending, accountDataPending: accountDataPending, signIn: signIn, loginLabel: loginLabel, ethLogin: ethLogin, sdk: sdk, L: L, esc: esc,
       updateProfile: updateProfile, signOut: function () { return sb.auth.signOut(); },
@@ -714,7 +743,7 @@
       resume: { read: readResume, write: writeResume }, courseProgress: load, saveCourseProgress: function(entries) {
       var p=load(), changed=[]; Object.keys(entries).forEach(function(k){if(!/^chemie-\d+\.html$/.test(k))return;var v=entries[k];if(!p[k] || !!p[k].done!==!!v.done){p[k]=Object.assign(p[k]||{},v,{t:Date.now()});changed.push(k)}});store(p);
       if(sb&&user&&changed.length)sb.from('progress').upsert(changed.map(row)).then(function(r){if(r.error)status(L('Could not sync, saved in this browser.','Sync fehlgeschlagen, im Browser gespeichert.'))});
-    } }; try { document.dispatchEvent(new Event('sh-auth')); } catch (e) {} }
+    } }; try { document.dispatchEvent(new Event('sh-auth')); } catch (e) {} loadCatalogue(); }
 
   /* ---------- styles ---------- */
   var css = document.createElement('style');

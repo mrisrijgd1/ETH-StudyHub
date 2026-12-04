@@ -3,7 +3,7 @@
 Usage: build_library.py <library folder> <out dir>
 <library folder> holds library.json: [{"file": "rel/path.pdf", "id": "lib-...", "title": "...", "subject": "analysis|physics|linalg|informatik", "type": "notes|summary|lecture|serie|solution|exam|quiz"}]
 Writes <out>/index.json (docs + search chunks + page text) and <out>/pages/<id>/<n>.jpg. Never put classmates' handwritten notes here."""
-import json, os, re, subprocess, sys, unicodedata
+import hashlib, json, os, re, subprocess, sys, unicodedata
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
@@ -28,6 +28,9 @@ for it in items:
            'label': 'library (private)', 'pages': n, 'page_text': pages, 'library': True}
     if it.get('solution_of'): doc['solution_of'] = it['solution_of']
     if it.get('solution_doc'): doc['solution_doc'] = it['solution_doc']
+    if doc['subject'] == 'informatik' and doc['type'] in ('exam', 'solution'):
+        with open(path, 'rb') as f:
+            doc['sha256'] = hashlib.sha256(f.read()).hexdigest()
     docs.append(doc)
     if not it.get('solution_of'):
         for i, p in enumerate(pages):

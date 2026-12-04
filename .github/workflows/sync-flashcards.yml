@@ -1,9 +1,10 @@
 name: Sync FlashcardsAnalysis designspace
 
 # Copies Rachel's flashcards repo into FlashcardsAnalysis_designspace/ and
-# PROPOSES the update as a pull request (branch sync/flashcards). Nothing goes
-# public until the pull request is reviewed and merged. Server code (PHP, .htaccess)
-# from the outside repo is never copied: it would run on study-hub.ch.
+# PROPOSES the update as a pull request (branch sync/flashcards). The review
+# decides what reaches main and the site; the pushed branch itself is already
+# public. Only .html, .js, .css and .md files are copied (allowlist, no symlinks);
+# server code, PDFs and any other files stay out.
 
 on:
   workflow_dispatch:
@@ -43,7 +44,16 @@ jobs:
         run: |
           rm -rf destination/FlashcardsAnalysis_designspace
           mkdir -p destination/FlashcardsAnalysis_designspace
-          rsync -a --delete --exclude='.git' --exclude='.github' --exclude='*.pdf' --exclude='.DS_Store' --exclude='*.php' --exclude='*.phtml' --exclude='.htaccess' --exclude='.user.ini' source/ destination/FlashcardsAnalysis_designspace/
+          # Copy ONLY the file types the flashcards app is made of (allowlist). Everything else, any
+          # other file type, any upper-case variant and every symlink, stays behind.
+          rsync -a --no-links --prune-empty-dirs --delete --quiet \
+            --exclude='.git/' --exclude='.github/' \
+            --include='*/' --include='*.html' --include='*.js' --include='*.css' --include='*.md' \
+            --exclude='*' \
+            source/ destination/FlashcardsAnalysis_designspace/
+          # Report only a count, never file names: logs of this public repo are public.
+          skipped=$(( $(find source -path source/.git -prune -o -path source/.github -prune -o \( -type f -o -type l \) -print | wc -l) - $(find destination/FlashcardsAnalysis_designspace -type f | wc -l) ))
+          echo "Files left out by the allowlist: ${skipped}"
 
       - name: Propose the update as a pull request
         env:

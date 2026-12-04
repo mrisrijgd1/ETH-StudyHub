@@ -9,29 +9,153 @@ function mcp_dir(string $which): string { return sh_home() . '/studyhub-data/' .
 
 // Loads both indexes. The parsed result (with the search index) is cached as a PHP serialize() file and
 // rebuilt only when one of the JSON files changes, so a normal call costs one unserialize().
+// Match only byte-identical Informatik exams/solutions with the same role.
+// Retain the old library IDs for existing links and saved attempts.
+function mcp_pdf_match_key(array $d): ?string {
+    if (($d['subject'] ?? '') !== 'informatik') { return null; }
+    $hash = $d['sha256'] ?? '';
+    if (!is_string($hash) || !preg_match('/^[0-9a-f]{64}$/D', $hash)) { return null; }
+    $role = (!empty($d['solution_of']) || ($d['type'] ?? '') === 'solution') ? 'solution' : ($d['type'] ?? '');
+    if (!in_array($role, ['exam', 'solution'], true)) { return null; }
+    return $role . ':' . $hash;
+}
+
+function mcp_merge_library(array &$c, array $lib): void {
+    $official = [];
+    foreach ($c['pdfs'] as $id => $d) {
+        $key = mcp_pdf_match_key($d);
+        if ($key !== null && empty($d['library'])) { $official[$key][] = $id; }
+    }
+    $duplicates = [];
+    foreach ($lib['docs'] ?? [] as $d) {
+        $id = $d['id'];
+        $key = mcp_pdf_match_key($d);
+        $matches = $key === null ? [] : ($official[$key] ?? []);
+        if (count($matches) === 1 && !isset($c['pdfs'][$id])) {
+            $canonical = $c['pdfs'][$matches[0]];
+            // A solution alias must inherit the canonical solution lock.
+            if (str_starts_with($key, 'exam:') || !empty($canonical['solution_of'])) {
+                $c['pdfs'][$id] = $canonical + ['duplicate_of' => $matches[0]];
+                $duplicates[$id] = true;
+                continue;
+            }
+        }
+        $d['library'] = true;
+        $c['docs'][] = $d;
+        $c['pdfs'][$id] = $d;
+    }
+    foreach ($lib['chunks'] ?? [] as $ch) {
+        if (!isset($duplicates[$ch['doc']])) { $c['chunks'][] = $ch; }
+    }
+}
+
+function mcp_exam_ids(array $c, string $docId): array {
+    $d = $c['pdfs'][$docId] ?? [];
+    $base = $d['solution_of'] ?? $d['duplicate_of'] ?? $docId;
+    $ids = [$base];
+    foreach ($c['pdfs'] as $id => $candidate) {
+        if (($candidate['duplicate_of'] ?? null) === $base) { $ids[] = $id; }
+    }
+    return $ids;
+}
+
+// Include inode/ctime as well as mtime and size: rsync publishes by renaming a new file.
+function mcp_index_stamp(array $files): string {
+    $stamp = ['format' => 2, 'sources' => []];
+    foreach ($files as $f) {
+        clearstatcache(true, $f);
+        $s = @stat($f);
+        $stamp['sources'][] = $s === false ? null : [$s['dev'], $s['ino'], $s['size'], $s['mtime'], $s['ctime']];
+    }
+    return hash('sha256', json_encode($stamp, JSON_THROW_ON_ERROR));
+}
+
+// Cache is shared course data only. The caller still applies user-specific access and solution locks.
+function mcp_cache_read(string $path): ?array {
+    if (!is_file($path)) { return null; }
+    $raw = @file_get_contents($path);
+    if ($raw === false) { return null; }
+    $c = @unserialize($raw, ['allowed_classes' => false]);
+    unset($raw);
+    if (!is_array($c)) { return null; }
+    foreach (['docs', 'chunks', 'exercises', 'pdfs', 'scripts', 'docById', '_idx'] as $k) {
+        if (!is_array($c[$k] ?? null)) { return null; }
+    }
+    if (!isset($c['_idx']['df'], $c['_idx']['toks'], $c['_idx']['n'])) { return null; }
+    return $c;
+}
+
+function mcp_index_json(string $path): ?array {
+    if (!is_file($path)) { return null; }
+    $raw = file_get_contents($path);
+    if ($raw === false) { throw new RuntimeException('Course index unavailable'); }
+    $data = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($data)) { throw new RuntimeException('Invalid course index'); }
+    return $data;
+}
+
+function mcp_cache_publish(string $dir, string $path, array $c): bool {
+    $tmp = @tempnam($dir, '.mcp-index-');
+    if ($tmp === false) { return false; }
+    try {
+        if (dirname($tmp) !== (realpath($dir) ?: $dir) || !@chmod($tmp, 0600)) { return false; }
+        $bytes = serialize($c);
+        if (@file_put_contents($tmp, $bytes, LOCK_EX) !== strlen($bytes)) { return false; }
+        return @rename($tmp, $path);
+    } finally {
+        if (is_file($tmp)) { @unlink($tmp); }
+    }
+}
+
 function mcp_content(): array {
     $files = [mcp_dir('connector') . '/content.json', mcp_dir('connector-library') . '/index.json'];
-    $stamp = '';
-    foreach ($files as $f) { $stamp .= is_file($f) ? filemtime($f) . ':' . filesize($f) . ';' : '-;'; }
-    $cache = sh_data_dir('cache') . '/mcp-content-' . substr(md5($stamp), 0, 12) . '.ser';
-    if (is_file($cache)) {
-        $c = @unserialize((string)file_get_contents($cache));
-        if (is_array($c)) { return $c; }
+    $dir = sh_data_dir('cache');
+    $stamp = mcp_index_stamp($files);
+    $path = $dir . '/mcp-content-' . $stamp . '.ser';
+    $c = mcp_cache_read($path);
+    if ($c !== null && mcp_index_stamp($files) === $stamp) { return $c; }
+    unset($c);
+
+    // Readers see only complete snapshots. One worker rebuilds a given generation.
+    $lock = @fopen($dir . '/mcp-content.lock', 'c');
+    if ($lock === false) { throw new RuntimeException('Course cache unavailable'); }
+    try {
+        @chmod($dir . '/mcp-content.lock', 0600);
+        if (!flock($lock, LOCK_EX)) { throw new RuntimeException('Course cache lock unavailable'); }
+        for ($attempt = 0; $attempt < 3; ++$attempt) {
+            $stamp = mcp_index_stamp($files);
+            $path = $dir . '/mcp-content-' . $stamp . '.ser';
+            $c = mcp_cache_read($path);
+            if ($c !== null && mcp_index_stamp($files) === $stamp) { return $c; }
+            unset($c);
+            try {
+                $c = mcp_index_json($files[0]) ?? ['built' => 'none'];
+                foreach (['docs', 'chunks', 'exercises', 'pdfs', 'scripts'] as $k) { $c[$k] = $c[$k] ?? []; }
+                $lib = mcp_index_json($files[1]);
+                if ($lib !== null) { mcp_merge_library($c, $lib); }
+                unset($lib);
+                $c['docById'] = [];
+                foreach ($c['docs'] as $i => $d) { $c['docById'][$d['id']] = $i; }
+                mcp_build_index($c);
+            } catch (Throwable $e) {
+                if (mcp_index_stamp($files) !== $stamp) { unset($c, $lib); continue; }
+                throw $e;
+            }
+            if (mcp_index_stamp($files) !== $stamp) { unset($c); continue; }
+            if (mcp_cache_publish($dir, $path, $c)) {
+                // Keep recent generations for in-flight readers; remove old files only after success.
+                foreach (glob($dir . '/mcp-content-*.ser') ?: [] as $old) {
+                    if ($old !== $path && filemtime($old) < time() - 3600) { @unlink($old); }
+                }
+            }
+            if (mcp_index_stamp($files) !== $stamp) { unset($c); continue; }
+            return $c;
+        }
+        throw new RuntimeException('Course index is updating; try again');
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
     }
-    $c = is_file($files[0]) ? json_decode((string)file_get_contents($files[0]), true) : null;
-    if (!is_array($c)) { $c = ['built' => 'none', 'docs' => [], 'chunks' => [], 'exercises' => [], 'pdfs' => [], 'scripts' => []]; }
-    foreach (['docs', 'chunks', 'exercises', 'pdfs', 'scripts'] as $k) { $c[$k] = $c[$k] ?? []; }
-    $lib = is_file($files[1]) ? json_decode((string)file_get_contents($files[1]), true) : null;
-    if (is_array($lib)) {
-        foreach ($lib['docs'] ?? [] as $d) { $d['library'] = true; $c['docs'][] = $d; $c['pdfs'][$d['id']] = $d; }
-        foreach ($lib['chunks'] ?? [] as $ch) { $c['chunks'][] = $ch; }
-    }
-    $c['docById'] = [];
-    foreach ($c['docs'] as $i => $d) { $c['docById'][$d['id']] = $i; }
-    mcp_build_index($c);
-    foreach (glob(sh_data_dir('cache') . '/mcp-content-*.ser') ?: [] as $old) { @unlink($old); }
-    @file_put_contents($cache, serialize($c), LOCK_EX);
-    return $c;
 }
 
 const MCP_STOP = ['the', 'a', 'an', 'of', 'and', 'or', 'to', 'in', 'is', 'it', 'for', 'on', 'with', 'as', 'by', 'be', 'are', 'that', 'this',
@@ -184,7 +308,8 @@ function mcp_page_image(array $c, string $doc, int $page, callable $unlocked): a
         if ((!empty($d['solution_of']) || !empty($d['inline_solutions'])) && !$unlocked($doc)) { return ['error' => 'Locked: this page image contains official solutions. Submit an attempt first.']; }
         if ($page < 1 || $page > $d['pages']) { return ['error' => "Page out of range 1..{$d['pages']}."]; }
         if (!empty($d['library'])) { $dir = 'connector-library'; }
-        $path = "pages/$doc/$page.jpg"; $caption = "{$d['title']}, page $page";
+        $imageId = $d['duplicate_of'] ?? $doc;
+        $path = "pages/$imageId/$page.jpg"; $caption = "{$d['title']}, page $page";
     }
     if (strpos($path, '..') !== false) { return ['error' => 'Bad id.']; }
     $f = mcp_dir($dir) . '/' . $path;
@@ -240,7 +365,7 @@ function mcp_related_official(array $c, string $t, ?string $subject): array {
     if (!$keys) { return []; }
     $out = [];
     foreach ($c['pdfs'] as $d) {
-        if (!empty($d['library']) || ($d['type'] ?? '') !== 'exam') { continue; }
+        if (!empty($d['duplicate_of']) || !empty($d['library']) || !empty($d['solution_of']) || ($d['type'] ?? '') !== 'exam') { continue; }
         if ($subject && !empty($d['subject']) && $d['subject'] !== $subject) { continue; }
         $hit = false; foreach ($keys as $k => $_) { if (strpos($d['id'], $k) !== false) { $hit = true; break; } }
         if (!$hit) { continue; }

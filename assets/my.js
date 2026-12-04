@@ -6,7 +6,10 @@
   var DE = root.getAttribute('data-lang') === 'de';
   function L(en, de) { return DE ? de : en; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  var S = null, items = {};
+  var S = null, items = {}, drawVersion = 0;
+  var accountHub = !!root.closest('.account-hub');
+  var openSections = new Set();
+  var lastOwner = null;
   var css = document.createElement('style');
   css.textContent = '#sh-my section{margin:2.2rem 0}#sh-my textarea,#sh-my input[type=text],#sh-my select{width:100%;box-sizing:border-box;font:inherit;padding:.5rem;border-radius:8px;border:1px solid var(--rule,#ccd);background:var(--surface,#fff);color:inherit}' +
     '#sh-my textarea{min-height:8rem}#sh-my .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0}#sh-my .row>*{flex:1 1 10rem}#sh-my .btns{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}' +
@@ -20,9 +23,66 @@
   function nid() { return Math.random().toString(36).slice(2, 10); }
 
   function load() {
-    return S.sb.from('my_items').select('key,content,updated_at').then(function (r) {
-      items = {}; (r.data || []).forEach(function (x) { items[x.key] = x.content; });
+    return S.sb.from('my_items').select('key,content,updated_at');
+  }
+  // Keep the existing form controls and IDs; only group them into native disclosures.
+  function arrangeAccount() {
+    if (!accountHub) return;
+    var workspace = document.createElement('div'), settings = document.createElement('div');
+    workspace.dataset.accountPanel = 'workspace';
+    settings.dataset.accountPanel = 'settings';
+    Array.from(root.children).forEach(function (section) {
+      if (section.classList.contains('toc') || section.classList.contains('account-duplicate-intro')) {
+        section.remove(); return;
+      }
+      var setting = ['my-design','my-history'].includes(section.id);
+      (setting ? settings : workspace).appendChild(section);
+      if (section.tagName !== 'SECTION' || section.id === 'my-feedback') return;
+      var heading = section.querySelector(':scope > h2');
+      if (!heading) return;
+      var details = document.createElement('details'), summary = document.createElement('summary'), body = document.createElement('div');
+      details.className = 'account-disclosure';
+      summary.textContent = heading.textContent;
+      heading.remove();
+      if (section.id === 'my-notes') summary.textContent = L('Notes and highlights', 'Notizen und Markierungen');
+      if (section.id === 'my-cards') summary.textContent = L('Personal flashcards', 'Eigene Lernkarten');
+      if (section.id === 'my-design') summary.textContent = L('Advanced appearance settings', 'Erweiterte Darstellung');
+      if (section.id === 'my-history') summary.textContent = L('Version history and recovery', 'Versionsverlauf und Wiederherstellung');
+      if (section.id === 'my-plan') summary.textContent = L('Notes on your study plan', 'Notizen zu deinem Lernplan');
+      if (section.id === 'my-memory') summary.textContent = L('AI memory and preferences', 'KI-Gedächtnis und Präferenzen');
+      var count = ({'my-notes':'notes','my-questions':'questions','my-cards':'flashcards'})[section.id];
+      if (count && Array.isArray(items[count])) {
+        var n = count === 'questions' ? items[count].filter(function(x){return x.status !== 'answered';}).length :
+          count === 'flashcards' ? items[count].filter(due).length : items[count].length;
+        summary.textContent += ' (' + n + (count === 'flashcards' ? L(' due',' fällig') : count === 'questions' ? L(' open',' offen') : '') + ')';
+      }
+      details.open = openSections.has(section.id);
+      Array.from(section.childNodes).forEach(function (node) { body.appendChild(node); });
+      details.append(summary,body); section.appendChild(details);
+      details.addEventListener('toggle',function(){if(details.open) openSections.add(section.id); else openSections.delete(section.id);});
     });
+    root.replaceChildren(workspace,settings);
+    root.querySelectorAll('input[type=text],textarea,select').forEach(function (control) {
+      if (control.labels && control.labels.length) return;
+      var names = {'my-plan-t':L('Notes on the plan','Notizen zum Plan'),'my-hk':L('Type of saved record','Art des gespeicherten Eintrags'),'my-hk2':L('Specific record (optional)','Bestimmter Eintrag (optional)'),'my-sugf':L('Suggestion status','Status des Vorschlags')};
+      var name = names[control.id] || control.getAttribute('placeholder');
+      if (!name) return;
+      var label = document.createElement('label'), caption = document.createElement('span');
+      label.className = 'account-input-label'; caption.textContent = name;
+      control.before(label); label.append(caption,control);
+    });
+    root.querySelectorAll('[data-q]').forEach(function (control) { control.setAttribute('aria-label',L('Mark question as answered','Frage als beantwortet markieren')); });
+    root.querySelectorAll('.st').forEach(function (message) { message.setAttribute('role','status'); });
+    root.querySelectorAll('[data-add]').forEach(function (button) {
+      var key = button.getAttribute('data-add');
+      button.textContent = ({notes:L('Add note','Notiz hinzufügen'),questions:L('Add question','Frage hinzufügen'),memory:L('Save preference','Präferenz speichern')})[key] || button.textContent;
+    });
+    root.dispatchEvent(new Event('sh-account-content',{bubbles:true}));
+  }
+  function workspaceError() {
+    root.innerHTML = '<div data-account-panel="workspace"><p role="alert">' + L('Your learning materials could not be loaded. Try again when you are online.','Deine Lernmaterialien konnten nicht geladen werden. Versuche es online erneut.') + '</p><button type="button" class="main" id="my-retry">' + L('Try again','Erneut versuchen') + '</button></div>';
+    root.querySelector('#my-retry').onclick = draw;
+    root.dispatchEvent(new Event('sh-account-content',{bubbles:true}));
   }
   function put(key, content, st) {
     items[key] = content;
@@ -38,15 +98,20 @@
 
   function draw() {
     if (!S || !S.user) return drawGuest();
-    load().then(function () {
+    var version = ++drawVersion, owner = S.user.id;
+    load().then(function (result) {
+      if (version !== drawVersion || !S.user || S.user.id !== owner) return;
+      if (result.error) return workspaceError();
+      items = {}; (result.data || []).forEach(function (x) { items[x.key] = x.content; });
       root.innerHTML =
         '<p class="toc"><a href="#my-plan">' + L('Plan', 'Plan') + '</a><a href="#my-notes">' + L('Notes', 'Notizen') + '</a><a href="#my-questions">' + L('Questions', 'Fragen') + '</a><a href="#my-cards">' + L('Flashcards', 'Lernkarten') + '</a><a href="' + (DE ? 'account.html' : '#done') + '">' + L('Progress', 'Fortschritt') + '</a><a href="#my-suggestions">' + L('Suggestions', 'Vorschläge') + '</a><a href="#my-design">' + L('Design', 'Design') + '</a><a href="#my-history">' + L('History', 'Verlauf') + '</a></p>' +
-        '<div class="box"><strong>' + L('What should I do today?', 'Was mache ich heute?') + '</strong> ' + L('Ask your own AI this question once the ', 'Frag das deine eigene KI, sobald der ') + '<a href="connect.html">' + L('connector', 'Connector') + '</a>' + L(' is added. It looks at your progress, marks and mistakes and suggests at most three small tasks.', ' eingerichtet ist. Sie schaut auf Fortschritt, Resultate und Fehler und schlägt höchstens drei kleine Aufgaben vor.') + '</div>' +
+        '<div class="box account-duplicate-intro"><strong>' + L('What should I do today?', 'Was mache ich heute?') + '</strong> ' + L('Ask your own AI this question once the ', 'Frag das deine eigene KI, sobald der ') + '<a href="connect.html">' + L('connector', 'Connector') + '</a>' + L(' is added. It looks at your progress, marks and mistakes and suggests at most three small tasks.', ' eingerichtet ist. Sie schaut auf Fortschritt, Resultate und Fehler und schlägt höchstens drei kleine Aufgaben vor.') + '</div>' +
         secPlan() + secList('notes', L('Notes', 'Notizen'), L('Anything you want to keep: a trick, a summary, a reminder.', 'Alles, was du behalten willst: ein Trick, eine Zusammenfassung, eine Erinnerung.')) +
         secList('questions', L('Questions', 'Fragen'), L('Questions to ask in the exercise class, the forum or your AI. Tick them off when answered.', 'Fragen für die Übungsstunde, das Forum oder deine KI. Abhaken, wenn beantwortet.')) +
         secCards() + secList('memory', L('What your AI remembers', 'Was deine KI sich merkt'), L('Preferences and decisions your AI keeps across chats when you use the ', 'Vorlieben und Entscheidungen, die sich deine KI über Chats hinweg merkt, wenn du den ') + '<a href="connect.html">' + L('connector', 'Connector') + '</a>' + L('. Add your own or remove any entry; your AI follows what is here.', ' nutzt. Füge eigene hinzu oder entferne Einträge; deine KI hält sich daran.')) + '<section id="my-suggestions"><h2>' + L('Your suggestions', 'Deine Vorschläge') + '</h2><div id="my-sug">' + L('Loading…', 'Wird geladen …') + '</div></section><section id="my-feedback" hidden></section>' + secDesign() + secHistory();
+      arrangeAccount();
       wire(); sug(); snaps();
-    });
+    }).catch(function () { if (version === drawVersion && S.user && S.user.id === owner) workspaceError(); });
   }
   // Highlights from the Focus area can carry a picture of the passage (formulas as in the PDF), kept on our server.
   function snaps() {
@@ -61,9 +126,11 @@
     });
   }
   function drawGuest() {
+    ++drawVersion; items = {};
     root.innerHTML = '<div class="box"><p><strong>' + L('Sign in', 'Melde dich an') + '</strong> ' + L('(free, SWITCH edu-ID) to keep your plan, notes and flashcards here and let your own AI use them.', '(gratis, SWITCH edu-ID), um Plan, Notizen und Lernkarten hier zu behalten und deine eigene KI damit arbeiten zu lassen.') + '</p>' +
       '<p><button class="main" id="my-signin">' + L('Sign in', 'Anmelden') + '</button></p></div>' +
-      '<p>' + L('Your design below also works without signing in (saved in this browser only).', 'Dein Design unten funktioniert auch ohne Anmeldung (nur in diesem Browser gespeichert).') + '</p>' + secDesign();
+      '<p class="account-duplicate-intro">' + L('Your design below also works without signing in (saved in this browser only).', 'Dein Design unten funktioniert auch ohne Anmeldung (nur in diesem Browser gespeichert).') + '</p>' + secDesign();
+    arrangeAccount();
     document.getElementById('my-signin').onclick = function () { window.SH && window.SH.signIn(); };
     wireDesign();
   }
@@ -81,7 +148,7 @@
         return '<li><div>' + (key === 'questions' ? '<label><input type="checkbox" data-q="' + esc(x.id) + '"' + (x.status === 'answered' ? ' checked' : '') + '> </label>' : '') + (x.title ? '<strong>' + esc(x.title) + '</strong><br>' : '') + esc(x.text).replace(/\n/g, '<br>') +
           (x.hl && x.hl.snap && /^[a-f0-9]{16}$/.test(x.hl.snap) ? '<img class="my-snap" data-snap="' + x.hl.snap + '" alt="' + L('Picture of the highlighted passage', 'Bild der markierten Stelle') + '" hidden style="display:block;max-width:100%;margin:.4rem 0;background:#fff;border-radius:4px">' : '') +
           (x.answer ? '<br><em>' + esc(x.answer) + '</em>' : '') + '</div><div class="meta">' + (x.page ? esc(x.page) + ' · ' : '') + (x.created ? new Date(x.created).toLocaleDateString() : '') + ' · <button data-del="' + key + ':' + esc(x.id) + '">' + L('Remove', 'Entfernen') + '</button></div></li>';
-      }).join('') + '</ul>' + (list.length ? '' : '<p class="meta">' + L('Nothing yet.', 'Noch nichts.') + '</p>') +
+      }).join('') + '</ul>' + (list.length ? '' : '<p class="meta">' + (key === 'notes' ? L('No notes yet. Add one below.','Noch keine Notizen. Füge unten eine hinzu.') : key === 'questions' ? L('No open questions yet. Add a question below.','Noch keine Fragen. Füge unten eine hinzu.') : L('No preferences saved yet.','Noch keine Präferenzen gespeichert.')) + '</p>') +
       '<div class="row"><input type="text" id="my-' + key + '-in" placeholder="' + (key === 'notes' ? L('New note', 'Neue Notiz') : key === 'memory' ? L('Something your AI should remember, e.g. “hints before formulas”', 'Etwas, das sich deine KI merken soll, z. B. „Hinweise vor Formeln“') : L('New question', 'Neue Frage')) + '">' + (key === 'memory' ? '' : '<input type="text" id="my-' + key + '-pg" placeholder="' + L('Lesson (optional), e.g. lesson-08', 'Lektion (optional), z. B. lesson-08') + '" style="flex:0 1 14rem">') + '</div>' +
       '<div class="btns"><button class="main" data-add="' + key + '">' + L('Add', 'Hinzufügen') + '</button><button data-undo="' + key + '">' + L('Undo last change', 'Letzte Änderung rückgängig') + '</button></div><p class="st" id="my-' + key + '-st"></p></section>';
   }
@@ -89,7 +156,7 @@
   function due(c) { return !c.due || Date.parse(c.due) <= Date.now(); }
   function secCards() {
     var list = items.flashcards || [], n = list.filter(due).length;
-    return '<section id="my-cards"><h2>' + L('Your flashcards', 'Deine Lernkarten') + '</h2><p>' + L('Your own cards, next to the site’s ', 'Deine eigenen Karten, neben den ') + '<a href="flashcards.html">' + L('flashcards', 'Lernkarten der Seite') + '</a>. ' + L('Your AI can make them from your mistakes. ', 'Deine KI kann sie aus deinen Fehlern machen. ') + '<strong>' + n + '</strong> ' + L('of', 'von') + ' ' + list.length + ' ' + L('due today.', 'heute fällig.') + '</p>' +
+    return '<section id="my-cards"><h2>' + L('Your flashcards', 'Deine Lernkarten') + '</h2><p>' + L('Your own cards, next to the site’s ', 'Deine eigenen Karten, neben den ') + '<a href="' + (DE ? '../' : '') + 'FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=' + (DE ? 'de' : 'en') + '">' + L('flashcards', 'Lernkarten der Seite') + '</a>. ' + L('Your AI can make them from your mistakes. ', 'Deine KI kann sie aus deinen Fehlern machen. ') + '<strong>' + n + '</strong> ' + L('of', 'von') + ' ' + list.length + ' ' + L('due today.', 'heute fällig.') + '</p>' +
       '<div class="btns"><button class="main" id="my-study"' + (n ? '' : ' disabled') + '>' + L('Study due cards', 'Fällige Karten lernen') + '</button></div><div id="my-studybox"></div>' +
       '<details><summary>' + L('All cards and new card', 'Alle Karten und neue Karte') + '</summary><ul class="it">' + list.map(function (c) { return '<li><strong>' + esc(c.front) + '</strong><br>' + esc(c.back) + '<div class="meta">' + (c.topic ? esc(c.topic) + ' · ' : '') + L('box ', 'Fach ') + (c.box || 0) + ' · <button data-del="flashcards:' + esc(c.id) + '">' + L('Remove', 'Entfernen') + '</button></div></li>'; }).join('') + '</ul>' +
       '<div class="row"><input type="text" id="my-fc-f" placeholder="' + L('Front (question)', 'Vorderseite (Frage)') + '"><input type="text" id="my-fc-b" placeholder="' + L('Back (answer)', 'Rückseite (Antwort)') + '"></div><div class="btns"><button class="main" id="my-fc-add">' + L('Add card', 'Karte hinzufügen') + '</button><button data-undo="flashcards">' + L('Undo last change', 'Letzte Änderung rückgängig') + '</button></div><p class="st" id="my-flashcards-st"></p></details></section>';
@@ -213,7 +280,7 @@
     function col(id, cur, lab) { return '<label>' + lab + '<br><input type="color" id="' + id + '" value="' + (cur || '#888888') + '"' + (cur ? '' : ' data-unset="1"') + '></label>'; }
     var hide = d.hide || [];
     var H = [['badday', L('“Bad day?” box', '„Schlechter Tag?“-Box')], ['story', L('Story boxes', 'Geschichten-Boxen')], ['wonder', L('“For wonder” section', 'Abschnitt „Zum Staunen“')], ['listen', L('Listen buttons', 'Vorlese-Knöpfe')], ['tips', L('Tip pop-up', 'Tipp-Pop-up')], ['comments', L('Comments', 'Kommentare')], ['progress', L('Progress box', 'Fortschritts-Box')], ['streak', L('Flashcards streak', 'Lernkarten-Streak')]];
-    return '<section id="my-design"><h2>' + L('Your design', 'Dein Design') + '</h2><p>' + L('Change how StudyHub looks for you. New lessons and updates keep your design. Only these safe settings exist, so nothing can break.', 'Ändere, wie StudyHub für dich aussieht. Neue Lektionen und Updates behalten dein Design. Es gibt nur diese sicheren Einstellungen, also kann nichts kaputtgehen.') + '</p>' +
+    return '<section id="my-design"><h2>' + L('Your design', 'Dein Design') + '</h2><p>' + L('Use the profile menu for themes and palettes. These additional controls customise reading and visibility.','Farbschemata findest du im Profilmenü. Hier passt du zusätzlich die Lesedarstellung und Sichtbarkeit an.') + '</p>' +
       '<div class="row"><label>' + L('Light or dark', 'Hell oder dunkel') + sel('dz-theme', [['', L('Site default', 'Standard der Seite')], ['light', L('Light', 'Hell')], ['dark', L('Dark', 'Dunkel')]], d.theme) + '</label>' +
       '<label>' + L('Font', 'Schrift') + sel('dz-font', [['', L('Site default', 'Standard der Seite')], ['serif', 'Serif'], ['sans', 'Sans'], ['readable', L('Extra readable', 'Besonders lesbar')], ['mono', 'Mono']], d.font) + '</label></div>' +
       '<div class="row"><label>' + L('Text size', 'Textgrösse') + ' <span id="dz-sv">' + (d.size || 100) + '%</span><input type="range" id="dz-size" min="80" max="150" step="5" value="' + (d.size || 100) + '" style="width:100%"></label>' +
@@ -242,6 +309,7 @@
   // ---------- history ----------
   function secHistory() {
     var keys = [['plan', L('Plan', 'Plan')], ['notes', L('Notes', 'Notizen')], ['questions', L('Questions', 'Fragen')], ['flashcards', L('Flashcards', 'Lernkarten')], ['memory', L('Memory', 'Gedächtnis')], ['design', L('Design', 'Design')]];
+    if (items.addons && Array.isArray(items.addons.items) && items.addons.items.length) keys.push(['addons', L('Your add-ons', 'Deine Add-ons')]);
     return '<section id="my-history"><h2>' + L('History', 'Verlauf') + '</h2><p>' + L('Every change, by you or your AI, is kept. Pick an item to see its versions and bring an older one back. Lesson progress has a history too (“progress:lesson-08”).', 'Jede Änderung, von dir oder deiner KI, bleibt erhalten. Wähle einen Bereich, um seine Versionen zu sehen und eine ältere zurückzuholen. Auch der Lektionsfortschritt hat einen Verlauf („progress:lesson-08“).') + '</p>' +
       '<div class="row"><select id="my-hk">' + keys.map(function (k) { return '<option value="' + k[0] + '">' + k[1] + '</option>'; }).join('') + '</select><input type="text" id="my-hk2" placeholder="' + L('or e.g. progress:lesson-08', 'oder z. B. progress:lesson-08') + '"></div>' +
       '<div class="btns"><button class="main" id="my-hshow">' + L('Show versions', 'Versionen zeigen') + '</button></div><div id="my-hlist"></div></section>';
@@ -283,16 +351,23 @@
     };
     g('my-study').onclick = study;
     g('my-hshow').onclick = history;
-    root.addEventListener('click', function (e) {
+    root.onclick = function (e) {
       var id = e.target.getAttribute && e.target.getAttribute('data-restore');
       if (id) S.sb.rpc('my_restore_version', { p_id: Number(id) }).then(function (r) { if (r.error) alert(r.error.message); else draw(); });
-    });
+    };
     wireDesign();
   }
 
   var started = false;
-  function go() { S = window.SH; if (!S) return; if (S.user && !S.sb) return; if (started && !S.user) return drawGuest(); started = true; draw(); }
+  function go() {
+    S = window.SH; if (!S || S.authPending) return;
+    if (S.user && !S.sb) return;
+    var owner = S.user ? S.user.id : null;
+    if (owner !== lastOwner) { openSections.clear(); lastOwner = owner; ++drawVersion; root.replaceChildren(); }
+    if (started && !S.user) return drawGuest();
+    started = true; draw();
+  }
   document.addEventListener('sh-auth', go);
-  setTimeout(function () { if (!started) { S = window.SH || null; drawGuest(); } }, 4000);
+  setTimeout(function () { if (!started) { S = window.SH || null; if (!S?.user && !S?.authPending) drawGuest(); } }, 4000);
   go();
 })();

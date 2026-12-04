@@ -31,6 +31,7 @@ function cron(): array { exec('SH_HOME=' . escapeshellarg(getenv('SH_HOME')) . '
 $cnt = fn(string $sql, array $p = []) => (function () use ($pdo, $sql, $p) { $s = $pdo->prepare($sql); $s->execute($p); return (int)$s->fetchColumn(); })();
 [$rc, $out] = cron();
 ok($rc === 0, "cron.php exits 0 ($rc): $out");
+ok(strpos($out, 'Off-server backup: not set up yet') !== false, 'off-server step is skipped until backup-config.php exists');
 ok($cnt('SELECT COUNT(*) FROM users WHERE id = ?', [$old]) === 0, 'user inactive for 2 years is deleted');
 ok($cnt('SELECT COUNT(*) FROM progress WHERE user_id = ?', [$old]) === 0 && $cnt('SELECT COUNT(*) FROM my_items WHERE user_id = ?', [$old]) === 0, 'and so is all their data');
 ok($cnt('SELECT COUNT(*) FROM users WHERE id = ?', [$active]) === 1 && $cnt('SELECT COUNT(*) FROM progress WHERE user_id = ?', [$active]) === 1, 'active user and their data stay');
@@ -45,5 +46,16 @@ ok(($b['tables']['users'][0]['id'] ?? '') !== '' && count($b['tables']['users'])
 ok(isset($b['tables']['fb_threads'], $b['tables']['fb_messages'], $b['tables']['progress']) && count($b['tables']) >= count(SH_TABLES), 'backup holds every table incl. feedback');
 [$rc2] = cron();
 ok($rc2 === 0 && $cnt('SELECT COUNT(*) FROM users') === 2, 'a second run changes nothing');
+// Off-server copy fails (folder unreachable): own message with the reason, local backup still made, no secrets shown.
+$cfg = sh_data_dir() . '/backup-config.php';
+file_put_contents($cfg, "<?php return ['url' => 'http://127.0.0.1:1/StudyHub-backups', 'user' => 'u', 'pass' => 'SECRET-app-pw', 'passphrase' => 'SECRET-passphrase-123456'];");
+@unlink($today);
+[$rc3, $out3] = cron();
+ok($rc3 === 1, "a failed off-server copy makes cron.php exit 1 ($rc3)");
+ok(strpos($out3, 'StudyHub off-server backup failed: Off-server upload failed (HTTP 0). The local backup ') !== false, "off-server failure has its own message with the reason: $out3");
+ok(strpos($out3, 'nightly job failed') === false, 'and is not reported as the whole nightly job failing');
+ok(is_file($today), 'the local backup is still made');
+ok(strpos($out3, 'SECRET') === false, 'no password or passphrase in the output');
+unlink($cfg);
 echo ($fail ? "$fail of $n failed\n" : "all $n cron checks passed\n");
 exit($fail ? 1 : 0);

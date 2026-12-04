@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Informatik">
+<script defer src="../assets/tips.js?v=sa1201"></script>
+<script defer src="../assets/listen.js?v=427792c7"></script>
+<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Repetition 3: Strukturen, Klassen und Container</title>
+<link rel="canonical" href="https://study-hub.ch/de/inf-refresher-03.html">
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-refresher-03.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-refresher-03.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-refresher-03.html">
+<meta name="description" content="Repetition 3: Strukturen, Klassen und Container – StudyHub">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="../assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Output"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="../assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="../assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="../assets/studyhub.css?v=dw1201">
+<script defer src="../assets/studyhub.js?v=deinfo1201"></script>
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="de"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span><a class="study-nav-item" href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=de">Lernkarten</a><a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Bereiche im Fach"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lektionen</a><a href="../inf-method.html" data-mode="practice">Aufgabenmethode</a></nav></header>
+
+<main><header><span class="eyebrow">Informatik · Repetition 3/4</span><h1>Repetition 3: Strukturen, Klassen und Container</h1><p class="lead">Schreibe und verfolge Programme zuerst selbst; prüfe dann die Lösung.</p></header><details class="toc" open><summary>Inhalt</summary><ol><li><a href="#r1">Aufwärmen</a></li><li><a href="#r2">Rückblick-Karte</a></li><li><a href="#r3">Lernkarten</a></li><li><a href="#r4">Programme aus dem Rahmen</a></li><li><a href="#r5">Finde den Fehler</a></li><li><a href="#r6">Prüfungsnahe Aufgaben</a></li><li><a href="#r7">Abhaken</a></li></ol></details><aside class="box" role="note"><strong>Schlechter Tag?</strong> Aufwärmen und ein Programm genügen. Ein leichter Tag ist kein Neustart.</aside><dl class="meta"><dt>Umfasst</dt><dd><a href="../inf-09.html">Lektion 9 (EN)</a>, <a href="../inf-10.html">Lektion 10 (EN)</a>, <a href="../inf-11.html">Lektion 11 (EN)</a></dd><dt>Skriptbezug</dt><dd>Introduction to Computer Science (HS26), Kapitel 12–14; gedruckte Seiten bei den Lektionen. <a href="../inf-method.html">Aufgabenmethode (EN)</a></dd><dt>Zeit</dt><dd>90–120 min</dd><dt>Du bist fertig, wenn</dt><dd>du beide Programme und drei Aufgaben bearbeitet und mit den Lösungen geprüft hast.</dd></dl><p>Originale Aufgaben und Lösungen von StudyHub; keine offiziellen Prüfungsaufgaben. <a href="../inf-refresher-03.html" hreflang="en">English</a></p><h2 id="r1">1. Aufwärmen (5 min)</h2><p>Welcher Container speichert verschiedene Schlüssel in sortierter Reihenfolge: vector, list oder set?</p><details><summary>Lösung</summary><div><p><strong>Rahmen:</strong> Werte den Ausdruck aus.</p><p>std::set.</p></div></details><h2 id="r2">2. Rückblick-Karte (10 min)</h2><div class="box"><h3><a href="../inf-09.html#s6-operators">Lektion 9 (EN)</a> · gedruckte S. 149–159</h3><ul><li>Ein struct fasst Daten zu neuem Typ zusammen. Initialisiere jedes Feld vor Lesen; Zuweisung und Kopie sind standardmässig feldweise. Übergabe per const-Referenz vermeidet Kopie und gewöhnliche Änderung des Originals. Überladene Funktionen müssen sich in Parameterlisten unterscheiden, nicht nur Rückgabetyp. Überladener Operator soll erwartete mathematische oder Vergleichssemantik erfüllen.</li><li>Für binären Operator auf zwei Objekten definiere Ergebnis aus beiden Operanden ohne Änderung, ausser bei Zuweisungsvariante. Für operator+= liefere Referenz auf aktualisiertes Objekt, wenn Verkettung zur erwarteten Schnittstelle gehört.</li></ul></div><div class="box"><h3><a href="../inf-10.html#s6-constructors">Lektion 10 (EN)</a> · gedruckte S. 160–170</h3><ul><li>Darstellungsinvariante ist Eigenschaft jedes gültigen Objektzustands. Konstruktor stellt sie her, jede öffentliche verändernde Operation muss sie erhalten. Private Daten verhindern beliebige externe Schreibzugriffe, garantieren aber nicht selbst Invariante: Implementierung muss Eingaben prüfen und Fehler ohne ungültigen Zustand behandeln.</li><li>Const-Memberfunktion darf auf const-Objekt aufgerufen werden und ändert gewöhnliche Felder nicht. Klassendeklaration und Definition ausserhalb müssen in Parametertypen und const-Qualifikation übereinstimmen. Konstruktoren haben keinen Rückgabetyp; Initialisierungslisten initialisieren Felder vor Rumpf.</li></ul></div><div class="box"><h3><a href="../inf-11.html#s3-iterators">Lektion 11 (EN)</a> · gedruckte S. 171–177</h3><ul><li>Vektor bietet Direktzugriff; Liste unterstützt Durchlaufen und Einfügen mittels Iteratoren; set speichert eindeutige Schlüssel sortiert, unordered_set verspricht keine sortierte Iteration. Iteratorbereich [begin,end) enthält begin wenn nichtleer, aber nie end. Dereferenziere nur gültigen Elementiterator; prüfe beide Grenzen vor Wertevergleich bei zwei Bereichen.</li><li>Algorithmen wie find arbeiten auf Iteratorbereichen. Passender Container folgt erforderlichen Operationen, nicht nur Grösse. Einfügen in sortiertes set macht bestehende Elementiteratoren nicht ungültig; Löschen eines Elements macht dessen Iterator ungültig. Vektorwachstum kann alle Referenzen und Iteratoren ungültig machen; behalte sie nicht über mögliche Reallokation.</li></ul></div><h2 id="r3">3. Lernkarten (5 min)</h2><p>Erkläre Resultate und Voraussetzungen ohne Nachschauen; wiederhole dann die passenden <a href="../flashcards.html#i1-14" hreflang="en">Lernkarten (EN)</a>.</p><h2 id="r4">4. Programme aus dem Rahmen (30 min)</h2><p>Beantworte zu jedem Programm alle sechs Methodenfragen auf Papier vor Öffnen vollständiger Lösung. Nutze Korrekturliste und übe danach Leiter.</p><div class="box"><h3 id="program-1">Programm 1: Punkte auf der Achse zählen (6 Punkte)</h3><p>Definiere Point mit ganzzahligen Koordinaten und implementiere on_axis(v), das Punkte eines Vektors auf der x-Achse zählt. Begründe const, Schleifeninvariante und leere Eingabe.</p><div class="frame"><strong>Rahmen — der Vertrag</strong><p>PRE: beliebiger Vektor initialisierter Points. POST: Anzahl Elemente mit y gleich null, v unverändert. Nutze schreibgeschütztes Durchlaufen und Präfixzähler.</p></div><p><a href="../inf-method.html">Aufgabenmethode und Muster (EN)</a></p><ol><li>Eingabe/Ausgabe<details><summary>Meine Antwort</summary><div><p>Eingabe/Ausgabe: Point enthält x und y; Vektor als const-Referenz, Resultat als size_t-Zähler.</p><p><code>struct Point { int x,y; };</code></p></div></details></li><li>Handbeispiel<details><summary>Meine Antwort</summary><div><p>Handbeispiel {(2,0),(0,3),(0,0)} liefert Zähler 1,1,2. Ursprung liegt auf beiden Achsen, zählt also.</p><p><code>p.y == 0</code></p></div></details></li><li>Schritte<details><summary>Meine Antwort</summary><div><p>Schritte: initialisiere n=0, prüfe jeden Point per const-Referenz, inkrementiere nur bei y gleich null; liefere nach Durchlauf.</p><p><code>for(const Point&amp; p:v) if(p.y==0) ++n;</code></p></div></details></li><li>Randfall<details><summary>Meine Antwort</summary><div><p>Randfall: leer liefert null. Wiederholte gleiche Punkte zählen getrennt, da Vertrag Vektorelemente zählt, nicht verschiedene Koordinaten.</p><p><code>on_axis({}) == 0</code></p></div></details></li><li>Muster<details><summary>Meine Antwort</summary><div><p>Muster: filtern und zählen. Lies nur y-Feld; x ist für Zugehörigkeit zur x-Achse irrelevant.</p><p><code>std::size_t n = 0;</code></p></div></details></li><li>Korrektheit<details><summary>Meine Antwort</summary><div><p>Korrektheit: Nach jedem Besuch entspricht n Anzahl passender besuchter Elemente. Jeder nächste Besuch ändert Anzahl um genau nötigen Indikator. Endlicher Bereich endet nach v.size() Besuchen.</p><p><code>return n;</code></p></div></details></li></ol><details><summary>Vollständige Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> PRE: beliebiger Vektor initialisierter Points. POST: Anzahl Elemente mit y gleich null, v unverändert. Nutze schreibgeschütztes Durchlaufen und Präfixzähler.</p><pre><code class="language-cpp">struct Point { int x, y; };
+std::size_t on_axis(const std::vector&lt;Point&gt;&amp; v) {
+  std::size_t n = 0;
+  for (const Point&amp; p : v)
+    if (p.y == 0) ++n;
+  return n;
+}</code></pre><ol><li>Eingabe/Ausgabe: Point enthält x und y; Vektor als const-Referenz, Resultat als size_t-Zähler.<p><code>struct Point { int x,y; };</code></p></li><li>Handbeispiel {(2,0),(0,3),(0,0)} liefert Zähler 1,1,2. Ursprung liegt auf beiden Achsen, zählt also.<p><code>p.y == 0</code></p></li><li>Schritte: initialisiere n=0, prüfe jeden Point per const-Referenz, inkrementiere nur bei y gleich null; liefere nach Durchlauf.<p><code>for(const Point&amp; p:v) if(p.y==0) ++n;</code></p></li><li>Randfall: leer liefert null. Wiederholte gleiche Punkte zählen getrennt, da Vertrag Vektorelemente zählt, nicht verschiedene Koordinaten.<p><code>on_axis({}) == 0</code></p></li><li>Muster: filtern und zählen. Lies nur y-Feld; x ist für Zugehörigkeit zur x-Achse irrelevant.<p><code>std::size_t n = 0;</code></p></li><li>Korrektheit: Nach jedem Besuch entspricht n Anzahl passender besuchter Elemente. Jeder nächste Besuch ändert Anzahl um genau nötigen Indikator. Endlicher Bereich endet nach v.size() Besuchen.<p><code>return n;</code></p></li></ol><p><strong>Korrekturliste</strong></p><ol><li>1 Punkte: Eingabe/Ausgabe: Point enthält x und y; Vektor als const-Referenz, Resultat als size_t-Zähler.</li><li>1 Punkte: Handbeispiel {(2,0),(0,3),(0,0)} liefert Zähler 1,1,2. Ursprung liegt auf beiden Achsen, zählt also.</li><li>1 Punkte: Schritte: initialisiere n=0, prüfe jeden Point per const-Referenz, inkrementiere nur bei y gleich null; liefere nach Durchlauf.</li><li>1 Punkte: Randfall: leer liefert null. Wiederholte gleiche Punkte zählen getrennt, da Vertrag Vektorelemente zählt, nicht verschiedene Koordinaten.</li><li>1 Punkte: Muster: filtern und zählen. Lies nur y-Feld; x ist für Zugehörigkeit zur x-Achse irrelevant.</li><li>1 Punkte: Korrektheit: Nach jedem Besuch entspricht n Anzahl passender besuchter Elemente. Jeder nächste Besuch ändert Anzahl um genau nötigen Indikator. Endlicher Bereich endet nach v.size() Besuchen.</li></ol></div></details><p>Rekonstruiere Programm aus Vertrag: schreibe Anfangszustand, geschützte Aktualisierung, Abbruchtest, dann Rückgabe oder endgültigen Besitz. Verfolge Randfall vor Codevergleich.</p><details><summary>Stufe 1 — Signatur und erster Schritt</summary><div><ol><li>Eingabe/Ausgabe: Point enthält x und y; Vektor als const-Referenz, Resultat als size_t-Zähler.<p><code>struct Point { int x,y; };</code></p></li></ol></div></details><details><summary>Stufe 2 — erste Hälfte des Algorithmus</summary><div><ol><li>Eingabe/Ausgabe: Point enthält x und y; Vektor als const-Referenz, Resultat als size_t-Zähler.<p><code>struct Point { int x,y; };</code></p></li><li>Handbeispiel {(2,0),(0,3),(0,0)} liefert Zähler 1,1,2. Ursprung liegt auf beiden Achsen, zählt also.<p><code>p.y == 0</code></p></li><li>Schritte: initialisiere n=0, prüfe jeden Point per const-Referenz, inkrementiere nur bei y gleich null; liefere nach Durchlauf.<p><code>for(const Point&amp; p:v) if(p.y==0) ++n;</code></p></li></ol></div></details><details><summary>Stufe 3 — ganzes Programm</summary><div><pre><code class="language-cpp">struct Point { int x, y; };
+std::size_t on_axis(const std::vector&lt;Point&gt;&amp; v) {
+  std::size_t n = 0;
+  for (const Point&amp; p : v)
+    if (p.y == 0) ++n;
+  return n;
+}</code></pre></div></details></div><div class="box"><h3 id="program-2">Programm 2: Zähler mit Invariante (8 Punkte)</h3><p>Implementiere Counter mit Anfangswert null und Invariante 0≤value≤100. add(k) akzeptiert genau nichtnegative Additionen innerhalb Restkapazität, liefert Erfolg; Fehler lässt Wert unverändert. Gib const-Zugriffsfunktion an.</p><div class="frame"><strong>Rahmen — der Vertrag</strong><p>PRE: beliebiger int k an gültigem Objekt. POST: Erfolg genau falls 0≤k≤100−alter Wert; bei Erfolg Erhöhung um k, sonst unverändert. Halte Feld privat und prüfe vor Addition.</p></div><p><a href="../inf-method.html">Aufgabenmethode und Muster (EN)</a></p><ol><li>Eingabe/Ausgabe<details><summary>Meine Antwort</summary><div><p>Eingabe/Ausgabe: privates int value_, const value(), bool add(int). Standardfeldinitialisierung stellt Anfangsinvariante her.</p><p><code>int value_ = 0;</code></p></div></details></li><li>Handbeispiel<details><summary>Meine Antwort</summary><div><p>Handbeispiel add(90) gelingt bei null, add(11) scheitert bei 90, add(10) gelingt bei 90, add(0) gelingt bei 100.</p><p><code>0 -&gt; 90 -&gt; 90 -&gt; 100 -&gt; 100</code></p></div></details></li><li>Schritte<details><summary>Meine Antwort</summary><div><p>Schritte: vergleiche Restkapazität statt zuerst value_+k zu berechnen, was bei riesigem k überlaufen könnte. Bei Ablehnung vor Änderung zurück; sonst addieren und true liefern.</p><p><code>if(k&lt;0 || k&gt;100-value_) return false;</code></p></div></details></li><li>Randfall<details><summary>Meine Antwort</summary><div><p>Randfälle: negativer int, null, genau Restkapazität, eins darüber und INT_MAX. Ablehnung erhält alten Zustand; null akzeptiert.</p><p><code>value_ += k;</code></p></div></details></li><li>Muster<details><summary>Meine Antwort</summary><div><p>Muster: gekapselte Darstellung plus Prüfung vor Änderung. Zugriffsfunktion ist const, da sie Zustand liest ohne Änderung.</p><p><code>int value() const { return value_; }</code></p></div></details></li><li>Korrektheit<details><summary>Meine Antwort</summary><div><p>Korrektheit: Aus Invariante liegt 100−value_ zwischen null und 100. Akzeptiertes k hat dieselbe Schranke; Addition bleibt in [0,100] und kann nicht überlaufen. Fehler hat Zustand nicht geändert. Induktion über Aufrufe erhält Invariante.</p><p><code>return true;</code></p></div></details></li></ol><details><summary>Vollständige Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> PRE: beliebiger int k an gültigem Objekt. POST: Erfolg genau falls 0≤k≤100−alter Wert; bei Erfolg Erhöhung um k, sonst unverändert. Halte Feld privat und prüfe vor Addition.</p><pre><code class="language-cpp">class Counter {
+  int value_ = 0;
+public:
+  int value() const { return value_; }
+  bool add(int k) {
+    if (k &lt; 0 || k &gt; 100-value_) return false;
+    value_ += k;
+    return true;
+  }
+};</code></pre><ol><li>Eingabe/Ausgabe: privates int value_, const value(), bool add(int). Standardfeldinitialisierung stellt Anfangsinvariante her.<p><code>int value_ = 0;</code></p></li><li>Handbeispiel add(90) gelingt bei null, add(11) scheitert bei 90, add(10) gelingt bei 90, add(0) gelingt bei 100.<p><code>0 -&gt; 90 -&gt; 90 -&gt; 100 -&gt; 100</code></p></li><li>Schritte: vergleiche Restkapazität statt zuerst value_+k zu berechnen, was bei riesigem k überlaufen könnte. Bei Ablehnung vor Änderung zurück; sonst addieren und true liefern.<p><code>if(k&lt;0 || k&gt;100-value_) return false;</code></p></li><li>Randfälle: negativer int, null, genau Restkapazität, eins darüber und INT_MAX. Ablehnung erhält alten Zustand; null akzeptiert.<p><code>value_ += k;</code></p></li><li>Muster: gekapselte Darstellung plus Prüfung vor Änderung. Zugriffsfunktion ist const, da sie Zustand liest ohne Änderung.<p><code>int value() const { return value_; }</code></p></li><li>Korrektheit: Aus Invariante liegt 100−value_ zwischen null und 100. Akzeptiertes k hat dieselbe Schranke; Addition bleibt in [0,100] und kann nicht überlaufen. Fehler hat Zustand nicht geändert. Induktion über Aufrufe erhält Invariante.<p><code>return true;</code></p></li></ol><p><strong>Korrekturliste</strong></p><ol><li>1 Punkte: Eingabe/Ausgabe: privates int value_, const value(), bool add(int). Standardfeldinitialisierung stellt Anfangsinvariante her.</li><li>1 Punkte: Handbeispiel add(90) gelingt bei null, add(11) scheitert bei 90, add(10) gelingt bei 90, add(0) gelingt bei 100.</li><li>2 Punkte: Schritte: vergleiche Restkapazität statt zuerst value_+k zu berechnen, was bei riesigem k überlaufen könnte. Bei Ablehnung vor Änderung zurück; sonst addieren und true liefern.</li><li>1 Punkte: Randfälle: negativer int, null, genau Restkapazität, eins darüber und INT_MAX. Ablehnung erhält alten Zustand; null akzeptiert.</li><li>1 Punkte: Muster: gekapselte Darstellung plus Prüfung vor Änderung. Zugriffsfunktion ist const, da sie Zustand liest ohne Änderung.</li><li>2 Punkte: Korrektheit: Aus Invariante liegt 100−value_ zwischen null und 100. Akzeptiertes k hat dieselbe Schranke; Addition bleibt in [0,100] und kann nicht überlaufen. Fehler hat Zustand nicht geändert. Induktion über Aufrufe erhält Invariante.</li></ol></div></details><p>Rekonstruiere Programm aus Vertrag: schreibe Anfangszustand, geschützte Aktualisierung, Abbruchtest, dann Rückgabe oder endgültigen Besitz. Verfolge Randfall vor Codevergleich.</p><details><summary>Stufe 1 — Signatur und erster Schritt</summary><div><ol><li>Eingabe/Ausgabe: privates int value_, const value(), bool add(int). Standardfeldinitialisierung stellt Anfangsinvariante her.<p><code>int value_ = 0;</code></p></li></ol></div></details><details><summary>Stufe 2 — erste Hälfte des Algorithmus</summary><div><ol><li>Eingabe/Ausgabe: privates int value_, const value(), bool add(int). Standardfeldinitialisierung stellt Anfangsinvariante her.<p><code>int value_ = 0;</code></p></li><li>Handbeispiel add(90) gelingt bei null, add(11) scheitert bei 90, add(10) gelingt bei 90, add(0) gelingt bei 100.<p><code>0 -&gt; 90 -&gt; 90 -&gt; 100 -&gt; 100</code></p></li><li>Schritte: vergleiche Restkapazität statt zuerst value_+k zu berechnen, was bei riesigem k überlaufen könnte. Bei Ablehnung vor Änderung zurück; sonst addieren und true liefern.<p><code>if(k&lt;0 || k&gt;100-value_) return false;</code></p></li></ol></div></details><details><summary>Stufe 3 — ganzes Programm</summary><div><pre><code class="language-cpp">class Counter {
+  int value_ = 0;
+public:
+  int value() const { return value_; }
+  bool add(int k) {
+    if (k &lt; 0 || k &gt; 100-value_) return false;
+    value_ += k;
+    return true;
+  }
+};</code></pre></div></details></div><h2 id="r5">5. Finde den Fehler (5 min)</h2><div class="box"><p><strong>Fehler 1:</strong> Iterator gleich s.end() kann dereferenziert werden, um letztes set-Element zu erhalten.</p><details><summary>Korrektur</summary><div><p>end ist Endmarke, kein Element. Bei nichtleerem sortiertem set dekrementiere zuerst Kopie von end.</p><p><code>if(!s.empty()){ auto i=s.end(); --i; auto x=*i; }</code></p></div></details></div><div class="box"><p><strong>Fehler 2:</strong> if(value_+k&lt;=100) value_+=k; erhält Invariante für alle int k.</p><details><summary>Korrektur</summary><div><p>Negatives k kann untere Grenze verletzen, und Auswertung der Summe kann vor Prüfung überlaufen. Prüfe k zuerst gegen Restkapazität.</p><p><code>if(k&gt;=0 &amp;&amp; k&lt;=100-value_) value_+=k;</code></p></div></details></div><div class="box"><p><strong>Fehler 3:</strong> Point p; int x=p.x; ist beim einfachen Point-struct ohne Feldinitialisierung sicher.</p><details><summary>Korrektur</summary><div><p>Standardinitialisierte gewöhnliche int-Felder dieses Aggregats sind unbestimmt. Initialisiere vor Lesen ausdrücklich.</p><p><code>Point p{0,0}; int x=p.x;</code></p></div></details></div><h2 id="r6">6. Prüfungsnahe Aufgaben (40 min)</h2><p>Diese mehrteiligen originalen StudyHub-Aufgaben sind unabhängig vom obigen Sechsfragen-Training. Bearbeite ohne Tipps und bewerte jeden Teil einzeln.</p><div class="box"><h3 id="practice-1">Aufgabe 1: Mengenoperationen und Iteratorverfolgung (8 Punkte)</h3><p>Sei std::set&lt;int&gt; s{3,1,3,2}. (a) Gib anfängliche Iterationsreihenfolge und Grösse. (b) Führe erase(2), insert(4), insert(1) aus mit Zwischenmengen. (c) Gib Resultat eines Durchlaufs zur Zählung ungerader Schlüssel. (d) Erkläre, ob end() gültiges Element ist und warum Reihenfolge für unordered_set nicht angenommen werden darf.</p><details><summary>Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> Verwende Eindeutigkeit und sortierte Ordnung; verfolge jede Operation und nutze halboffene Iteratorgrenzen.</p><ol><li>Doppelte 3 wird nur einmal gespeichert; Reihenfolge aufsteigend, nicht Einfügereihenfolge.<p><code>{1,2,3}, size()==3</code></p></li><li>Löschen entfernt 2; Einfügen von 4 ergänzt; Einfügen vorhandener 1 ändert nichts.<p><code>{1,3} -&gt; {1,3,4} -&gt; {1,3,4}</code></p></li><li>Durchlauf besucht 1,3,4 je einmal; erste zwei bestehen Ungeradtest. Beginne mit Zähler null.<p><code>for(int x:s) if(x%2!=0) ++count; // count=2</code></p></li><li>end() bezeichnet Position hinter Ende; nie dereferenzieren. unordered_set hat Eindeutigkeit, aber keine Garantie sortierter Iteration.<p><code>for(auto i=s.begin();i!=s.end();++i) { /* nutze *i */ }</code></p></li></ol><p><strong>Korrekturliste</strong></p><ol><li>2 Punkte: Doppelte 3 wird nur einmal gespeichert; Reihenfolge aufsteigend, nicht Einfügereihenfolge.</li><li>2 Punkte: Löschen entfernt 2; Einfügen von 4 ergänzt; Einfügen vorhandener 1 ändert nichts.</li><li>2 Punkte: Durchlauf besucht 1,3,4 je einmal; erste zwei bestehen Ungeradtest. Beginne mit Zähler null.</li><li>2 Punkte: end() bezeichnet Position hinter Ende; nie dereferenzieren. unordered_set hat Eindeutigkeit, aber keine Garantie sortierter Iteration.</li></ol></div></details></div><div class="box"><h3 id="practice-2">Aufgabe 2: Kapselung prüfen (8 Punkte)</h3><p>Eine vorgeschlagene Klasse speichert privates int n=0 mit Invariante n≥0. Öffentlicher Setter nutzt n=x ohne Prüfung. (a) Erkläre, warum private Invariante nicht erzwingt. (b) Gib bool-Setter, der negatives x ablehnt. (c) Verfolge set(5), set(−2), set(0). (d) Gib PRE/POST und erkläre const-Getter.</p><details><summary>Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> Trenne Zugriffskontrolle von semantischer Gültigkeit; prüfe vor Zuweisung.</p><ol><li>Private sperrt beliebige externe Schreibzugriffe, Setter ist aber Member und kann ungültigen Wert zuweisen. Aufruf set(−1) verletzt ursprüngliche Version.<p><code>n=-1;</code></p></li><li>Lehne negatives x ohne Änderung von n ab; sonst weise zu und melde Erfolg.<p><code>bool set(int x){ if(x&lt;0) return false; n=x; return true; }</code></p></li><li>Ab null liefern drei Aufrufe true,false,true und hinterlassen Werte 5,5,0. Jeder Zustand ist nichtnegativ.<p><code>5 -&gt; 5 -&gt; 0</code></p></li><li>PRE: beliebiger int an gültigem Objekt. POST: Erfolg genau falls x≥0, neues n=x bei Erfolg sonst altes n. Getter ändert nichts, also const deklarieren.<p><code>int get() const { return n; }</code></p></li></ol><p><strong>Korrekturliste</strong></p><ol><li>2 Punkte: Private sperrt beliebige externe Schreibzugriffe, Setter ist aber Member und kann ungültigen Wert zuweisen. Aufruf set(−1) verletzt ursprüngliche Version.</li><li>2 Punkte: Lehne negatives x ohne Änderung von n ab; sonst weise zu und melde Erfolg.</li><li>2 Punkte: Ab null liefern drei Aufrufe true,false,true und hinterlassen Werte 5,5,0. Jeder Zustand ist nichtnegativ.</li><li>2 Punkte: PRE: beliebiger int an gültigem Objekt. POST: Erfolg genau falls x≥0, neues n=x bei Erfolg sonst altes n. Getter ändert nichts, also const deklarieren.</li></ol></div></details></div><div class="box"><h3 id="practice-3">Aufgabe 3: Schnitt mit zwei Iteratoren (8 Punkte)</h3><p>(a) Implementiere common(a,b) für zwei std::set&lt;int&gt; mit je einem Vorwärtsdurchlauf, liefert Schnitt. (b) Verfolge a={1,3,5,7}, b={2,3,7,8}. (c) Beweise, dass kein gemeinsamer Schlüssel übersprungen wird. (d) Gib Schranke für Schlüsselvergleiche und diskutiere Einfügekosten sowie leere Bereiche.</p><details><summary>Lösung und Korrekturliste</summary><div><p><strong>Rahmen:</strong> Nutze Sortierung: bewege kleineren Schlüssel weiter und gib Gleichheit aus.</p><ol><li>Schleifenschutz prüft beide Endmarken vor Dereferenzierung; bei kleinerem Schlüssel bewege nur dessen Iterator, bei Gleichheit füge ein und bewege beide.<p><code>while(i!=a.end() &amp;&amp; j!=b.end())</code></p></li><li>Verfolge Paare (1,2),(3,2),(3,3),(5,7),(7,7); gib 3 und 7 aus. Erster Bereich endet nach Gleichheit bei 7.<p><code>{3,7}</code></p></li><li>Kleinerer Schlüssel kann keinem späteren Schlüssel des anderen sortierten Bereichs gleichen. Frühere Schlüssel sind bearbeitet; Gleichheit gibt genau einen gemeinsamen Schlüssel aus. Dies erhält Schnitt bearbeiteter Präfixe ohne verpasste Kandidaten.<p><code>if(*i&lt;*j) ++i; else if(*j&lt;*i) ++j;</code></p></li><li>Jeder Durchlauf bewegt mindestens einen Iterator; höchstens |a|+|b| Durchläufe und doppelt so viele Schlüsselvergleiche. Gewöhnliches set-Einfügen kostet logarithmische Zeit je ausgegebenem Schlüssel; Durchlauf selbst linear. Leerer Bereich endet sofort.<p><code>return out;</code></p></li></ol><pre><code class="language-cpp">std::set&lt;int&gt; common(const std::set&lt;int&gt;&amp; a,
+                     const std::set&lt;int&gt;&amp; b) {
+  std::set&lt;int&gt; out;
+  auto i = a.begin(), j = b.begin();
+  while (i != a.end() &amp;&amp; j != b.end()) {
+    if (*i &lt; *j) ++i;
+    else if (*j &lt; *i) ++j;
+    else { out.insert(*i); ++i; ++j; }
+  }
+  return out;
+}</code></pre><p><strong>Korrekturliste</strong></p><ol><li>2 Punkte: Schleifenschutz prüft beide Endmarken vor Dereferenzierung; bei kleinerem Schlüssel bewege nur dessen Iterator, bei Gleichheit füge ein und bewege beide.</li><li>2 Punkte: Verfolge Paare (1,2),(3,2),(3,3),(5,7),(7,7); gib 3 und 7 aus. Erster Bereich endet nach Gleichheit bei 7.</li><li>2 Punkte: Kleinerer Schlüssel kann keinem späteren Schlüssel des anderen sortierten Bereichs gleichen. Frühere Schlüssel sind bearbeitet; Gleichheit gibt genau einen gemeinsamen Schlüssel aus. Dies erhält Schnitt bearbeiteter Präfixe ohne verpasste Kandidaten.</li><li>2 Punkte: Jeder Durchlauf bewegt mindestens einen Iterator; höchstens |a|+|b| Durchläufe und doppelt so viele Schlüsselvergleiche. Gewöhnliches set-Einfügen kostet logarithmische Zeit je ausgegebenem Schlüssel; Durchlauf selbst linear. Leerer Bereich endet sofort.</li></ol></div></details></div><div class="box"><h3>Passende Serien</h3><p>Übe verlinkte Serien für dieselben Methoden. Alle obigen Aufgaben sind originale StudyHub-Übung.</p><p><a href="../serie-i09.html">Serie 9 (EN)</a> · <a href="../serie-i10.html">Serie 10 (EN)</a></p></div><h2 id="r7">7. Abhaken</h2><ul><li>Beide Programme selbst geschrieben.</li><li>Drei Aufgaben bearbeitet und Fehler korrigiert.</li><li>Ausgelassene Themen in den Lektionen geprüft und nachgeholte markiert.</li></ul><nav class="site foot"><a href="informatik.html">Informatik – Übersicht</a><a href="inf-refresher-02.html">Zurück</a><a href="inf-refresher-04.html">Weiter</a></nav></main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>

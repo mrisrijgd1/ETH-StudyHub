@@ -27,10 +27,23 @@
     return (neg ? '+' : '') + (h ? h + ':' : '') + (h && m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
   function when(t) { try { return new Date(t).toLocaleString(DE ? 'de-CH' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return t; } }
 
+  // Tell the shared navigation which exam is actually selected or in progress.
+  // Keep the current URL shareable; do not change the saved exam or its timer.
+  function publishMockContext(subject) {
+    if (!['analysis','physics','linalg','informatik'].includes(subject)) return;
+    var target = new URL(location.href);
+    if (target.searchParams.get('s') !== subject) {
+      target.searchParams.set('s', subject);
+      history.replaceState(history.state, '', target.href);
+    }
+    window.dispatchEvent(new Event('sh-mock-context'));
+  }
+
   function pick() {
     clearInterval(tick); root.oninput = null;
-    var qs = (location.search.match(/[?&]s=(analysis|physics|linalg|informatik)\b/) || [])[1]; if (qs && !pick.done) { put('sh-mock-subj', qs); pick.done = 1; }
+    var qs = (location.search.match(/[?&]s=(analysis|physics|linalg|informatik)\b/) || [])[1]; if (!pick.done) { if (qs) put('sh-mock-subj', qs); pick.done = 1; }
     var subj = get('sh-mock-subj', 'analysis'), mins = get('sh-mock-min', 120);
+    publishMockContext(subj);
     var opts = EX.filter(function (e) { return e.s === subj; }).map(function (e) {
       return '<option value="' + esc(e.id) + '">' + esc(e.t) + (e.sol ? (e.inl ? L(' · solutions in the same PDF', ' · Lösungen im selben PDF') : e.own ? L(' · StudyHub worked solution + marking scheme', ' · StudyHub-Musterlösung + Punkteschema') : L(' · official solutions', ' · offizielle Lösungen')) : '') + '</option>'; }).join('');
     root.innerHTML = '<h2 id="start">' + L('Start a mock', 'Probeprüfung starten') + '</h2>' +
@@ -59,6 +72,7 @@
 
   function run() {
     var R = get('sh-mock-run', null), e = R && exam(R.id); if (!e) { put('sh-mock-run', null); return pick(); }
+    publishMockContext(e.s);
     var end = R.start + R.min * 60000;
     root.innerHTML = '<div class="clock" id="mk-clock"><div><div class="mk-n">' + esc(e.t) + '</div><div class="time" id="mk-t"></div></div>' +
       '<div class="btns" style="margin:0"><button class="main" id="mk-done">' + L("I'm done, mark it", 'Fertig, korrigieren') + '</button><button id="mk-quit">' + L('Cancel', 'Abbrechen') + '</button></div></div>' +
@@ -76,6 +90,7 @@
   function mark() {
     clearInterval(tick);
     var R = get('sh-mock-run', null), e = R && exam(R.id); if (!e) return pick();
+    publishMockContext(e.s);
     var used = Math.round(((R.stop || Date.now()) - R.start) / 60000);
     var rows = R.tasks || (e.tasks ? e.tasks.map(function (t) { return { lab: t[0], got: '', max: t[1] }; }) : [{ got: '', max: '' }, { got: '', max: '' }, { got: '', max: '' }]);
     function table() { return '<table><tr><th>' + L('Task', 'Aufgabe') + '</th><th>' + L('Your points', 'Deine Punkte') + '</th><th>' + L('Max', 'Max') + '</th></tr>' +
@@ -101,7 +116,7 @@
     document.getElementById('mk-save').onclick = function () {
       sync(); var got = 0, max = 0;
       rows.forEach(function (r) { var g = parseFloat(r.got), m = parseFloat(r.max); if (!isNaN(m)) { max += m; got += isNaN(g) ? 0 : g; } });
-      var rec = { id: R.id, t: e.t, s: e.s, min: R.min, used: used, start: R.start, stop: R.stop || Date.now(), got: got, max: max, note: R.note || '' };
+      var rec = { id: R.id, t: e.t, s: e.s, min: R.min, used: used, start: R.start, stop: R.stop || Date.now(), got: got, max: max, note: R.note || '', missed: missedTasks(rows) };
       var H = get('sh-mock-hist', []); H.unshift(rec); put('sh-mock-hist', H.slice(0, 100)); put('sh-mock-run', null);
       var S = window.SH;
       if (S && S.sb && S.user) {
@@ -112,11 +127,39 @@
     };
   }
 
+  // Only explicitly scored, valid rows count as missed tasks. Older history has no row-level detail.
+  function missedTasks(rows) {
+    return rows.reduce(function (missed, r, i) {
+      var g = Number(r.got), m = Number(r.max), label = String(r.lab || i + 1);
+      if (String(r.got).trim() !== '' && String(r.max).trim() !== '' &&
+          Number.isFinite(g) && Number.isFinite(m) && g >= 0 && m > 0 && g < m &&
+          missed.indexOf(label) < 0) missed.push(label);
+      return missed;
+    }, []);
+  }
+  function reviewLinks(h) {
+    if (!Array.isArray(h.missed) || !h.missed.length) return '';
+    var e = exam(h.id), maps = { analysis: 'exam-map.html', physics: 'phys-plan.html', linalg: 'linalg-exams.html', informatik: 'informatik.html' };
+    var map = maps[h.s], unmapped = false;
+    // German twins live next to de/mock.html; other pages are shared English pages shown with ?lang=de.
+    function href(file) { return !DE ? file : /^((lesson|phys)-\d{2}|exam-map|phys-plan|informatik)\.html$/.test(file) ? file : '../' + file + '?lang=de'; }
+    var rows = h.missed.map(function (label) {
+      var links = e && e.review && e.review[label];
+      links = Array.isArray(links) ? links.filter(function (file) { return /^(lesson|phys|linalg|inf)-\d{2}\.html$/.test(file); }) : [];
+      if (!links.length) unmapped = true;
+      return '<li>' + L('Task ', 'Aufgabe ') + esc(label) + ': ' + (links.length ?
+        links.map(function (file) { return '<a href="' + href(file) + '">' + L('Lesson ', 'Lektion ') + Number(file.match(/\d{2}/)[0]) + '</a>'; }).join(' · ') :
+        L('No verified lesson mapping yet.', 'Noch keine geprüfte Zuordnung zu einer Lektion.')) + '</li>';
+    }).join('');
+    return '<details class="mk-n"><summary>' + L('Review tasks where you lost points', 'Aufgaben mit Punktverlust wiederholen') + '</summary><ul>' + rows + '</ul>' +
+      (unmapped && map ? '<p><a href="' + href(map) + '">' + L('Open subject exam map or lesson overview', 'Prüfungsübersicht oder Lektionen öffnen') + '</a></p>' : '') + '</details>';
+  }
+
   function hist() {
     var H = get('sh-mock-hist', []);
     if (!H.length) return '<h2 id="history">' + L('Your mocks', 'Deine Probeprüfungen') + '</h2><p class="mk-n">' + L('None yet. Your results will appear here' + ' (and in <a href="my.html">My StudyHub</a> if you are signed in).', 'Noch keine. Deine Resultate erscheinen hier (und in <a href="my.html">Mein StudyHub</a>, wenn du angemeldet bist).') + '</p>';
     return '<h2 id="history">' + L('Your mocks', 'Deine Probeprüfungen') + '</h2><table><tr><th>' + L('Date', 'Datum') + '</th><th>' + L('Exam', 'Prüfung') + '</th><th>' + L('Points', 'Punkte') + '</th><th>' + L('Time', 'Zeit') + '</th></tr>' +
-      H.map(function (h, i) { return '<tr><td>' + esc(when(h.start)) + '</td><td>' + esc(h.t) + (h.note ? '<div class="mk-n">' + esc(h.note) + '</div>' : '') + '</td><td>' + (h.max ? esc(h.got) + ' / ' + esc(h.max) + ' (' + Math.round(100 * h.got / h.max) + '%)' : '–') + '</td><td>' + esc(h.used) + ' / ' + esc(h.min) + ' min</td></tr>'; }).join('') +
+      H.map(function (h, i) { return '<tr><td>' + esc(when(h.start)) + '</td><td>' + esc(h.t) + (h.note ? '<div class="mk-n">' + esc(h.note) + '</div>' : '') + reviewLinks(h) + '</td><td>' + (h.max ? esc(h.got) + ' / ' + esc(h.max) + ' (' + Math.round(100 * h.got / h.max) + '%)' : '–') + '</td><td>' + esc(h.used) + ' / ' + esc(h.min) + ' min</td></tr>'; }).join('') +
       '</table><p class="mk-n">' + L('Saved in this browser.', 'Im Browser gespeichert.') + ' <a href="#" id="mk-clear">' + L('Delete this list', 'Liste löschen') + '</a></p>';
   }
   function bindHist() { var c = document.getElementById('mk-clear'); if (c) c.onclick = function (ev) { ev.preventDefault(); c.outerHTML = '<span>' + L('Really delete? ', 'Wirklich löschen? ') + '<a href="#" id="mk-yes">' + L('Yes', 'Ja') + '</a></span>';
