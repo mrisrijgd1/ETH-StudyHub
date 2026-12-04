@@ -221,6 +221,10 @@ def audit_navigation(browser, root):
                                 page.locator(selector).click()
                                 page.screenshot(path=str(output/f'{width}-{lang}-{theme}-{menu}.png'),animations='disabled',timeout=15000)
                                 page.keyboard.press('Escape')
+                        # Confirm every nav item is visible, including More on narrow phones.
+                        for item in page.locator('.study-nav .study-nav-item').all():
+                            rect=item.bounding_box()
+                            check(rect is not None and rect['x'] >= -1 and rect['x']+rect['width'] <= width+1,'navigation item outside viewport: '+item.inner_text())
                         # Exercise the relocated picker and real click handlers, not only CSS token application.
                         page.locator('#study-about-button').click()
                         page.locator('.study-design-entry summary').click()
