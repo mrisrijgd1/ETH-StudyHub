@@ -1,0 +1,158 @@
+"""Offline browser journeys for feedback, using real pages and disposable account/API fixtures."""
+import functools
+import http.server
+import json
+import threading
+
+from check_account import FIXTURE
+
+TOKEN = 'a' * 32
+NOW = '2026-12-04T10:00:00Z'
+
+
+def audit_feedback(browser, root):
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(root)))
+    worker = threading.Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    origin = f'http://127.0.0.1:{server.server_port}'
+    messages = [
+        {'id': 11, 'from': 'student', 'body': 'Please add a Physics exercise.', 'reply_to_id': None, 'at': NOW},
+        {'id': 12, 'from': 'team', 'body': 'We will review it.', 'reply_to_id': 11, 'at': NOW},
+    ]
+    row = {'id': 4, 'kind': 'Idea', 'page': '/physics.html', 'lang': 'en', 'author_name': 'Jamie',
+           'has_email': False, 'status': 'open', 'last_from': 'student', 'n': 2,
+           'created_at': NOW, 'updated_at': NOW}
+    failures = []
+    checks = 0
+
+    def route_api(route):
+        nonlocal checks
+        request = route.request
+        data = json.loads(request.post_data or '{}')
+        if request.url.endswith('/__feedback_rpc'):
+            name, args, user = data.get('name'), data.get('args') or {}, data.get('uid')
+            if name == 'feedback_my_list':
+                value = [{'id': 4, 'token': TOKEN, 'kind': 'Idea', 'status': 'open', 'last_from': 'team',
+                          'created_at': NOW, 'updated_at': NOW}] if user == 'synthetic-student' else []
+            elif name == 'feedback_admin_list':
+                value = [row] if user == 'synthetic-team' else []
+            elif name == 'feedback_admin_thread':
+                value = list(messages) if user == 'synthetic-team' and args.get('p_id') == 4 else []
+            elif name == 'feedback_admin_reply':
+                assert user == 'synthetic-team' and args.get('p_id') == 4 and args.get('p_reply_to') == 11
+                messages.append({'id': 20 + len(messages), 'from': 'team', 'body': args['p_message'], 'reply_to_id': 11, 'at': NOW})
+                value = {'emailed': False}
+                checks += 1
+            else:
+                value = None
+            route.fulfill(json={'data': value, 'error': None})
+            return
+        assert request.url.endswith('/api/feedback-chat.php')
+        owner = request.headers.get('authorization') == 'Bearer synthetic-synthetic-student'
+        if data.get('token') != TOKEN:
+            route.fulfill(status=404, json={'data': None, 'error': 'notfound'})
+        elif not owner:
+            route.fulfill(status=403, json={'data': None, 'error': 'signin'})
+            checks += 1
+        else:
+            if data.get('action') == 'send':
+                assert data.get('reply_to') == 12
+                messages.append({'id': 20 + len(messages), 'from': 'student', 'body': data['message'], 'reply_to_id': 12, 'at': NOW})
+                checks += 1
+            route.fulfill(json={'data': {'kind': 'Idea', 'status': 'open', 'email': False,
+                                          'owned': True, 'messages': list(messages)}, 'error': None})
+
+    def open_page(state, url, width):
+        context = browser.new_context(viewport={'width': width, 'height': 844}, is_mobile=width == 390,
+                                      has_touch=width == 390, service_workers='block')
+        context.route('**/*', lambda route: route.continue_() if route.request.url.startswith(origin + '/')
+                      and route.request.method in ('GET', 'HEAD', 'POST') else route.abort())
+        context.route('**/__feedback_rpc', route_api)
+        context.route('**/api/feedback-chat.php', route_api)
+        context.add_init_script(script='(' + FIXTURE + ')(' + json.dumps(state) + ');')
+        page = context.new_page()
+        page_errors = []
+        page.on('pageerror', lambda error: page_errors.append(str(error)))
+        page.goto(origin + '/' + url, wait_until='domcontentloaded', timeout=30000)
+        return context, page, page_errors
+
+    def assert_page(context, page, errors, label, width):
+        nonlocal checks
+        assert not errors, f'{label}: page errors: {errors}'
+        document_width = page.evaluate('document.documentElement.scrollWidth')
+        assert document_width <= width + 1, f'{label}: overflow {document_width} > {width}'
+        checks += 2
+        context.close()
+
+    try:
+        for width in (390, 1280):
+            for de in (False, True):
+                language = 'de/' if de else ''
+                label = f'admin {language or "en"} {width}'
+                context, page, errors = open_page('feedback-team', language + 'account.html', width)
+                try:
+                    page.locator('[data-account-tab="workspace"]').click()
+                    page.wait_for_selector('#fb-list .fb-thread-choice', timeout=15000)
+                    assert 'Jamie' in page.locator('#fb-list').inner_text()
+                    page.locator('#fb-list .fb-thread-choice').click()
+                    page.locator('[data-fbr="11"]').click()
+                    page.locator('#fb-message').fill('Targeted team answer')
+                    page.locator('#fb-send').click()
+                    page.get_by_text('Targeted team answer', exact=True).wait_for()
+                    assert 'Targeted team answer' in page.locator('#fb-detail').inner_text()
+                    if width == 1280:
+                        columns = page.locator('.fb-layout').evaluate('(e)=>getComputedStyle(e).gridTemplateColumns.split(" ").map(parseFloat)')
+                        assert abs(columns[0] - columns[1]) <= 2, f'unequal columns: {columns}'
+                    assert_page(context, page, errors, label, width)
+                    checks += 3
+                except Exception as error:
+                    failures.append(f'{label}: {error}')
+                    context.close()
+        for de in (False, True):
+            language = 'de/' if de else ''
+            label = f'student {language or "en"}'
+            context, page, errors = open_page('feedback-student', language + 'account.html', 390)
+            try:
+                page.locator('[data-account-tab="workspace"]').click()
+                page.wait_for_selector('#my-own-fb a[href*="feedback-chat.html"]', timeout=15000)
+                assert 'Idea' in page.locator('#my-own-fb').inner_text()
+                page.goto(origin + '/feedback-chat.html' + ('?lang=de' if de else '') + '#' + TOKEN)
+                page.wait_for_selector('.reply-pick', timeout=15000)
+                assert 'Jamie' not in page.locator('#fc-list').inner_text()
+                assert ('StudyHub-Team' if de else 'StudyHub team') in page.locator('#fc-list').inner_text()
+                page.locator('.reply-pick').first.click()
+                page.locator('#fc-msg').fill('Thanks')
+                page.locator('#fc-form button[type=submit]').click()
+                page.get_by_text('Thanks', exact=True).wait_for()
+                page.reload()
+                page.get_by_text('Thanks', exact=True).wait_for()
+                assert_page(context, page, errors, label, 390)
+                checks += 4
+            except Exception as error:
+                failures.append(f'{label}: {error}')
+                context.close()
+        context, page, errors = open_page('feedback-other', 'account.html', 390)
+        try:
+            page.locator('[data-account-tab="workspace"]').click()
+            page.wait_for_function("document.querySelector('#my-own-fb')?.textContent.includes('No feedback sent yet.')", timeout=15000)
+            assert 'Idea' not in page.locator('#my-own-fb').inner_text(), 'other account sees list'
+            page.goto(origin + '/feedback-chat.html#' + TOKEN)
+            page.wait_for_selector('#fc-status:not([hidden])', timeout=15000)
+            assert not page.locator('#fc-conv').is_visible(), 'other account sees conversation'
+            assert_page(context, page, errors, 'other account', 390)
+            checks += 2
+        except Exception as error:
+            failures.append(f'other account: {error}')
+            context.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        worker.join()
+    print(f'Feedback browser: {checks} checks, {len(failures)} findings', flush=True)
+    for finding in failures:
+        print('FEEDBACK FAIL: ' + finding, flush=True)
+    return bool(failures)
