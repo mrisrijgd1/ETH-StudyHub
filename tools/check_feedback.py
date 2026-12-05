@@ -142,12 +142,12 @@ def audit_feedback(browser, root):
                 panel.locator('summary').click()
                 link = page.locator('#my-own-fb a[href*="feedback-chat.html"]')
                 link.wait_for(timeout=15000)
-                assert 'Idea' in page.locator('#my-own-fb').inner_text()
+                assert 'Idea' in page.locator('#my-own-fb').inner_text(), f'{label}: own feedback missing from inbox'
                 link.click()
                 assert page.url.endswith('/feedback-chat.html' + ('?lang=de' if de else '') + '#' + TOKEN), f'{label}: wrong conversation link: {page.url}'
                 page.wait_for_selector('.reply-pick', timeout=15000)
-                assert 'Jamie' not in page.locator('#fc-list').inner_text()
-                assert ('StudyHub-Team' if de else 'StudyHub team') in page.locator('#fc-list').inner_text()
+                assert 'Jamie' not in page.locator('#fc-list').inner_text(), f'{label}: profile name exposed in student conversation'
+                assert ('StudyHub-Team' if de else 'StudyHub team') in page.locator('#fc-list').inner_text(), f'{label}: team label missing in {page.locator("#fc-list").inner_text()!r}'
                 page.locator('.reply-pick').first.click()
                 page.locator('#fc-msg').fill('Thanks')
                 page.locator('#fc-form button[type=submit]').click()
@@ -161,7 +161,7 @@ def audit_feedback(browser, root):
                 checks += 4
                 print(f'FEEDBACK PASS: {label}', flush=True)
             except Exception as error:
-                failures.append(f'{label}: {type(error).__name__}: {error}; page errors={errors}')
+                failures.append(f'{label}: {type(error).__name__}: {error}; url={page.url}; inbox={page.locator("#my-own-fb").inner_text() if page.locator("#my-own-fb").count() else "absent"}; page errors={errors}')
                 context.close()
         context, page, errors = open_page('feedback-other', 'account.html', 390)
         try:
@@ -185,7 +185,7 @@ def audit_feedback(browser, root):
             page.locator('#gate-signin').click()
             page.wait_for_url('**/feedback-chat.html#' + TOKEN, timeout=15000)
             page.wait_for_selector('#fc-list .team .who', timeout=15000)
-            assert 'StudyHub team' in page.locator('#fc-list .team .who').first.inner_text()
+            assert 'StudyHub team' in page.locator('#fc-list .team .who').first.inner_text(), f'team label missing after login: {page.locator("#fc-list").inner_text()!r}'
             assert_page(context, page, errors, 'login return to own conversation', 390)
             checks += 4
             print('FEEDBACK PASS: login return to own conversation', flush=True)
