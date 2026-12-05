@@ -163,3 +163,36 @@ test('official script as main material: tasks link to the chapter pages', () => 
   const phy = ss.filter(s => /^Physik I: /.test(s.title || ''));
   assert.ok(phy.every(s => !(s.links || []).some(l => /script\.html/.test(l.href))), 'Physik stays on lessons');
 });
+
+test('own materials: a pasted list is worked through item by item, in order, and finished', () => {
+  const list = Array.from({ length: 30 }, (_, i) => 'Integral ' + (i + 1) + (i === 0 ? ' https://example.org/i1' : '')).join('\n');
+  const a = { MAT: [{ k: 'ana', kind: 'exercises', name: 'Moodle integrals', list, per: 10 }, { k: 'phy', kind: 'videos', name: 'Lewin', list: '3', per: 50 }] };
+  const p = plan(a);
+  assert.deepEqual(E.check(p, P, Object.assign({}, base, a), cal), []);
+  const ss = [].concat(...p.days.map(d => d.sessions)).filter(s => s.kind === 'material');
+  const ana = ss.filter(s => /Moodle integrals/.test(s.title));
+  assert.ok(ana.length >= 2, 'several blocks');
+  const nums = ana.flatMap(s => s.tasks.filter(t => /^Integral \d+$/.test(t)).map(t => +t.split(' ')[1]));
+  assert.deepEqual(nums, Array.from({ length: 30 }, (_, i) => i + 1), 'every item once, in order');
+  assert.equal(ana[0].links[0].href, 'https://example.org/i1');
+  assert.ok(ss.some(s => /Lewin \(1/.test(s.title)), 'count-only list works');
+  assert.ok(!p.coverage.some(c => /:m\d/.test(c.id) && c.planned === 0));
+});
+
+test('own materials: bad input is ignored', () => {
+  const a = { MAT: [null, { k: 'xyz', list: 'a' }, { k: 'ana', list: '' }, { k: 'ana', name: '<b>x</b>', url: 'javascript:alert(1)', list: '2', per: 'abc' }] };
+  const p = plan(a);
+  const ss = [].concat(...p.days.map(d => d.sessions)).filter(s => s.kind === 'material');
+  assert.ok(ss.length >= 1);
+  assert.ok(ss.every(s => s.links.every(l => /^https?:/.test(l.href))));
+});
+
+test('own materials: per-item minutes from a YouTube list are used', () => {
+  const list = ['Lecture 1 https://www.youtube.com/watch?v=aaaaaaaaaaa (20 min)', 'Lecture 2 https://www.youtube.com/watch?v=bbbbbbbbbbb (20 min)', 'Lecture 3 https://www.youtube.com/watch?v=ccccccccccc (90 min)'].join('\n');
+  const a = { MAT: [{ k: 'phy', kind: 'videos', name: 'Lewin', list, per: 60 }] };
+  const p = plan(a);
+  const ss = [].concat(...p.days.map(d => d.sessions)).filter(s => s.kind === 'material');
+  assert.equal(p.coverage.find(c => c.id === 'phy:m0').need, 155);   // (20+20+90) * 1.2, rounded to 5
+  assert.ok(ss[0].tasks[0] === 'Lecture 1' && ss[0].links[0].href.endsWith('aaaaaaaaaaa'));
+  assert.ok(ss.some(s => s.tasks.includes('Lecture 3')));
+});
