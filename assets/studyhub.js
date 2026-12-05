@@ -198,6 +198,10 @@
   let lastLang = null; try { lastLang = localStorage.getItem('sh-lang'); } catch (_) {}
   const langParam = new URLSearchParams(location.search).get('lang');
   const de = chemistry ? (langParam || lastLang) === 'de' : (path.startsWith('de/') || langParam === 'de');
+  // The Chemie lessons live in chemie.html and chem-NN.html since Dec 2026; the app in chemie/ keeps flashcards, exams and the library.
+  const chemHub = () => new URL((de ? 'de/' : '') + 'chemie.html', base).href;
+  if (chemistry && /^chemie\/(?:index\.html)?$/.test(path) && (!location.hash || location.hash === '#home')) { location.replace(chemHub()); return; }
+  if (chemistry) addEventListener('hashchange', () => { if (location.hash === '#home') location.replace(chemHub()); });
   if (!chemistry && !fcApp && !path.startsWith('dive/')) { try { localStorage.setItem('sh-lang', de ? 'de' : 'en'); } catch (_) {} }
   const prefix = de ? 'de/' : '';
   const file = path.split('/').pop() || 'index.html';
@@ -207,7 +211,7 @@
   // links stay German and the EN / DE switch never lands on a missing de/ page (Rachel, 30 Nov).
   const range = (stem, n) => Array.from({ length: n }, (_, i) => stem + String(i + 1).padStart(2, '0') + '.html');
   const dePages = new Set('about account analysis chemie community connect contribute credits docs download exam-map feedback flashcards focus guest help index inf-01 inf-02 inf-03 inf-04 inf-05 inf-06 inf-07 inf-08 inf-09 inf-10 inf-11 inf-12 inf-13 inf-14 inf-method informatik linalg linalg-10 linalg-11 linalg-12 linalg-13 linalg-14 linalg-15 linalg-16 linalg-17 linalg-18 linalg-19 linalg-20 linalg-21 linalg-plan linalg-script mock more moves my path phys-board phys-docs phys-moves phys-plan phys-script physics practice privacy signin realm script serie-l00 skipped start tips toolbox tree'
-    .split(' ').map(f => f + '.html').concat(range('lesson-', 22), range('phys-', 16), range('serie-a', 6), range('serie-p', 7), range('serie-l', 6), range('inf-refresher-', 4), range('linalg-refresher-', 6), range('phys-refresher-', 6), range('refresher-', 12)));
+    .split(' ').map(f => f + '.html').concat(range('lesson-', 22), range('phys-', 16), range('serie-a', 6), range('serie-p', 7), range('serie-l', 6), range('inf-refresher-', 4), range('linalg-refresher-', 6), range('phys-refresher-', 6), range('refresher-', 12), range('chem-', 19), ['chem-moves.html']));
   const topLevel = !path.includes('/') || /^de\/[^/]+$/.test(path);
   const sharedPages = { has: f => /^[\w.-]+\.html$/.test(f) && !dePages.has(f) };
   const url = value => {
@@ -235,7 +239,7 @@
   const subjects = [
     { id: 'analysis', label: 'Analysis I', href: prefix + 'analysis.html' },
     { id: 'physics', label: L('Physik I', 'Physics I'), href: prefix + 'physics.html' },
-    { id: 'chemie', label: 'Chemie I (PC)', href: 'chemie/?lang=' + (de ? 'de' : 'en') },
+    { id: 'chemie', label: 'Chemie I (PC)', href: prefix + 'chemie.html' },
     { id: 'linalg', label: L('Lineare Algebra I', 'Linear Algebra I'), href: prefix + 'linalg.html' },
     { id: 'informatik', label: 'Informatik', href: prefix + 'informatik.html' }
   ];
@@ -251,7 +255,7 @@
     const file = path.split('/').pop() || 'index.html';
     const activity = /access_token=|error_description=/.test(hash) || (!hash && returnHash) ? returnHash : hash;
     const ids = ['analysis', 'physics', 'linalg', 'informatik', 'chemie'];
-    if (path.startsWith('chemie/')) return 'chemie';
+    if (path.startsWith('chemie/') || /^(?:chem-\d+|chem-moves|chemie)\.html$/.test(file)) return 'chemie';
     if (path.startsWith(fcAppPath)) {
       const folder = path.slice(fcAppPath.length).split('/')[0];
       const id = ({analysis:'analysis', linalg:'linalg', physik:'physics', physics:'physics', informatik:'informatik', chemie:'chemie'})[folder];
@@ -281,7 +285,7 @@
       informatik:'flashcards.html?lang=' + lang + '#i1-14', chemie:chem+'#review'})[id];
     const hub = ({analysis:'analysis.html', linalg:'linalg.html', physics:'physics.html', informatik:'informatik.html'})[id];
     return {
-      learn: id === 'chemie' ? chem+'#home' : hub ? page(hub) : null,
+      learn: id === 'chemie' ? page('chemie.html') : hub ? page(hub) : null,
       review: review || fcAppPath + 'index.html?lang=' + lang,
       practice: id === 'chemie' ? chem+'#exams' : page('practice.html', id && hub ? '#'+id : ''),
       exams: id === 'chemie' ? chem+'#exams' : page('mock.html', hub ? '?s='+id : '')
@@ -313,12 +317,14 @@
       [L('Mehr üben', 'Practise more'), [[L('Repetition', 'Refresher'), prefix + 'informatik.html#refresher', L('4 Einheiten über alle Lektionen', '4 units across all lessons')], [L('Aufgabenmethode', 'Task method'), 'inf-method.html'], [L('Serien erklärt', 'Serien explained'), 'serie-i01.html'], [L('Lernkarten (auf Englisch)', 'Flashcards'), destinations('informatik').review, L('52 Karten zu Definitionen und C++', '52 cards: definitions, C++ rules, traps')], [L('Probeprüfungen', 'Timed mocks'), prefix + 'mock.html?s=informatik']]],
       [L('Kursmaterial', 'Course material'), [[L('Ausgelassene Themen', 'Skipped topics'), 'skipped.html#informatik']]]
     ] },
-    chemie: { lessons: destinations('chemie').learn, practice: destinations('chemie').practice, resources: [
-      ['', [[L('Lernkarten', 'Flashcards'), destinations('chemie').review], [L('Materialien', 'Library'), 'chemie/?lang=' + (de ? 'de' : 'en') + '#library']]]
+    chemie: { overview: prefix + 'chemie.html', lessons: prefix + 'chemie.html#lessons', practice: destinations('chemie').practice, resources: [
+      [L('Mehr üben', 'Practise more'), [[L('Lernkarten', 'Flashcards'), destinations('chemie').review], [L('Moves', 'Moves'), prefix + 'chem-moves.html', L('Die Techniken der Prüfungsaufgaben', 'The techniques behind the exam tasks')]]],
+      [L('Kursmaterial', 'Course material'), [[L('Bibliothek', 'Library'), 'chemie/?lang=' + (de ? 'de' : 'en') + '#library'], [L('Ausgelassene Themen', 'Skipped topics'), 'skipped.html#chemie']]]
     ] }
   };
   function activeMode() {
     if (fcApp || physCards) return 'resources';
+    if (subject === 'chemie' && !chemistry) return file === 'chem-moves.html' ? 'resources' : file === 'chemie.html' && location.hash !== '#lessons' ? 'overview' : 'lessons';
     if (subject === 'chemie') {
       const route = location.hash.slice(1).split('/')[0];
       return ({ review: 'resources', library: 'resources', sources: 'resources', exams: 'practice', training: 'practice' })[route] || 'lessons';
