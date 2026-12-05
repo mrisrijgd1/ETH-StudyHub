@@ -605,19 +605,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <p class="small">Schreibe dann den Typ genau hin: <code>int</code>, <code>unsigned int</code>, <code>float</code>, <code>double</code>, <code>bool</code>. Ein <code>bool</code>-Wert ist <code>true</code> oder <code>false</code>; ein <code>double</code>-Wert wie 4.0 darf als 4 geschrieben werden.</p>
 </div>
 
-<div class="box"><h3 id="we-4">Beispiel 4: IFMP Januar 2018, Aufgabe 1 (Originalprüfung, 9 Punkte)</h3>
-<p>Bestimme C++-Typ und Wert von: (a) <code>8 + 5 / 3</code> (b) <code>1.0 * 0.1 == 0.1 * 1.0</code> (c) <code>1e1 * 2e2</code> (d) <code>5 / 2.0f + 5 / 2.0</code> (e) <code>!false || true &amp;&amp; false</code> (f) <code>17 % 5u</code>. Versuche zunächst alle sechs.</p>
-<ol class="gq">
-  <li>(a) und (c): Welche Division, welche Literaltypen?
-  <details><summary>Antwort</summary><div><p>(a) <code>8 + (5 / 3)</code>; <code>5 / 3</code> ist Ganzzahldivision, 1. <strong>int, 9.</strong> (c) Beide Literale besitzen einen Exponenten, also sind beide <code>double</code>: $10\cdot200$. <strong>double, 2000.</strong></p></div></details></li>
-  <li>(d): Was sind die beiden Hälften?
-  <details><summary>Antwort</summary><div><p><code>(5 / 2.0f) + (5 / 2.0)</code>. Links: int mit float ergibt float, 2.5f. Rechts: int mit double ergibt double, 2.5. float plus double ergibt double. <strong>double, 5.</strong></p></div></details></li>
-  <li>(b): dieselben Zahlen, andere Reihenfolge. Ist <code>==</code> hier sicher?
-  <details><summary>Antwort</summary><div><p>$1.0$ ist exakt, und Multiplikation mit 1 ändert nichts. Beide Seiten ergeben denselben gespeicherten Wert von 0.1. <strong>bool, true.</strong> (Die Gefahr bei <code>==</code> ist Rundung; hier kommt keine neue Rundung hinzu.)</p></div></details></li>
-  <li>(e) und (f).
-  <details><summary>Antwort</summary><div><p>(e) <code>(!false) || (true &amp;&amp; false)</code>: Die linke Seite ist bereits <code>true</code>, daher beendet die Kurzschlussauswertung den Ausdruck. <strong>bool, true.</strong> (f) int mit unsigned int: <strong>unsigned int</strong>, $17 \bmod 5 = $ <strong>2</strong>.</p></div></details></li>
-</ol>
-<p class="small">Alle sechs Antworten stimmen mit der autorisierten Lösung IFMP Januar 2018, Aufgabe 1, PDF-Seite 3, überein und wurden durch Kompilieren überprüft.</p></div>
+<!-- removed: old exam item (VMP, Dec 2026) -->
 
 <div class="task" id="task-1"><h3 id="ct-1">Programmieraufgabe 1: Sekunden in Stunden, Minuten und Sekunden umrechnen</h3>
 <p>Die Umkehrung von <a class="xl" href="inf-01.html#ct-2">Programmieraufgabe 2 aus Lektion 1</a>. Lies eine Anzahl Sekunden <code>t</code> (0 ≤ t &lt; 86400) ein und gib sie aus als <code>h:m:s</code>, zum Beispiel 3725 als <code>1:2:5</code>.</p>
@@ -823,25 +811,9 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <p>Die Regeln aus Abschnitt 2, Präzedenz und Assoziativität, bilden eine kleine Grammatik. Der Compiler liest jeden Ausdruck danach, genau wie den Baum, den du von Hand zeichnest. Diese Idee, dass eine feste Grammatik Text in einen Baum verwandelt, liegt auch Programmiersprachen, Taschenrechnern und Tabellenkalkulationen zugrunde. Stimmen dein Baum und der des Compilers überein, kannst du die Struktur jedes solchen Ausdrucks bestimmen, ohne ihn auszuführen. Darauf beruht die Aufgabe zu Typ und Wert.</p>
 
 <h2 id="worked-examples">Gemischte Beispiele vor den Übungen</h2>
-<div class="box"><h3 id="we-5">Beispiel 5: IFMP Januar 2016, Aufgabe 1 (Originalprüfung)</h3>
-<p>Mit <code>unsigned int u = 5; int i = -10; double d = 0.25;</code> Bestimme Typ und Wert von (a) <code>u == 4 * ++d</code> (b) <code>u / 3 * 2.0 + i</code> (c) <code>u - (--i)--</code>.</p>
-<ol class="gq">
-  <li>(a)
-  <details><summary>Antwort</summary><div><p><code>++d</code> setzt d auf 1,25 und besitzt diesen Wert; <code>4 * 1.25</code> ist ein double mit Wert 5. Danach <code>u == 5.0</code>: u wird nach double konvertiert. <strong>bool, true.</strong></p></div></details></li>
-  <li>(b) Achte auf die erste Division.
-  <details><summary>Antwort</summary><div><p><code>((u / 3) * 2.0) + i</code>. <code>u / 3</code> ist vorzeichenlose Ganzzahldivision: 1. Danach <code>1 * 2.0</code> = 2.0 (double), und <code>2.0 + (-10)</code>: i wird nach double konvertiert. <strong>double, −8.</strong> (Hinweis: i wird umgewandelt in <code>double</code>, nicht in unsigned, da double hier der gemeinsame Typ ist.)</p></div></details></li>
-  <li>(c) Der schwierigste Fall: Was ist <code>(--i)--</code>?
-  <details><summary>Antwort</summary><div><p><code>--i</code> setzt i auf −11 und <em>gleich</em> i (ein L-Wert), also ist <code>--</code> dahinter zulässig: Postdekrement, Wert −11 (alter Wert), i wird −12. Danach <code>u - (-11)</code>: unsigned minus int ergibt <strong>unsigned int</strong>. −11 wird zu $2^{32}-11$, und $5-(2^{32}-11) = 16 - 2^{32}$ ergibt modulo $2^{32}$ <strong>16</strong>. Die Uhrenarithmetik liefert hier das mathematisch richtige Ergebnis, weil das tatsächliche Ergebnis 16 im Wertebereich liegt.</p></div></details></li>
-</ol></div>
+<!-- removed: old exam item (VMP, Dec 2026) -->
 
-<div class="box"><h3 id="we-6">Beispiel 6: IFMP Januar 2017, Aufgabe 1 (c) und (f) (Originalprüfung)</h3>
-<p>(c) <code>0 / 1 == 0 || 1 / 0 == 1</code> (f) <code>0.1f == 0.1</code></p>
-<ol class="gq">
-  <li>(c) Wird durch null dividiert?
-  <details><summary>Antwort</summary><div><p><code>((0 / 1) == 0) || ((1 / 0) == 1)</code>. Die linke Seite ist <code>0 == 0</code>, also true. Die Kurzschlussauswertung überspringt die rechte Seite: Es findet keine Division durch null statt. <strong>bool, true.</strong></p></div></details></li>
-  <li>(f) Beide sind 0.1. Warum kann die Antwort false sein?
-  <details><summary>Antwort</summary><div><p>0.1 fällt durch eine Lücke. Als <code>float</code> wird der Wert auf etwa 7 Stellen gerundet, als <code>double</code> auf etwa 15 Stellen, und die gerundeten Werte unterscheiden sich. Für den Vergleich wird der float in double umgewandelt, aber die verlorene Genauigkeit kommt nicht zurück. <strong>bool, false.</strong></p></div></details></li>
-</ol></div>
+<!-- removed: old exam item (VMP, Dec 2026) -->
 
 <h2 id="exercises">Übungen</h2>
 <p>Übungen 1–5 verwenden ausgewählte Ausdrücke alter IFMP-Aufgaben (anhand der autorisierten offiziellen Lösungen überprüft, Erklärungen von StudyHub); Übungen 6–7 verwenden Code-Expert-Stil und eigene StudyHub-Aufgaben. Jede Lösung folgt den fünf Schritten aus <a class="xl" href="#type-and-value-method">Abschnitt 7</a>.</p>
