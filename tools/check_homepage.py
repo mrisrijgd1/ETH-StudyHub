@@ -101,7 +101,8 @@ MATRIX = r"""async () => {
       verify(main.classList.contains('cockpit-returning')===(name==='returning'),'correct homepage state');
       verify(!visible(main.querySelector('.study-continue')),'old resume panel hidden');
       verify(name==='returning' ? tools.parentElement.id==='cockpit-main' : tools.previousElementSibling===panel,'study tool order');
-      verify(name==='returning' ? primary.href===expectedResume : primary.getAttribute('href')==='#course-grid-panel','primary destination');
+      verify(name==='returning' ? primary.href===expectedResume : primary.getAttribute('href')==='start.html','primary destination');
+      verify(name==='returning' || main.querySelector('#cockpit-start a')?.getAttribute('href')==='#course-grid-panel','subject list link');
       if(name==='returning') verify(main.querySelector('#cockpit-heading').textContent===expectedTitle,'localized title persists through palette change');
       verify(visible(recent)===(name==='returning'),'other resume disclosure');
       verify(name!=='returning'||recent.querySelectorAll('a').length===1,'only valid older resume displayed');
@@ -134,7 +135,7 @@ MATRIX = r"""async () => {
   }
   state('guest'); await frame();
   label='sign-out';
-  verify(primary.getAttribute('href')==='#course-grid-panel','resume cleared');
+  verify(primary.getAttribute('href')==='start.html','resume cleared');
   verify(!visible(recent)&&recent.querySelectorAll('a').length===0,'older resumes cleared');
   verify(cards.every(c=>!visible(c.querySelector('.cockpit-progress'))),'account progress cleared');
   const links=[...main.querySelectorAll('.cockpit-tools a,.cockpit-explore a,.subject-card .app-button,#cockpit-start a')].map(a=>a.href);

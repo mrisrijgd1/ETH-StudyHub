@@ -3,7 +3,7 @@
    site owner has checked it against the script and accepted it; status shows on My StudyHub. */
 (function () {
   var page = (location.pathname.split('/').pop() || '').replace(/\.html.*$/, '');
-  if (!/^(lesson|phys|refresher|serie|linalg)-[a-z]?\d+$|^(toolbox|moves|tree|flashcards)$/.test(page)) return;
+  if (!/^(lesson|phys|refresher|serie|linalg)-[a-z]?\d+$|^(moves|tree|flashcards)$/.test(page)) return;
   var DE = /\/de\//.test(location.pathname);
   function L(en, de) { return DE ? de : en; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
