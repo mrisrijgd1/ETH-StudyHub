@@ -22,7 +22,8 @@ if (location.protocol === 'https:' && location.hostname !== 'study-hub.ch') wind
 <script defer src="assets/account.js?v=eid1201"></script>
 </body>
 </html>
-<script src="planner/engine.js?v=sources2"></script>
+<script src="planner/review-schedule.js?v=study-review2"></script>
+<script src="planner/engine.js?v=calendar3"></script>
 <script src="planner/sources.js?v=2"></script>
 </body>
 </html>
@@ -969,6 +970,7 @@ function sourcePart(part){
 
 SC.G=()=>[head("G"),
  q("G1","What do you usually do when you study?",chipsMulti("G1",["reread notes","write summaries","flashcards","solve Serien","past exams","explain to others","watch videos","other"])),
+ q("G12",newCopy("Daily flashcard review","Tägliche Lernkarten-Wiederholung"),reviewOptionPanel()),
  q("G10","What is your main material for the theory?",el("div",null,...SUBJ.filter(s=>s.k!=="inf").map(s=>el("div",{style:"margin-top:8px"},el("div",{style:"font-weight:500;font-size:14px;margin-bottom:4px"},s.n),chipsSingle("M1_"+s.k,["StudyHub lessons","official script"])))),"With the official script, each study block names the chapter and its pages and links straight to them. Informatik uses the StudyHub lessons."),
  q("G11","Your own materials (optional)",el("div",null,sourceEditor(),matEditor()),"For example a video series, an exercise collection on Moodle, or a book. Paste the list of videos or exercises, one per line, or just write how many there are. The plan spreads them evenly up to each exam and names the exact items in each block."),
  q("G2","Share of your study time spent solving problems",(()=>{const o=el("output",null,get("G2",40)+" % problems");const r=el("input",{type:"range",min:"0",max:"100",step:"10",value:String(get("G2",40)),"aria-label":"Share solving problems",oninput:e=>{set("G2",+e.target.value);o.textContent=e.target.value+" % problems";}});return el("div",{class:"slider",style:"grid-template-columns:1fr 110px"},r,o);})(),"The rest is reading or watching."),
@@ -1010,11 +1012,109 @@ SC.J=()=>{const sum=el("ul",{style:"margin:0;padding-left:18px"});const add=(m,t
  q("J3","Here is what we understood",sum,"Correct anything before the first plan is made."),
  nav("I","make",S.plan?"Make my plan again":"Make my plan")];};
 
+/* ---------- review preferences and preparation-course check-ins ---------- */
+let reviewData=null, reviewOwner=null;
+const newCopy=(en,de)=>document.documentElement.lang.toLowerCase().startsWith("de")?de:en;
+const chapterChoices=(allow=()=>true)=>PROG.subjects.filter(allow).flatMap(s=>s.chapters.map((c,i)=>({id:s.k+":"+i, label:s.name+" · "+c.n})));
+function choiceList(options, selected){
+ const wrap=el("div"), picked=new Set(Array.isArray(selected)?selected:[]);
+ for(const op of options){const check=el("input",{type:"checkbox",onchange:()=>{if(check.checked)picked.add(op.id);else picked.delete(op.id);}});check.checked=picked.has(op.id);wrap.append(el("label",{class:"check"},check,op.label));}
+ return {wrap, values:()=>options.map(o=>o.id).filter(id=>picked.has(id))};
+}
+function reviewOptionPanel(){
+ const choices=choiceList((reviewInputs()?.decks||[]).map(d=>({id:d.key,label:d.subject+" · "+d.title})),get("FC_EXCLUDE",[]));
+ return el("details",null,el("summary",null,newCopy("Exclude chapters from card review","Kapitel von der Lernkarten-Wiederholung ausschliessen")),choices.wrap,
+  !reviewInputs()?el("p",{class:"hint"},newCopy("Card chapters appear when the catalogue is available.","Die Lernkarten-Kapitel erscheinen, sobald der Katalog geladen ist.")):null,
+  el("p",{class:"hint"},newCopy("Excluded chapters stay in the rest of your study plan.","Ausgeschlossene Kapitel bleiben im übrigen Lernplan.")),
+  el("button",{type:"button",class:"btn small",disabled:!reviewInputs(),onclick:()=>{set("FC_EXCLUDE",choices.values());if(S.cur==="plan")remake();else persist();}},newCopy("Save review choices","Auswahl speichern")));
+}
+function prepCoursePanel(){
+ const entries=Array.isArray(get("PREP_CHECKINS"))?get("PREP_CHECKINS"):[];
+ const field=el("input",{type:"date",value:TODAY_ISO,max:TODAY_ISO});
+ const list=el("div"), message=el("p",{role:"status",class:"note"});
+ const topics=chapterChoices();
+ let choices;
+ function refresh(){
+  const entry=entries.find(x=>x&&x.date===field.value);
+  choices=choiceList(topics,entry&&entry.topics);
+  list.replaceChildren(choices.wrap);message.textContent="";
+ }
+ field.addEventListener("change",refresh);refresh();
+ const submit=el("button",{type:"button",class:"btn small",onclick:()=>{
+   if(!field.value||!field.checkValidity()||field.value>TODAY_ISO){message.textContent=newCopy("Choose today or an earlier date.","Wähle heute oder ein früheres Datum.");return;}
+   const picked=choices.values();
+   const next=entries.filter(x=>x&&x.date!==field.value);
+   if(picked.length)next.push({date:field.value,topics:picked,confidence:"covered"});
+   set("PREP_CHECKINS",next.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,90));
+   remake();const feedback=document.getElementById("planner-prep-result");
+   if(feedback)feedback.textContent=newCopy("Check-in saved; independent-study priorities updated.","Check-in gespeichert; die Prioritäten im Selbststudium wurden angepasst.");
+ }} ,newCopy("Save check-in and update plan","Check-in speichern und Plan aktualisieren"));
+ return el("div",{class:"q"},el("p",{id:"planner-prep-result",role:"status",class:"note"}),
+  el("details",null,el("summary",null,newCopy("Exam-preparation course check-in","Prüfungsvorbereitungskurs: Check-in")),
+   el("p",{class:"hint"},newCopy("Choose the chapters you covered. They receive less independent-study time, but are not marked mastered. Clear the selections and save to remove that day's check-in.","Wähle die behandelten Kapitel. Sie erhalten weniger Zeit im Selbststudium, gelten aber nicht als beherrscht. Um den Check-in dieses Tages zu entfernen, speichere ihn ohne ausgewählte Kapitel.")),
+   el("label",{class:"check"},newCopy("Course date","Kursdatum"),field),list,message,submit));
+}
+function reviewStatus(p){
+ const live=reviewInputs(),d=live?PlannerReview.allocate(live,get("FC_EXCLUDE",[]),[],p.flashcardReview?.goal||PROG.exam_session.from,Object.fromEntries(p.exams.map(e=>[e.k,e.date]))):null;
+ const links=d?d.dueNow.slice(0,12).map(c=>el("li",null,el("a",{href:c.href},c.label))):[];
+ return el("div",{id:"planner-review-status","aria-live":"polite"},
+  d?el("p",{class:"note"},d.reviewedToday+newCopy(" reviewed today · "," heute wiederholt · ")+d.dueNow.length+newCopy(" due today"," heute fällig")):null,
+  d?el("p",{class:"note"},d.readiness+" / "+d.total+newCopy(" included cards recalled successfully on at least two separate days."," ausgewählte Karten wurden an mindestens zwei verschiedenen Tagen erfolgreich abgerufen.")):el("p",{class:"note"},newCopy("Flashcard ratings are not available in this browser yet.","In diesem Browser sind noch keine Lernkarten-Bewertungen verfügbar.")),
+  links.length?el("ul",null,links):null,
+  d?.unsupported?.length?el("p",{class:"note"},newCopy("No connected deck: ","Kein verknüpfter Kartensatz: ")+d.unsupported.join(", ")):null,
+  el("p",{class:"note"},newCopy("Ratings in Flashcards update this plan automatically. Coverage before the exam phase is a goal, not a guarantee of mastery.","Bewertungen in den Lernkarten aktualisieren diesen Plan automatisch. Die vollständige Abdeckung bis zur Prüfungsphase ist ein Ziel, keine Garantie.")));
+}
+function reviewPanel(p){
+ return el("div",{class:"q"},reviewStatus(p),reviewOptionPanel());
+}
+function reviewInputs(){return reviewOwner&&S.user&&reviewOwner===S.user.id?reviewData:null;}
+let reviewIndex;
+async function refreshReview(userId){
+ if(!userId||!window.PlannerReview)return;
+ try{
+  if(!reviewIndex)reviewIndex=await fetch("planner/data/flashcard-review-index.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("catalogue");return r.json();});
+  if(!S.user||S.user.id!==userId||window.SH?.user?.id!==userId)return;
+  reviewOwner=userId;reviewData=PlannerReview.snapshot(reviewIndex,PROG,userId,key=>localStorage.getItem(key),PlannerReview.day(Date.now()),newCopy("en","de"));
+ }catch(e){if(S.user?.id===userId){reviewOwner=userId;reviewData=null;}}
+}
+function reviewPlanForDisplay(plan){
+ const live=reviewInputs();
+ return live?PlannerReview.refreshPlan(plan,live,get("FC_EXCLUDE",[]),live.today,newCopy("en","de")):plan;
+}
+function reviewReminder(p){
+ const live=reviewInputs(),exams=Object.fromEntries(p.exams.map(e=>[e.k,e.date])),excluded=get("FC_EXCLUDE",[]);
+ const due=live?live.cards.filter(c=>c.due&&c.due<=live.today&&!c.reviewedToday&&!excluded.includes(c.deck)&&live.today<exams[c.k]).length:0;
+ return el("p",{id:"planner-review-reminder",class:"note",hidden:!due},el("a",{href:"#psec-flashcards"},due+newCopy(" flashcards due today"," Lernkarten heute fällig")));
+}
+let reviewWake=null;
+function syncReviewUI(){
+ clearTimeout(reviewWake);
+ reviewWake=setTimeout(async()=>{
+  const id=S.user?.id;
+  if(!id||window.SH?.user?.id!==id)return;
+  await refreshReview(id);
+  if(S.cur!=="plan"||!S.plan||S.user?.id!==id||window.SH?.user?.id!==id)return;
+  const view=reviewPlanForDisplay(S.plan);
+  const status=document.getElementById("planner-review-status");
+  if(status)status.replaceWith(reviewStatus(view));
+  const reminder=document.getElementById("planner-review-reminder");
+  if(reminder)reminder.replaceWith(reviewReminder(view));
+  const future=new Map(view.days.map(d=>[d.date,d.sessions.find(s=>s.kind==="flashcards")]));
+  document.querySelectorAll("[data-review-day]").forEach(row=>{
+   const date=row.dataset.reviewDay,session=future.get(date);
+   if(session&&date>=reviewInputs()?.today)row.replaceWith(sessionRow(session,date));
+  });
+ },60);
+}
+window.addEventListener("focus",syncReviewUI);
+window.addEventListener("pageshow",syncReviewUI);
+window.addEventListener("storage",e=>{if(e.storageArea===localStorage&&(e.key===null||window.PlannerReview?.isStorageKey(e.key)))syncReviewUI();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncReviewUI();});
 /* ---------- making the plan ---------- */
 function progressMap(){const out={};try{const p=JSON.parse(localStorage.getItem("sh-progress")||"{}")||{};Object.keys(p).forEach(k=>{if(p[k]&&p[k].done)out[k]=true;});}catch(e){}return out;}
 function planOptions(previous){
  const now=new Date();
- const options={today:TODAY_ISO,progress:progressMap()};
+ const options={today:iso(now),progress:progressMap(),flashcardReview:reviewInputs(),now:now.getHours()*60+now.getMinutes()};
  if(previous){
   options.previousPlan=previous;
   options.now=now.getHours()*60+now.getMinutes();
@@ -1022,18 +1122,23 @@ function planOptions(previous){
  return options;
 }
 function replanOptions(){
- const hasSources=sourceList().length||S.plan?.days.some(day=>day.sessions.some(session=>session.sources?.length));
- return planOptions(hasSources?S.plan:null);
+ return planOptions(S.plan);
 }
 SC.make=()=>{let plan;try{plan=PlannerEngine.makePlan(PROG,S.a,S.cal,replanOptions());}catch(e){return [el("h1",null,"The plan could not be made"),el("p",{class:"lead"},"Something went wrong: "+(e&&e.message||e)+". Please tell us in the feedback form."),el("div",{class:"nav"},el("button",{type:"button",class:"btn ghost",onclick:()=>go("J")},"Back"),el("span"))];}
  const errs=PlannerEngine.check({...plan,days:plan.days.filter(day=>day.date>=TODAY_ISO)},PROG,S.a,S.cal);if(errs.length){console.warn("planner check",errs);plan.warnings.push("Internal check: "+errs.length+" rule problems. Please tell us in the feedback form.");}
  S.plan=plan;S.cur="plan";persist();return SC.plan();};
 
-const KIND={material:"Own material",theory:"Theory","worked-examples":"Worked examples",proof:"Proofs","exam-questions":"Past exam questions",review:"Review",mock:"Mock exam"};
+const KIND={material:"Own material",theory:"Theory","worked-examples":"Worked examples",proof:"Proofs","exam-questions":"Past exam questions",review:"Review","concept-review":newCopy("Concept review","Konzepte wiederholen"),"targeted-learning":newCopy("Weak-topic refresher","Kurze Wiederholung eines Schwachpunkts"),flashcards:newCopy("Flashcard review","Lernkarten wiederholen"),mock:"Mock exam"};
 const WD=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 function dIso(s){const p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
 function dayTitle(s){const d=dIso(s);return WD[(d.getDay()+6)%7]+", "+short(d);}
 function hrs(m){const h=Math.floor(m/60),mm=m%60;return h?h+" h"+(mm?" "+mm+" min":""):mm+" min";}
+function sessionRow(s,date){
+ return el("div",{class:"sess","data-review-day":s.kind==="flashcards"?date:null},el("time",null,s.from+"–"+s.to),el("div",null,
+   el("div",null,el("span",{class:"k"+(s.kind==="mock"?" mock":"")},KIND[s.kind]||s.kind),el("b",null,s.title)),
+   el("ul",null,(s.sources||[]).map(sourcePart),s.tasks.map(t=>el("li",null,t))),
+   el("div",{class:"links"},s.links.filter(l=>l.href).map(l=>el("a",{href:l.href},l.t)))));
+}
 function dayCard(d,isToday){const box=el("div",{class:"day"+(isToday?" today":"")});
  const hasBody=d.sessions.length||d.kind==="rest"||d.kind==="exam";
  const fb=hasBody?el("button",{type:"button",class:"fold-b","aria-expanded":"true",onclick:()=>{const f=box.classList.toggle("fold");fb.textContent=f?"Show":"Hide";fb.setAttribute("aria-expanded",f?"false":"true");}},"Hide"):null;
@@ -1041,10 +1146,7 @@ function dayCard(d,isToday){const box=el("div",{class:"day"+(isToday?" today":""
  box.append(el("h3",null,(isToday?"Today · ":"")+dayTitle(d.date),el("small",null,sub),fb));
  if(d.kind==="rest")box.append(el("p",{class:"note",style:"margin:0"},"No study today. Sleep in, move, see people: rest is part of the plan."));
  if(d.kind==="exam")box.append(el("p",{class:"note",style:"margin:0"},"Good luck! Nothing else is planned today."));
- d.sessions.forEach(s=>box.append(el("div",{class:"sess"},el("time",null,s.from+"–"+s.to),el("div",null,
-  el("div",null,el("span",{class:"k"+(s.kind==="mock"?" mock":"")},KIND[s.kind]||s.kind),el("b",null,s.title)),
-  el("ul",null,(s.sources||[]).map(sourcePart),s.tasks.map(t=>el("li",null,t))),
-  el("div",{class:"links"},s.links.filter(l=>l.href).map(l=>el("a",{href:l.href},l.t)))))));
+ d.sessions.forEach(s=>box.append(sessionRow(s,d.date)));
  return box;}
 function weekRows(plan){const W={};plan.days.forEach(d=>{const dt=dIso(d.date);const mon=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-((dt.getDay()+6)%7));const k=iso(mon);W[k]=W[k]||{ana:0,phy:0,inf:0,t:0};d.sessions.forEach(s=>{W[k][s.k]=(W[k][s.k]||0)+s.min;W[k].t+=s.min;});});
  const max=Math.max(...Object.values(W).map(w=>w.t),60);
@@ -1120,14 +1222,15 @@ function sec(id,title,body){const closed=!!(uiGet().closed||{})[id];
  const b=el("button",{type:"button",class:"psec-t","aria-expanded":closed?"false":"true","aria-controls":"psec-"+id},el("span",{class:"chev","aria-hidden":"true"},"▾"),el("span",null,title),hint);
  b.onclick=()=>{const c=w.classList.toggle("closed");b.setAttribute("aria-expanded",c?"false":"true");hint.textContent=c?"show":"hide";const u=uiGet();u.closed=u.closed||{};if(c)u.closed[id]=1;else delete u.closed[id];uiSet("closed",u.closed);};
  w.append(el("h2",null,b),el("div",{class:"psec-b",id:"psec-"+id},...body.filter(Boolean)));return w;}
-const SECS=["exams","notes","today","week","next","hours","change","data"];
+const SECS=["exams","notes","today","flashcards","prep-checkin","week","next","hours","change","data"];
 function foldAll(c){const m={};if(c)SECS.forEach(k=>m[k]=1);uiSet("closed",m);render();}
-SC.plan=()=>{const p=S.plan;if(!p)return SC.intro();
+SC.plan=()=>{const p=reviewPlanForDisplay(S.plan);if(!p)return SC.intro();
  const today=p.days.find(d=>d.date>=TODAY_ISO&&d.kind!=="off")||p.days[0];
  const idx=p.days.indexOf(today);
  const next=p.days.slice(idx+1,showAll?p.days.length:idx+14);
  const exCards=el("div",{class:"exams"},p.exams.map(e=>{const n=Math.round((dIso(e.date)-dIso(TODAY_ISO))/864e5);return el("div",null,el("span",{class:"note"},e.name),el("b",null,n>0?n+" days":n===0?"today":"done"),el("span",{class:"note"},e.known?short(dIso(e.date)):"date not set yet: the plan aims for "+short(dIso(e.date))));}));
  const tgt={};SUBJ.forEach(s=>{const m=PROG.subjects.find(x=>x.k===s.k).mocks;tgt[s.k]=m.min+" to "+m.max;});
+ const reminder=reviewReminder(p);
  const del=el("button",{type:"button",class:"btn small ghost",onclick:()=>{if(del.dataset.sure){wipe();}else{del.dataset.sure="1";del.textContent="Click again to delete everything";}}},"Delete all my planner data");
  setTimeout(applyTasks,0);
  const noTasks=!!uiGet().noTasks;
@@ -1142,7 +1245,9 @@ SC.plan=()=>{const p=S.plan;if(!p)return SC.intro();
      el("li",null,source.name+" · "+source.min+sl(" min did not fit before the study deadline."," Min. passten vor dem Lerntermin nicht mehr in den Plan."))))):null,
     p.warnings.length?el("div",{class:"banner"},el("b",null,"Please note"),el("ul",{style:"margin:6px 0 0;padding-left:18px"},p.warnings.map(w=>el("li",null,w)))):null,
    el("p",{class:"note"},"A bad day? Do just the first block: that still counts. A missed or light day is never a restart; the plan moves the rest for you.")]),
-  sec("today","Today",[today?dayCard(today,today.date===TODAY_ISO):el("p",null,"Nothing planned.")]),
+  sec("today","Today",[reminder,today?dayCard(today,today.date===TODAY_ISO):el("p",null,"Nothing planned.")]),
+  sec("flashcards",newCopy("Flashcard review","Lernkarten wiederholen"),[reviewPanel(p)]),
+  sec("prep-checkin",newCopy("Exam-preparation courses","Prüfungsvorbereitungskurse"),[prepCoursePanel()]),
   sec("week","Your week",[el("p",{class:"note"},"Click a morning or afternoon to choose where you study, which subjects, and what you want to cover."),...weekView(p)]),
   sec("next",showAll?"All following days":"The next two weeks",[...next.map(d=>dayCard(d,false)),
    el("div",{class:"row",style:"margin-top:10px"},el("button",{type:"button",class:"btn small ghost",onclick:()=>{showAll=!showAll;render();}},showAll?"Show only two weeks":"Show all days to the exams"))]),
@@ -1233,6 +1338,7 @@ async function boot(){$("#app").append(el("p",{class:"lead",style:"margin-top:28
  const onAuth=async()=>{
   const u=window.SH?.user||null;
   if((u?.id||null)===sourceOwner())return;
+  reviewData=null;reviewOwner=null;
   const wasGuest=!S.user;
   const guest=wasGuest?snapshot():null;
   clearTimeout(saveTimer);
@@ -1243,14 +1349,15 @@ async function boot(){$("#app").append(el("p",{class:"lead",style:"margin-top:28
   S.user=u;S.status="";S.cur="intro";
   let mine=null;
   try{mine=JSON.parse(localStorage.getItem(localKey()));}catch(_){}
-  if(!mine&&u&&guest){
+  if(!mine&&u&&guest&&!guest.plan&&!guest.a.A1){
    const a={...guest.a};delete a.SRC;
    mine={...guest,a,plan:guest.plan?.days.some(day=>day.sessions.some(session=>session.sources?.length))?null:guest.plan};
   }
   restore(mine||{});
   if(S.plan)S.cur="plan";
   render();
-  if(u)await loadServer(u.id);
+  if(u)await Promise.all([loadServer(u.id),refreshReview(u.id)]);
+  if(sameSourceOwner(u?.id||null)&&S.plan&&S.cur==="intro")S.cur="plan";
   if(sameSourceOwner(u?.id||null))render();
  };
  document.addEventListener("sh-auth",onAuth);onAuth();}
