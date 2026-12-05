@@ -30,6 +30,13 @@ T = {
 
 CHEM_CSS = """<style>
 /* Chemie additions: periodic-table chips, reaction lines, small tables, the score box */
+.lessons{list-style:none;padding:0;display:grid;gap:.7rem}
+.lcard{background:var(--surface);border:1px solid var(--rule);border-left:3px solid var(--story-edge);border-radius:0 8px 8px 0;padding:.8rem 1.1rem;display:flex;flex-direction:column;gap:.35rem}
+.lcard>a{text-decoration:none;display:flex;flex-direction:column;gap:.1rem}
+.lcard .lnum{font-family:var(--font-util);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lcard .ltitle{font-family:var(--font-display);font-size:1.15rem;color:var(--ink)}
+.lcard>a:hover .ltitle{text-decoration:underline}
+.lcard p{color:var(--muted);font-size:.93rem;margin:0}
 .rxn{display:block;overflow-x:auto;text-align:center;margin:.4rem 0}
 .chip{display:inline-block;border:1px solid var(--rule);border-radius:6px;padding:0 .35rem;font-family:var(--font-util);font-size:.85em}
 .score-box{border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:.8rem 1rem;margin:.8rem 0}
@@ -180,16 +187,16 @@ def shell_header(lang, active):
     pre = '' if lang == 'en' else '../'
     if lang == 'en':
         nav = ('<nav class="study-nav" aria-label="Main"><span class="study-nav-item">Subjects</span>'
-               '<a class="study-nav-item" href="chemie/app.html?lang=en#review">Flashcards</a>'
+               '<a class="study-nav-item" href="chemie/?lang=en#review">Flashcards</a>'
                '<a class="study-nav-item" href="practice.html">Practice</a><span class="study-nav-item">About</span></nav>')
     else:
         nav = ('<nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span>'
-               '<a class="study-nav-item" href="../chemie/app.html?lang=de#review">Lernkarten</a>'
+               '<a class="study-nav-item" href="../chemie/?lang=de#review">Lernkarten</a>'
                '<a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav>')
     L = T[lang]
     modes = [('chemie.html#lessons', 'lessons', L['lessons']),
              ('chem-moves.html', 'practice', L['moves']),
-             (pre + 'chemie/app.html?lang=%s#exams' % lang, 'exams', L['practice'])]
+             (pre + 'chemie/?lang=%s#exams' % lang, 'exams', L['practice'])]
     m = ''.join('<a href="%s" data-mode="%s"%s>%s</a>' % (h, d, ' aria-current="page"' if d == active else '', x)
                 for h, d, x in modes)
     return ('<body class="studyhub-app sh-unified" data-subject="chemie">\n'
@@ -295,6 +302,42 @@ def build_hub(lang):
     open(os.path.join(ROOT, 'chemie.html' if lang == 'en' else 'de/chemie.html'), 'w', encoding='utf-8').write(out)
 
 
+def build_skipped(lang):
+    """Collect every lesson's "What we skipped" list into skipped.html#chemie (between the CHEM-SKIPPED markers)."""
+    tr = T[lang]
+    rows = []
+    for i in range(N):
+        src = os.path.join(HERE, 'src', lang, '%02d.html' % (i + 1))
+        if not os.path.exists(src):
+            continue
+        body = open(src, encoding='utf-8').read()
+        m = re.search(r'<h2 id="skipped">.*?</h2>(.*?)(?=<h2|\Z)', body, re.S)
+        if not m:
+            continue
+        ul = re.search(r'<ul>(.*?)</ul>', m.group(1), re.S)
+        for li in re.findall(r'<li>(.*?)</li>', ul.group(1) if ul else '', re.S):
+            rows.append('<tr><td>%s</td><td><a class="xl" href="chem-%02d.html#skipped">%s %d</a></td></tr>'
+                        % (li.strip(), i + 1, tr['lesson'], i + 1))
+    if lang == 'en':
+        head = ('<h2 id="chemie">Chemie I (PC): parts left out</h2>\n<p>From the "What we skipped" boxes of the '
+                '<a href="chemie.html">Chemie lessons</a>. Where a lesson gives a priority, it is in the text.</p>')
+        th = '<tr><th>Skipped</th><th>Where</th></tr>'
+    else:
+        head = ('<h2 id="chemie">Chemie I (PC): ausgelassene Themen</h2>\n<p>Aus den Kästen „Was wir ausgelassen haben“ der '
+                '<a href="chemie.html">Chemie-Lektionen</a>. Wo eine Lektion eine Priorität nennt, steht sie im Text.</p>')
+        th = '<tr><th>Ausgelassen</th><th>Wo</th></tr>'
+    block = ('<!--CHEM-SKIPPED-->\n' + head + '\n<div class="table-wrap"><table>\n' + th + '\n' + '\n'.join(rows) +
+             '\n</table></div>\n<!--/CHEM-SKIPPED-->')
+    dest = os.path.join(ROOT, 'skipped.html' if lang == 'en' else 'de/skipped.html')
+    page_html = open(dest, encoding='utf-8').read()
+    if '<!--CHEM-SKIPPED-->' in page_html:
+        page_html = re.sub(r'<!--CHEM-SKIPPED-->.*?<!--/CHEM-SKIPPED-->', lambda _: block, page_html, flags=re.S)
+    else:
+        k = page_html.index('<nav class="site foot"')
+        page_html = page_html[:k] + block + '\n\n' + page_html[k:]
+    open(dest, 'w', encoding='utf-8').write(page_html)
+
+
 if __name__ == '__main__':
     built = []
     for lang in ('en', 'de'):
@@ -303,4 +346,5 @@ if __name__ == '__main__':
                 built.append((lang, i + 1))
         build_moves(lang)
         build_hub(lang)
+        build_skipped(lang)
     print('built', len(built), 'lesson pages:', built)
