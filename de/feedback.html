@@ -8,9 +8,9 @@
 <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
 <meta property="og:site_name" content="StudyHub">
 <meta property="og:title" content="Feedback geben">
-<script defer src="../assets/tips.js?v=sa1201"></script>
+<script defer src="../assets/tips.js?v=dc1205"></script>
 <script defer src="../assets/listen.js?v=427792c7"></script>
-<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=eid1201"></script>
+<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=dc1205"></script>
 <script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p);var s=a&&a.style||(/^(storybook|sb-)/.test(p)?"storybook":"");if(/^[a-z]{1,20}$/.test(s))r.setAttribute("data-appearance-style",s)})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Feedback geben</title>
@@ -199,9 +199,9 @@ a.subject:hover strong { text-decoration: underline; }
 </style>
 
 <link rel="stylesheet" href="../assets/learning-app.css?v=fe0ad35d">
-<link rel="stylesheet" href="../assets/appearance.css?v=prh1123">
-<link rel="stylesheet" href="../assets/studyhub.css?v=dw1201">
-<script defer src="../assets/studyhub.js?v=deinfo1201"></script>
+<link rel="stylesheet" href="../assets/appearance.css?v=dc1205">
+<link rel="stylesheet" href="../assets/studyhub.css?v=dc1205">
+<script defer src="../assets/studyhub.js?v=dc1205"></script>
 
 <style>
 .fbform { display:flex; flex-direction:column; gap:1rem; background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:1rem 1.1rem; }
@@ -224,7 +224,7 @@ a.subject:hover strong { text-decoration: underline; }
 .fbmsg[hidden] { display:none; }
 </style>
 <link rel="stylesheet" href="../assets/studyhub-tour.css?v=tour1">
-<script defer src="../assets/studyhub-tour.js?v=tour1"></script>
+<script defer src="../assets/studyhub-tour.js?v=dc1205"></script>
 </head>
 <body class="studyhub-app sh-unified">
 <header class="study-shell" data-lang="de"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span><a class="study-nav-item" href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=de">Lernkarten</a><a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav><div class="study-utilities"></div></div></header>
@@ -236,6 +236,7 @@ a.subject:hover strong { text-decoration: underline; }
 <p class="lead">Einen Fehler gefunden, eine Idee oder irgendwo hängen geblieben? Schreib es uns hier. Es geht direkt an das StudyHub-Team.</p>
 </header>
 <p class="fbmsg" id="fb-status" role="status" hidden></p>
+<p class="fbmsg" id="fb-mine" hidden></p>
 <form class="fbform" method="post" action="../api/feedback.php">
 <input type="hidden" name="lang" value="de">
 <input type="hidden" name="page" id="fb-page" value="">
@@ -253,6 +254,11 @@ a.subject:hover strong { text-decoration: underline; }
   var msgs = {"sent": "Danke! Deine Nachricht ist beim Team angekommen.", "empty": "Bitte schreib zuerst eine Nachricht.", "limit": "Das waren viele Nachrichten in kurzer Zeit. Bitte versuch es in einer Stunde wieder.", "error": "Das hat leider nicht geklappt. Schreib uns bitte an contact@study-hub.ch."};
   var st = new URLSearchParams(location.search).get('status'), box = document.getElementById('fb-status');
   if (st && msgs[st]) { box.textContent = msgs[st]; box.hidden = false; }
+  // Unterhaltungen, die auf diesem Gerät begonnen wurden (nur von feedback-chat.html gemerkt).
+  try {
+    var mine = (JSON.parse(localStorage.getItem('sh-feedback-links') || '[]') || []).filter(function (t) { return /^[0-9a-f]{32}$/.test(t); });
+    if (mine.length) { var m = document.getElementById('fb-mine'); m.innerHTML = 'Deine früheren Nachrichten von diesem Gerät: ' + mine.map(function (t, i) { return '<a href="../feedback-chat.html?lang=de#' + t + '">Unterhaltung ' + (mine.length - i) + '</a>'; }).join(', ') + '. Öffne eine, um unsere Antwort zu sehen.'; m.hidden = false; }
+  } catch (e) {}
   // Remember which StudyHub page the person came from (path only, same site only).
   try {
     var r = document.referrer ? new URL(document.referrer) : null;
