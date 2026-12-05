@@ -359,7 +359,8 @@
   "user-round-cog": "<path d=\"m14.305 19.53.923-.382\" /><path d=\"m15.228 16.852-.923-.383\" /><path d=\"m16.852 15.228-.383-.923\" /><path d=\"m16.852 20.772-.383.924\" /><path d=\"m19.148 15.228.383-.923\" /><path d=\"m19.53 21.696-.382-.924\" /><path d=\"M2 21a8 8 0 0 1 10.434-7.62\" /><path d=\"m20.772 16.852.924-.383\" /><path d=\"m20.772 19.148.924.383\" /><circle cx=\"10\" cy=\"8\" r=\"5\" /><circle cx=\"18\" cy=\"18\" r=\"3\" />",
   "log-out": "<path d=\"m16 17 5-5-5-5\" /><path d=\"M21 12H9\" /><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />",
   "log-in": "<path d=\"m10 17 5-5-5-5\" /><path d=\"M15 12H3\" /><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\" />",
-  "circle-question-mark": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /><path d=\"M12 17h.01\" />"
+  "circle-question-mark": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /><path d=\"M12 17h.01\" />",
+  "messages-square": "<path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\" /><path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" />"
 };
   const navIcon = (name, kind = 'row') => '<svg class="study-' + kind + '-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + NAV_ICONS[name] + '</svg>';
   const subjectIcons = {analysis:'chart-spline',linalg:'grid-2x2',physics:'atom',informatik:'code-xml',chemie:'flask-conical'};
@@ -462,7 +463,8 @@
     ]),
     group(L('Hilfe', 'Help'), [
       decorateRow(richLink(L('Brauchst du Hilfe?', 'Need help?'), prefix + 'help.html'), 'circle-question-mark'),
-      decorateRow(richLink(L('Mit deiner KI lernen', 'Study with your AI'), prefix + 'connect.html'), 'bot')
+      decorateRow(richLink(L('Mit deiner KI lernen', 'Study with your AI'), prefix + 'connect.html'), 'bot'),
+      decorateRow(richLink(L('Community und WhatsApp', 'Community and WhatsApp'), prefix + 'community.html'), 'messages-square')
     ]),
     // Community, contributing and the rest live on the one full list (Mridul 1 Dec: More is the one list).
     group('', [decorateRow(richLink(L('Alle Seiten', 'All pages'), prefix + 'more.html'), 'layout-grid')])
@@ -816,12 +818,12 @@
       [L('Werkzeugkasten', 'Toolbox'), prefix + 'toolbox.html'], [L('Mein StudyHub', 'My StudyHub'), prefix + 'account.html']
     ];
     const GROUPS = [
+      ['pages', L('Seiten', 'Pages'), ['page']],
       ['lessons', L('Lektionen', 'Lessons'), ['sec']],
       ['exercises', L('Aufgaben und Beweise', 'Exercises and proofs'), ['ex', 'proof']],
-      ['practice', L('Üben: Definitionen, Sätze, Kniffe', 'Practice: definitions, theorems, moves'), ['def', 'thm', 'move', 'recipe', 'word']],
-      ['pages', L('Seiten', 'Pages'), ['page']]
+      ['practice', L('Üben: Definitionen, Sätze, Kniffe', 'Practice: definitions, theorems, moves'), ['def', 'thm', 'move', 'recipe', 'word']]
     ];
-    const SUBJ = { a: 'Analysis I', p: L('Physik I', 'Physics I'), g: 'StudyHub' };
+    const SUBJ = { a: 'Analysis I', p: L('Physik I', 'Physics I'), l: L('Lineare Algebra I', 'Linear Algebra I'), i: 'Informatik', c: L('Chemie I', 'Chemistry I'), g: 'StudyHub' };
     const fold = s => String(s).toLowerCase().replace(/ß/g, 'ss').normalize('NFKD').replace(/[̀-ͯ]/g, '');
     const TEX = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', varepsilon: 'ε', epsilon: 'ε', lambda: 'λ', mu: 'μ', pi: 'π', sigma: 'σ', omega: 'ω', infty: '∞', forall: '∀', exists: '∃', in: '∈', subseteq: '⊆', to: '→', le: '≤', leq: '≤', ge: '≥', geq: '≥', neq: '≠', cdot: '·', sum: 'Σ', int: '∫', sqrt: '√', mathbb: '', mathrm: '', operatorname: '', emptyset: '∅', times: '×', partial: '∂', nabla: '∇', vec: '', frac: '', dot: '', ddot: '', bar: '', hat: '', left: '', right: '', quad: ' ', qquad: ' ', iff: '⇔', implies: '⇒', approx: '≈' };
     const plain = s => String(s).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, '’')
@@ -834,7 +836,7 @@
       loading = fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
         index = data.map(e => { const title = plain(e[2]); return { e, title, where: plain(e[3]), t: fold(title), w: ' ' + fold(e[6] || '') + ' ' }; });
         status.textContent = ''; run();
-      }).catch(() => { status.textContent = L('Die Suche konnte nicht geladen werden. Versuch es im Werkzeugkasten.', 'The search could not be loaded. Try the Toolbox instead.'); loading = null; });
+      }).catch(() => { status.textContent = L('Die Suche konnte nicht geladen werden. Bist du angemeldet? Lade die Seite neu und versuch es noch einmal.', 'The search could not be loaded. Are you signed in? Reload the page and try again.'); loading = null; });
       return loading;
     }
     function score(x, words, phrase) {
@@ -869,15 +871,20 @@
       if (!index) { load(); return; }
       const hits = index.map(x => ({ x, s: score(x, words, phrase) })).filter(h => h.s).sort((a, b) => b.s - a.s);
       const groupsOut = GROUPS.map(([id, title, kinds]) => {
-        const list = hits.filter(h => kinds.includes(h.x.e[0])).slice(0, 6);
+        const all = hits.filter(h => kinds.includes(h.x.e[0])), list = expanded ? all.slice(0, 60) : all.slice(0, 6);
         return list.length ? section(title, list.map(h => entry(h.x.title, new URL(h.x.e[4], pageBase).href, [SUBJ[h.x.e[1]], h.x.where].filter(Boolean).join(' · ')))) : null;
       }).filter(Boolean);
-      const all = entry(L('Alle Treffer im Werkzeugkasten', 'All results in the Toolbox'), url(prefix + 'toolbox.html') + '?q=' + encodeURIComponent(raw) + '#search');
-      all.classList.add('study-search-all');
+      const shown = groupsOut.reduce((n, g) => n + g.querySelectorAll('li').length, 0);
+      let more = null;
+      if (!expanded && hits.length > shown) {
+        more = document.createElement('button'); more.type = 'button'; more.className = 'study-search-all';
+        more.textContent = L('Alle ' + hits.length + ' Treffer zeigen', 'Show all ' + hits.length + ' results');
+        more.addEventListener('click', () => { expanded = true; run(); results.querySelector('a')?.focus(); });
+      }
       status.textContent = hits.length ? (hits.length === 1 ? L('1 Treffer', '1 result') : hits.length + L(' Treffer', ' results')) : L('Nichts gefunden. Versuch weniger Wörter oder den Wortanfang.', 'Nothing found. Try fewer words or the start of a word.');
-      results.replaceChildren(...groupsOut, all);
+      results.replaceChildren(...groupsOut, ...(more ? [more] : []));
     }
-    let timer; input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 120); });
+    let timer, expanded = false; input.addEventListener('input', () => { expanded = false; clearTimeout(timer); timer = setTimeout(run, 120); });
     input.addEventListener('focus', () => { if (input.value.trim()) load(); }, { once: true });
     dialog.addEventListener('keydown', event => {
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -956,7 +963,7 @@
       : L('Deinen Lernstand synchronisieren', 'Sync your progress');
     gateText.textContent = protectedActivity
       ? pending ? '' : L('Melde dich an, um diese geschützte Aktivität zu öffnen.', 'Log in to open this protected activity.')
-      : L('Alles funktioniert auch ohne Konto. Melde dich optional an, um deinen Lernstand auf deinen Geräten zu synchronisieren.', 'Everything works without an account. Optionally log in to save your place and sync across your devices.');
+      : L('Melde dich mit SWITCH edu-ID an, um deinen Lernstand auf allen Geräten zu behalten.', 'Sign in with SWITCH edu-ID to keep your place on all your devices.');
     gateButton.hidden = pending;
     if (window.SH?.loginLabel) gateButton.textContent = window.SH.loginLabel();
     gateDismiss.hidden = protectedActivity;

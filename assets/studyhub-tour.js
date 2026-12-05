@@ -6,9 +6,9 @@ const rows=[
     "index.html",
     "#course-grid-panel a[href='analysis.html']",
     "Find your subject",
-    "Choose a subject on the home page to see lessons, practice and exam tools. You can read without an account.",
+    "Choose a subject on the home page to see lessons, practice and exam tools. They open after you sign in with SWITCH edu-ID.",
     "Finde dein Fach",
-    "Wähle auf der Startseite ein Fach für Lektionen, Übungen und Prüfungsvorbereitung. Lesen kannst du ohne Konto."
+    "Wähle auf der Startseite ein Fach für Lektionen, Übungen und Prüfungsvorbereitung. Sie öffnen sich nach der Anmeldung mit SWITCH edu-ID."
   ],
   [
     "lesson",
@@ -60,9 +60,9 @@ const rows=[
     "account.html#done",
     ".account-nav a[data-account-tab='progress']",
     "See your progress",
-    "My StudyHub groups progress, results, learning materials and settings. Sign in to sync supported activity; guest progress stays in this browser.",
+    "My StudyHub groups progress, results, learning materials and settings, synced to your edu-ID account on every device.",
     "Sieh deinen Fortschritt",
-    "Mein StudyHub vereint Fortschritt, Resultate, Lernmaterialien und Einstellungen. Melde dich für unterstützte Synchronisierung an; als Gast bleibt der Fortschritt im Browser."
+    "Mein StudyHub vereint Fortschritt, Resultate, Lernmaterialien und Einstellungen, synchronisiert mit deinem edu-ID-Konto auf allen Geräten."
   ],
   [
     "offline",
@@ -87,18 +87,18 @@ const rows=[
     "account.html#account-appearance",
     "button[data-account-profile='appearance']",
     "Make reading comfortable",
-    "More → Design changes the whole look: a style (Standard, Script, Storybook or Easy reading), light or dark, and colours. My StudyHub → Settings has more reading options. Sign in to change them; the tour leaves settings alone.",
+    "More → Design changes the whole look: a style (Standard, Script, Storybook, Easy reading, Quiet, Exam sheet or Compact), light or dark, and colours. My StudyHub → Settings has more reading options. Sign in to change them; the tour leaves settings alone.",
     "Passe das Lesen an",
-    "Mehr → Design ändert das ganze Aussehen: einen Stil (Standard, Skript, Märchenbuch oder Leicht lesbar), hell oder dunkel und die Farben. Mein StudyHub → Einstellungen hat weitere Leseoptionen. Melde dich dafür an; die Tour lässt deine Einstellungen unverändert."
+    "Mehr → Design ändert das ganze Aussehen: einen Stil (Standard, Skript, Märchenbuch, Leicht lesbar, Ruhig, Prüfungsblatt oder Kompakt), hell oder dunkel und die Farben. Mein StudyHub → Einstellungen hat weitere Leseoptionen. Melde dich dafür an; die Tour lässt deine Einstellungen unverändert."
   ],
   [
     "forum",
     "community.html#forum",
     "#sh-forum select.f-topic",
     "Ask the community",
-    "Read discussions as a guest, or sign in to post (anonymously if you prefer). Share your own attempt and the exact step you are stuck on, not a protected exam paper.",
+    "Read the discussions and post (anonymously if you prefer). Share your own attempt and the exact step you are stuck on, not a protected exam paper.",
     "Frag die Community",
-    "Lies Diskussionen als Gast oder melde dich zum Schreiben an (auf Wunsch anonym). Teile deinen eigenen Versuch und die Stelle, an der du hängen bleibst, keine geschützte Prüfung."
+    "Lies die Diskussionen und schreib selbst (auf Wunsch anonym). Teile deinen eigenen Versuch und die Stelle, an der du hängen bleibst, keine geschützte Prüfung."
   ],
   [
     "help",
