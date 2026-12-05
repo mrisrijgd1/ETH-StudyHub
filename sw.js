@@ -19,7 +19,7 @@ const isPage = (req, u) => req.mode === 'navigate' || /\.html$|\/$/.test(u.pathn
 const extOk = u => /(^|\.)cdn\.jsdelivr\.net$/.test(u.hostname) && /mathjax/.test(u.pathname);
 
 // Shared UI is released independently of existing lesson HTML, whose ?v= can stay unchanged.
-const sharedUI = u => /\/assets\/(?:studyhub\.(?:js|css)|account\.js|my\.js|account-hub\.(?:js|css)|appearance\.css|learning-app\.css|overlay\.js)$/.test(u.pathname);
+const sharedUI = u => /\/assets\/(?:tips\.js|studyhub\.(?:js|css)|account\.js|my\.js|account-hub\.(?:js|css)|appearance\.css|learning-app\.css|overlay\.js)$/.test(u.pathname);
 
 async function netFirst(req, name, page, revalidate = false) {
   const c = await caches.open(name);
