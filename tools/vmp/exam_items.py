@@ -100,7 +100,7 @@ def exams_in(text, subj):
         return {'Chemie ' + f if not f.startswith('year') else 'Chemie ' + f for f in found}
     return {subj + ' ' + f for f in found}
 
-HEAD = re.compile(r'<h3 id="((?:ex|bonus|exam)[^"]*)"[^>]*>(.*?)</h3>', re.S)
+HEAD = re.compile(r'<h3 id="((?:ex|bonus|exam|we)[^"]*)"[^>]*>(.*?)</h3>', re.S)
 BOUND = re.compile(r'<h[23]\b|</section>')
 DIVTAG = re.compile(r'<(/?)div\b[^>]*>')
 
