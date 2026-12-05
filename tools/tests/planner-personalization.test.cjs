@@ -158,3 +158,20 @@ test('a copied lottery window has a separate opt-in and ends at the stated closi
  assert.equal(moves.lotteryReminder(x,x.lottery.to),null);
  assert.equal(moves.manualSession({...manual,lotteryFrom:'2027-01-07T16:00',lotteryTo:'2027-01-07T15:00'}),null);
 });
+test('space for each opt-in recovery choice, explicit walk opt-out, and minimum mock targets',()=>{
+ const ctx=context({F6:['fresh air','snack or coffee','talk to someone','stretching','music','lying down','phone or social media','short walk'],
+  F8:['time outside','friends','music or hobby','cooking'],movement:{walk:false,quiet:false}});
+ const opts=moves.suggestions(ctx,manual.date);
+ assert.deepEqual(opts.map(o=>o.name),['Fresh air','Snack break','Conversation break','Stretching','Music break','Rest','Phone break','Time with friends','Hobby break','Cooking break']);
+ const a={C1:'pass safely'}, all=make({...a,C6:['did all past exams']},{},{today:'2026-12-20'});
+ const fewer=make(a,{},{today:'2026-12-20'});assert.ok(all.totals.mocks.ana>fewer.totals.mocks.ana);
+ assert.notDeepEqual(picked(make({C6:['all material seen twice']})),picked(base));
+});
+test('completed mock names do not recur and optional work routines change actual placement',()=>{
+ const p=make({D5_ana:['HS 2025','HS 2025']});
+ assert.ok(sessions(p).filter(x=>x.kind==='mock'&&x.k==='ana').every(s=>s.paper?s.paper!=='HS 2025':s.tasks[0].includes('Already completed: HS 2025')));
+ const cal={events:{[today]:[{all:false,s:3,e:5}]}};
+ assert.notDeepEqual(picked(make({A2_ways:true,I1:['fixed routines']},cal)),picked(make({},cal)));
+ assert.notDeepEqual(picked(make({A2_ways:true,I1:['fewer choices per day']})),picked(base));
+ assert.deepEqual(picked(make({A2_ways:true,I1:['fewer choices per day'],H2:'mixed'})),picked(make({H2:'mixed'})));
+});

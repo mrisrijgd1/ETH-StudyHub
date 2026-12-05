@@ -43,7 +43,7 @@
       if(!Number.isFinite(from)||!Number.isFinite(to)||from>=to||to>zurichInstant(input.date,input.from))return null;
       lottery={from,to};
     }
-    return {kind:'asvz', lottery,name, sport:input.sport, centre:String(input.centre||'').slice(0,60),
+    return {kind:'asvz', lottery,name,checkedAt:Number.isFinite(Date.parse(input.checkedAt))?input.checkedAt:null, sport:input.sport, centre:String(input.centre||'').slice(0,60),
       from:input.from, to:input.to, date:input.date, url, status:String(input.status||'').slice(0,140)};
   }
   function bounds(context, day) {
@@ -78,7 +78,7 @@
         const old=(cal.activities||[]).find(x=>x.kind==='asvz'&&x.url===session.url);
         const proposed={...session,travel,strenuous:true};
         if (!old) offer(proposed);
-        else if (old.id!==identity(proposed) || old.to!==proposed.to || old.travel!==travel || JSON.stringify(old.lottery)!==JSON.stringify(session.lottery) || old.status!==session.status || old.name!==session.name) {
+        else if (old.id!==identity(proposed) || old.to!==proposed.to || old.travel!==travel || JSON.stringify(old.lottery)!==JSON.stringify(session.lottery) || old.status!==session.status || old.name!==session.name || old.centre!==session.centre || old.sport!==session.sport) {
           if (zurichInstant(old.date,old.from-old.travel)>context.now) {
             const calendar={...cal,activities:cal.activities.filter(x=>x!==old)};
             const available=bounds({...context,calendar},day);

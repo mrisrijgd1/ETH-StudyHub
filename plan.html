@@ -22,7 +22,7 @@ if (location.protocol === 'https:' && location.hostname !== 'study-hub.ch') wind
 <script defer src="assets/account.js?v=dc1205"></script>
 </body>
 </html>
-<script src="planner/review-schedule.js?v=study-review2"></script>
+<script src="planner/review-schedule.js?v=calendar3"></script>
 <script src="planner/engine.js?v=calendar3"></script>
 <script src="planner/activities.js?v=1"></script>
 <script src="planner/sources.js?v=2"></script>
@@ -567,7 +567,7 @@ function manualAsvzEditor(p,write){
   field("Official lottery closes (optional, Zurich)","Offizielles Lotterieende (freiwillig, Zürich)",lotteryTo),
   field("I checked this session on ASVZ","Ich habe dieses Angebot beim ASVZ geprüft",checked),msg,
   el("button",{type:"button",class:"btn small",onclick:()=>{
-   const session={checked:checked.checked,sport:sport.value,centre:centre.value,name:name.value,url:url.value,date:date.value,from:PlannerEngine._.toMin(start.value),to:PlannerEngine._.toMin(end.value),status:status.value,lotteryFrom:lotteryFrom.value,lotteryTo:lotteryTo.value};
+   const session={checked:checked.checked,checkedAt:new Date().toISOString(),sport:sport.value,centre:centre.value,name:name.value,url:url.value,date:date.value,from:PlannerEngine._.toMin(start.value),to:PlannerEngine._.toMin(end.value),status:status.value,lotteryFrom:lotteryFrom.value,lotteryTo:lotteryTo.value};
    if(!date.checkValidity()||!PlannerActivities.manualSession(session)){msg.textContent=sl("Check the official link, date, name and times, then confirm.","Prüfe offiziellen Link, Datum, Name und Zeiten und bestätige die Angaben.");return;}
    write("session",session);msg.textContent=sl("Saved for the calendar to check. Choose Accept there if it fits.","Zur Prüfung im Kalender gespeichert. Wähle dort «Annehmen», wenn es passt.");
   }},sl("Save verified session","Geprüftes Angebot speichern")));
@@ -598,7 +598,7 @@ function activityPanel(initial){
    if(x.kind==="asvz"){
     const cb=el("input",{type:"checkbox",onchange:()=>{x.remind=cb.checked;x.optedAt=Date.now();persist();refresh();}});
     cb.checked=!!x.remind;cb.disabled=PlannerActivities.zurichInstant(x.date,x.from)<=Date.now();
-    card.append(el("p",null,el("a",{href:x.url,target:"_blank",rel:"noreferrer"},sl("Official signup","Offizielle Einschreibung"))," · ",x.status?sl("Manually checked: ","Manuell geprüft: ")+x.status:sl("Signup status unknown","Einschreibestatus unbekannt")),
+    card.append(el("p",null,el("a",{href:x.url,target:"_blank",rel:"noreferrer"},sl("Official signup","Offizielle Einschreibung"))," · ",x.status?sl("Manually checked","Manuell geprüft")+(x.checkedAt?" ("+PlannerActivities.clock.format(new Date(x.checkedAt))+")":"")+": "+x.status:sl("Signup status unknown","Einschreibestatus unbekannt")),
      x.lottery?el("p",{class:"note"},sl("Copied lottery window: ","Übernommener Lotteriezeitraum: ")+PlannerActivities.clock.format(x.lottery.from)+" – "+PlannerActivities.clock.format(x.lottery.to)+" (Europe/Zurich)"):null,
      el("label",{class:"check"},cb,sl("In-app reminder 24 hours before the start","Erinnerung im Planer 24 Stunden vor Beginn")),reminderLine(x));
     if(x.lottery && x.lottery.from<PlannerActivities.zurichInstant(x.date,x.from)-86400000 && Date.now()<x.lottery.to){
@@ -714,7 +714,8 @@ function ytBox(m,i,list,draw){const isYT=u=>/^https?:\/\/(www\.|m\.)?(youtube\.c
  const fill=(r,url)=>{const a=list().slice();const lines=r.items.map(v=>v.t.replace(/\s+/g," ")+" "+v.href+(v.min?" ("+v.min+" min)":""));
   a[i]=Object.assign({},a[i],{kind:"videos",name:a[i].name||r.title,url:url,list:lines.join("\n"),per:""});set("MAT",a);draw();};
  const look=async url=>{msg.textContent="Asking YouTube…";pls.textContent="";
-  try{const res=await fetch("api/youtube.php?url="+encodeURIComponent(url));const r=await res.json().catch(()=>({}));
+  const owner=sourceOwner();try{const res=await fetch("api/youtube.php?url="+encodeURIComponent(url));const r=await res.json().catch(()=>({}));
+   if(!sameSourceOwner(owner)||!msg.isConnected)return;
    if(!res.ok||r.error){msg.textContent=r.error||"YouTube could not be reached. Paste the list instead.";return;}
    if(r.kind==="channel"){if(!r.playlists.length){msg.textContent="This channel has no public playlists. Paste the links of the videos you want instead.";return;}
     msg.textContent=r.title+": which series do you want?";r.playlists.forEach(pl=>pls.append(el("button",{type:"button",class:"chip",onclick:()=>look(pl.href)},pl.title+" ("+pl.count+")")));return;}
@@ -1419,7 +1420,7 @@ function sec(id,title,body){const closed=(uiGet().closed||{})[id]??(get("H1")===
  b.onclick=()=>{const c=w.classList.toggle("closed");b.setAttribute("aria-expanded",c?"false":"true");hint.textContent=c?"show":"hide";const u=uiGet();u.closed=u.closed||{};u.closed[id]=c;uiSet("closed",u.closed);};
  w.append(el("h2",null,b),el("div",{class:"psec-b",id:"psec-"+id},...body.filter(Boolean)));return w;}
 const SECS=["exams","notes","today","flashcards","prep-checkin","week","next","hours","change","data"];
-function foldAll(c){const m={};if(c)SECS.forEach(k=>m[k]=1);uiSet("closed",m);render();}
+function foldAll(c){const m={};SECS.forEach(k=>m[k]=c);uiSet("closed",m);render();}
 SC.plan=()=>{const p=reviewPlanForDisplay(S.plan);if(!p)return SC.intro();
  const today=p.days.find(d=>d.date>=TODAY_ISO&&d.kind!=="off")||p.days[0];
  const idx=p.days.indexOf(today);
@@ -1543,7 +1544,7 @@ async function boot(){$("#app").append(el("p",{class:"lead",style:"margin-top:28
   Sources.clearGuest();
   $("#sheet").hidden=true;$("#sheet").replaceChildren();$("#pmap").hidden=true;$("#pmap").replaceChildren();
   mapPick=null;halfOpen=null;wkStart=null;calMode=null;calInitial=null;document.body.style.overflow="";
-  S.user=u;S.status="";S.cur="intro";
+  S.imports=[];S.imported=0;S.user=u;S.status="";S.cur="intro";
   let mine=null;
   try{mine=JSON.parse(localStorage.getItem(localKey()));}catch(_){}
   restore(mine||{});
@@ -1618,8 +1619,8 @@ function drawCal(keep){const sh=$("#sheet");const old=sh.querySelector(".body");
 function stepNav(prev,next,label){return el("div",{class:"nav"},prev?el("button",{type:"button",class:"btn ghost",onclick:()=>{calStep=prev;drawCal();}},"Back"):el("span"),el("button",{type:"button",class:"btn",onclick:()=>{calStep=next;drawCal();}},label||"Next"));}
 function calImport(){const log=S.imports||[];const last=log[log.length-1];
  const st=el("div",{"aria-live":"polite"});
- const f=el("input",{type:"file",accept:".ics,text/calendar","aria-label":"Calendar file",onchange:e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();
-  r.onload=()=>{const res=parseIcs(String(r.result));res.file=file.name.slice(0,60);res.at=new Date().toISOString();(S.imports=S.imports||[]).push(res);S.imported+=res.weekly+res.once+res.allday;persist();drawCal(true);};
+ const f=el("input",{type:"file",accept:".ics,text/calendar","aria-label":"Calendar file",onchange:e=>{const file=e.target.files[0];if(!file)return;const owner=sourceOwner();const r=new FileReader();
+  r.onload=()=>{if(!sameSourceOwner(owner)||!f.isConnected)return;const res=parseIcs(String(r.result));res.file=file.name.slice(0,60);res.at=new Date().toISOString();(S.imports=S.imports||[]).push(res);S.imported+=res.weekly+res.once+res.allday;persist();drawCal(true);};
   r.onerror=()=>{st.textContent="The file could not be read. Please try again.";};r.readAsText(file);}});
  const body=[el("h2",null,"Import your calendar (optional)"),el("p",{class:"lead"},"Upload a calendar file (.ics) from myStudies, Google, Apple or Outlook. We only keep start and end times; titles, places and notes are dropped, and the file is not kept."),
   el("p",{class:"note"},"Your lectures and exercise classes (HS26 timetable, Mathematics and Physics, 1st semester) are already in the calendar, so you only need a file for your other appointments.")];
@@ -1790,7 +1791,7 @@ function calMonth(mode){const ex=examDays(),rec=recRest();const out=el("div");
   const days=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();let editHere=null;
   for(let i=startDay;i<=days;i++){const d=new Date(m.getFullYear(),m.getMonth(),i);const k=iso(d);const inR=d>=TODAY&&d<=LAST;const ev=S.cal.events[k],rs=S.cal.rest[k];
    const cls="mday"+(!inR?" out":"")+(mode==="rest"&&rec[k]&&!rs?" rec":"")+(rs?" rest":"")+(ev?" ev":"")+(ex[k]?" exam":"");
-   const lines=[];if(ex[k])lines.push(ex[k]);(ev||[]).forEach(v=>lines.push(v.t||(v.all?"Event (all day)":"Event "+hm(v.s))));if(rs&&mode==="events")lines.push("rest");
+   const lines=[];if(ex[k])lines.push(ex[k]);(S.cal.activities||[]).filter(x=>x.date===k).forEach(x=>lines.push(activityTitle(x)+" "+PlannerEngine._.hm(x.from)));(ev||[]).forEach(v=>lines.push(v.t||(v.all?"Event (all day)":"Event "+hm(v.s))));if(rs&&mode==="events")lines.push("rest");
    const b=el("button",{type:"button",class:cls+(mode==="events"&&evDay===k?" open":""),"aria-pressed":String(mode==="events"?evDay===k:!!rs),"aria-label":short(d)+(lines.length?": "+lines.join(", "):""),"aria-haspopup":mode==="events"?"dialog":null},String(i),lines.slice(0,1).map(t=>el("small",null,t)),lines.length>1?el("small",null,"+"+(lines.length-1)+" more"):null);
    if(mode==="events"&&evDay===k)editHere=b;
    if(inR)b.onclick=e=>{e.stopPropagation();if(mode==="events"){evDay=evDay===k?null:k;}else{if(S.cal.rest[k])delete S.cal.rest[k];else S.cal.rest[k]=true;}drawCal(true);};

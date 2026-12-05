@@ -554,7 +554,7 @@
           for (var j=0;j<n;j++){
             var idx = n===1?group.length-1:Math.round(j*(group.length-1)/(n-1));
             var day=group[idx];
-            if (day&&countMocks(day)<perDay&&fitsMock(day,len,st,k)) {placeMock(day,s,len,st,placed+1,availablePapers.shift());placed++;}
+            if (day&&countMocks(day)<perDay&&fitsMock(day,len,st,k)) {placeMock(day,s,len,st,placed+1,availablePapers.shift(),donePapers);placed++;}
           }
         });
       });
@@ -637,7 +637,7 @@
         if (!pick.ch.firstDay) { pick.ch.firstDay = day.date; pick.ch.reviews = REVIEW_GAPS.map(function (g) { return addDays(day.date, g); }); }
         if (pick.kind === 'review') pick.ch.reviews.shift();
       });
-      day.sessions.sort(function (x, y) { return x.from < y.from ? -1 : 1; });
+      day.sessions.sort(function (x, y) { return x.from.localeCompare(y.from); });
     });
 
     /* 5. output */
@@ -701,21 +701,22 @@
     var start = fits[0][0];
     return [start, start + len];
   }
-  function placeMock(day, s, len, st, n, paper) {
+  function placeMock(day, s, len, st, n, paper, donePapers) {
+    const choose=paper?'Use the selected paper '+paper+'.':'Choose a different unused paper from the mock collection.'+(donePapers.length?' Already completed: '+donePapers.join(', ')+'.':'');
     var slot = mockSlot(day, len, st,s.k);
     if (slot.length===4) {
       const title=s.name+': split mock '+(paper||n);
       for(const [i,part] of ['mock','mock-continuation'].entries()) {
         const from=slot[2*i],to=slot[2*i+1];
         day.sessions.push({from:hm(from),to:hm(to),min:to-from,k:s.k,ch:null,kind:part,paper:paper,title:title+' ('+(i+1)+'/2)',
-          tasks:[i?'Finish the second half and correct your errors.':'Complete the first half under timed conditions.'],
+          tasks:[choose,i?'Finish the second half and correct your errors.':'Complete the first half under timed conditions.'],
           links:[{t:'Mock exams',href:s.mocks.href}]});
       }
       return;
     }
     day.sessions.push({ from: hm(slot[0]), to: hm(slot[1]), min: len, k: s.k, ch: null, kind: 'mock',
       paper:paper, title: s.name + ': full mock exam ' + (paper||n),
-      tasks: ['One past exam, timed like the real one (' + s.exam_min + ' min, aids: ' + s.aids + '), no breaks, no help.',
+      tasks: [choose,'One past exam, timed like the real one (' + s.exam_min + ' min, aids: ' + s.aids + '), no breaks, no help.',
         'Afterwards: mark it with the official solution and write down every mistake. That correction goes into one of the next blocks.'],
       links: [{ t: 'Mock exams', href: s.mocks.href }] });
   }
@@ -745,7 +746,7 @@
     var behind = open.slice().sort(function (x, y) { return deficit(y, st, minutesBy) - deficit(x, st, minutesBy); });
     if (day.phase === 'session') {
       // during the session the next exam comes first
-      var next = open.slice().sort(function (x, y) { return exams[x] < exams[y] ? -1 : 1; })[0];
+      var next = open.slice().sort(function (x, y) { return exams[x].localeCompare(exams[y]); })[0];
       behind = [next].concat(behind.filter(function (k) { return k !== next; }));
     }
     var n = st.mix === 'one per day' ? 1 : st.mix === 'mixed' ? open.length : 2;
@@ -799,7 +800,6 @@
       pool.sort(function (x, y) { return priority(y) - priority(x); });
       var ch = pool[0];
       if (ch.mat || ch.source) return { ch: ch, kind: 'material' };
-      if (day.light === 'before-exam') return {ch:ch,kind:'review'};
       if (light) return { ch: ch, kind: ch.done ? 'review' : 'theory' };
       var kind = 'theory';
       if (hard && (ch.methods||[]).includes('past exams') && ch.rating>=3) return {ch:ch,kind:'exam-questions'};
