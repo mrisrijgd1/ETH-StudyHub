@@ -9,6 +9,8 @@ require_once __DIR__ . '/shdb.php';
 
 const SH_GATE_COOKIE = 'sh_access';
 const SH_GATE_DAYS = 30;
+// The made-up Plan C test account (lib/test-login.php). Its cookie counts only while the test login is on.
+const SH_TEST_LOGIN_USER = '7e570000-0000-4000-8000-00000000a1a1';
 
 function sh_gate_key(): string {
     $f = sh_data_dir('gate') . '/key';
@@ -42,7 +44,17 @@ function sh_gate_check(string $v, ?int $now = null): ?string {
 
 function sh_gate_signed_in(): bool {
     $v = (string)($_COOKIE[SH_GATE_COOKIE] ?? '');
-    return $v !== '' && sh_gate_check($v) !== null;
+    $uid = $v !== '' ? sh_gate_check($v) : null;
+    if ($uid === null) { return false; }
+    if ($uid === SH_TEST_LOGIN_USER) {
+        // Test account: only on the test site, only while its key file is valid (never on the live site,
+        // where lib/test-login.php is not even copied).
+        $lib = __DIR__ . '/test-login.php';
+        if (!is_file($lib)) { return false; }
+        require_once $lib;
+        return sh_test_login_config() !== null;
+    }
+    return true;
 }
 
 function sh_gate_set_cookie(string $value, int $maxAge): void {

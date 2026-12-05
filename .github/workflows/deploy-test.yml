@@ -16,6 +16,10 @@ name: Deploy a branch to the test site (test.study-hub.ch)
 #   secret   TEST_BASIC_AUTH   optional "user:password" for a browser password on the whole test site.
 #                              When set, every run writes the password file OUTSIDE the site folder
 #                              (~/.htpasswd-test-studyhub, hashed) and turns the protection on in .htaccess.
+#   secret   TEST_LOGIN_KEY    optional: the Plan C test key for AI testers (a long random text, 32+ characters).
+#                              Used only when "test_login" below is set to a number of days. The run stores just
+#                              its SHA-256 hash in ~/studyhub-data/test-login/config.json on the TEST hosting,
+#                              with an expiry date. "off" deletes that file. See api/lib/test-login.php.
 #
 # DNS: test.study-hub.ch needs an A (and AAAA) record in the study-hub.ch zone pointing at
 # Rachel's hosting. Nothing else is needed from the production organisation.
@@ -32,6 +36,11 @@ on:
         description: "Dry run (only list what would change, copy nothing)"
         type: boolean
         default: true
+      test_login:
+        description: "Plan C test login for AI testers (test site only): leave, off, or days it stays on"
+        type: choice
+        options: [leave as it is, "off", "1", "3", "7", "14"]
+        default: leave as it is
 
 permissions:
   contents: read
@@ -155,6 +164,28 @@ jobs:
             --filter='P /.htpasswd' \
             -e "ssh -i $HOME/.ssh/deploy_key -o BatchMode=yes" \
             ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
+
+      - name: Plan C test login (only when asked)
+        if: ${{ inputs.test_login != 'leave as it is' }}
+        env:
+          TEST_LOGIN: ${{ inputs.test_login }}
+          LOGIN_KEY: ${{ secrets.TEST_LOGIN_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          S="ssh -i $HOME/.ssh/deploy_key -o BatchMode=yes $DEPLOY_USER@$DEPLOY_HOST"
+          if [ "$TEST_LOGIN" = "off" ]; then
+            [ "$DRY_RUN" = "true" ] && { echo "DRY RUN: would turn the test login off."; exit 0; }
+            $S 'rm -f "$HOME/studyhub-data/test-login/config.json"' && echo "Test login is OFF."
+            exit 0
+          fi
+          case "$TEST_LOGIN" in 1|3|7|14) ;; *) echo "::error::test_login must be off or 1, 3, 7 or 14 days."; exit 1 ;; esac
+          if [ ${#LOGIN_KEY} -lt 32 ]; then echo "::error::The secret TEST_LOGIN_KEY is missing or shorter than 32 characters."; exit 1; fi
+          NOW=$(date +%s); EXP=$((NOW + TEST_LOGIN * 86400))
+          HASH=$(printf '%s' "$LOGIN_KEY" | sha256sum | cut -d' ' -f1)
+          CONFIG=$(printf '{"key_sha256":"%s","created":%s,"expires":%s}' "$HASH" "$NOW" "$EXP")
+          if [ "$DRY_RUN" = "true" ]; then echo "DRY RUN: would turn the test login on until $(date -u -d @$EXP)."; exit 0; fi
+          printf '%s\n' "$CONFIG" | $S 'umask 077; mkdir -p "$HOME/studyhub-data/test-login" && cat > "$HOME/studyhub-data/test-login/config.json"'
+          echo "Test login is ON until $(date -u -d @$EXP) (UTC): https://test.study-hub.ch/api/test-login.php"
 
       - name: Remove the key
         if: always()

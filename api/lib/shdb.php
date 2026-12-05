@@ -130,6 +130,14 @@ function sh_migrate(PDO $pdo): void {
 // StudyHub only needs the login's id (the address stays with the login service).
 function sh_user_from_token(string $token): ?array {
     if ($token === '' || strlen($token) > 4096) { return null; }
+    if (strncmp($token, 'shtest.', 7) === 0) {
+        // Plan C test token: only on test.study-hub.ch while its key file is valid (lib/test-login.php,
+        // which is never copied to the live site, so there this is always null).
+        $lib = __DIR__ . '/test-login.php';
+        if (!is_file($lib)) { return null; }
+        require_once $lib;
+        return sh_test_login_user($token);
+    }
     $cacheDir = sh_data_dir('cache');
     $cf = $cacheDir . '/' . hash('sha256', $token) . '.json';
     if (is_file($cf) && filemtime($cf) > time() - 120) {
