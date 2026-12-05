@@ -1376,65 +1376,7 @@ w[0] = 7;</code></pre>
 </ol>
 <details><summary>Solution</summary><div><p><em>Frame:</em> each statement is about one rule of sections 3, 5 or 8; find it, then decide.</p><p>1. <strong>False:</strong> a reference must be initialised with an L-value; the literal 5 has no address (p. 108). 2. <strong>False:</strong> a reference can't be moved to another object; <code>r = b</code> assigns b's value to a. Now a = 2, and r is still an alias of a. 3. <strong>True</strong> (p. 113). 4. <strong>False:</strong> <code>at</code> checks the index and stops the program with an error (p. 100). It is <code>v[i]</code> that is undefined.</p></div></details>
 
-<h3 id="ex-6">Exercise 6 (exam task at the computer: inversions of a permutation, Informatik exam summer 2013, task 4, adapted) · 8 points</h3>
-<p class="small"><strong>Exam conditions:</strong> no hints and no guided questions. This is the task as the exam at the computer sets it. Write it in the editor and press <em>Check</em>. It counts only if every test passes, and only if you wrote it before opening the solution. The real exam also grades with tests you cannot see, so try one edge case of your own first.</p>
-<p>A <strong>permutation</strong> of $\{1, \dots, n\}$ is a bijective map $\pi$ from this set to itself. An <strong>inversion</strong> is a pair $(i, j)$ with $1 \le i &lt; j \le n$ and $\pi(i) &gt; \pi(j)$. Example: $\pi = (5, 3, 2, 4, 1)$, that is $\pi(1) = 5$, $\pi(2) = 3$ and so on. Here $(1, 2)$ is an inversion, since $5 &gt; 3$, and $(3, 4)$ is not, since $2 &lt; 4$. This permutation has 8 inversions. Write the function <code>inversions</code> below. The vector holds $\pi(1), \dots, \pi(n)$ at the indices $0, \dots, n - 1$. <strong>Restriction, as in the exam:</strong> at most 6 statements in the body.</p>
-<p class="small">Source: Informatik exam summer 2013, task 4 (25 of 120 points). The exam passed the permutation as a pointer range <code>(const int* begin, const int* end)</code>, which is lesson 14. Here it comes as a <code>const</code> reference to a vector. The idea stays the same.</p>
-<pre class="code" data-tests="[{&quot;in&quot;:&quot;5\n5 3 2 4 1&quot;,&quot;out&quot;:&quot;8&quot;},{&quot;in&quot;:&quot;1\n1&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;3\n1 2 3&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;3\n3 2 1&quot;,&quot;out&quot;:&quot;3&quot;},{&quot;in&quot;:&quot;4\n2 1 4 3&quot;,&quot;out&quot;:&quot;2&quot;},{&quot;in&quot;:&quot;6\n6 5 4 3 2 1&quot;,&quot;out&quot;:&quot;15&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;0&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
-<span class="tk-p">#include &lt;vector&gt;</span>
-
-<span class="tk-c">// PRE: pi stores a permutation of {1, ..., n}, n = pi.size(),</span>
-<span class="tk-c">//      with pi(i) at index i-1</span>
-<span class="tk-c">// POST: returns the number of inversions of pi</span>
-<span class="tk-k">int</span> inversions(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; pi) {
-  <span class="tk-c">// at most 6 statements</span>
-}
-
-<span class="tk-k">int</span> main() {
-  <span class="tk-k">int</span> n;
-  <span class="tk-k">std</span>::cin &gt;&gt; n;
-  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; pi = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;(n);
-  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
-    <span class="tk-k">std</span>::cin &gt;&gt; pi[i];
-  }
-  <span class="tk-k">std</span>::cout &lt;&lt; inversions(pi) &lt;&lt; <span class="tk-s">"\n"</span>;
-  <span class="tk-k">return</span> 0;
-}</code></pre>
-<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
-<p><em>Frame:</em> look at every pair of indices $i &lt; j$ once and count those with <code>pi[i] &gt; pi[j]</code>. Two nested loops do this: the inner one starts at $j = i + 1$, so no pair is counted twice and no element is compared with itself. Hand check with (3, 2, 1): the pairs (3, 2), (3, 1) and (2, 1) are all inversions, so the answer is 3. In general, the reversed permutation has the most inversions: every one of the $\binom{n}{2}$ pairs, which is 15 for $n = 6$.</p>
-<pre class="code" data-run="1" data-stdin="5\n5 3 2 4 1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
-<span class="tk-p">#include &lt;vector&gt;</span>
-
-<span class="tk-c">// PRE: pi stores a permutation of {1, ..., n}, n = pi.size(),</span>
-<span class="tk-c">//      with pi(i) at index i-1</span>
-<span class="tk-c">// POST: returns the number of inversions of pi</span>
-<span class="tk-k">int</span> inversions(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; pi) {
-  <span class="tk-k">int</span> count = 0;                                    <span class="tk-c">// 1</span>
-  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(pi); ++i) {        <span class="tk-c">// 2</span>
-    <span class="tk-k">for</span> (<span class="tk-k">int</span> j = i + 1; j &lt; <span class="tk-k">std</span>::ssize(pi); ++j) {  <span class="tk-c">//   every pair i &lt; j once</span>
-      <span class="tk-k">if</span> (pi[i] &gt; pi[j]) {
-        ++count;
-      }
-    }
-  }
-  <span class="tk-k">return</span> count;                                     <span class="tk-c">// 3</span>
-}
-
-<span class="tk-k">int</span> main() {
-  <span class="tk-k">int</span> n;
-  <span class="tk-k">std</span>::cin &gt;&gt; n;
-  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; pi = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;(n);
-  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
-    <span class="tk-k">std</span>::cin &gt;&gt; pi[i];
-  }
-  <span class="tk-k">std</span>::cout &lt;&lt; inversions(pi) &lt;&lt; <span class="tk-s">"\n"</span>;
-  <span class="tk-k">return</span> 0;
-}</code></pre>
-<pre class="out"><code>8</code></pre>
-<p><strong>Marking (8 points):</strong> 2 for walking all pairs with $i &lt; j$ (an inner loop from 0 counts every inversion twice and the pair $(i, i)$ too), 2 for the comparison in the right direction, 2 for staying inside the vector, with <code>std::ssize</code> or an <code>int</code> cast (<a class="xl" href="#s3-bounds">section 3</a>), 1 for the statement limit, 1 for $n = 0$ and $n = 1$ without a special case. A loop written as <code>i &lt; pi.size() - 1</code> is the trap here: for $n = 0$, <code>pi.size() - 1</code> wraps around to a huge unsigned number, and the test with $n = 0$ catches it.</p>
-</div></details>
-
-<h2 id="exam-challenge">Exam challenge (optional)</h2>
+<!-- removed: old exam item (VMP, Dec 2026) --><h2 id="exam-challenge">Exam challenge (optional)</h2>
 <p>Independent exam-style practice, written by StudyHub. These points do not count towards the lesson score or completion. Try each problem without help, then open its solution.</p>
 <h3 id="exam-challenge-1">Problem 1: Aliasing and copies · 6 points</h3>
 <p>Give the final vector v and value k, and explain which changes are visible to the caller.</p>

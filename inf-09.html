@@ -1180,42 +1180,7 @@ rational d = {1, 2};
 <details><summary>Solution</summary><div><p><em>Frame:</em> a reference parameter changes the caller's object; the returned reference is that object again.</p>
 <p>First line: a = (1 · 3 + 2 · 1)/(2 · 3) = <code>5 / 6</code>. Second: <code>c += d</code> makes c = (1 · 2 + 1 · 1)/(1 · 2) = 3/2 and returns c itself; then <code>+= d</code> again on c: (3 · 2 + 2 · 1)/(2 · 2) = 8/4. Printed: <code>8 / 4</code>. If <code>+=</code> returned a <code>rational</code> by value, the second <code>+=</code> would change a temporary copy, and c would stay 3/2.</p></div></details>
 
-<h3 id="ex-3">Exercise 3 (Informatik exam winter 2009/10, task 5, old exam) · 23 points</h3>
-<p>For a computer game, points in space are given as</p>
-<pre class="code"><code><span class="tk-k">struct</span> point {
-  <span class="tk-k">double</span> x, y, z;
-};</code></pre>
-<p>(a) Implement <code>double distance(const point&amp; p)</code>: the distance of p from the origin. Tip: <code>std::sqrt</code>. (7 points)</p>
-<p>(b) Propose a struct <code>line</code> to represent straight lines in space. A line need not have a unique representation, but every object of type <code>line</code> must determine a unique line. If necessary, define an invariant (<code>// INV:</code>). (8 points)</p>
-<p>(c) Based on your proposal, implement <code>line line_through(const point&amp; a, const point&amp; b)</code>, the line through a and b. Make sure the invariant holds, either by a precondition or by tests in the function. (8 points)</p>
-<details class="hint"><summary>Hint 1</summary><div><p>From linear algebra: a line is a point plus all multiples of a direction, $\{p + t\,d : t \in \mathbb{R}\}$. Which d must be forbidden?</p></div></details>
-<details class="hint"><summary>Hint 2</summary><div><p>For (c), the direction from a to b is b − a. When is it forbidden?</p></div></details>
-<details><summary>Solution</summary><div><p><em>Frame:</em> (a) member access and a formula; (b) members that describe the object, plus an invariant that rules out the invalid combinations; (c) a PRE that guarantees the invariant. No official solution exists; written by StudyHub, checked by compiling.</p>
-<pre class="code"><code><span class="tk-p">#include &lt;cmath&gt;</span>
-
-<span class="tk-c">// POST: returns the distance of p from the origin</span>
-<span class="tk-k">double</span> distance(<span class="tk-k">const</span> point&amp; p) {
-  <span class="tk-k">return</span> <span class="tk-k">std</span>::sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
-}
-
-<span class="tk-c">// represents the line {p + t * d : t real}</span>
-<span class="tk-k">struct</span> line {
-  point p;  <span class="tk-c">// a point on the line</span>
-  point d;  <span class="tk-c">// the direction</span>
-  <span class="tk-c">// INV: d is not (0, 0, 0)</span>
-};
-
-<span class="tk-c">// PRE:  a and b are different points</span>
-<span class="tk-c">// POST: returns the line through a and b</span>
-line line_through(<span class="tk-k">const</span> point&amp; a, <span class="tk-k">const</span> point&amp; b) {
-  line result;
-  result.p = a;
-  result.d = {b.x - a.x, b.y - a.y, b.z - a.z};
-  <span class="tk-k">return</span> result;
-}</code></pre>
-<p>Why the invariant: with d = (0, 0, 0), $\{p + t\,d\}$ is the single point p, not a line. Every other d gives exactly one line (different p, d can give the same line: allowed). In (c), a ≠ b is exactly what makes b − a ≠ 0. Points: (a) correct formula and return; (b) two points members, the meaning written down, the invariant; (c) the PRE, the direction b − a, returning the struct.</p></div></details>
-
-<h3 id="ex-4">Exercise 4 (output chains, after script p. 157) · 3 points</h3>
+<!-- removed: old exam item (VMP, Dec 2026) --><h3 id="ex-4">Exercise 4 (output chains, after script p. 157) · 3 points</h3>
 <p>Someone writes <code>void operator&lt;&lt;(std::ostream&amp; out, rational r) { out &lt;&lt; r.n &lt;&lt; "/" &lt;&lt; r.d; }</code>. Which of these lines compile? (1 point each)</p>
 <p>(a) <code>std::cout &lt;&lt; r;</code> &nbsp; (b) <code>std::cout &lt;&lt; r &lt;&lt; "\n";</code> &nbsp; (c) <code>std::cout &lt;&lt; "r = " &lt;&lt; r;</code></p>
 <details><summary>Solution</summary><div><p><em>Frame:</em> write each line as nested calls; our overload may only be the outermost one.</p>
