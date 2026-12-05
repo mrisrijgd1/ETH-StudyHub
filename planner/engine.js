@@ -23,7 +23,7 @@
 })(typeof self !== 'undefined' ? self : this, function (reviewScheduler) {
   'use strict';
 
-  var VERSION = 'rule-1';
+  var VERSION = 'rule-2';
   var CAL_START = 7 * 60;          // calendar rows start at 07:00, 30 minutes each
   var ROW = 30;
   var MAX_DAY = 8 * 60;            // Rachel, 26 Nov 2026: never more than 8 h a day
@@ -39,7 +39,7 @@
   function diffDays(a, b) { return Math.round((toDate(b) - toDate(a)) / 864e5); }
   function dow(s) { return (toDate(s).getUTCDay() + 6) % 7; }                 // 0 = Monday
   function weekStart(s) { return addDays(s, -dow(s)); }
-  function toMin(t, def) { if (!t || !/^\d{1,2}:\d{2}$/.test(t)) return def; var p = t.split(':'); return +p[0] * 60 + +p[1]; }
+  function toMin(t, def) { if (!t || !/^\d{1,2}:\d{2}$/.test(t)) return def; var p = t.split(':'); return +p[0] < 24 && +p[1] < 60 ? +p[0] * 60 + +p[1] : def; }
   function hm(m) { m = Math.round(m); return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
 
   /* ---------- intervals: arrays of [from, to] in minutes, sorted, non-overlapping ---------- */
@@ -58,40 +58,62 @@
   function num(v, def) { var n = parseFloat(v); return isFinite(n) ? n : def; }
   function settings(prog, a) {
     var dayStart = toMin(a.F5_s, 510), dayEnd = toMin(a.F5_e, 1080);
-    var wake = toMin(a.F1_w, null), bed = toMin(a.F1_b, null);
+    var sleep = a.A2_sleep !== false;
+    var wake = sleep ? toMin(a.F1_w, null) : null, bed = sleep ? toMin(a.F1_b, null) : null;
     if (wake !== null) dayStart = Math.max(dayStart, wake + 30);
     if (bed !== null) { if (bed < 360) bed += 1440; dayEnd = Math.min(dayEnd, bed - 60); }   // no study in the last hour before bed
     var weekendStart = dayStart, weekendEnd = dayEnd;
-    var wkWake = toMin(a.F2_w, null), wkBed = toMin(a.F2_b, null);
+    var wkWake = sleep ? toMin(a.F2_w, null) : null, wkBed = sleep ? toMin(a.F2_b, null) : null;
     if (wkWake !== null) weekendStart = Math.max(toMin(a.F5_s, 510), wkWake + 30);
     if (wkBed !== null) { if (wkBed < 360) wkBed += 1440; weekendEnd = Math.min(toMin(a.F5_e, 1080), wkBed - 60); }
-    var cap = Math.min(MAX_DAY, num(String(a.E6 || '').split(' ')[0], 8) * 60);
+    var cap = ({'4 h':240,'6 h':360,'8 h':480})[a.E6] || MAX_DAY;
     var block = { '25': 25, '50': 50, '90': 90 }[String(a.F5_b || '')] ||
       { '25 min': 25, '50 min': 50, '90 min': 90 }[a.G3] || 50;
+    var ways = a.A2_ways && Array.isArray(a.I1) ? a.I1 : [];
+    var focusLimit = {'25 min':25,'50 min':50,'90 min':90}[a.G3] || 90;
+    block = Math.min(block, focusLimit, ways.includes('shorter blocks') ? 25 : 90);
     var brk = block >= 90 ? 20 : block >= 50 ? 10 : 5;
     var lenPick = { '5 min': 5, '10 min': 10, '15 min': 15, '30 min': 30 }[a.F6_len];
     if (lenPick) brk = lenPick;
+    var weeklyHours = Math.max(0,Math.min(56,num(a.C7,44)));
+    var friction = Array.isArray(a.G8) ? a.G8 : [];
+    var startBuffer = Math.max(0, Math.min(4,num(a.G6,1)-1))*5;
+    dayStart += startBuffer;
+    weekendStart += startBuffer;
     var shares = {}, sum = 0;
     prog.subjects.forEach(function (s) { var v = a.D6 && a.D6[s.k] != null ? num(a.D6[s.k], s.default_share) : s.default_share; shares[s.k] = Math.max(0, v); sum += shares[s.k]; });
     prog.subjects.forEach(function (s) { shares[s.k] = sum ? shares[s.k] / sum : 1 / prog.subjects.length; });
+    var ties = {};
+    var names = prog.subjects.map(s => s.name);
+    var rank = Array.isArray(a.B8) && (a.B8_explicit || names.join('|') !== a.B8.join('|')) ? a.B8 : [];
+    prog.subjects.forEach(function(s){
+      var pos = rank.indexOf(s.name);
+      var grade = Math.max(4, Math.min(6, num(a['C2_'+s.k],4)));
+      var confidence = Math.max(1, Math.min(5,num(a['C4_'+s.k],3)));
+      ties[s.k] = (pos >= 0 ? (names.length-pos)*15 : 0) + (grade-4)*15 + (3-confidence)*10;
+    });
     var completion = { 'under 50 %': 0.6, '50 to 75 %': 0.75, '75 to 90 %': 0.85, 'almost all': 0.95 }[a.G7] || 0.8;
     return {
       dayStart: dayStart, dayEnd: dayEnd, weekendStart: weekendStart, weekendEnd: weekendEnd,
       lunch: toMin(a.F5_l, 750), pmStart: Math.max(toMin(a.F5_l, 750), toMin(a.F5_pm, toMin(a.F5_l, 750) + 60)), cap: cap,
-      weekly: Math.min(7 * cap, num(a.C7, 44) * 60), lectureWeekly: Math.min(num(a.C7, 44), 25) * 60,
+      weekly: Math.min(7 * cap, weeklyHours * 60), lectureWeekly: Math.min(weeklyHours, 25) * 60,
       block: block, brk: brk, shares: shares,
-      peak: (a.F3 && a.F3.length ? a.F3 : ['late morning']).map(function (p) { return PERIODS[p]; }).filter(Boolean),
+      peak: (Array.isArray(a.F3) && a.F3.length ? a.F3 : ['late morning']).map(function (p) { return PERIODS[p]; }).filter(Boolean),
       low: PERIODS[a.F4] || null,
-      mix: a.H2 || 'two per day', hardFirst: a.H3 === 'the hardest task', split: a.H4 === 'split when needed',
+      ties: ties, attendance: a, friction:friction, secondPass:(a.C6||[]).includes('all material seen twice'),
+      recovery: a.A2_sleep && Number(a.F7) <= 2 && Number(a.F7)>0, ways: ways, mix: a.H2 || (ways.includes('fewer choices per day') ? 'one per day' : ways.includes('more variety') ? 'mixed' : 'two per day'), hardFirst: a.H3 === 'the hardest task', split: a.H4 === 'split when needed',
       proofLevel: a.D3 || '', completion: completion
     };
   }
 
+  function confirmed(prog, date) {
+    return validIsoDate(date) && date >= prog.lecture_period.start && date <= prog.exam_session.to;
+  }
   function examDates(prog, a) {
     var out = {};
     prog.subjects.forEach(function (s) {
       var v = a['B5_' + s.k];
-      out[s.k] = v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : prog.exam_session.from;   // unknown: plan to the start of the session
+      out[s.k] = confirmed(prog, v) ? v : prog.exam_session.from;   // unknown: plan to the start of the session
     });
     return out;
   }
@@ -113,43 +135,64 @@
     if ((b.fixed || b.lab === 'lecture') && day > prog.lecture_period.end) return false;   // lectures stop after the lecture period
     return true;
   }
-  function freeTime(day, st, cal, prog) {
+  function attending(box, answers, prog) {
+    // Only a programme lecture in its original slot is controlled by attendance.
+    if (!box.fixed || box.week) return true;
+    var slot = prog.timetable?.slots.find(x => x.type === 'lecture' && x.title === box.t &&
+      x.day === box.d && toMin(x.from) === CAL_START + box.s * ROW && toMin(x.to) === CAL_START + box.e * ROW);
+    return !slot || !['recording','script only','StudyHub only'].includes(answers['E3_'+slot.k]);
+  }
+  function freeTime(day, st, cal, prog, minGap = 25) {
     var weekend = dow(day) >= 5;
     var s = weekend ? st.weekendStart : st.dayStart, e = weekend ? st.weekendEnd : st.dayEnd;
     if (e - s < 30) return [];
     var free = [[s, e]];
     free = subtract(free, st.lunch, st.pmStart);   // the break between the morning and the afternoon half-day
     (cal.boxes || []).forEach(function (b) {
-      if (boxApplies(b, day, cal, prog)) free = subtract(free, CAL_START + b.s * ROW, CAL_START + b.e * ROW);
+      if (attending(b,st.attendance,prog) && boxApplies(b, day, cal, prog)) free = subtract(free, CAL_START + b.s * ROW, CAL_START + b.e * ROW);
     });
     ((cal.events || {})[day] || []).forEach(function (ev) {
       if (ev.all) free = [];
       else free = subtract(free, CAL_START + ev.s * ROW, CAL_START + ev.e * ROW);
     });
-    return free.filter(function (f) { return f[1] - f[0] >= 25; });
+    (cal.activities || []).filter(x => x.date === day).forEach(x => { free = subtract(free,x.from-x.travel,x.to+x.travel); });
+    return free.filter(function (f) { return f[1] - f[0] >= minGap; });
   }
 
   /* ---------- the material: one work item per chapter ---------- */
+  // Chapter indices in the current programme. Cross-cutting aspects train a task format below.
+  var aspects = {
+    'epsilon-delta proofs':[6,12], 'supremum arguments':[5], 'sequences and limits':[9,10,11,12],
+    'series and convergence tests':[13,14,15], Taylor:[20], 'integration techniques':[8,18,19], 'differential equations':[21],
+    'setting up equations':[0,1,2], 'free-body diagrams':[2,9], 'energy and momentum':[1,4,5,6,7],
+    'rotation and moment of inertia':[10], oscillations:[11,12], thermodynamics:[13,14,15], 'units and estimates':[0,4],
+    'writing code by hand':[2,3,6], 'tracing code':[1,2,3], recursion:[6], 'pointers and memory':[11,12,13],
+    'number representation':[7], 'choosing containers':[4,10], 'exam time pressure':[2,3,6]
+  };
   function chapters(prog, a, progress) {
     var list = [];
     prog.subjects.forEach(function (s) {
-      var struggles = a['D2_' + s.k] || [];
+      var struggles = Array.isArray(a['D2_'+s.k]) ? a['D2_'+s.k] : [];
       s.chapters.forEach(function (c, i) {
         var r = num(a['D1_' + s.k + '_' + i], null);
         var seen = progress && progress[c.href];
         if (r === null) r = seen ? 3 : 2;                      // not rated: assume "read it" (2), or 3 if StudyHub says done
         r = Math.max(1, Math.min(5, r));
         var gap = Math.max(0.5, 5 - r);
-        var hit = struggles.some(function (x) { return c.n.toLowerCase().indexOf(String(x).split(' ')[0].toLowerCase()) >= 0; });
+        var hit = struggles.some(function (x) { return aspects[x]?.includes(i); });
         var need = Math.round((40 + 35 * gap) * (0.6 + 0.4 * c.w) * PAD / 5) * 5;   // minutes, padded
         if (hit) need = Math.round(need * 1.25 / 5) * 5;
         // main material = the official script: link the chapter's pages, and give weak chapters time to read them
-        var sc = /script/.test(String(a['M1_' + s.k] || '')) && s.script && c.script ? { href: s.script.href, title: s.script.title, from: c.script.from, to: c.script.to } : null;
+        var sc = /script/.test(String(a['M1_'+s.k] || a['E3_'+s.k] || '')) && s.script && c.script ? { href: s.script.href, title: s.script.title, from: c.script.from, to: c.script.to } : null;
         if (sc && r <= 3) {
           var perPage = s.k === 'ana' ? (c.proofs ? 8 : 6) : 4;   // minutes per printed page, first estimate
           need = Math.max(need, Math.round((sc.to - sc.from + 1) * perPage * (r <= 2 ? 1 : 0.6) * PAD / 5) * 5);
         }
         list.push({ id: s.k + ':' + i, k: s.k, i: i, name: c.n, href: c.href, w: c.w, rating: r, gap: gap,
+          series: a['D4_'+s.k], proofLevel: a.D3, goal: a.C1, methods: a.G1||[], group:a.G5, ways:a.A2_ways ? a.I1||[] : [],
+          fraction:num(a.G2,null), attend:a['E3_'+s.k],
+          morePractice: a.G2 != null && num(a.G2,40)<40 || (a.G1 || []).some(x=>['reread notes','watch videos','write summaries'].includes(x)),
+          repeatProblems: a['B3_'+s.k] === 'Repeat' ? a.B4 || [] : [],
           proofs: !!c.proofs && s.k === 'ana', struggle: hit, need: need, done: 0, firstDay: null, reviews: [], script: sc });
       });
     });
@@ -199,7 +242,7 @@
   function prepCheckins(a, chs, day) {
     // Only exact ISO dates, supported confidence values and known official chapter IDs/URLs count.
     // A check-in never changes completion or the student's self-rating.
-    var known = {};
+    var known = Object.create(null);
     chs.forEach(function (c) { if (!c.mat && !c.source) { known[c.id] = c; known[c.href] = c; } });
     var out = {};
     (Array.isArray(a.PREP_CHECKINS) ? a.PREP_CHECKINS : []).slice(0, 200).forEach(function (x) {
@@ -275,6 +318,8 @@
       tasks = ['Close the script and write down the main definitions and results of "' + ch.name + '" from memory, then check.',
         s.links.flashcards ? 'Flashcards for this chapter.' : 'Solve one exercise from this chapter without notes.'];
       if (s.links.flashcards) links.push({ t: 'Flashcards', href: s.links.flashcards });
+    } else if (kind === 'guided-problem') {
+      tasks = ['Try the first exercise on this topic with the example closed.', 'Compare the first step, then finish the exercise and check your result.'];
     } else if (kind === 'proof') {
       tasks = ['Write the proof skeleton of one theorem in "' + ch.name + '"' + (sc ? ' (' + pp + ')' : '') + ': the idea, then the steps.',
         'Explain each step to yourself in one sentence (why does it hold?).',
@@ -293,41 +338,89 @@
         'End with recall: close everything and write down the key results.'];
       links.push({ t: 'Past exams', href: s.links.exams });
     }
+    if (kind === 'proof' && ch.proofLevel) {
+      var first = {"I can't follow them yet":'Read the worked proof and identify its hypotheses before filling one missing step.',
+        'I learn them line by line':'Cover the proof and rebuild its outline before checking individual lines.',
+        'I understand the idea and can rebuild them':'Reconstruct the proof from its statement, then check the first gap.',
+        'I can write my own':'Write the proof unaided under a time limit, then check the hypotheses.'}[ch.proofLevel];
+      if (first) tasks[0] = first;
+    }
+    if (kind==='review' && (ch.methods||[]).includes('write summaries'))
+      tasks[0]='Write a three-line summary from memory, compare it with the chapter, and correct one omission.';
+    if (kind==='review' && (ch.methods||[]).includes('solve Serien'))
+      tasks[1]='Redo one previously missed Serie exercise without the solution, then check it.';
+    if (kind==='review' && ((ch.methods||[]).includes('explain to others') || ch.group==='mostly in a group' ||
+        ch.ways?.includes('a study partner') || ch.group==='sometimes in a group' && ch.proofs))
+      tasks[0]='Explain one result aloud. A partner can question one step; working alone, write your own counterexample.';
+    if (kind==='theory' && ch.attend==='recording') tasks[0]='Replay the relevant lecture segment, pause it, and derive the result without looking.';
     return { kind: kind, title: s.name + ': ' + ch.name, tasks: tasks, links: links };
   }
 
   /* ---------- the plan ---------- */
   function makePlan(prog, answers, calendar, opts) {
-    var a = answers || {}, cal = calendar || {}, o = opts || {};
+    var a = {...(answers || {})}, cal = calendar || {}, o = opts || {};
+    for (const key of ['G1','G8','I1','C6','B4']) if (!Array.isArray(a[key])) a[key]=[];
     var st = settings(prog, a);
+    st.halves = cal.half || {};
+    // An accepted activity in genuine spare time must not change the original study
+    // budget or reshuffle the review slot merely because a free interval is shorter.
+    // If changed answers put work across an accepted journey, honour the commitment.
+    if (Array.isArray(cal.activities) && cal.activities.length) {
+      const baseline=makePlan(prog,a,{...cal,activities:[]},o);
+      const overlaps=cal.activities.some(x=>{
+        const day=baseline.days.find(d=>d.date===x.date);
+        return day?.sessions.some(s=>toMin(s.from)-st.brk < x.to+x.travel && toMin(s.to)+st.brk > x.from-x.travel);
+      });
+      if(!overlaps) return baseline;
+    }
     var exams = examDates(prog, a);
     var examOn = {};
-    Object.keys(exams).forEach(function (k) { (examOn[exams[k]] = examOn[exams[k]] || []).push(k); });
+    Object.keys(exams).filter(k => confirmed(prog, a['B5_'+k])).forEach(function (k) { (examOn[exams[k]] = examOn[exams[k]] || []).push(k); });
     var lastExam = Object.keys(exams).map(function (k) { return exams[k]; }).sort().pop();
     var practiceWindow = null;
-    if (validIsoDate(a.B5_inf) && validIsoDate(a.B5_phy) && validIsoDate(a.B5_ana)) {
+    if (confirmed(prog,a.B5_inf) && confirmed(prog,a.B5_phy) && confirmed(prog,a.B5_ana)) {
       var infEnd = a.B5_inf, otherStart = a.B5_phy < a.B5_ana ? a.B5_phy : a.B5_ana;
       if (infEnd < otherStart) { var start = addDays(infEnd, 1), end = addDays(start, 6); if (end >= otherStart) end = addDays(otherStart, -1); practiceWindow = { from: start, to: end }; }
     }
     var firstExam = Object.keys(exams).map(function (k) { return exams[k]; }).sort()[0];
-    var today = o.today || iso(new Date());
+    var actualToday = o.today || iso(new Date());
+    var today = o.previousPlan && validIsoDate(o.affectedFrom) && o.affectedFrom > actualToday ? o.affectedFrom : actualToday;
     var warnings = [];
-    if (today > lastExam) return { version: VERSION, llm: false, made: today, days: [], warnings: ['All exams are in the past.'] };
+    if (today > lastExam && o.previousPlan) return o.previousPlan;
 
     var subj = {}; prog.subjects.forEach(function (s) { subj[s.k] = s; });
     var chs = chapters(prog, a, o.progress);
-    var history = [], locked = [];
-    (o.previousPlan ? o.previousPlan.days : []).forEach(function (day) {
+    var history = [], locked = [], completed = {};
+    var previousDays = Array.isArray(o.previousPlan?.days) ? o.previousPlan.days : [];
+    previousDays.forEach(function (day) {
       if (day.date < today) history.push(day);
-      if (day.date === today) locked = day.sessions.filter(function (session) { return toMin(session.from) <= o.now; });
+      if (day.date > today) completed[day.date] = day.sessions.filter(s=>s.completed);
+      if (day.date === today) locked = day.sessions.filter(function (session) { return session.completed || (day.date === actualToday && toMin(session.from) <= o.now); });
     });
-    var studied = new Set(history.flatMap(function (day) { return day.sessions; }).concat(locked)
+    for(const d of history){
+      for(const task of d.sessions){
+        const chapter=chs.find(c=>c.id===task.ch&&!c.source&&!c.mat);
+        if(!chapter)continue;
+        if(!chapter.firstDay){chapter.firstDay=d.date;chapter.reviews=REVIEW_GAPS.map(g=>addDays(d.date,g));}
+        if(task.kind==='review'&&chapter.reviews[0]<=d.date)chapter.reviews.shift();
+      }
+    }
+    var held = history.flatMap(d=>d.sessions).concat(locked,Object.values(completed).flat());
+    var studied = new Set(held
       .filter(function (session) { return session.ch && !session.sources; }).map(function (session) { return session.ch; }));
     chs.forEach(function (chapter) {
       // This is an anchor for imported reading, not progress or mastery.
       chapter.studiedBefore = studied.has(chapter.id);
     });
-    history.flatMap(function (day) { return day.sessions; }).concat(locked).forEach(function (session) {
+    held.forEach(function (session) {
+      var chapter = chs.find(c=>c.id === session.ch);
+      if (chapter && !chapter.source) {
+        chapter.done += session.min;
+        if (chapter.mat) {
+          const legacy = /\((?:\d+ to )?(\d+) of your list\)$/.exec(session.title||'');
+          chapter.mat.next = Math.max(chapter.mat.next,session.materialEnd||Number(legacy?.[1])||0);
+        }
+      }
       (session.sources || []).forEach(function (part) {
         var ch = chs.find(function (entry) { return entry.source && entry.id === part.id; });
         var item = ch && ch.items.find(function (entry) { return entry.id === part.item; });
@@ -342,14 +435,14 @@
     /* 1. days with their free time */
     var days = [];
     for (var d = today; d <= lastExam; d = addDays(d, 1)) {
-      var day = { date: d, phase: phaseOf(prog, d, firstExam), kind: 'study', sessions: [], free: [], budget: 0 };
+      var day = { date: d, phase: phaseOf(prog, d, firstExam), kind: 'study', sessions: completed[d] || [], free: [], budget: 0 };
       if (practiceWindow && d >= practiceWindow.from && d <= practiceWindow.to) day.practiceWindow = true;
       if (examOn[d]) { day.kind = 'exam'; day.exams = examOn[d].map(function (k) { return subj[k].name; }); }
       else if (cal.rest && cal.rest[d]) day.kind = 'rest';
       else {
         day.free = freeTime(d, st, cal, prog);
-        var before = Object.keys(exams).filter(function (k) { return addDays(exams[k], -1) === d; });
-        var after = Object.keys(exams).some(function (k) { return addDays(exams[k], 1) === d; });
+        var before = Object.keys(exams).filter(k=>confirmed(prog,a['B5_'+k])).filter(function (k) { return addDays(exams[k], -1) === d; });
+        var after = Object.keys(exams).filter(k=>confirmed(prog,a['B5_'+k])).some(function (k) { return addDays(exams[k], 1) === d; });
         if (before.length) { day.light = 'before-exam'; day.examTomorrow = before; }
         else if (after) day.light = 'after-exam';
         if (!total(day.free)) day.kind = 'off';
@@ -365,7 +458,12 @@
       var target = ds[0].phase === 'lecture' ? st.lectureWeekly : st.weekly;
       var free = ds.map(function (day) { return Math.min(st.cap, Math.floor(total(day.free) * FILL)); });
       var span = 0; for (var i = 0; i < 7; i++) { var dd = addDays(w, i); if (dd >= today && dd <= lastExam) span++; }
-      var left = target * span / 7;   // a partial first or last week gets its share of the weekly target
+      var sameWeek=history.filter(d=>weekStart(d.date)===w).reduce((sum,d)=>sum+d.sessions.reduce((t,s)=>t+s.min,0),0);
+      var left = Math.min(target*span/7,Math.max(0,target-sameWeek));
+      // A shorter historical completion rate reserves slack; the cap and intake target stay upper limits.
+      if (['under 50 %','50 to 75 %','75 to 90 %','almost all'].includes(a.G7)) left *= st.completion;
+      if (st.recovery || st.friction.includes('one task taking too long')) left *= 0.9;
+      if (st.ways.includes('extra buffer days')) left *= 6/7;   // a partial first or last week gets its share of the weekly target
       var share = left / ds.length;
       ds.forEach(function (day, i) {
         var b = Math.min(free[i], Math.max(share, 0));
@@ -375,9 +473,9 @@
       });
     });
 
-    if (Number.isFinite(o.now)) {
+    if (days.length && Number.isFinite(o.now)) {
       days[0].sessions = locked.slice();
-      days[0].free = subtract(days[0].free, 0, o.now + 1);
+      if (today === actualToday) days[0].free = subtract(days[0].free, 0, o.now + 1);
       locked.forEach(function(s){days[0].free = subtract(days[0].free,toMin(s.from)-st.brk,toMin(s.to)+st.brk);});
     }
     // Reserve card retrieval before mocks so a study day includes a review slot when it fits.
@@ -392,19 +490,25 @@
         if (day.sessions.some(function(s){return s.kind === 'flashcards';})) return;
         var remaining = day.budget - day.sessions.reduce(function(sum,s){return sum+s.min;},0);
         if (remaining < 10) return;
-        var len = day.practiceWindow || day.light ? 10 : Math.min(20, remaining);
-        var free = day.free.filter(function(f){return f[1]-f[0]>=len;}).sort(function(a,b){return (a[1]-a[0])-(b[1]-b[0]);})[0];
+        var len = day.practiceWindow || day.light ? 10 : Math.min((a.G1||[]).includes('flashcards') ? 25 : 20, remaining);
+        var available = day.free;
+        day.sessions.forEach(s=>{available=subtract(available,toMin(s.from)-st.brk,toMin(s.to)+st.brk);});
+        var allowedCards = f => {
+          var half=st.halves[day.date+':'+(f[1]-len<st.pmStart?'am':'pm')]?.subj;
+          return included.filter(c=>day.date<exams[c.k] && (!day.examTomorrow || !included.some(card=>day.examTomorrow.includes(card.k)) || day.examTomorrow.includes(c.k)) && (!half?.length || half.includes(c.k))).map(c=>c.k);
+        };
+        var free = available.filter(function(f){return f[1]-f[0]>=len && allowedCards(f).length;}).sort(function(a,b){return (a[1]-a[0])-(b[1]-b[0]);})[0];
         if (!free) return;
-        slots.push({date:day.date,capacity:len});
+        slots.push({date:day.date,capacity:len,subjects:[...new Set(allowedCards(free))]});
         reserved[day.date] = {day:day,from:free[1]-len,len:len};
       });
       var queue = reviewScheduler.allocate(o.flashcardReview, excluded, slots, goal, exams);
       slots.forEach(function(slot) {
         var q = queue.rows[slot.date], r = reserved[slot.date], from = r.from;
         var links = q.length ? q.map(function(c){return {t:c.label,href:c.href};})
-          : o.flashcardReview.decks.filter(function(d){return excluded.indexOf(d.key)<0&&slot.date<exams[d.key.split(':')[0]];}).slice(0,3).map(function(d){return {t:d.title,href:d.href};});
-        r.day.sessions.push({from:hm(from),to:hm(from+r.len),min:r.len,k:q[0]?q[0].k:links.length?included.find(function(c){return slot.date<exams[c.k];}).k:included[0].k,
-          half:from<st.pmStart?'am':'pm',kind:'flashcards',title:q.length?'Review '+q.length+' cards':'Flashcard review check',
+          : o.flashcardReview.decks.filter(function(d){return excluded.indexOf(d.key)<0&&slot.subjects.includes(d.key.split(':')[0])&&slot.date<exams[d.key.split(':')[0]];}).slice(0,3).map(function(d){return {t:d.title,href:d.href};});
+        r.day.sessions.push({from:hm(from),to:hm(from+r.len),min:r.len,k:q[0]?q[0].k:links.length?included.find(function(c){return slot.subjects.includes(c.k)&&slot.date<exams[c.k];}).k:included[0].k,
+          half:from<st.pmStart?'am':'pm',subjects:slot.subjects,kind:'flashcards',title:q.length?'Review '+q.length+' cards':'Flashcard review check',
           tasks:[q.length?'Try to recall each answer before looking. Rate your recall to update the next review.':'Check due cards before optional recall. Do not add cards from excluded chapters.'],
           links:links});
       });
@@ -418,27 +522,31 @@
     var order = ['ana', 'phy'].concat(prog.subjects.map(function (s) { return s.k; }).filter(function (k) { return k !== 'ana' && k !== 'phy'; }));
     order.forEach(function (k) {
       var s = subj[k]; if (!s) return;
-      var done = (a['D5_' + k] || []).length;
+      var papers = Array.isArray(s.mocks.papers) ? s.mocks.papers : [];
+      var donePapers = [...new Set(Array.isArray(a['D5_'+k]) ? a['D5_'+k] : [])].filter(name=>!papers.length||papers.includes(name));
+      var availablePapers = papers.filter(name=>!donePapers.includes(name) && !held.some(x=>x.k===k && x.paper===name));
+      var done = donePapers.length;
       var stock = Math.max(0, s.mocks.stock - done);
       var want = Math.min(s.mocks.max, stock);
       var min = Math.min(s.mocks.min, stock);
       if (stock < s.mocks.min) warnings.push(s.name + ': only ' + stock + ' unused past exams are left, so the plan has ' + stock + ' full mock exams instead of ' + s.mocks.min + '.');
+      if (a.C1 === 'pass safely' && !(a.C6||[]).includes('did all past exams')) want = min;
       var len = s.exam_min + 15;
       var from = addDays(exams[k], -28), to = addDays(exams[k], -2);
       if (from < today) from = today;
       var cands = days.filter(function (day) {
-        return day.kind === 'study' && !day.light && day.date >= from && day.date <= to && (day.phase === 'lernphase' || day.phase === 'session') && fitsMock(day, len, st);
+        return day.kind === 'study' && !day.light && day.date >= from && day.date <= to && (day.phase === 'lernphase' || day.phase === 'session') && fitsMock(day, len, st,k);
       });
       // Use the Informatik-to-first-exam window first for remaining Physics/Analysis mocks.
       if (practiceWindow && (k === 'phy' || k === 'ana')) {
         var inWindow = cands.filter(function (day) { return day.practiceWindow; });
         cands = inWindow.concat(cands.filter(function (day) { return !day.practiceWindow; }));
       }
-      var placed = locked.filter(function (session) { return session.kind === 'mock' && session.k === k; }).length;
+      var placed = held.filter(function (session) { return session.kind === 'mock' && session.k === k; }).length;
       [1, 2].forEach(function (perDay) {
         if (placed >= want || (perDay === 2 && placed >= min)) return;
         var target = perDay === 2 ? min : want;
-        var free = cands.filter(function (day) { return countMocks(day) < perDay && fitsMock(day, len, st); });
+        var free = cands.filter(function (day) { return countMocks(day) < perDay && fitsMock(day, len, st,k); });
         var groups = practiceWindow && (k === 'phy' || k === 'ana')
           ? [free.filter(function(day){return day.practiceWindow;}),free.filter(function(day){return !day.practiceWindow;})] : [free];
         groups.forEach(function(group){
@@ -446,7 +554,7 @@
           for (var j=0;j<n;j++){
             var idx = n===1?group.length-1:Math.round(j*(group.length-1)/(n-1));
             var day=group[idx];
-            if (day&&countMocks(day)<perDay&&fitsMock(day,len,st)) {placeMock(day,s,len,st,placed+1);placed++;}
+            if (day&&countMocks(day)<perDay&&fitsMock(day,len,st,k)) {placeMock(day,s,len,st,placed+1,availablePapers.shift());placed++;}
           }
         });
       });
@@ -456,9 +564,10 @@
 
     /* 4. study blocks, filled with content */
     var minutesBy = {}; prog.subjects.forEach(function (s) { minutesBy[s.k] = 0; });
-    locked.forEach(function (session) { if (session.k in minutesBy) minutesBy[session.k] += session.min; });
+    held.forEach(function (session) { if (session.k in minutesBy) minutesBy[session.k] += session.min; });
     days.forEach(function (day) {
       if (day.kind !== 'study') return;
+      day.sessions.filter(s=>!held.includes(s)).forEach(s=>{minutesBy[s.k]+=s.min;});
       var blocks = cutBlocks(day, st);
       var used = day.sessions.reduce(function (t, x) { return t + x.min; }, 0);
       var subjectsToday = allowedSubjects(day, st, prog, minutesBy, exams);
@@ -469,6 +578,7 @@
         if (used + bl.len > day.budget || used + bl.len > st.cap) return;
         var light = day.light || inPeriod(bl.from, st.low);
         var hard = st.peak.some(function (p) { return inPeriod(bl.from, p); });
+        if (bi===0 && st.hardFirst && !day.light && !inPeriod(bl.from,st.low)) hard=true;
         if (bi === 0 && !st.hardFirst && !day.light) light = true;
         // the student's own choice for this half-day (week view): only these subjects here
         var half = (cal.half || {})[day.date + ':' + (bl.from < st.pmStart ? 'am' : 'pm')];
@@ -476,10 +586,10 @@
         if (half && half.subj && half.subj.length) {
           here = half.subj.filter(function (k) { return subj[k] && day.date < exams[k]; });
           if (day.examTomorrow) here = here.filter(function (k) { return day.examTomorrow.indexOf(k) >= 0; });
-          if (!here.length) here = subjectsToday;
+          if (!here.length) return;
         }
         var pick, blockLen = bl.len, t;
-        if (day.practiceWindow) {
+        if (day.practiceWindow && here.some(k=>k==='ana'||k==='phy')) {
           var pool = chs.filter(function(c){return (c.k==='ana'||c.k==='phy')&&here.indexOf(c.k)>=0&&!c.mat&&!c.source;});
           pool.sort(function(x,y){return (practices[x.id]||0)-(practices[y.id]||0)||priority(y)-priority(x);});
           if (!pool.length) return;
@@ -505,12 +615,19 @@
           if (!pick) return;
           t=taskFor(pick.ch,pick.kind,prog,blockLen);
         }
+        if (bi===0 && !t.sources && !pick.ch.mat) {
+          if(st.friction.includes('tiredness') || (pick.ch.repeatProblems||[]).includes("didn't study enough"))
+            t.tasks.unshift('Begin with one worked step. Check it before attempting the next step.');
+          if (st.friction.includes('phone')) t.tasks.unshift('Silence the phone and put it out of reach before starting.');
+          if (st.friction.includes('unclear what to do next')) t.tasks.unshift('Open the first link and write down the first question before starting the timer.');
+        }
         if (t.kind==='review' && flashcardReview) {
           t.links=t.links.filter(function(l){return l.t!=='Flashcards';});
-          t.tasks[1]='Solve one exercise from this chapter without notes.';
+          t.tasks=t.tasks.map(task=>task==='Flashcards for this chapter.'?'Solve one exercise from this chapter without notes.':task);
         }
         day.sessions.push({ from: hm(bl.from), to: hm(bl.from + blockLen), min: blockLen, k: pick.ch.k, ch: pick.ch.id, half: bl.from < st.pmStart ? 'am' : 'pm',
           kind: t.kind, title: t.title, tasks: t.tasks, links: t.links });
+        if (pick.ch.mat) day.sessions[day.sessions.length-1].materialEnd = pick.ch.mat.next;
         if (t.sources) day.sessions[day.sessions.length - 1].sources = t.sources;
         used += blockLen;
         minutesBy[pick.ch.k] += blockLen;
@@ -539,7 +656,7 @@
     });
     return {
       version: VERSION, llm: false, made: today, programme: prog.id,
-      exams: Object.keys(exams).map(function (k) { return { k: k, name: subj[k].name, date: exams[k], known: !!a['B5_' + k] }; }),
+      exams: Object.keys(exams).map(function (k) { return { k: k, name: subj[k].name, date: exams[k], known: confirmed(prog,a['B5_'+k]) }; }),
       trial: { from: today, to: trialEnd },
       settings: { cap: st.cap, weekly: st.weekly, block: st.block, brk: st.brk, shares: st.shares,
         half: { am: [hm(st.dayStart), hm(st.lunch)], pm: [hm(st.pmStart), hm(st.dayEnd)] } },
@@ -553,14 +670,27 @@
   }
 
   function countMocks(day) { return day.sessions.filter(function (s) { return s.kind === 'mock'; }).length; }
-  function fitsMock(day, len, st) { return !!mockSlot(day, len, st); }
-  function mockSlot(day, len, st) {
+  function fitsMock(day, len, st,k) { return !!mockSlot(day, len, st,k); }
+  function mockSlot(day, len, st,k) {
     var used = day.sessions.reduce(function (t, x) { return t + x.min; }, 0);
-    if (used + len > Math.min(st.cap, day.budget + 30)) return null;
+    if (used + len > Math.min(st.cap, day.budget)) return null;
     var free = day.free.slice();
-    day.sessions.forEach(function (s) { free = subtract(free, toMin(s.from), toMin(s.to) + st.brk); });
+    for (const half of ['am','pm']) {
+      var subjects=st.halves[day.date+':'+half]?.subj;
+      if(subjects?.length&&!subjects.includes(k)) free=subtract(free,half==='am'?0:st.pmStart,half==='am'?st.pmStart:1440);
+    }
+    day.sessions.forEach(function (s) { free = subtract(free, toMin(s.from)-st.brk, toMin(s.to) + st.brk); });
     var fits = free.filter(function (f) { return f[1] - f[0] >= len; });
-    if (!fits.length) return null;
+    if (!fits.length) {
+      if (!st.split) return null;
+      const first = Math.floor((len-15)/2), last = len-first;
+      for (let i=0;i<free.length;i++) {
+        if(free[i][1]-free[i][0]<first) continue;
+        const next=free.slice(i+1).find(f=>f[1]-Math.max(f[0],free[i][0]+first+st.brk)>=last);
+        if(next){const b=Math.max(next[0],free[i][0]+first+st.brk);return [free[i][0],free[i][0]+first,b,b+last];}
+      }
+      return null;
+    }
     for (var i = 0; i < st.peak.length; i++) {
       var p = st.peak[i];
       for (var j = 0; j < fits.length; j++) {
@@ -571,10 +701,20 @@
     var start = fits[0][0];
     return [start, start + len];
   }
-  function placeMock(day, s, len, st, n) {
-    var slot = mockSlot(day, len, st);
+  function placeMock(day, s, len, st, n, paper) {
+    var slot = mockSlot(day, len, st,s.k);
+    if (slot.length===4) {
+      const title=s.name+': split mock '+(paper||n);
+      for(const [i,part] of ['mock','mock-continuation'].entries()) {
+        const from=slot[2*i],to=slot[2*i+1];
+        day.sessions.push({from:hm(from),to:hm(to),min:to-from,k:s.k,ch:null,kind:part,paper:paper,title:title+' ('+(i+1)+'/2)',
+          tasks:[i?'Finish the second half and correct your errors.':'Complete the first half under timed conditions.'],
+          links:[{t:'Mock exams',href:s.mocks.href}]});
+      }
+      return;
+    }
     day.sessions.push({ from: hm(slot[0]), to: hm(slot[1]), min: len, k: s.k, ch: null, kind: 'mock',
-      title: s.name + ': full mock exam ' + n,
+      paper:paper, title: s.name + ': full mock exam ' + (paper||n),
       tasks: ['One past exam, timed like the real one (' + s.exam_min + ' min, aids: ' + s.aids + '), no breaks, no help.',
         'Afterwards: mark it with the official solution and write down every mistake. That correction goes into one of the next blocks.'],
       links: [{ t: 'Mock exams', href: s.mocks.href }] });
@@ -586,6 +726,10 @@
     var out = [];
     free.forEach(function (f) {
       var t = f[0];
+      if (st.ways.includes('fixed routines')) {
+        var anchor = t >= st.pmStart ? st.pmStart : (dow(day.date)>=5 ? st.weekendStart : st.dayStart);
+        t=anchor+Math.ceil((t-anchor)/(st.block+st.brk))*(st.block+st.brk);
+      }
       while (t + st.block <= f[1]) { out.push({ from: t, len: st.block }); t += st.block + st.brk; }
       if (f[1] - t >= 25 && st.block > 25) out.push({ from: t, len: Math.floor((f[1] - t) / 5) * 5 });
     });
@@ -610,15 +754,15 @@
   }
   function deficit(k, st, minutesBy) {
     var all = 0; Object.keys(minutesBy).forEach(function (x) { all += minutesBy[x]; });
-    return st.shares[k] * (all + 600) - minutesBy[k];
+    return st.shares[k] * (all + 600) - minutesBy[k] + st.ties[k];
   }
 
   function pickWork(day, chs, subjects, minutesBy, st, light, hard, exams, prog) {
     if (!subjects.length) return null;
     // spaced reviews that are due come first (they are short and keep earlier chapters alive)
     var due = chs.filter(function (c) { return subjects.indexOf(c.k) >= 0 && c.reviews.length && c.reviews[0] <= day.date; });
-    if (due.length && (light || due.length > 2)) {
-      due.sort(function (x, y) { return x.reviews[0] < y.reviews[0] ? -1 : 1; });
+    if (due.length && (st.secondPass || light || due.length > 2)) {
+      due.sort(function (x, y) { return x.reviews[0].localeCompare(y.reviews[0]) || x.id.localeCompare(y.id); });
       return { ch: due[0], kind: 'review' };
     }
     var ks = subjects.slice().sort(function (x, y) { return deficit(y, st, minutesBy) - deficit(x, st, minutesBy); });
@@ -632,6 +776,11 @@
         return !topic || topic.firstDay || topic.studiedBefore || day.date >= addDays(exams[c.k], -7);
       });
       if (!pool.length) continue;
+      if (day.light === 'before-exam') {
+        var official = pool.filter(c=>!c.source&&!c.mat).sort((x,y)=>priority(y)-priority(x));
+        if (official.length) return {ch:official[0],kind:'review'};
+        continue;
+      }
       var paired = pool.find(function (c) {
         if (!c.source) return false;
         var topic = sourceTopic(c, chs);
@@ -650,8 +799,14 @@
       pool.sort(function (x, y) { return priority(y) - priority(x); });
       var ch = pool[0];
       if (ch.mat || ch.source) return { ch: ch, kind: 'material' };
+      if (day.light === 'before-exam') return {ch:ch,kind:'review'};
       if (light) return { ch: ch, kind: ch.done ? 'review' : 'theory' };
       var kind = 'theory';
+      if (hard && (ch.methods||[]).includes('past exams') && ch.rating>=3) return {ch:ch,kind:'exam-questions'};
+      if (ch.proofs && (ch.proofLevel || ch.repeatProblems.includes('proofs')) && !ch.firstDay && hard) return {ch:ch,kind:'proof'};
+      var challenge = ch.goal === 'a top grade' || ch.goal === 'a good grade' && ch.rating>=4 || ch.series === 'almost all' || ch.repeatProblems.includes('ran out of time');
+      if ((challenge && ch.rating >= 3 || (ch.morePractice || ch.fraction >= 70 || ch.series === 'about half' && ch.rating>=4) && ch.rating >= 3 || ch.series === 'few' || ch.repeatProblems.includes('computations')) && !ch.firstDay)
+        return {ch:ch,kind:ch.series === 'few' || ch.repeatProblems.includes('computations') ? 'guided-problem' : 'exam-questions'};
       if (ch.done > 0) kind = ch.proofs && (hard || ch.done < ch.need / 2) ? 'proof' : 'exam-questions';
       if (day.phase === 'lernphase' || day.phase === 'session') { if (ch.done > 0 && !ch.proofs) kind = 'exam-questions'; }
       return { ch: ch, kind: kind };
@@ -683,6 +838,6 @@
   }
 
   return { VERSION: VERSION, LLM_ENABLED: false, makePlan: makePlan, check: check,
-    _: { addDays: addDays, dow: dow, freeTime: freeTime, settings: settings, subtract: subtract, toMin: toMin, hm: hm, prepCheckins: prepCheckins, priority: priority } };
+    _: { addDays: addDays, dow: dow, freeTime: freeTime, settings: settings, subtract: subtract, toMin: toMin, hm: hm, attending: attending, confirmed: confirmed, prepCheckins: prepCheckins, priority: priority } };
 });
 

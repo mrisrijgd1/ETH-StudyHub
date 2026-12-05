@@ -63,7 +63,7 @@
   const fresh=cards.filter(c=>!c.due),introduction=add(goal,-4),remaining=new Set(cards.map(c=>c.key)),rows={};
   let leftBeforeGoal=0;
   for(const [i,s] of slots.entries()){
-   const active=c=>remaining.has(c.key)&&s.date<(exams[c.k]||"9999-12-31");
+   const active=c=>(!s.subjects || s.subjects.includes(c.k))&&remaining.has(c.key)&&s.date<(exams[c.k]||"9999-12-31");
    const laterBefore=slots.slice(i).filter(x=>x.date<=introduction).length;
    const unseen=fresh.filter(active);
    const assigned=due.filter(c=>active(c)&&c.due<=s.date&&!(s.date===input.today&&c.reviewedToday)).slice(0,s.capacity);
@@ -81,7 +81,7 @@
   if(!plan||!data||!plan.flashcardReview)return plan;
   const dates=Object.fromEntries(plan.exams.map(x=>[x.k,x.date]));
   const goal=plan.flashcardReview.goal;
-  const slots=plan.days.filter(d=>d.date>=today).map(d=>({date:d.date,capacity:d.sessions.find(s=>s.kind==="flashcards")?.min||0})).filter(s=>s.capacity);
+  const slots=plan.days.filter(d=>d.date>=today).map(d=>({date:d.date,capacity:d.sessions.find(s=>s.kind==="flashcards")?.min||0,subjects:d.sessions.find(s=>s.kind==="flashcards")?.subjects})).filter(s=>s.capacity);
   const queue=allocate(data,excluded,slots,goal,dates);
   const de=lang==="de";
   const days=plan.days.map(d=>{
