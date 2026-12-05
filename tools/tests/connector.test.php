@@ -62,7 +62,7 @@ ok(($r['result']['serverInfo']['name'] ?? '') === 'studyhub' && str_contains($r[
 ok(isset(rpc('tok-a', 'ping')['result']), 'ping');
 ok(($r = rpc('tok-a', 'nope'))['error']['code'] === -32601, 'unknown method -> JSON-RPC error');
 $tools = rpc('tok-a', 'tools/list')['result']['tools'] ?? [];
-ok(count($tools) === 21, 'tools/list: 21 tools (' . count($tools) . ')');
+ok(count($tools) === 18, 'tools/list: 18 tools, exam tools removed for VMP (' . count($tools) . ')');
 foreach ($tools as $t) { ok(!empty($t['name']) && !empty($t['description']) && isset($t['inputSchema']), 'tool is complete: ' . ($t['name'] ?? '?')); }
 [$e, $t] = tool('tok-a', 'no_such_tool'); ok($e && str_contains($t, 'Unknown tool'), 'unknown tool is an error result');
 
@@ -91,14 +91,8 @@ ok(!$e && str_contains($t, 'SECRET-OFFICIAL'), 'an attempt on an exam question s
 [$e, $t] = tool('tok-b', 'read', ['id' => 'exam-1-sol']); ok($e && str_contains($t, 'Locked'), 'and stays locked for student B');
 [$e, $t] = tool('tok-a', 'search', ['query' => 'squeeze theorem']); ok(!$e && str_contains($t, 'lesson-99#1'), 'search finds a lesson chunk');
 
-// 5. timed mock
-[$e, $t] = tool('tok-b', 'start_mock', ['exam' => 'exam-1', 'minutes' => 60]); preg_match('/"mock_id": "([0-9a-f-]{36})"/', $t, $m); $mock = $m[1] ?? '';
-ok(!$e && $mock !== '', 'start_mock returns a mock id');
-[$e, $t] = tool('tok-a', 'submit_mock', ['mock_id' => $mock]); ok($e && str_contains($t, 'Unknown mock_id'), "student A cannot submit B's mock");
-[$e, $t] = tool('tok-b', 'submit_mock', ['mock_id' => $mock, 'answers' => 'my answers']); ok(!$e && str_contains($t, 'minutes_used'), 'submit_mock');
-[$e, $t] = tool('tok-b', 'submit_mock', ['mock_id' => $mock]); ok($e && str_contains($t, 'already submitted'), 'a mock is submitted only once');
-[$e, $t] = tool('tok-b', 'read', ['id' => 'exam-1-sol']); ok(!$e && str_contains($t, 'SECRET-OFFICIAL'), 'a submitted mock unlocks the solutions');
-[$e] = tool('tok-a', 'start_mock', ['exam' => 'exam-1-sol']); ok($e, 'a solutions file is not an exam');
+// 5. timed mocks are switched off (VMP, Dec 2026)
+foreach (['list_exams', 'start_mock', 'submit_mock'] as $gone) { [$e, $t] = tool('tok-b', $gone, ['exam' => 'exam-1']); ok($e && str_contains($t, 'Unknown tool'), "$gone is switched off"); }
 
 // 6. personal data: saved, versioned, undoable, and private
 [$e] = tool('tok-a', 'my_studyhub', ['action' => 'add', 'section' => 'notes', 'item' => ['text' => 'my private note']]); ok(!$e, 'add a note');

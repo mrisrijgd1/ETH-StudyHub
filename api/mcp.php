@@ -213,6 +213,8 @@ function mcp_tool(string $name, array $a): array {
         if ($action === 'overview') { return mcp_tool('performance', []); }
         if (!in_array($action, ['get', 'set'], true)) { return mcp_err('Choose get, set or overview.'); }
     }
+    // VMP, Dec 2026: old-exam tools are switched off (handlers kept below so they are easy to bring back).
+    if (in_array($name, ['list_exams', 'start_mock', 'submit_mock'], true)) { return mcp_err("Unknown tool $name."); }
     switch ($name) {
         case 'search': {
             $hits = mcp_search(C(), (string)($a['query'] ?? ''), $a['subject'] ?? null, $a['type'] ?? null, min((int)($a['limit'] ?? 0) ?: 8, 20));
