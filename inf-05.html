@@ -1327,60 +1327,7 @@ imatrix read_matrix(<span class="tk-k">int</span> n) {
   <p><strong>Scoring yourself:</strong> use the points given; exercises 1–6 make 34 points. <strong>27 of 34, with Exercise 6 passing every test, and you're done</strong> with lesson 5. Exercise 6 is the exam task at the computer: without it, multiple choice and tracing alone never make "done".</p>
 </div>
 
-<h3 id="ex-1">Exercise 1 (IFMP August 2015, task 9, official exam) · 6 points</h3>
-<p>Consider this program, which calls a function <code>foo</code>. What is its output for each of the three variants of <code>foo</code> (2 points each)?</p>
-<pre class="code"><code><span class="tk-k">int</span> main()
-{
-  <span class="tk-k">int</span> a = 0;
-  <span class="tk-k">int</span> b = 1;
-  <span class="tk-k">for</span> (<span class="tk-k">int</span> i=0; i&lt;5; ++i) {
-    b = foo (a, b);
-    <span class="tk-k">std</span>::cout &lt;&lt; b &lt;&lt; <span class="tk-s">" "</span>;
-  }
-  <span class="tk-k">return</span> 0;
-}</code></pre>
-<pre class="code"><code><span class="tk-c">// (a)</span>
-<span class="tk-k">int</span> foo (<span class="tk-k">int</span>&amp; a, <span class="tk-k">int</span> b) { a += b; <span class="tk-k">return</span> a; }
-<span class="tk-c">// (b)</span>
-<span class="tk-k">int</span> foo (<span class="tk-k">int</span> a, <span class="tk-k">int</span> b)  { a += b; <span class="tk-k">return</span> a; }
-<span class="tk-c">// (c)</span>
-<span class="tk-k">int</span> foo (<span class="tk-k">int</span> a, <span class="tk-k">int</span>&amp; b) { a += b; <span class="tk-k">return</span> a; }</code></pre>
-<details><summary>Solution</summary><div><p><em>Frame:</em> the five steps of <a class="xl" href="#ref-trace-method">section 6</a>, five times; for each variant ask first which of main's variables foo can change.</p>
-<p><strong>(a)</strong> foo's a is main's a. Round 1: a = 0 + 1 = 1, b = 1. Round 2: a = 1 + 1 = 2, b = 2. Round 3: a = 4, b = 4. Then 8, 16. Output <strong><code>1 2 4 8 16</code></strong> (official).</p>
-<p><strong>(b)</strong> Both are copies: main's a stays 0, so foo returns 0 + b = b = 1 every time. Output <strong><code>1 1 1 1 1</code></strong> (official).</p>
-<p><strong>(c)</strong> foo's b is main's b, but foo only reads it. a is a copy of main's a = 0, so foo returns 0 + 1 = 1, and main stores 1 in b. Output <strong><code>1 1 1 1 1</code></strong> (official). Only the <em>written</em> parameter matters: in (c) the reference is never written.</p>
-<div class="table-wrap"><table class="trace" data-fill="1"><thead><tr><th>round</th><th>(a) a, b</th><th>(b) a, b</th><th>(c) a, b</th></tr></thead><tbody>
-<tr><td>1</td><td>1, 1</td><td>0, 1</td><td>0, 1</td></tr>
-<tr><td>2</td><td>2, 2</td><td>0, 1</td><td>0, 1</td></tr>
-<tr><td>3</td><td>4, 4</td><td>0, 1</td><td>0, 1</td></tr>
-<tr><td>4</td><td>8, 8</td><td>0, 1</td><td>0, 1</td></tr>
-<tr><td>5</td><td>16, 16</td><td>0, 1</td><td>0, 1</td></tr>
-</tbody></table></div>
-<p class="small">main's a and b after each round.</p></div></details>
-
-<h3 id="ex-2">Exercise 2 (argument types; (a) and (d) from IFMP January 2016, task 8, official exam) · 8 points</h3>
-<p>Provide the matching argument types (2 points each). The POST decides.</p>
-<pre class="code"><code><span class="tk-c">// (a) POST: increases the value of the variable balance by amount and</span>
-<span class="tk-c">//           returns the new value of balance</span>
-<span class="tk-k">float</span> top_up (____ balance, ____ amount);
-
-<span class="tk-c">// (b) POST: returns the average of all values in the nonempty vector v</span>
-<span class="tk-k">double</span> average (____ v);
-
-<span class="tk-c">// (c) POST: the vector v of integers is sorted in increasing order</span>
-<span class="tk-k">void</span> sort (____ v);
-
-<span class="tk-c">// (d) POST: returns whether the natural number n is prime. If not,</span>
-<span class="tk-c">//           factor is set to a proper divisor of n</span>
-<span class="tk-k">bool</span> is_prime (____ n, ____ factor);</code></pre>
-<p class="small">(b) and (c) are our vector versions; the exam used pointer ranges there (lesson 12).</p>
-<details><summary>Solution</summary><div><p><em>Frame:</em> the three questions of <a class="xl" href="#param-choice">section 8</a>: does the POST change it? Is it fundamental?</p>
-<p><strong>(a)</strong> <code>float top_up (float&amp; balance, float amount);</code> (official). "Increases the value of the variable balance": the caller's variable changes, so a reference; amount is only read and fundamental, so a value.</p>
-<p><strong>(b)</strong> <code>double average (const std::vector&lt;double&gt;&amp; v);</code> Read only, and not fundamental. (A plain <code>std::vector&lt;double&gt;</code> works too but copies; 1 point.)</p>
-<p><strong>(c)</strong> <code>void sort (std::vector&lt;int&gt;&amp; v);</code> "Is sorted": the caller's vector changes.</p>
-<p><strong>(d)</strong> <code>bool is_prime (unsigned int n, unsigned int&amp; factor);</code> (official). "Natural number": <code>unsigned int</code>. "factor is set": a reference, so the function can hand back a second result besides the <code>bool</code>.</p></div></details>
-
-<h3 id="ex-3">Exercise 3 (const and reference types, in the style of Code Expert Exercise 6, Task 1) · 5 points</h3>
+<!-- removed: old exam item (VMP, Dec 2026) --><!-- removed: old exam item (VMP, Dec 2026) --><h3 id="ex-3">Exercise 3 (const and reference types, in the style of Code Expert Exercise 6, Task 1) · 5 points</h3>
 <p>For each function: does it compile? If yes, is its behaviour well defined? If yes, give its postcondition. 1 point per function. Written by StudyHub.</p>
 <pre class="code"><code><span class="tk-k">int</span> f1(<span class="tk-k">const</span> <span class="tk-k">int</span>&amp; i) { <span class="tk-k">return</span> i + 1; }
 

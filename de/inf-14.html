@@ -1190,47 +1190,7 @@ our_vector&amp; our_vector::<span class="tk-k">operator</span>=(<span class="tk-
 <details><summary>Lösung</summary><div><p><em>Rahmen:</em> Verfolge jedes new[] bis zu seinem delete[]. Zeiger per Wert übergeben: Sie innerhalb von func zu vertauschen ändert aussen nichts.</p>
 <p>(a) func gibt sein lokales p zurück, das nach dem Tausch das ursprüngliche j ist. Also k == j. <strong>Fehler 1:</strong> Das Array aus Zeile 10 wird zweimal gelöscht (Zeilen 12 und 13): doppeltes delete, undefiniertes Verhalten. <strong>Fehler 2:</strong> Das Array aus Zeile 9 wird nie gelöscht: ein Speicherleck. (Je 2 Punkte.) (b) Ändere Zeile 13 zu <code>delete[] p;</code> (oder Zeile 12 zu <code>delete[] p;</code>); dann wird jedes Array genau einmal gelöscht. (2 Punkte.)</p></div></details>
 
-<h3 id="ex-4">Übung 4 (IFMP-Prüfung August 2016, Aufgabe 8 (a) und (b), alte Prüfung) · 6 Punkte</h3>
-<p>Ein <code>DoublingStack</code> hält seine Elemente in einer doppelt verketteten Liste von Arrays, jedes doppelt so gross wie das vorherige; neuer Speicher wird nur benötigt, wenn das oberste Array voll ist.</p>
-<pre class="code"><code><span class="tk-k">struct</span> Node { <span class="tk-c">// für ein Array in der Liste</span>
-  <span class="tk-k">int</span>* values; <span class="tk-k">int</span> size; Node* next; Node* prev; <span class="tk-c">// Datenmember</span>
-
-  Node (<span class="tk-k">int</span> s, Node* p)
-   : values (<span class="tk-k">new</span> <span class="tk-k">int</span>[s]), size (s), next (0), prev (p) <span class="tk-c">// Konstruktor</span>
-  {}
-  ~Node() { <span class="tk-k">delete</span>[] values; } <span class="tk-c">// Destruktor</span>
-};
-
-<span class="tk-k">class</span> DoublingStack {
-  Node* first; Node* top; <span class="tk-k">int</span> pos; <span class="tk-c">// Datenmember</span>
-<span class="tk-k">public</span>:
-  DoublingStack ()
-  : first (<span class="tk-k">new</span> Node (1, 0)), top (first), pos (0) <span class="tk-c">// Standardkonstruktor</span>
-  {}
-  <span class="tk-c">// POST: Legt value auf den Stapel</span>
-  <span class="tk-k">void</span> push (<span class="tk-k">int</span> value) {
-    <span class="tk-k">if</span> (pos == top-&gt;size) { <span class="tk-c">// oberstes Array voll</span>
-      top-&gt;next = <span class="tk-k">new</span> Node (2 * top-&gt;size, top);
-      top = top-&gt;next; pos = 0;
-    }
-    top-&gt;values[pos++] = value;
-  }
-  ...
-};</code></pre>
-<p>(a) Wie viele Arrays enthält ein anfangs leerer DoublingStack, nachdem push N-mal aufgerufen wurde, für N = 7 und N = 33? (2 Punkte) (b) Implementiere den Destruktor <code>~DoublingStack()</code>, sodass er allen allozierten Speicher freigibt. (4 Punkte)</p>
-<details><summary>Lösung</summary><div><p><em>Rahmen:</em> (a) Zähle Kapazitäten 1, 2, 4, …; (b) der Stapeldestruktor aus Lektion 13, ab first durchlaufen. (Offizielle Lösung, IFMP August 2016.)</p>
-<p>(a) <strong>N = 7: 3</strong> Arrays (1 + 2 + 4 = 7 Plätze, alle voll). <strong>N = 33: 6</strong> Arrays (1 + 2 + 4 + 8 + 16 = 31 &lt; 33, also ist ein sechstes Array der Grösse 32 nötig). (b)</p>
-<pre class="code"><code>~DoublingStack() {
-  Node* node = first;
-  <span class="tk-k">while</span> (node != 0) {
-    Node* tmp = node;
-    node = node-&gt;next;
-    <span class="tk-k">delete</span> tmp;
-  }
-}</code></pre>
-<p><code>delete tmp</code> ruft den Destruktor von Node auf, der <code>delete[] values</code> ausführt: Jeder Knoten gibt sein eigenes Array frei. Teil (c) der Prüfung, pop, löscht das oberste Array, wenn es leer ist: Probiere es als Herausforderung.</p></div></details>
-
-<h3 id="ex-5">Übung 5 (Prüfungsaufgabe am Computer: Ein Array mit zwei Zeigern umkehren, Informatikprüfung Winter 2010/11, Aufgabe 6) · 8 Punkte</h3>
+<!-- removed: old exam item (VMP, Dec 2026) --><h3 id="ex-5">Übung 5 (Prüfungsaufgabe am Computer: Ein Array mit zwei Zeigern umkehren, Informatikprüfung Winter 2010/11, Aufgabe 6) · 8 Punkte</h3>
 <p class="small"><strong>Prüfungsbedingungen:</strong> Keine Hinweise und keine Leitfragen. So ist die Aufgabe am Computer gestellt. Schreibe sie im Editor und drücke <em>Prüfen</em>. Sie zählt nur, wenn jeder Test besteht und du sie vor dem Öffnen der Lösung geschrieben hast. Die echte Prüfung bewertet auch mit Tests, die du nicht siehst. Probiere daher zuerst einen eigenen Randfall.</p>
 <p>Schreibe eine Funktion, die die Reihenfolge der Elemente eines Arrays umkehrt. Das Array ist durch zwei Zeiger <code>begin</code> und <code>end</code> gegeben. Enthält das Array vor dem Aufruf von <code>reverse</code> zum Beispiel {3, 2, 4, 5, 1}, enthält es danach {1, 5, 4, 2, 3}. <strong>Einschränkung (StudyHub):</strong> Arbeite nur mit den zwei Zeigern, ohne Index und ohne Bibliotheksfunktion (kein <code>std::reverse</code>, kein <code>std::swap</code>). Die Tests können diesen Teil nicht sehen: Bewerte ihn selbst.</p>
 <p class="small">Quelle: Informatikprüfung Winter 2010/11, Aufgabe 6 (20 von 120 Punkten). Die PRE und POST der Prüfung stehen unten, aus dem Deutschen übersetzt. Die Einschränkung sorgt dafür, dass du die Zeigerarithmetik dieser Lektion übst.</p>

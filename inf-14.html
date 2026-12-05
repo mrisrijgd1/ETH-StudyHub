@@ -1187,47 +1187,7 @@ our_vector&amp; our_vector::<span class="tk-k">operator</span>=(<span class="tk-
 <details><summary>Solution</summary><div><p><em>Frame:</em> follow each new[] to its delete[]. Pointers passed by value: swapping them inside func changes nothing outside.</p>
 <p>(a) func returns its local p, which after the swap is the original j. So k == j. <strong>Error 1:</strong> the array of line 10 is deleted twice (lines 12 and 13): double delete, undefined behaviour. <strong>Error 2:</strong> the array of line 9 is never deleted: a memory leak. (2 points each.) (b) Change line 13 to <code>delete[] p;</code> (or line 12 to <code>delete[] p;</code>); then each array is deleted exactly once. (2 points.)</p></div></details>
 
-<h3 id="ex-4">Exercise 4 (IFMP exam August 2016, task 8 (a) and (b), old exam) · 6 points</h3>
-<p>A <code>DoublingStack</code> keeps its elements in a doubly linked list of arrays, each twice as large as the one before; new memory is needed only when the top array is full.</p>
-<pre class="code"><code><span class="tk-k">struct</span> Node { <span class="tk-c">// for one array in the list</span>
-  <span class="tk-k">int</span>* values; <span class="tk-k">int</span> size; Node* next; Node* prev; <span class="tk-c">// data members</span>
-
-  Node (<span class="tk-k">int</span> s, Node* p)
-   : values (<span class="tk-k">new</span> <span class="tk-k">int</span>[s]), size (s), next (0), prev (p) <span class="tk-c">// constructor</span>
-  {}
-  ~Node() { <span class="tk-k">delete</span>[] values; } <span class="tk-c">// destructor</span>
-};
-
-<span class="tk-k">class</span> DoublingStack {
-  Node* first; Node* top; <span class="tk-k">int</span> pos; <span class="tk-c">// data members</span>
-<span class="tk-k">public</span>:
-  DoublingStack ()
-  : first (<span class="tk-k">new</span> Node (1, 0)), top (first), pos (0) <span class="tk-c">// default constructor</span>
-  {}
-  <span class="tk-c">// POST: puts value on the stack</span>
-  <span class="tk-k">void</span> push (<span class="tk-k">int</span> value) {
-    <span class="tk-k">if</span> (pos == top-&gt;size) { <span class="tk-c">// top array full</span>
-      top-&gt;next = <span class="tk-k">new</span> Node (2 * top-&gt;size, top);
-      top = top-&gt;next; pos = 0;
-    }
-    top-&gt;values[pos++] = value;
-  }
-  ...
-};</code></pre>
-<p>(a) How many arrays does an initially empty DoublingStack contain after push has been called N times, for N = 7 and N = 33? (2 points) (b) Implement the destructor <code>~DoublingStack()</code>, so that it frees all allocated memory. (4 points)</p>
-<details><summary>Solution</summary><div><p><em>Frame:</em> (a) count capacities 1, 2, 4, …; (b) the stack destructor of lesson 13, walking from first. (Official solution, IFMP August 2016.)</p>
-<p>(a) <strong>N = 7: 3</strong> arrays (1 + 2 + 4 = 7 slots, all full). <strong>N = 33: 6</strong> arrays (1 + 2 + 4 + 8 + 16 = 31 &lt; 33, so a sixth array of 32 is needed). (b)</p>
-<pre class="code"><code>~DoublingStack() {
-  Node* node = first;
-  <span class="tk-k">while</span> (node != 0) {
-    Node* tmp = node;
-    node = node-&gt;next;
-    <span class="tk-k">delete</span> tmp;
-  }
-}</code></pre>
-<p><code>delete tmp</code> runs the Node's destructor, which does <code>delete[] values</code>: each node frees its own array. The exam's part (c), pop, deletes the top array when it is empty: try it as a challenge.</p></div></details>
-
-<h3 id="ex-5">Exercise 5 (exam task at the computer: reverse an array with two pointers, Informatik exam winter 2010/11, task 6) · 8 points</h3>
+<!-- removed: old exam item (VMP, Dec 2026) --><h3 id="ex-5">Exercise 5 (exam task at the computer: reverse an array with two pointers, Informatik exam winter 2010/11, task 6) · 8 points</h3>
 <p class="small"><strong>Exam conditions:</strong> no hints and no guided questions. This is the task as the exam at the computer sets it. Write it in the editor and press <em>Check</em>. It counts only if every test passes, and only if you wrote it before opening the solution. The real exam also grades with tests you cannot see, so try one edge case of your own first.</p>
 <p>Write a function that reverses the order of the elements of an array. The array is given by two pointers <code>begin</code> and <code>end</code>. For example, if the array holds {3, 2, 4, 5, 1} before the call to <code>reverse</code>, it holds {1, 5, 4, 2, 3} after it. <strong>Restriction (StudyHub's):</strong> work with the two pointers only, with no index and no library function (no <code>std::reverse</code>, no <code>std::swap</code>). The tests cannot see this part: mark it yourself.</p>
 <p class="small">Source: Informatik exam winter 2010/11, task 6 (20 of 120 points). The exam's PRE and POST are below, translated from German. The restriction makes sure you practise this lesson's pointer arithmetic.</p>

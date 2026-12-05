@@ -852,49 +852,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
   <p><strong>Scoring yourself</strong> Exercises 1–2: 0.5 for the type, 1 for the value. Exercises 3–5: 1 for the type, 1 for the value (Exercise 5 uses adapted scoring). Exercise 6: 1 per answer. Exercise 7: 6 points by its rubric. Exercises 1–7 make 43 points. <strong>33 of 43 (three quarters, rounded up), with Exercise 7 passing every test, and you're done</strong> with lesson 2; that is exam level for this task type. Exercise 7 is the exam task at the computer: without it, multiple choice and tracing alone never make "done".</p>
 </div>
 
-<h3 id="ex-1">Exercise 1 (IFMP January 2017, task 1, without (b)) · 7.5 points</h3>
-<p>(a) <code>5 / 2 * 2.0</code> (c) <code>0 / 1 == 0 || 1 / 0 == 1</code> (d) <code>1.0e4f / 1.0e2f</code> (e) <code>3 + 17 % 4</code> (f) <code>0.1f == 0.1</code>. (Part (b) uses hexadecimal literals: <a class="xl" href="inf-08.html#we-2">lesson 8</a>.) (c) and (f) were worked above, so do them fast.</p>
-<details><summary>Solution</summary><div>
-<p><em>Frame:</em> the five steps of section 7: parentheses by the binding ladder, then for each operator the type, then the value.</p>
-<p>(a) <code>(5 / 2) * 2.0</code>: integer division first, 2, then <code>2 * 2.0</code>: <strong>double, 4</strong>. The trap is computing 2.5 · 2 = 5.</p>
-<p>(c) <strong>bool, true</strong> (short circuit). (d) Both <code>float</code>: <strong>float, 100</strong>. (e) <code>3 + (17 % 4)</code> = 3 + 1: <strong>int, 4</strong>. (f) <strong>bool, false</strong>.</p></div></details>
-
-<h3 id="ex-2">Exercise 2 (IFMP August 2017, task 1, without (c)) · 7.5 points</h3>
-<p>(a) <code>(1 || 1) &amp;&amp; !(1 &amp;&amp; 1)</code> (b) <code>1.0e2f / 2.0e3f</code> (d) <code>1.0f == 1</code> (e) <code>10 % 4 * 5</code> (f) <code>15 / 2 / 5 * 2</code></p>
-<details><summary>Solution</summary><div>
-<p><em>Frame:</em> the five steps of section 7: parentheses by the binding ladder, then for each operator the type, then the value.</p>
-<p>(a) The ints 1 are converted to <code>true</code>: <code>true &amp;&amp; !true</code> = <code>true &amp;&amp; false</code>: <strong>bool, false</strong>. (It is XOR of 1 and 1, from the completeness section.)</p>
-<p>(b) float / float: $100/2000$: <strong>float, 0.05</strong>. (d) 1 is converted to float, 1.0f == 1.0f, exact: <strong>bool, true</strong>.</p>
-<p>(e) <code>%</code> and <code>*</code> have the same rank, left to right: <code>(10 % 4) * 5</code> = 2 · 5: <strong>int, 10</strong>. (f) <code>((15 / 2) / 5) * 2</code> = (7 / 5) · 2 = 1 · 2: <strong>int, 2</strong>.</p></div></details>
-
-<h3 id="ex-3">Exercise 3 (IFMP January 2015, task 1) · 6 points</h3>
-<p>With <code>int x = 5; int y = 2; double z = 1.5;</code> (each expression starting from these values): (a) <code>x / y + z</code> (b) <code>++y % --x / z</code> (c) <code>x++ * 6 &gt; y * z * 10</code></p>
-<details><summary>Solution</summary><div>
-<p><em>Frame:</em> the five steps, and each part starts again from the given values; for <code>++</code> and <code>--</code>, ask "old value or new value?".</p>
-<p>(a) <code>(x / y) + z</code> = 2 + 1.5: <strong>double, 3.5</strong>.</p>
-<p>(b) <code>((++y) % (--x)) / z</code> = (3 % 4) / 1.5 = 3 / 1.5: <strong>double, 2</strong>.</p>
-<p>(c) <code>(x++ * 6) &gt; ((y * z) * 10)</code>. <code>x++</code> has the old value 5, so the left is 30; the right is 2 · 1.5 · 10 = 30. 30 &gt; 30 is false: <strong>bool, false</strong>.</p></div></details>
-
-<h3 id="ex-4">Exercise 4 (IFMP August 2015, task 1) · 6 points</h3>
-<p>With <code>unsigned int u = 5; int i = -10; float f = 0.25f;</code>: (a) <code>f * 0.5 * 0.32e2 == u / 2 * 2</code> (b) <code>u * -i * f</code> (c) <code>++u - ++i + 10</code></p>
-<details class="hint"><summary>Hint 1</summary><div><p>In (b) and (c), find the first operator where an <code>int</code> meets the <code>unsigned int</code>. From there on, everything is computed modulo $2^{32}$.</p></div></details>
-<details class="hint"><summary>Hint 2</summary><div><p>For (c): $6 - (-9) = 15$ also holds modulo $2^{32}$, so you don't need the big number to get the final value.</p></div></details>
-<details><summary>Solution</summary><div>
-<p><em>Frame:</em> the five steps, with one extra question at each operator: does an <code>int</code> meet an <code>unsigned int</code> here?</p>
-<p>(a) Left: 0.25 · 0.5 · 32 = 4 (double, since 0.5 is a double). Right: <code>(u / 2) * 2</code> = 2 · 2 = 4 (unsigned int). 4.0 == 4: <strong>bool, true</strong>.</p>
-<p>(b) <code>(u * (-i)) * f</code>: <code>-i</code> is the int 10; <code>u * 10</code> is unsigned int 50; <code>50 * f</code> is float 12.5. <strong>float, 12.5</strong>.</p>
-<p>(c) <code>((++u) - (++i)) + 10</code> = (6u − (−9)) + 10. Unsigned: −9 becomes $2^{32}-9$, and $6-(2^{32}-9) \equiv 15$, then +10: <strong>unsigned int, 25</strong>.</p></div></details>
-
-<h3 id="ex-5">Exercise 5 (IFMP August 2016, task 2 b/d/e, adapted scoring) · 6 points</h3>
-<p>With <code>int n = 9; int f = 5; unsigned int u = 8; bool a = false; bool b = true;</code>: (a) <code>-n - ++f</code> (b) <code>u-7 == -1</code> (c) <code>a || !b &amp;&amp; !a || b</code></p>
-<details class="hint"><summary>Hint 1</summary><div><p>In (b), what type is <code>u-7</code>? What happens to −1 when it is compared with that type?</p></div></details>
-<details><summary>Solution</summary><div>
-<p><em>Frame:</em> the five steps of section 7: parentheses by the binding ladder, then for each operator the type, then the value.</p>
-<p>(a) <code>(-n) - (++f)</code> = −9 − 6: <strong>int, −15</strong>.</p>
-<p>(b) <code>(u - 7) == (-1)</code>. Left: unsigned 1. Right: −1 is converted to unsigned for the comparison: $2^{32}-1$. 1 == 4294967295 is false: <strong>bool, false</strong>. The ordinary integer comparison is also false, but for a different reason: C++ converts −1 to an unsigned value before comparison.</p>
-<p>(c) <code>a || (!b &amp;&amp; !a) || b</code> = false || (false &amp;&amp; true) || true: <strong>bool, true</strong>.</p></div></details>
-
-<h3 id="ex-6">Exercise 6 (true or false, Code Expert Exercise 2, Task 2) · 4 points</h3>
+<!-- removed: old exam item (VMP, Dec 2026) --><!-- removed: old exam item (VMP, Dec 2026) --><!-- removed: old exam item (VMP, Dec 2026) --><!-- removed: old exam item (VMP, Dec 2026) --><!-- removed: old exam item (VMP, Dec 2026) --><h3 id="ex-6">Exercise 6 (true or false, Code Expert Exercise 2, Task 2) · 4 points</h3>
 <p>With <code>int a = 3;</code>: (1) <code>true || false &amp;&amp; false</code> (2) <code>(true || false) &amp;&amp; false</code> (3) <code>3 &gt; (1 &lt; true)</code> (4) <code>2 &lt; a &lt; 4</code></p>
 <details><summary>Solution</summary><div>
 <p><em>Frame:</em> parentheses first (<code>&amp;&amp;</code> before <code>||</code>, comparisons left to right), then evaluate.</p>
