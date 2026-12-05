@@ -488,12 +488,12 @@ stack::stack(<span class="tk-k">const</span> stack&amp; s) : topn(<span class="t
     last = copy;
   }
 }</code></pre>
-<p>Das ist wieder der Zug aus Lektion 12: Durchlaufe die Knoten von s, erzeuge für jeden einen neuen Knoten und hänge ihn hinter <code>last</code> an. Der leere Stapel ist ein Sonderfall, wie bei push_back.</p>
+<p>Das ist wieder der Zug aus Lektion 12: Durchlaufe die Knoten von s, erzeuge für jeden einen neuen Knoten und hänge ihn hinter <code>last</code> an. Der leere Stapel ist ein Sonderfall, wie bei push_back. Diese erste Version zeigt das Kopieren (S. 204–207), setzt aber voraus, dass alle Allokationen gelingen. Wirft eine spätere Allokation eine Ausnahme, scheitert die Konstruktion, der Stapeldestruktor läuft nicht und die bereits erzeugten Knoten bleiben zurück. Eine sichere Kopie baut die Kette unter einem Besitzer auf, der bei einem Fehler aufräumt, und überträgt sie erst nach der letzten erfolgreichen Allokation.</p>
 </div>
 
 <h2 id="s5-assignment">5. Zuweisung und Dreierregel (Skript 17.6–17.7)</h2>
 <p>Ändere nun <code>stack s2 = s1;</code> zu <code>s2 = s1;</code> für einen bereits existierenden Stapel s2. Das ist keine Konstruktion, sondern eine <strong>Zuweisung</strong>, und sie ruft eine andere Funktion auf: <code>T&amp; T::operator=(const T&amp; t)</code>, die konventionsgemäss eine Referenz auf ihre linke Seite zurückgibt (S. 206). Die erzeugte weist wieder Member für Member zu: s2.topn = s1.topn, geteilte Knoten, und die alten Knoten von s2 gehen ebenfalls verloren.</p>
-<p>Unsere eigene Zuweisung tut fast dasselbe wie der Kopierkonstruktor, mit drei Unterschieden (S. 206): Die linke Seite existiert bereits (keine Initialisierung); ihre alten Knoten müssen zuerst aufgeräumt werden; und <strong>Selbstzuweisung</strong> <code>s = s</code> darf nichts ändern. Letzteres ist kein Detail: Zuerst aufzuräumen würde genau die Knoten löschen, die wir kopieren wollen. Zwei Hilfsfunktionen aus Kopierkonstruktor und Destruktor (S. 207) machen es kurz:</p>
+<p>Unsere eigene Zuweisung tut fast dasselbe wie der Kopierkonstruktor, mit drei Unterschieden (S. 206): Die linke Seite existiert bereits (keine Initialisierung); diese erste Version räumt ihre alten Knoten vor dem Kopieren auf; und <strong>Selbstzuweisung</strong> <code>s = s</code> darf nichts ändern. Letzteres ist kein Detail: Zuerst aufzuräumen würde genau die Knoten löschen, die wir kopieren wollen. Zwei Hilfsfunktionen aus Kopierkonstruktor und Destruktor (S. 207) machen es kurz:</p>
 <pre class="code"><code><span class="tk-c">// POST: *this (linker Operand) wird eine Kopie von s (rechter Operand)</span>
 stack&amp; stack::<span class="tk-k">operator</span>=(<span class="tk-k">const</span> stack&amp; s) {
   <span class="tk-k">if</span> (<span class="tk-k">this</span> != &amp;s) {          <span class="tk-c">// keine Selbstzuweisung</span>
@@ -504,7 +504,7 @@ stack&amp; stack::<span class="tk-k">operator</span>=(<span class="tk-k">const</
 }</code></pre>
 <p><code>this != &amp;s</code> vergleicht Adressen: Ist die rechte Seite genau dasselbe Objekt wie die linke? Rufe hier nie den Destruktor <code>~stack()</code> statt clean_up_nodes auf: Nach einem Destruktoraufruf ist das Objekt ungültig (S. 208).</p>
 <div class="box">
-<p><strong>Copy-and-swap</strong> (S. 208–209), ein zweiter Weg, verwendet den Kopierkonstruktor und Destruktor statt ihres Codes erneut:</p>
+<p><strong>Copy-and-swap</strong> (S. 208–209), ein zweiter Weg, verwendet den Kopierkonstruktor und den Destruktor. Wenn der Kopierkonstruktor bei Fehlern aufräumt und der Zeigertausch keine Ausnahme wirft, bleibt das Ziel bei einem Kopierfehler unverändert. Die frühere Variante mit vorgängiger Freigabe kann das nicht garantieren (S. 206–209):</p>
 <pre class="code"><code>stack&amp; stack::<span class="tk-k">operator</span>=(<span class="tk-k">const</span> stack&amp; s) {
   <span class="tk-k">if</span> (<span class="tk-k">this</span> != &amp;s) {
     stack copy = s;                <span class="tk-c">// Kopierkonstruktor</span>
@@ -1308,7 +1308,7 @@ after the block: alive 0</code></pre>
 <div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
 <ol>
   <li><strong>Vier Zeilen in fester Reihenfolge:</strong> Selbstzuweisung prüfen, aufräumen, kopieren, *this zurückgeben.</li>
-  <li><strong>Dreierregel:</strong> Wenn du einen von Destruktor, Kopierkonstruktor, Zuweisung schreibst, schreibe alle drei.</li>
+  <li><strong>Dreierregel:</strong> Wenn eine Klasse eine Ressource direkt besitzt, lege Destruktion, Kopierkonstruktion und Kopierzuweisung ausdrücklich fest. Tief kopieren oder Kopieren verbieten (S. 209–210).</li>
   <li><strong>Keine Kopien gewünscht?</strong> <code>= delete</code> beide Kopierfunktionen.</li>
 </ol>
 <p>Kurz: „Nicht ich selbst? Aufräumen, kopieren, mich zurückgeben“.</p></div>
@@ -1713,7 +1713,7 @@ a = <span class="tk-k">nullptr</span>;
   <span class="tk-k">return</span> 0;
 }</code></pre>
 <details><summary>Lösung (StudyHub, kompiliert und getestet)</summary><div>
-<p><em>Rahmen:</em> <code>insert</code> läuft mit einem Zeiger von der Wurzel abwärts, genau wie die Prüfungslücken. Gleicher Schlüssel: Stopp. Kleiner: nach links, wenn es ein linkes Kind gibt, sonst den neuen Knoten dort anhängen. Grösser: dasselbe rechts. <code>number</code> ist eine Rekursion auf dem Baum: 0 für den leeren Baum, sonst 1 plus beide Teilbäume. <code>destroy</code> ist dieselbe Rekursion mit einer Regel: Lösche die Kinder <em>vor</em> dem Knoten. Nach <code>delete nd</code> würde das Lesen von <code>nd-&gt;left</code> einen hängenden Zeiger verwenden (<a class="xl" href="#s2-stack-delete">Abschnitt 2</a>). Die Klasse besitzt auch Speicher, also sollte sie nach der Dreierregel ihren Kopierkonstruktor und ihre Zuweisung verbieten oder schreiben (<a class="xl" href="#s5-assignment">Abschnitt 5</a>). Die Aufgabe kopiert nie einen Baum, deshalb ist es hier weggelassen.</p>
+<p><em>Rahmen:</em> <code>insert</code> läuft mit einem Zeiger von der Wurzel abwärts, genau wie die Prüfungslücken. Gleicher Schlüssel: Stopp. Kleiner: nach links, wenn es ein linkes Kind gibt, sonst den neuen Knoten dort anhängen. Grösser: dasselbe rechts. <code>number</code> ist eine Rekursion auf dem Baum: 0 für den leeren Baum, sonst 1 plus beide Teilbäume. <code>destroy</code> ist dieselbe Rekursion mit einer Regel: Lösche die Kinder <em>vor</em> dem Knoten. Nach <code>delete nd</code> würde das Lesen von <code>nd-&gt;left</code> einen hängenden Zeiger verwenden (<a class="xl" href="#s2-stack-delete">Abschnitt 2</a>). Die Klasse besitzt auch Speicher, also sollte sie nach der Dreierregel ihren Kopierkonstruktor und ihre Zuweisung verbieten oder schreiben (<a class="xl" href="#s5-assignment">Abschnitt 5</a>). Diese Lösung verbietet beide Kopieroperationen ausdrücklich. So kann kein zweiter Baum aus Versehen dieselbe Wurzel besitzen (S. 209–210).</p>
 <pre class="code" data-run="1" data-stdin="10 5 11 6"><code><span class="tk-p">#include &lt;iostream&gt;</span>
 
 <span class="tk-k">int</span> alive = 0;   <span class="tk-c">// Anzahl gerade existierender Knoten</span>
@@ -1749,6 +1749,8 @@ a = <span class="tk-k">nullptr</span>;
 <span class="tk-k">public</span>:
   <span class="tk-c">// POST: ein leerer Baum</span>
   binary_tree() : root(<span class="tk-k">nullptr</span>) {}
+  binary_tree(const binary_tree&amp;) = delete;
+  binary_tree&amp; operator=(const binary_tree&amp;) = delete;
 
   <span class="tk-c">// POST: alle Knoten sind gelöscht</span>
   ~binary_tree() { destroy(root); }
