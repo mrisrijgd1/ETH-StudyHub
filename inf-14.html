@@ -229,6 +229,9 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <link rel="stylesheet" href="assets/studyhub.css?v=dw1201">
 <script defer src="assets/studyhub.js?v=deinfo1201"></script>
 <link rel="canonical" href="https://study-hub.ch/inf-14.html">
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-14.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-14.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-14.html">
 </head>
 <body class="studyhub-app sh-unified" data-subject="informatik">
 <header class="study-shell" data-lang="en"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Main"><span class="study-nav-item">Subjects</span><a class="study-nav-item" href="FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=en">Flashcards</a><a class="study-nav-item" href="practice.html">Practice</a><span class="study-nav-item">About</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Subject modes"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lessons</a><a href="inf-method.html" data-mode="practice">Task method</a></nav></header>
@@ -351,10 +354,10 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <h2 id="s2-arrays">2. Dynamic arrays and pointer arithmetic (script 18.1.1)</h2>
 <p>A <code>std::vector</code> can have a size known only at runtime, can grow, and stores its elements <strong>contiguously</strong>, side by side in memory, which is what allows fast access by index (p. 216). Allocating each element with its own new would scatter them over the heap. Instead we allocate a whole chunk:</p>
 <div class="box">
-<p><code>new T[n]</code> allocates memory for n consecutive objects of type T, an <strong>array</strong> of length n (n is an int expression, possibly from input). Its value is the address of the first element; its type is <code>T*</code> (p. 216–217). An initialiser list may follow: <code>new int[7]{1, 2, 3, 4, 5, 6, 7}</code>. Without one, the ints are not initialised.</p>
+<p><code>new T[n]</code> allocates memory for n consecutive objects of type T, an <strong>array</strong> of length n (n is an int expression, possibly from input). The array's length is fixed after allocation; growing a vector requires a new block. For n &gt; 0 the returned pointer is the address of the first element; for n = 0 there is no element to dereference. Its type is <code>T*</code> (p. 216–217). An initialiser list may follow: <code>new int[7]{1, 2, 3, 4, 5, 6, 7}</code>. Without one, the ints are not initialised.</p>
 <p><strong>Pointer arithmetic</strong> (p. 217–219), for a pointer p to the first element of an array of length n:</p>
 <ul>
-  <li><code>p + i</code>, for 0 ≤ i ≤ n, points to the element with index i; <code>p + n</code> points <strong>behind</strong> the array, like end() (Figure 18.3). Anything outside [0, n] is undefined behaviour.</li>
+  <li><code>p + i</code>, for 0 ≤ i &lt; n, points to the element with index i; <code>p + n</code> points <strong>behind</strong> the array, like end() (Figure 18.3). Anything outside [0, n] is undefined behaviour.</li>
   <li><code>p[i]</code> is shorthand for <code>*(p + i)</code>, the <strong>subscript operator</strong>.</li>
   <li><code>q - i</code> moves back, as long as you stay inside the array (or right behind it).</li>
   <li><code>q1 - q2</code>, for two pointers into the same array at indices k1 and k2, is the number k1 − k2.</li>
@@ -402,7 +405,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <pre class="code"><code><span class="tk-k">char</span>* p = <span class="tk-k">new</span> <span class="tk-k">char</span>[3]{<span class="tk-s">'x'</span>, <span class="tk-s">'y'</span>, <span class="tk-s">'z'</span>};
 <span class="tk-k">for</span> (<span class="tk-k">char</span>* it = p; it != p + 3; ++it)
   <span class="tk-k">std</span>::cout &lt;&lt; *it &lt;&lt; <span class="tk-s">" "</span>;        <span class="tk-c">// output current element</span></code></pre>
-<p>That is the iterator loop of lesson 11, with a plain pointer as the iterator. The index loop <code>for (int i = 0; i &lt; 3; ++i) std::cout &lt;&lt; p[i];</code> does the same, but each <code>p[i]</code> computes the address p + i·s again, while <code>++it</code> just steps once. The script's picture (p. 220): reading a book page by page, against closing it after every page and opening it again at the next page number. For a walk, prefer the pointer.</p>
+<p>That is the iterator loop of lesson 11, with a plain pointer as the iterator. The index loop <code>for (int i = 0; i &lt; 3; ++i) std::cout &lt;&lt; p[i];</code> does the same. In the source, <code>p[i]</code> expresses an offset from p, while <code>++it</code> expresses a step. The script's picture (p. 220): reading a book page by page, against closing it after every page and opening it again at the next page number. Optimizing compilers can generate equivalent code for either loop; there is no general performance advantage. Use the pointer form here to practise ranges.</p>
 <div class="box">
 <p><strong>Arrays in functions</strong> (p. 220–221): by convention, an array or part of one is passed as two pointers, <code>begin</code> to the first element and <code>end</code> behind the last. [begin, end) is the segment; it is empty if begin == end.</p>
 <pre class="code"><code><span class="tk-c">// PRE:  [begin, end) is a valid range</span>
