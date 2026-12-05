@@ -30,7 +30,7 @@ FIXTURE = r"""(state) => {
   const store=JSON.parse(sessionStorage.getItem(key)||'null')||seed;
   const persist=()=>sessionStorage.setItem(key,JSON.stringify(store));
   let signed=sessionStorage.getItem(key+':signed');
-  signed=signed===null?state!=='guest':signed==='true';
+  signed=signed===null?!['guest','feedback-student-gate'].includes(state):signed==='true';
   const student={id:state==='feedback-team'?'synthetic-team':state==='feedback-other'?'synthetic-other':'synthetic-student',email:'synthetic@example.invalid',app_metadata:{provider:'custom:eduid'}};
   const session=()=>signed?{user:student,access_token:'synthetic-'+student.id}:null;
   let onChange=null;

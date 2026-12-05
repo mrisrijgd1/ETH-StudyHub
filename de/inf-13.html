@@ -1,0 +1,1936 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Der Golem gibt Geliehenes zurück">
+<script defer src="../assets/tips.js?v=sa1201"></script>
+<script defer src="../assets/listen.js?v=427792c7"></script>
+<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Golem gibt Geliehenes zurück</title>
+<meta name="description" content="Informatik Lektion 13: Speicherverwaltung und Objektkopien. Kostenlose Lernhilfe für das erste Studienjahr an der ETH Zürich.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="../assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Ausgabe"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="../assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="../assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="../assets/studyhub.css?v=dw1201">
+<script defer src="../assets/studyhub.js?v=deinfo1201"></script>
+<link rel="canonical" href="https://study-hub.ch/de/inf-13.html">
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-13.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-13.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-13.html">
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="de"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span><a class="study-nav-item" href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=de">Lernkarten</a><a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Bereiche im Fach"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lektionen</a><a href="inf-method.html" data-mode="practice">Aufgabenmethode</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">Informatik · Lektion 13 von 14</span>
+<h1>Der Golem gibt Geliehenes zurück</h1>
+<p class="lesson-chapter-subtitle"><strong>Speicherverwaltung und Objektkopien</strong></p>
+<p class="lead">Speicherverwaltung: ein Stapel mit push und pop, delete für jedes new, hängende Zeiger, Destruktoren, tiefe Kopien mit Kopierkonstruktor und Zuweisungsoperator, die Dreierregel und geteilte Zeiger.</p>
+</header>
+<details class="toc" open><summary>Inhalt</summary><ol>
+<ol>
+<li><a href="#recap">Rückblick auf Lektion 12 (5 Minuten)</a></li>
+</ol></li>
+<li><a href="#words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</a>
+</li>
+<li><a href="#s1-the-story">1. Die Geschichte: Der Golem gibt Geliehenes zurück</a>
+</li>
+<li><a href="#s2-stack-delete">2. Ein Stapel und ein delete für jedes new (Skript 17.1–17.2)</a>
+<ol>
+<li><a href="#we-1">Durchgerechnetes Beispiel 1: pop, gezeichnet</a></li>
+</ol></li>
+<li><a href="#s3-destructor">3. Destruktoren (Skript 17.3)</a>
+<ol>
+<li><a href="#we-2">Durchgerechnetes Beispiel 2: Die ausführliche Ausgabe lesen</a></li>
+</ol></li>
+<li><a href="#s4-copy">4. Kopien: Der Kopierkonstruktor (Skript 17.4–17.5)</a>
+</li>
+<li><a href="#s5-assignment">5. Zuweisung und Dreierregel (Skript 17.6–17.7)</a>
+<ol>
+<li><a href="#the-rule-of-three">Die Dreierregel als Checkliste</a></li>
+</ol></li>
+<li><a href="#s6-shared">6. Geteilte Zeiger und Garbage Collection (Skript 17.8–17.9)</a>
+</li>
+<li><a href="#s7-coding-tasks">7. Speicher verwalten: Programmieraufgaben</a>
+<ol>
+<li><a href="#ct-1">Programmieraufgabe 1: pop und der Destruktor (Skript S. 201–202)</a></li>
+<li><a href="#ct-2">Programmieraufgabe 2: Eine tiefe Kopie (Skript S. 203–205)</a></li>
+<li><a href="#ct-3">Programmieraufgabe 3: Der Zuweisungsoperator (Skript S. 206–208)</a></li>
+<li><a href="#ct-4">Programmieraufgabe 4: Einen Kontakt entfernen (Informatikprüfung Winter 2018/19, Aufgabe 9, Teil remove)</a></li>
+<li><a href="#why-it-s-cool">Was daran spannend ist</a></li>
+</ol></li>
+<li><a href="#worked-examples">Gemischte Beispiele vor den Übungen</a>
+<ol>
+<li><a href="#we-3">Durchgerechnetes Beispiel 3: Copy-and-swap, gezeichnet (Skript Abb. 17.8)</a></li>
+<li><a href="#we-4">Durchgerechnetes Beispiel 4: Verbotene Kopien (Skript S. 210)</a></li>
+</ol></li>
+<li><a href="#exercises">Übungen</a>
+<ol>
+<li><a href="#ex-1">Übung 1 (Informatikprüfung Sommer 2019, Aufgabe 8, alte Prüfung) · 6 Punkte (unsere Aufteilung)</a></li>
+<li><a href="#ex-2">Übung 2 (Finde den Fehler, nach Skript S. 200–201) · 3 Punkte</a></li>
+<li><a href="#ex-3">Übung 3 (Referenzzähler geteilter Zeiger, nach Skript S. 211) · 4 Punkte</a></li>
+<li><a href="#ex-4">Übung 4 (Welche Funktion läuft?) · 4 Punkte</a></li>
+<li><a href="#ex-5">Übung 5 (richtig oder falsch) · 4 Punkte</a></li>
+<li><a href="#ex-6">Übung 6 (Prüfungsaufgabe am Computer: Ein Suchbaum, der aufräumt, IFMP August 2017, Aufgabe 8, erweitert) · 8 Punkte</a></li>
+</ol></li>
+<li><a href="#exam-challenge">Prüfungsaufgaben (optional)</a><ol><li><a href="#exam-challenge-1">Aufgabe 1: Geteilten Besitz verfolgen</a></li><li><a href="#exam-challenge-2">Aufgabe 2: Tiefe Zuweisung mit Selbstzuweisung</a></li><li><a href="#exam-challenge-3">Aufgabe 3: Geteilten Zustand mit Referenzzähler implementieren</a></li></ol></li>
+<li><a href="#summary">Zusammenfassung: Was aus Lektion 13 bleiben soll</a>
+</li>
+<li><a href="#for-wonder">Zum Staunen: Eine ganze Sprache auf Basis dieses Kapitels <span class="small">(optional, 5 Min.)</span></a>
+</li>
+<li><a href="#what-we-skipped">Was wir ausgelassen haben</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Schlechter Tag?</strong> Mache nur Abschnitte 2 und 3: Lies, warum jedes new ein delete braucht und was ein Destruktor macht, und bearbeite <a href="#we-1">durchgerechnetes Beispiel 1</a>. Das zählt. Morgen machst du einfach hier weiter: Ein verpasster oder leichter Tag ist kein Neustart.</div></aside>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<dl class="meta">
+  <div><dt>Du bist fertig, wenn du</dt><dd><ol>
+    <li><code>pop</code> für einen Stapel schreiben, sodass der entfernte Knoten gelöscht wird;</li>
+    <li>ein Speicherleck, einen hängenden Zeiger und ein doppeltes delete in wenigen Codezeilen erkennen;</li>
+    <li>einen Destruktor <code>~T()</code> schreiben und erklären, wann er läuft;</li>
+    <li>erklären, warum <code>stack s2 = s1;</code> eine Klasse mit Zeigern kaputtmacht, und einen Kopierkonstruktor und einen Zuweisungsoperator für eine tiefe Kopie schreiben;</li>
+    <li>die Dreierregel nennen;</li>
+    <li>erklären, was ein <code>std::shared_ptr</code> zählt;</li>
+    <li><strong>23 von 29 Punkten</strong> in den Übungen erreichen, wobei Übung 6, die Prüfungsaufgabe am Computer, <strong>jeden Test bestehen muss</strong>.</li>
+  </ol></dd></div>
+  <div><dt>Zeit</dt><dd>Etwa 90 Minuten. Eine Idee trägt das ganze Kapitel: Wer etwas mit new erzeugt hat, muss dafür sorgen, dass es genau einmal gelöscht wird. Jeder Abschnitt ist eine neue Stelle, an der das schiefgehen kann.</dd></div>
+  <div><dt>Skript (englisches Vorlesungsskript, gedruckte Seitenzahlen)</dt><dd>
+    <ul>
+      <li><strong>Kapitel 17, Speicherverwaltung, S. 197–215:</strong> Stapel (17.1), Elemente entfernen und delete (17.2), Destruktoren (17.3), Probleme der Kopierzuweisung (17.4), Kopierkonstruktor (17.5), Zuweisungsoperator von Grund auf und mit Copy-and-swap (17.6), Dreierregel (17.7), geteilte Zeiger (17.8), Garbage Collection (17.9).</li>
+    </ul></dd></div>
+  <div><dt>In der Vorlesung</dt><dd>Die Vorlesung zur Speicherverwaltung nach Vorlesung 11 (Folien noch nicht in unserem Ordner). Code Expert: das Übungsblatt nach dieser Vorlesung.</dd></div>
+</dl>
+
+<div class="exam"><span class="label">Warum das für die Prüfung wichtig ist</span>
+<p>Beide jüngeren alten Prüfungen haben eine 6-Punkte-Aufgabe „Speicherverwaltung“ (Sommer 2019, Aufgabe 8; Winter 2018/19, Aufgabe 8): Finde das Leck, den hängenden Zeiger oder das doppelte delete und erkläre die Korrektur. Programmieraufgaben erwarten dann korrektes Löschen: Einen Kontakt aus einer Hashtabelle entfernen (Winter 2018/19, Aufgabe 9, hier Programmieraufgabe 4), oder Destruktor und pop eines Stapels (IFMP August 2016, Aufgabe 8, in Lektion 14). Programmieraufgaben 1 bis 3 sind der Stapel des Skripts, Schritt für Schritt.</p></div>
+
+<div class="box"><h3 id="recap">Rückblick auf <a class="xl" href="inf-12.html">Lektion 12</a> (5 Minuten)</h3>
+<p>Eine verkettete Liste ist eine Kette von mit <code>new</code> erzeugten Knoten; die Liste hält einen Zeiger auf den ersten Knoten. Prüfe dich selbst:</p>
+<ol class="gq">
+  <li>Was macht <code>head = new lnode(e, head);</code>?
+  <details><summary>Antwort</summary><div><p>Es erzeugt einen neuen Knoten mit Wert e, dessen next der alte erste Knoten ist, und lässt head darauf zeigen: push_front. In dieser Lektion heisst dieselbe Zeile push und die Liste Stapel.</p></div></details></li>
+  <li>Wie lange lebt ein mit <code>new</code> erzeugtes Objekt?
+  <details><summary>Antwort</summary><div><p>Bis es gelöscht wird, egal was mit den Zeigern darauf geschieht. In Lektion 12 haben wir nie etwas gelöscht; diese Lektion behebt das.</p></div></details></li>
+</ol></div>
+
+<h2 id="words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Englisch</th><th>Deutsch</th></tr></thead>
+  <tbody>
+    <tr><td>memory management</td><td>Speicherverwaltung</td></tr>
+    <tr><td>stack (top, push, pop)</td><td>Stapel (oberstes Element, ablegen, entfernen)</td></tr>
+    <tr><td>heap</td><td>Heap (Freispeicher)</td></tr>
+    <tr><td>memory leak</td><td>Speicherleck</td></tr>
+    <tr><td>dangling pointer</td><td>hängender Zeiger</td></tr>
+    <tr><td>destructor</td><td>Destruktor</td></tr>
+    <tr><td>copy constructor, deep copy</td><td>Kopierkonstruktor, tiefe Kopie</td></tr>
+    <tr><td>assignment operator, self assignment</td><td>Zuweisungsoperator, Selbstzuweisung</td></tr>
+    <tr><td>rule of three</td><td>Dreierregel</td></tr>
+    <tr><td>shared pointer, garbage collector</td><td>geteilter Zeiger, Speicherbereiniger</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s1-the-story">1. Die Geschichte: Der Golem gibt Geliehenes zurück</h2>
+<div class="story">
+<p>Jeder neue Wagen, den der Golem in Lektion 12 baute, bestand aus Material, das er aus dem Lager lieh. Der Golem brachte nie etwas zurück. Bei einer kurzen Arbeit machte das nichts. Aber die Werkstatt läuft jetzt Tag und Nacht, und eines Morgens ist das Lager leer: ein <strong>Leck</strong>.</p>
+<p>Also gibt der Lagerverwalter dem Golem eine Regel: „Für alles, was du nimmst, bring es zurück, genau einmal.“ Bringst du nichts zurück, leert sich das Lager. Bringst du dasselbe Brett zweimal zurück, stimmen die Bücher des Lagerverwalters nicht. Benutzt du ein Brett weiter, nachdem du es zurückgegeben hast, arbeitest du mit etwas, das jetzt jemand anderem gehört.</p>
+<p>Der Golem lernt auch, dass beim Wegwerfen einer Kiste zuerst ihr Inhalt zurückgegeben werden muss und dass er beim Kopieren einer Kiste den Inhalt kopieren muss, nicht nur das Etikett, auf dem steht, wo er ist.</p>
+</div>
+<p>In C++: Nehmen ist <code>new</code>, zurückgeben ist <code>delete</code> (S. 200). „Genau einmal“ ist die Richtlinie dieses Kapitels. Die weggeworfene Kiste ist ein Objekt, dessen Lebensdauer endet: Sein <strong>Destruktor</strong> gibt den Inhalt zurück. Den Inhalt statt des Etiketts zu kopieren ist eine <strong>tiefe Kopie</strong>.</p>
+
+<h2 id="s2-stack-delete">2. Ein Stapel und ein delete für jedes new (Skript 17.1–17.2)</h2>
+<p>Ein <strong>Stapel</strong> ist eine verkettete Liste, die Einfügen und Entfernen nur vorne, am <strong>obersten Element</strong>, erlaubt, wie ein Bücherstapel (S. 197). Seine Knoten sind die lnodes aus Lektion 12, und der Stapel hält einen Zeiger <code>topn</code> auf den obersten Knoten (S. 198):</p>
+<pre class="code"><code><span class="tk-k">class</span> stack {
+<span class="tk-k">public</span>:
+  stack() : topn(<span class="tk-k">nullptr</span>) {}                <span class="tk-c">// Standardkonstruktor: leerer Stapel</span>
+  <span class="tk-k">bool</span> empty() <span class="tk-k">const</span> { <span class="tk-k">return</span> topn == <span class="tk-k">nullptr</span>; }
+  <span class="tk-k">int</span> top() <span class="tk-k">const</span> { assert(!empty()); <span class="tk-k">return</span> topn-&gt;value; }
+  <span class="tk-k">void</span> push(<span class="tk-k">int</span> value) { topn = <span class="tk-k">new</span> lnode(value, topn); }
+  <span class="tk-k">void</span> pop();                               <span class="tk-c">// PRE: nicht-leerer Stapel</span>
+<span class="tk-k">private</span>:
+  lnode* topn;
+};</code></pre>
+<p>Unser eigener Standardkonstruktor ist wichtig: Der automatisch erzeugte würde topn uninitialisiert lassen, nicht nullptr (S. 198). Der erste Versuch von pop rückt topn einfach einen Knoten nach unten (S. 199): <code>topn = topn-&gt;next;</code>. Aus Sicht des Stapels ist das oberste Element weg. Der Knoten selbst existiert aber noch, und nichts zeigt mehr darauf.</p>
+<div class="box">
+<p><strong>new und delete</strong> (S. 200). Mit <code>new</code> erzeugte Objekte leben auf dem <strong>Heap</strong> und haben eine dynamische Lebensdauer: Sie leben, bis sie ausdrücklich gelöscht werden, anders als lokale Variablen, die am Ende ihres Gültigkeitsbereichs sterben. <code>delete p;</code> zerstört für einen Zeiger p, der von new stammt, das Objekt und gibt seinen Speicher frei.</p>
+<p><strong>Richtlinie: Für jedes new muss es ein passendes delete geben.</strong></p>
+<ul>
+  <li>Kein delete: ein <strong>Speicherleck</strong>. Der Heap füllt sich mit unbenutzten Objekten, bis der Speicher ausgeht.</li>
+  <li>Einen Zeiger verwenden, nachdem sein Objekt gelöscht wurde: ein <strong>hängender Zeiger</strong>. <code>delete s;</code> setzt s <em>nicht</em> auf nullptr; s und alle anderen Zeiger auf das Objekt enthalten noch die alte Adresse. Sie zu dereferenzieren ist undefiniertes Verhalten.</li>
+  <li>Dasselbe Objekt zweimal löschen, etwa über zwei Zeiger darauf: ebenfalls undefiniertes Verhalten (S. 201).</li>
+</ul>
+</div>
+<pre class="code"><code>rational* t = <span class="tk-k">new</span> rational(1, 2);
+rational* s = t;     <span class="tk-c">// zwei Zeiger, ein Objekt</span>
+<span class="tk-k">delete</span> s;            <span class="tk-c">// Objekt weg; s und t sind jetzt beide hängende Zeiger</span>
+<span class="tk-k">int</span> x = t-&gt;d;        <span class="tk-c">// undefiniertes Verhalten: hängender Zeiger</span>
+<span class="tk-k">delete</span> t;            <span class="tk-c">// undefiniertes Verhalten: zweimal gelöscht</span></code></pre>
+<p>Der in push erzeugte Knoten wird in pop entfernt, also erhält pop das passende delete (S. 201). Das alte oberste Element muss zuerst gemerkt werden, sonst würde nach <code>topn = topn-&gt;next</code> nichts mehr darauf zeigen und es könnte nie gelöscht werden:</p>
+<pre class="code"><code><span class="tk-k">void</span> stack::pop() {
+  assert(!empty());
+  lnode* old_topn = topn;    <span class="tk-c">// obersten Knoten merken</span>
+  topn = topn-&gt;next;         <span class="tk-c">// der Stapel beginnt jetzt eins tiefer</span>
+  <span class="tk-k">delete</span> old_topn;           <span class="tk-c">// alten Knoten zurückgeben</span>
+}</code></pre>
+<div class="box"><h3 id="we-1">Durchgerechnetes Beispiel 1: pop, gezeichnet</h3>
+<p>Der Stapel ist topn → 3 → 2 → 1. Wir rufen <code>pop()</code> auf.</p>
+<ol class="gq">
+  <li>Auf welchen Knoten (nach seinem Wert) zeigen topn und old_topn nach jeder der drei Zeilen? Schreibe „freigegeben“, wenn der Knoten nicht mehr existiert.
+  <details><summary>Antwort</summary><div>
+  <div class="table-wrap"><table class="trace" data-fill="1"><thead><tr><th>nach Zeile</th><th>topn</th><th>old_topn</th></tr></thead><tbody>
+  <tr><td>1</td><td>3</td><td>3</td></tr>
+  <tr><td>2</td><td>2</td><td>3</td></tr>
+  <tr><td>3</td><td>2</td><td>freigegeben</td></tr>
+  </tbody></table></div>
+  <p>Zeile 1 ist <code>lnode* old_topn = topn;</code>, Zeile 2 <code>topn = topn-&gt;next;</code>, Zeile 3 <code>delete old_topn;</code>. Nach Zeile 3 enthält old_topn noch die alte Adresse, ist aber ein hängender Zeiger; am Ende von pop verschwindet er ohnehin.</p></div></details></li>
+  <li>Was geht schief, wenn Zeilen 2 und 3 vertauscht werden?
+  <details><summary>Antwort</summary><div><p><code>delete old_topn;</code> zerstört zuerst Knoten 3, und dann liest <code>topn = topn-&gt;next</code> das next-Feld eines gelöschten Knotens über den hängenden Zeiger topn: undefiniertes Verhalten.</p></div></details></li>
+  <li>Und mit nur <code>topn = topn-&gt;next;</code>, dem ersten Versuch?
+  <details><summary>Antwort</summary><div><p>Knoten 3 wird nie gelöscht: ein Leck. Das Programm funktioniert lange und stürzt möglicherweise erst ab, wenn der Speicher ausgeht (S. 200), was den Fehler schwer auffindbar macht.</p></div></details></li>
+</ol></div>
+
+<h2 id="s3-destructor">3. Destruktoren (Skript 17.3)</h2>
+<p>Jetzt passen push und pop zusammen. Aber (S. 201–202):</p>
+<pre class="code"><code>{
+  stack s;
+  s.push(1);
+  s.push(2);
+  s.push(3);
+}   <span class="tk-c">// s stirbt hier, seine drei Knoten nicht</span></code></pre>
+<p>s ist eine lokale Variable: An der schliessenden Klammer wird sie zerstört, mit ihr ihr Member topn. Die drei Knoten bleiben als „Zombies“ auf dem Heap, auf die nichts zeigt: wieder ein Leck. Wenn ein Stapel stirbt, müssen auch seine Knoten gelöscht werden.</p>
+<div class="box">
+<p>Der <strong>Destruktor</strong> einer Klasse T ist die eindeutige Memberfunktion <code>~T();</code> (S. 202). Er wird automatisch aufgerufen, wenn die Lebensdauer eines Objekts endet: am Ende des Gültigkeitsbereichs einer lokalen Variablen oder durch <code>delete</code> auf einen Zeiger darauf. Wenn du keinen deklarierst, zerstört der erzeugte Destruktor jeden Member, was bei einem int oder Zeiger nichts macht. Eine Klasse, die Heap-Speicher besitzt, braucht also ihren eigenen:</p>
+<pre class="code"><code><span class="tk-c">// POST: Dynamischer Speicher von *this ist freigegeben</span>
+stack::~stack() {
+  <span class="tk-k">while</span> (topn != <span class="tk-k">nullptr</span>) {
+    lnode* old_topn = topn;
+    topn = topn-&gt;next;
+    <span class="tk-k">delete</span> old_topn;
+  }
+}</code></pre>
+<p>Es ist pop, wiederholt bis der Stapel leer ist.</p>
+</div>
+<p>Wann genau laufen Destruktoren? Dieses kleine Programm gibt in jedem Konstruktor und Destruktor eine Zeile aus:</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> noisy {
+  <span class="tk-k">char</span> c;
+  noisy(<span class="tk-k">char</span> x) : c(x) { <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"make "</span> &lt;&lt; c &lt;&lt; <span class="tk-s">"\n"</span>; }
+  ~noisy() { <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"destroy "</span> &lt;&lt; c &lt;&lt; <span class="tk-s">"\n"</span>; }
+};
+
+<span class="tk-k">int</span> main() {
+  noisy a(<span class="tk-s">'a'</span>);
+  {
+    noisy b(<span class="tk-s">'b'</span>);
+    noisy* p = <span class="tk-k">new</span> noisy(<span class="tk-s">'p'</span>);
+    noisy c(<span class="tk-s">'c'</span>);
+    <span class="tk-k">delete</span> p;
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"end of main\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>make a
+make b
+make p
+make c
+destroy p
+destroy c
+destroy b
+end of main
+destroy a</code></pre>
+<div class="box"><h3 id="we-2">Durchgerechnetes Beispiel 2: Die ausführliche Ausgabe lesen</h3>
+<ol class="gq">
+  <li>Warum wird p vor c zerstört, obwohl c später erzeugt wurde?
+  <details><summary>Antwort</summary><div><p>Das Objekt hinter p stirbt genau bei <code>delete p;</code>, was vor der schliessenden Klammer kommt. Lokale Variablen sterben am Ende ihres Gültigkeitsbereichs.</p></div></details></li>
+  <li>In welcher Reihenfolge sterben die lokalen Variablen b und c?
+  <details><summary>Antwort</summary><div><p>In umgekehrter Reihenfolge ihrer Deklaration: c, dann b (das Skript erwähnt dies auf S. 204). Wie ein Stapel: Das zuletzt Erzeugte wird zuerst zerstört.</p></div></details></li>
+  <li>Wenn wir <code>delete p;</code> entfernten, was änderte sich in der Ausgabe?
+  <details><summary>Antwort</summary><div><p>„destroy p“ würde nie ausgegeben, nicht einmal am Ende von main. Der Zeiger p stirbt an der Klammer, das Objekt, auf das er zeigt, nicht: ein Leck.</p></div></details></li>
+</ol></div>
+
+<h2 id="s4-copy">4. Kopien: Der Kopierkonstruktor (Skript 17.4–17.5)</h2>
+<p>Mit pop und dem Destruktor scheint der Stapel sicher. Aber schau dir dies an (Code 17.2, S. 204):</p>
+<pre class="code"><code>{
+  stack s1;
+  s1.push(1);
+  stack s2 = s1;
+}</code></pre>
+<p><code>stack s2 = s1;</code> sieht harmlos aus. Die erzeugte Kopie macht eine <strong>memberweise Kopie</strong>: Sie kopiert topn, die Adresse, nicht die Knoten (S. 203). Jetzt teilen s1 und s2 denselben Knoten. An der Klammer löscht der Destruktor von s2 ihn; dann löscht der Destruktor von s1 ihn nochmals über einen hängenden Zeiger: undefiniertes Verhalten. In Code 17.1 lässt dieselbe gemeinsame Nutzung <code>s1.pop()</code> einen Knoten löschen, den s2 noch verwendet.</p>
+<p>Es gibt drei Auswege (S. 204): Eine echte Kopie aller Daten machen (eine <strong>tiefe Kopie</strong>); Kopien ganz verbieten; oder die Daten bewusst teilen (Abschnitt 6).</p>
+<div class="box">
+<p>Der <strong>Kopierkonstruktor</strong> einer Klasse T hat typischerweise die Form <code>T(const T&amp; t)</code> (S. 205). Er läuft beim Kopieren eines vorhandenen Lvalues vom Typ T, etwa bei <code>T x = t;</code> oder <code>T x(t);</code>. Wertübergabe oder -rückgabe kann eine Kopie erfordern, doch Verschieben oder Copy Elision kann sie vermeiden. Der erzeugte kopiert Member für Member; für eine tiefe Kopie schreiben wir unseren eigenen:</p>
+<pre class="code"><code><span class="tk-c">// POST: *this wird mit einer Kopie von s initialisiert</span>
+stack::stack(<span class="tk-k">const</span> stack&amp; s) : topn(<span class="tk-k">nullptr</span>) {
+  <span class="tk-k">if</span> (s.topn == <span class="tk-k">nullptr</span>) <span class="tk-k">return</span>;
+  topn = <span class="tk-k">new</span> lnode(s.topn-&gt;value, <span class="tk-k">nullptr</span>);
+  lnode* last = topn;
+  <span class="tk-k">for</span> (lnode* n = s.topn-&gt;next; n != <span class="tk-k">nullptr</span>; n = n-&gt;next) {
+    lnode* copy = <span class="tk-k">new</span> lnode(n-&gt;value, <span class="tk-k">nullptr</span>);
+    last-&gt;next = copy;
+    last = copy;
+  }
+}</code></pre>
+<p>Das ist wieder der Zug aus Lektion 12: Durchlaufe die Knoten von s, erzeuge für jeden einen neuen Knoten und hänge ihn hinter <code>last</code> an. Der leere Stapel ist ein Sonderfall, wie bei push_back. Diese erste Version zeigt das Kopieren (S. 204–207), setzt aber voraus, dass alle Allokationen gelingen. Wirft eine spätere Allokation eine Ausnahme, scheitert die Konstruktion, der Stapeldestruktor läuft nicht und die bereits erzeugten Knoten bleiben zurück. Eine sichere Kopie baut die Kette unter einem Besitzer auf, der bei einem Fehler aufräumt, und überträgt sie erst nach der letzten erfolgreichen Allokation.</p>
+</div>
+
+<h2 id="s5-assignment">5. Zuweisung und Dreierregel (Skript 17.6–17.7)</h2>
+<p>Ändere nun <code>stack s2 = s1;</code> zu <code>s2 = s1;</code> für einen bereits existierenden Stapel s2. Das ist keine Konstruktion, sondern eine <strong>Zuweisung</strong>, und sie ruft eine andere Funktion auf: <code>T&amp; T::operator=(const T&amp; t)</code>, die konventionsgemäss eine Referenz auf ihre linke Seite zurückgibt (S. 206). Die erzeugte weist wieder Member für Member zu: s2.topn = s1.topn, geteilte Knoten, und die alten Knoten von s2 gehen ebenfalls verloren.</p>
+<p>Unsere eigene Zuweisung tut fast dasselbe wie der Kopierkonstruktor, mit drei Unterschieden (S. 206): Die linke Seite existiert bereits (keine Initialisierung); diese erste Version räumt ihre alten Knoten vor dem Kopieren auf; und <strong>Selbstzuweisung</strong> <code>s = s</code> darf nichts ändern. Letzteres ist kein Detail: Zuerst aufzuräumen würde genau die Knoten löschen, die wir kopieren wollen. Zwei Hilfsfunktionen aus Kopierkonstruktor und Destruktor (S. 207) machen es kurz:</p>
+<pre class="code"><code><span class="tk-c">// POST: *this (linker Operand) wird eine Kopie von s (rechter Operand)</span>
+stack&amp; stack::<span class="tk-k">operator</span>=(<span class="tk-k">const</span> stack&amp; s) {
+  <span class="tk-k">if</span> (<span class="tk-k">this</span> != &amp;s) {          <span class="tk-c">// keine Selbstzuweisung</span>
+    clean_up_nodes();        <span class="tk-c">// alte Daten aufräumen</span>
+    topn = s.copy_nodes();   <span class="tk-c">// Daten von s kopieren</span>
+  }
+  <span class="tk-k">return</span> *<span class="tk-k">this</span>;              <span class="tk-c">// Konvention</span>
+}</code></pre>
+<p><code>this != &amp;s</code> vergleicht Adressen: Ist die rechte Seite genau dasselbe Objekt wie die linke? Rufe hier nie den Destruktor <code>~stack()</code> statt clean_up_nodes auf: Nach einem Destruktoraufruf ist das Objekt ungültig (S. 208).</p>
+<div class="box">
+<p><strong>Copy-and-swap</strong> (S. 208–209), ein zweiter Weg, verwendet den Kopierkonstruktor und den Destruktor. Wenn der Kopierkonstruktor bei Fehlern aufräumt und der Zeigertausch keine Ausnahme wirft, bleibt das Ziel bei einem Kopierfehler unverändert. Die frühere Variante mit vorgängiger Freigabe kann das nicht garantieren (S. 206–209):</p>
+<pre class="code"><code>stack&amp; stack::<span class="tk-k">operator</span>=(<span class="tk-k">const</span> stack&amp; s) {
+  <span class="tk-k">if</span> (<span class="tk-k">this</span> != &amp;s) {
+    stack copy = s;                <span class="tk-c">// Kopierkonstruktor</span>
+    <span class="tk-k">std</span>::swap(topn, copy.topn);    <span class="tk-c">// copy hat jetzt alte Daten von *this</span>
+  }                                <span class="tk-c">// Destruktor von copy räumt alte Daten auf</span>
+  <span class="tk-k">return</span> *<span class="tk-k">this</span>;
+}</code></pre>
+</div>
+<div class="method" id="mem-method">
+<h3 id="the-rule-of-three">Die Dreierregel als Checkliste</h3>
+<p><strong>Dreierregel</strong> (S. 209): Wenn eine Klasse einen von Destruktor, Kopierkonstruktor und Zuweisungsoperator deklariert, sollte sie alle drei deklarieren. In der Praxis: Sobald eine Klasse Heap-Speicher besitzt, stelle vier Fragen.</p>
+<ol>
+  <li><span class="q">Wo wird jedes new gelöscht?</span> Finde das passende delete für jedes new: in pop, im Destruktor, in der Zuweisung.</li>
+  <li><span class="q">Destruktor?</span> Werden beim Sterben des Objekts alle seine Knoten gelöscht?</li>
+  <li><span class="q">Kopierkonstruktor?</span> Kopiert <code>T b = a;</code> die Knoten (tief), oder ist Kopieren mit <code>T(const T&amp;) = delete;</code> verboten?</li>
+  <li><span class="q">Zuweisung?</span> Selbstzuweisung geprüft, alte Daten aufgeräumt, tiefe Kopie gemacht, <code>*this</code> zurückgegeben; oder mit <code>= delete</code> verboten.</li>
+</ol>
+<p>Verbieten (S. 209–210) ist der zweite Ausweg aus Abschnitt 4: <code>stack(const stack&amp; s) = delete;</code> und <code>stack&amp; operator=(const stack&amp; s) = delete;</code> machen jede Kopie zu einem Compilerfehler. Dieses <code>delete</code> hat nichts mit <code>delete p</code> zu tun. Der Destruktor kann nicht gelöscht werden.</p></div>
+
+<h2 id="s6-shared">6. Geteilte Zeiger und Garbage Collection (Skript 17.8–17.9)</h2>
+<p><strong>Smart Pointer</strong> übernehmen die Speicherverwaltung für dich (S. 210). Ein <code>std::shared_ptr&lt;T&gt;</code> (aus <code>&lt;memory&gt;</code>) teilt mit seinen Kopien einen Besitzdatensatz (Kontrollblock). Das verwaltete Objekt wird zerstört, wenn der letzte besitzende shared_ptr es freigibt. Der Zähler erfasst Besitzer, nicht alle rohen Zeiger auf diese Adresse; Zyklen gemeinsamen Besitzes erfordern besondere Vorsicht. Erzeuge einen mit <code>std::make_shared&lt;T&gt;(constructor arguments)</code>; verwende ihn wie einen Zeiger, mit <code>*</code> und <code style="white-space:nowrap">-&gt;</code>; frage den Zähler mit <code>use_count()</code> ab. (Ein <code>std::unique_ptr</code> ist der einzige Besitzer seines Objekts; das Skript geht nicht weiter.)</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;memory&gt;</span>
+
+<span class="tk-k">struct</span> rational {
+  <span class="tk-k">int</span> n, d;
+  rational(<span class="tk-k">int</span> num, <span class="tk-k">int</span> den) : n(num), d(den) {}
+  ~rational() { <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"rational deleted\n"</span>; }
+};
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::shared_ptr&lt;rational&gt; sp1 = <span class="tk-k">std</span>::make_shared&lt;rational&gt;(3, 4);
+  {
+    <span class="tk-k">std</span>::shared_ptr&lt;rational&gt; sp2 = sp1;
+    <span class="tk-k">std</span>::cout &lt;&lt; sp2-&gt;n &lt;&lt; <span class="tk-s">" / "</span> &lt;&lt; sp2-&gt;d &lt;&lt; <span class="tk-s">"\n"</span>;   <span class="tk-c">// 3 / 4</span>
+    {
+      <span class="tk-k">std</span>::shared_ptr&lt;rational&gt; sp3 = sp2;
+      <span class="tk-k">std</span>::cout &lt;&lt; sp1.use_count() &lt;&lt; <span class="tk-s">"\n"</span>;           <span class="tk-c">// 3</span>
+    } <span class="tk-c">// Gültigkeitsbereich von sp3 endet hier; Zähler wird verringert</span>
+    sp1 = <span class="tk-k">nullptr</span>; <span class="tk-c">// Zeiger sp1 auf das Objekt ausdrücklich entfernen</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; sp2.use_count() &lt;&lt; <span class="tk-s">"\n"</span>;             <span class="tk-c">// 1</span>
+  } <span class="tk-c">// Gültigkeitsbereich von sp2 endet hier, rational wird gelöscht</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"end of main\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>3 / 4
+3
+1
+rational deleted
+end of main</code></pre>
+<p>Das Werkstattbeispiel des Skripts (S. 211–215) zeigt, warum das wichtig ist: Arbeiter teilen Werkzeuge in einer Map. Werden Werkzeuge als Werte gespeichert, erhält jeder Arbeiter seine eigene Kopie, und das Programm gibt viermal „hammer gets returned!“ aus. Bei rohen Zeigern ist niemand für das Zurückgeben zuständig: ein Leck. Mit <code>std::shared_ptr&lt;tool&gt;</code> wird der Hammer genau einmal zurückgegeben, wenn sein letzter Benutzer ihn loslässt.</p>
+<p><strong>Garbage Collection</strong> (S. 215): Sprachen wie Java haben einen Garbage Collector, der unbenutzte Objekte von selbst aufräumt. Der Preis: Er läuft zu Zeitpunkten, die du nicht kontrollierst, und Speicher wird spät freigegeben. C++ überlässt dir die Kontrolle, was es für zeit- und speicherkritische Programme geeignet macht und weshalb dieses Kapitel existiert.</p>
+
+<h2 id="s7-coding-tasks">7. Speicher verwalten: Programmieraufgaben</h2>
+<p>In jeder Aufgabe zählen sich die Knoten selbst: Ihr Konstruktor addiert 1 zu einer globalen Variablen <code>alive</code>, ihr Destruktor subtrahiert 1. Das Programm gibt alive am Ende aus, sodass ein Leck als von 0 verschiedene Zahl sichtbar wird. Verwende die <a class="xl" href="inf-method.html">Aufgabenmethode</a> und die <a class="xl" href="#mem-method">Checkliste der Dreierregel</a>. Neue Muster in dieser Lektion:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Muster</th><th>Form</th></tr></thead>
+<tbody>
+<tr><td>merken, aushängen, löschen</td><td><code>lnode* old = topn; topn = topn-&gt;next; delete old;</code></td></tr>
+<tr><td>Destruktor löscht alle Knoten</td><td><code>~T() { while (topn != nullptr) { … pop's three lines … } }</code></td></tr>
+<tr><td>tiefe Kopie</td><td>Quelle durchlaufen, für jeden einen Knoten mit <code>new</code> erzeugen, hinter <code>last</code> anhängen</td></tr>
+<tr><td>Zuweisungsoperator</td><td><code>if (this != &amp;s) { clean up; copy; } return *this;</code></td></tr>
+</tbody></table></div>
+
+<div class="task" id="task-1"><h3 id="ct-1">Programmieraufgabe 1: pop und der Destruktor (Skript S. 201–202)</h3>
+<p>Vervollständige <code>pop</code>, sodass der entfernte Knoten gelöscht wird, und den Destruktor <code>~stack</code>, sodass ein sterbender Stapel alle seine Knoten löscht. Das Programm liest Befehle <code>push x</code>, <code>pop</code> und <code>top</code> (das den obersten Wert ausgibt) und gibt dann aus, wie viele Knoten innerhalb des Blocks und danach leben.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>delete und der gemerkte Zeiger (<a class="xl" href="#s2-stack-delete">Abschnitt 2</a>), Destruktoren (<a class="xl" href="#s3-destructor">Abschnitt 3</a>).</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> pop: ein nicht-leerer Stapel. Destruktor: ein Stapel in beliebigem Zustand.</li>
+  <li><strong>Muss am Ende gelten:</strong> pop: Das oberste Element ist weg und sein Knoten gelöscht. Destruktor: Kein Knoten des Stapels ist übrig.</li>
+  <li><strong>Die Lücke:</strong> einen Knoten lange genug festhalten, um ihn zu löschen.</li>
+</ul></div>
+<p><strong>Versuche es selbst:</strong> Schreibe beide Rümpfe, drücke dann <em>Prüfen</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;push 1 push 2 push 3 top pop top&quot;,&quot;out&quot;:&quot;3 2 | alive 2\nafter the block: alive 0&quot;},{&quot;in&quot;:&quot;&quot;,&quot;out&quot;:&quot;| alive 0\nafter the block: alive 0&quot;},{&quot;in&quot;:&quot;push 5 pop&quot;,&quot;out&quot;:&quot;| alive 0\nafter the block: alive 0&quot;},{&quot;in&quot;:&quot;push 4 push 4 top pop top pop push 9 top&quot;,&quot;out&quot;:&quot;4 4 9 | alive 1\nafter the block: alive 0&quot;},{&quot;in&quot;:&quot;push 1 push 2 push 3 push 4&quot;,&quot;out&quot;:&quot;| alive 4\nafter the block: alive 0&quot;}]"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-k">int</span> alive = 0;   <span class="tk-c">// wie viele Knoten gerade existieren</span>
+
+<span class="tk-k">struct</span> lnode {
+  <span class="tk-k">int</span> value;
+  lnode* next;
+  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) { ++alive; }
+  ~lnode() { --alive; }
+};
+
+<span class="tk-k">class</span> stack {
+  lnode* topn;
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: ein leerer Stapel</span>
+  stack() : topn(<span class="tk-k">nullptr</span>) {}
+
+  <span class="tk-c">// POST: Dynamischer Speicher von *this ist freigegeben</span>
+  ~stack() {
+    <span class="tk-c">// TODO: jeden Knoten löschen</span>
+  }
+
+  <span class="tk-c">// POST: Gibt true zurück, falls Stapel leer, sonst false</span>
+  <span class="tk-k">bool</span> empty() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> topn == <span class="tk-k">nullptr</span>;
+  }
+
+  <span class="tk-c">// PRE: Stapel muss nicht-leer sein</span>
+  <span class="tk-c">// POST: Gibt obersten Stapelwert zurück</span>
+  <span class="tk-k">int</span> top() <span class="tk-k">const</span> {
+    assert(!empty());
+    <span class="tk-k">return</span> topn-&gt;value;
+  }
+
+  <span class="tk-c">// POST: Wert wurde auf den Stapel gelegt</span>
+  <span class="tk-k">void</span> push(<span class="tk-k">int</span> value) {
+    topn = <span class="tk-k">new</span> lnode(value, topn);
+  }
+
+  <span class="tk-c">// PRE: Stapel muss nicht-leer sein</span>
+  <span class="tk-c">// POST: Oberstes Element wurde entfernt und sein Knoten gelöscht</span>
+  <span class="tk-k">void</span> pop() {
+    assert(!empty());
+    <span class="tk-c">// TODO</span>
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  {
+    stack s;
+    <span class="tk-k">std</span>::string cmd;
+    <span class="tk-k">while</span> (<span class="tk-k">std</span>::cin &gt;&gt; cmd) {
+      <span class="tk-k">if</span> (cmd == <span class="tk-s">"push"</span>) {
+        <span class="tk-k">int</span> x;
+        <span class="tk-k">std</span>::cin &gt;&gt; x;
+        s.push(x);
+      } <span class="tk-k">else</span> <span class="tk-k">if</span> (cmd == <span class="tk-s">"pop"</span>) {
+        s.pop();
+      } <span class="tk-k">else</span> <span class="tk-k">if</span> (cmd == <span class="tk-s">"top"</span>) {
+        <span class="tk-k">std</span>::cout &lt;&lt; s.top() &lt;&lt; <span class="tk-s">" "</span>;
+      }
+    }
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"| alive "</span> &lt;&lt; alive &lt;&lt; <span class="tk-s">"\n"</span>;
+  }   <span class="tk-c">// Gültigkeitsbereich von s endet: sein Destruktor läuft hier</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"after the block: alive "</span> &lt;&lt; alive &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was sollte „alive“ nach dem Block sein, und warum testet das den Destruktor?</strong>
+  <details><summary>Meine Antwort</summary><div><p>0. Innerhalb des Blocks zählt alive die noch auf dem Stapel liegenden Knoten. An der schliessenden Klammer stirbt s, und sein Destruktor läuft; nur wenn er jeden Knoten löscht, fällt alive auf 0.</p></div></details></li>
+  <li><strong>Warum kann pop nicht einfach <code>delete topn; topn = topn-&gt;next;</code> sagen?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Nach <code>delete topn</code> ist topn ein hängender Zeiger, und <code style="white-space:nowrap">topn-&gt;next</code> liest aus einem gelöschten Knoten: undefiniertes Verhalten. Lies next zuerst, merke also den Knoten in einem zweiten Zeiger.</p></div></details></li>
+  <li><strong>Könnte der Destruktor pop aufrufen?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Ja: <code>while (!empty()) pop();</code> ist korrekt und kurz. Das Skript schreibt die drei Zeilen aus; beides ist in Ordnung.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (nach Skript S. 201–202, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> pop: merken, aushängen, löschen. Destruktor: dasselbe, bis der Stapel leer ist.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Lege einen Finger auf das oberste Brett, lass den Stapel beim Brett darunter beginnen und gib dann das Brett unter deinem Finger zurück.</p></div><div class="sp-formal">
+<pre class="code"><code>lnode* old_topn = topn;
+topn = topn-&gt;next;
+<span class="tk-k">delete</span> old_topn;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Wenn die Kiste weggeworfen wird: Gib immer wieder das oberste Brett zurück, bis keines mehr übrig ist.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">while</span> (topn != <span class="tk-k">nullptr</span>) {
+  lnode* old_topn = topn;
+  topn = topn-&gt;next;
+  <span class="tk-k">delete</span> old_topn;
+}</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="push 1 push 2 push 3 top pop top"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-k">int</span> alive = 0;   <span class="tk-c">// wie viele Knoten gerade existieren</span>
+
+<span class="tk-k">struct</span> lnode {
+  <span class="tk-k">int</span> value;
+  lnode* next;
+  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) { ++alive; }
+  ~lnode() { --alive; }
+};
+
+<span class="tk-k">class</span> stack {
+  lnode* topn;
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: ein leerer Stapel</span>
+  stack() : topn(<span class="tk-k">nullptr</span>) {}
+
+  <span class="tk-c">// POST: Dynamischer Speicher von *this ist freigegeben</span>
+  ~stack() {
+    <span class="tk-k">while</span> (topn != <span class="tk-k">nullptr</span>) {
+      lnode* old_topn = topn;
+      topn = topn-&gt;next;
+      <span class="tk-k">delete</span> old_topn;
+    }
+  }
+
+  <span class="tk-c">// POST: Gibt true zurück, falls Stapel leer, sonst false</span>
+  <span class="tk-k">bool</span> empty() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> topn == <span class="tk-k">nullptr</span>;
+  }
+
+  <span class="tk-c">// PRE: Stapel muss nicht-leer sein</span>
+  <span class="tk-c">// POST: Gibt obersten Stapelwert zurück</span>
+  <span class="tk-k">int</span> top() <span class="tk-k">const</span> {
+    assert(!empty());
+    <span class="tk-k">return</span> topn-&gt;value;
+  }
+
+  <span class="tk-c">// POST: Wert wurde auf den Stapel gelegt</span>
+  <span class="tk-k">void</span> push(<span class="tk-k">int</span> value) {
+    topn = <span class="tk-k">new</span> lnode(value, topn);
+  }
+
+  <span class="tk-c">// PRE: Stapel muss nicht-leer sein</span>
+  <span class="tk-c">// POST: Oberstes Element wurde entfernt und sein Knoten gelöscht</span>
+  <span class="tk-k">void</span> pop() {
+    assert(!empty());
+    lnode* old_topn = topn;
+    topn = topn-&gt;next;
+    <span class="tk-k">delete</span> old_topn;
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  {
+    stack s;
+    <span class="tk-k">std</span>::string cmd;
+    <span class="tk-k">while</span> (<span class="tk-k">std</span>::cin &gt;&gt; cmd) {
+      <span class="tk-k">if</span> (cmd == <span class="tk-s">"push"</span>) {
+        <span class="tk-k">int</span> x;
+        <span class="tk-k">std</span>::cin &gt;&gt; x;
+        s.push(x);
+      } <span class="tk-k">else</span> <span class="tk-k">if</span> (cmd == <span class="tk-s">"pop"</span>) {
+        s.pop();
+      } <span class="tk-k">else</span> <span class="tk-k">if</span> (cmd == <span class="tk-s">"top"</span>) {
+        <span class="tk-k">std</span>::cout &lt;&lt; s.top() &lt;&lt; <span class="tk-s">" "</span>;
+      }
+    }
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"| alive "</span> &lt;&lt; alive &lt;&lt; <span class="tk-s">"\n"</span>;
+  }   <span class="tk-c">// Gültigkeitsbereich von s endet: sein Destruktor läuft hier</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"after the block: alive "</span> &lt;&lt; alive &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>3 2 | alive 2
+after the block: alive 0</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Die 3, 2, 1 des Skripts mit einem pop; keine Befehle; push und dann pop (alive schon innerhalb 0); gleiche Werte und ein push nach pops; vier pushes und kein pop (nur der Destruktor kann alive auf 0 bringen).</p></div></details></li>
+  <li><strong>Der letzte Test gibt innerhalb des Blocks „alive 4“ aus. Ist das ein Leck?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Nein: Die vier Knoten werden noch von s benutzt. Ein Leck ist Speicher, den nichts mehr erreichen kann. Die Zeile nach dem Block prüft das.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-unlink">merken, aushängen, löschen</a> <a class="mvl" href="inf-method.html#p-dtor">Destruktor löscht alle Knoten</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Bevor du einen Zeiger von einem Knoten wegbewegst,</strong> frage: Wer zeigt noch darauf? Wenn niemand, merke ihn und lösche ihn.</li>
+  <li><strong>next lesen, dann löschen;</strong> nie umgekehrt.</li>
+  <li><strong>Eine Klasse mit new darin erhält einen Destruktor.</strong></li>
+</ol>
+<p>Kurz: „merken, aushängen, löschen“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Wie viele Knoten wurden nach <code>push 1 push 2 pop push 3</code> mit new erzeugt, wie viele gelöscht, und was ist alive?</p>
+  <details><summary>Antwort</summary><div><p>3 erzeugt, 1 gelöscht, alive 2 (die Knoten 3 und 1).</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe <code>void clear()</code>, das den Stapel leert, sodass der Destruktor nur noch <code>clear();</code> ist.</p>
+  <details><summary>Antwort</summary><div><p>Verschiebe die while-Schleife nach clear(). Das ist genau clean_up_nodes des Skripts (S. 207).</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe pop und den Destruktor bei geschlossenen Antworten im Editor oben und drücke auf Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-2"><h3 id="ct-2">Programmieraufgabe 2: Eine tiefe Kopie (Skript S. 203–205)</h3>
+<p>Schreibe den Kopierkonstruktor, sodass <code>stack s2 = s1;</code> s2 zu einer unabhängigen Kopie macht: gleiche Werte, gleiche Reihenfolge, eigene Knoten. Das Programm kopiert, entfernt mit pop von s1, legt 99 auf s2 und gibt beide aus. Mit der erzeugten Kopie würde s2 die Knoten von s1 teilen, und das Programm würde einen gelöschten Knoten lesen.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Der Kopierkonstruktor (<a class="xl" href="#s4-copy">Abschnitt 4</a>) und der Zug aus <a class="xl" href="inf-12.html#ct-1">Lektion 12, Programmieraufgabe 1</a>, der hinter einem Zeiger <code>last</code> anhängt.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> ein Stapel s in beliebigem Zustand, möglicherweise leer; topn ist von der Initialisierungsliste bereits nullptr.</li>
+  <li><strong>Muss am Ende gelten:</strong> *this hält neue Knoten mit denselben Werten in derselben Reihenfolge; s bleibt unverändert.</li>
+  <li><strong>Die Lücke:</strong> s von oben durchlaufen und die Kopie von oben aufbauen, damit die Reihenfolge bleibt.</li>
+</ul></div>
+<p><strong>Versuche es selbst:</strong> Schreibe den Rumpf, drücke dann <em>Prüfen</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3 1 2 3&quot;,&quot;out&quot;:&quot;s1: 2 1 | s2: 99 3 2 1 | alive 6\nafter the block: alive 0&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;s1: | s2: 99 | alive 1\nafter the block: alive 0&quot;},{&quot;in&quot;:&quot;1 7&quot;,&quot;out&quot;:&quot;s1: | s2: 99 7 | alive 2\nafter the block: alive 0&quot;},{&quot;in&quot;:&quot;4 4 3 2 1&quot;,&quot;out&quot;:&quot;s1: 2 3 4 | s2: 99 1 2 3 4 | alive 8\nafter the block: alive 0&quot;}]"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-k">int</span> alive = 0;   <span class="tk-c">// wie viele Knoten gerade existieren</span>
+
+<span class="tk-k">struct</span> lnode {
+  <span class="tk-k">int</span> value;
+  lnode* next;
+  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) { ++alive; }
+  ~lnode() { --alive; }
+};
+
+<span class="tk-k">class</span> stack {
+  lnode* topn;
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: ein leerer Stapel</span>
+  stack() : topn(<span class="tk-k">nullptr</span>) {}
+
+  <span class="tk-c">// POST: *this wird mit einer Kopie von s initialisiert</span>
+  stack(<span class="tk-k">const</span> stack&amp; s) : topn(<span class="tk-k">nullptr</span>) {
+    <span class="tk-c">// TODO: jeden Knoten von s in derselben Reihenfolge kopieren</span>
+  }
+
+  <span class="tk-c">// POST: Dynamischer Speicher von *this ist freigegeben</span>
+  ~stack() {
+    <span class="tk-k">while</span> (topn != <span class="tk-k">nullptr</span>) {
+      lnode* old_topn = topn;
+      topn = topn-&gt;next;
+      <span class="tk-k">delete</span> old_topn;
+    }
+  }
+
+  <span class="tk-c">// POST: Gibt true zurück, falls Stapel leer, sonst false</span>
+  <span class="tk-k">bool</span> empty() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> topn == <span class="tk-k">nullptr</span>;
+  }
+
+  <span class="tk-c">// PRE: Stapel muss nicht-leer sein</span>
+  <span class="tk-c">// POST: Gibt obersten Stapelwert zurück</span>
+  <span class="tk-k">int</span> top() <span class="tk-k">const</span> {
+    assert(!empty());
+    <span class="tk-k">return</span> topn-&gt;value;
+  }
+
+  <span class="tk-c">// POST: Wert wurde auf den Stapel gelegt</span>
+  <span class="tk-k">void</span> push(<span class="tk-k">int</span> value) {
+    topn = <span class="tk-k">new</span> lnode(value, topn);
+  }
+
+  <span class="tk-c">// PRE: Stapel muss nicht-leer sein</span>
+  <span class="tk-c">// POST: Oberstes Element wurde entfernt und sein Knoten gelöscht</span>
+  <span class="tk-k">void</span> pop() {
+    assert(!empty());
+    lnode* old_topn = topn;
+    topn = topn-&gt;next;
+    <span class="tk-k">delete</span> old_topn;
+  }
+  <span class="tk-c">// POST: Werte wurden von oben nach unten ausgegeben</span>
+  <span class="tk-k">void</span> print() <span class="tk-k">const</span> {
+    <span class="tk-k">for</span> (lnode* n = topn; n != <span class="tk-k">nullptr</span>; n = n-&gt;next)
+      <span class="tk-k">std</span>::cout &lt;&lt; n-&gt;value &lt;&lt; <span class="tk-s">" "</span>;
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  {
+    stack s1;
+    <span class="tk-k">int</span> n;
+    <span class="tk-k">std</span>::cin &gt;&gt; n;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
+      <span class="tk-k">int</span> x;
+      <span class="tk-k">std</span>::cin &gt;&gt; x;
+      s1.push(x);
+    }
+    stack s2 = s1;          <span class="tk-c">// Kopierkonstruktor</span>
+    <span class="tk-k">if</span> (!s1.empty())
+      s1.pop();
+    s2.push(99);
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"s1: "</span>;
+    s1.print();
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"| s2: "</span>;
+    s2.print();
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"| alive "</span> &lt;&lt; alive &lt;&lt; <span class="tk-s">"\n"</span>;
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"after the block: alive "</span> &lt;&lt; alive &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Warum nicht mit push kopieren: s durchlaufen und für jeden Knoten <code style="white-space:nowrap">push(n-&gt;value)</code> aufrufen?</strong>
+  <details><summary>Meine Antwort</summary><div><p>push legt jeden Wert obenauf, also kommt die Kopie auf dem Kopf heraus: s = 3 2 1 ergibt 1 2 3. Unten hinter <code>last</code> anzuhängen behält die Reihenfolge.</p></div></details></li>
+  <li><strong>Warum ist der leere Stapel ein Sonderfall?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Der erste Knoten wird an topn gehängt, alle anderen an <code style="white-space:nowrap">last-&gt;next</code>. Wenn s leer ist, gibt es keinen ersten Knoten, und <code style="white-space:nowrap">s.topn-&gt;value</code> würde nullptr dereferenzieren.</p></div></details></li>
+  <li><strong>Warum ist der Parameter <code>const stack&amp;</code> und nicht <code>stack</code>?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Einen Stapel als Wert zu übergeben bedeutet, ihn zu kopieren, was den Kopierkonstruktor aufruft, der seinen Parameter kopieren müsste, ohne Ende. (Der Compiler lehnt es ab.) Und const: Kopieren ändert s nicht.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (nach Skript S. 205, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> zuerst der leere Fall; dann ein neuer Knoten für oben und ein Durchlauf des Rests von s, der hinter last anhängt.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Nichts zu kopieren? Dann bleibt der neue Stapel leer.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (s.topn == <span class="tk-k">nullptr</span>) <span class="tk-k">return</span>;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Erzeuge ein neues oberstes Brett mit derselben Nummer und behalte einen Finger darauf als „last“.</p></div><div class="sp-formal">
+<pre class="code"><code>topn = <span class="tk-k">new</span> lnode(s.topn-&gt;value, <span class="tk-k">nullptr</span>);
+lnode* last = topn;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Gehe das Original hinunter; erzeuge für jedes weitere Brett einen Zwilling und hänge ihn unter das letzte.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">for</span> (lnode* n = s.topn-&gt;next; n != <span class="tk-k">nullptr</span>; n = n-&gt;next) {
+  lnode* copy = <span class="tk-k">new</span> lnode(n-&gt;value, <span class="tk-k">nullptr</span>);
+  last-&gt;next = copy;
+  last = copy;
+}</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="3 1 2 3"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-k">int</span> alive = 0;   <span class="tk-c">// wie viele Knoten gerade existieren</span>
+
+<span class="tk-k">struct</span> lnode {
+  <span class="tk-k">int</span> value;
+  lnode* next;
+  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) { ++alive; }
+  ~lnode() { --alive; }
+};
+
+<span class="tk-k">class</span> stack {
+  lnode* topn;
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: ein leerer Stapel</span>
+  stack() : topn(<span class="tk-k">nullptr</span>) {}
+
+  <span class="tk-c">// POST: *this wird mit einer Kopie von s initialisiert</span>
+  stack(<span class="tk-k">const</span> stack&amp; s) : topn(<span class="tk-k">nullptr</span>) {
+    <span class="tk-k">if</span> (s.topn == <span class="tk-k">nullptr</span>) <span class="tk-k">return</span>;
+    topn = <span class="tk-k">new</span> lnode(s.topn-&gt;value, <span class="tk-k">nullptr</span>);
+    lnode* last = topn;
+    <span class="tk-k">for</span> (lnode* n = s.topn-&gt;next; n != <span class="tk-k">nullptr</span>; n = n-&gt;next) {
+      lnode* copy = <span class="tk-k">new</span> lnode(n-&gt;value, <span class="tk-k">nullptr</span>);
+      last-&gt;next = copy;
+      last = copy;
+    }
+  }
+
+  <span class="tk-c">// POST: Dynamischer Speicher von *this ist freigegeben</span>
+  ~stack() {
+    <span class="tk-k">while</span> (topn != <span class="tk-k">nullptr</span>) {
+      lnode* old_topn = topn;
+      topn = topn-&gt;next;
+      <span class="tk-k">delete</span> old_topn;
+    }
+  }
+
+  <span class="tk-c">// POST: Gibt true zurück, falls Stapel leer, sonst false</span>
+  <span class="tk-k">bool</span> empty() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> topn == <span class="tk-k">nullptr</span>;
+  }
+
+  <span class="tk-c">// PRE: Stapel muss nicht-leer sein</span>
+  <span class="tk-c">// POST: Gibt obersten Stapelwert zurück</span>
+  <span class="tk-k">int</span> top() <span class="tk-k">const</span> {
+    assert(!empty());
+    <span class="tk-k">return</span> topn-&gt;value;
+  }
+
+  <span class="tk-c">// POST: Wert wurde auf den Stapel gelegt</span>
+  <span class="tk-k">void</span> push(<span class="tk-k">int</span> value) {
+    topn = <span class="tk-k">new</span> lnode(value, topn);
+  }
+
+  <span class="tk-c">// PRE: Stapel muss nicht-leer sein</span>
+  <span class="tk-c">// POST: Oberstes Element wurde entfernt und sein Knoten gelöscht</span>
+  <span class="tk-k">void</span> pop() {
+    assert(!empty());
+    lnode* old_topn = topn;
+    topn = topn-&gt;next;
+    <span class="tk-k">delete</span> old_topn;
+  }
+  <span class="tk-c">// POST: Werte wurden von oben nach unten ausgegeben</span>
+  <span class="tk-k">void</span> print() <span class="tk-k">const</span> {
+    <span class="tk-k">for</span> (lnode* n = topn; n != <span class="tk-k">nullptr</span>; n = n-&gt;next)
+      <span class="tk-k">std</span>::cout &lt;&lt; n-&gt;value &lt;&lt; <span class="tk-s">" "</span>;
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  {
+    stack s1;
+    <span class="tk-k">int</span> n;
+    <span class="tk-k">std</span>::cin &gt;&gt; n;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
+      <span class="tk-k">int</span> x;
+      <span class="tk-k">std</span>::cin &gt;&gt; x;
+      s1.push(x);
+    }
+    stack s2 = s1;          <span class="tk-c">// Kopierkonstruktor</span>
+    <span class="tk-k">if</span> (!s1.empty())
+      s1.pop();
+    s2.push(99);
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"s1: "</span>;
+    s1.print();
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"| s2: "</span>;
+    s2.print();
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"| alive "</span> &lt;&lt; alive &lt;&lt; <span class="tk-s">"\n"</span>;
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"after the block: alive "</span> &lt;&lt; alive &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>s1: 2 1 | s2: 99 3 2 1 | alive 6
+after the block: alive 0</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Die 3 2 1 des Skripts; ein leerer Stapel (nur 99 in s2); ein Element (s1 wird leer, s2 behält seine Kopie); ein längerer Stapel. In jedem zählt alive innerhalb des Blocks die Knoten beider Stapel und muss nach dem Block 0 sein.</p></div></details></li>
+  <li><strong>Warum ist alive im ersten Test innerhalb des Blocks 6?</strong>
+  <details><summary>Meine Antwort</summary><div><p>s1 hatte 3 Knoten und verlor einen (2); s2 hat 3 Kopien plus 99 (4). Zwei unabhängige Stapel, 6 Knoten. Bei einer geteilten Kopie könnte es nie mehr Knoten als pushes geben.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-deepcopy">tiefe Kopie</a> <a class="mvl" href="inf-method.html#p-tail">einen Zeiger auf den letzten Knoten behalten</a> <a class="mvl" href="inf-method.html#p-emptycase">leeren Fall zuerst</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Kopieren bedeutet neue Knoten,</strong> nie kopierte Adressen.</li>
+  <li><strong>Leere Quelle zuerst,</strong> dann erster Knoten, dann Schleife hinter last.</li>
+  <li><strong>Parameter: <code>const T&amp;</code>.</strong></li>
+</ol>
+<p>Kurz: „Bretter kopieren, nicht das Etikett“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Welche davon rufen den Kopierkonstruktor auf: <code>stack b = a;</code>, <code>stack c(a);</code>, <code>c = a;</code>?</p>
+  <details><summary>Antwort</summary><div><p>Die ersten beiden. <code>c = a;</code> ist eine Zuweisung: c existiert bereits (Abschnitt 5).</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe den Kopierkonstruktor in einer Zeile mit einer Hilfsfunktion <code>lnode* copy_nodes() const</code>, die die kopierte Kette zurückgibt.</p>
+  <details><summary>Antwort</summary><div><p><code>stack(const stack&amp; s) : topn(s.copy_nodes()) {}</code> (S. 207). copy_nodes enthält den Code dieser Aufgabe und gibt das neue oberste Element zurück (oder nullptr).</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe den Kopierkonstruktor bei geschlossenen Antworten im Editor oben und drücke auf Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-3"><h3 id="ct-3">Programmieraufgabe 3: Der Zuweisungsoperator (Skript S. 206–208)</h3>
+<p>Der Stapel hat nun Kopierkonstruktor, Destruktor und die privaten Hilfsfunktionen <code>copy_nodes()</code> und <code>clean_up_nodes()</code>. Vervollständige <code>operator=</code>, sodass <code>s2 = s1;</code> s2 zu einer unabhängigen Kopie von s1 macht, die alten Knoten von s2 aufräumt und <code>s2 = s2;</code> nichts ändert.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Der Zuweisungsoperator und <code>this</code> (<a class="xl" href="#s5-assignment">Abschnitt 5</a>).</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> zwei existierende Stapel, *this und s; möglicherweise dasselbe Objekt.</li>
+  <li><strong>Muss am Ende gelten:</strong> *this hält eine tiefe Kopie von s; die alten Knoten von *this sind gelöscht; eine Referenz auf *this wird zurückgegeben.</li>
+  <li><strong>Die Lücke:</strong> die Reihenfolge von „aufräumen“ und „kopieren“ und der eine Fall, bei dem Aufräumen die Quelle zerstört.</li>
+</ul></div>
+<p><strong>Versuche es selbst:</strong> Schreibe den Rumpf, drücke dann <em>Prüfen</em>. Eingabe: zwei Stapel, jeweils als Anzahl und Werte.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3 1 2 3 2 8 9&quot;,&quot;out&quot;:&quot;s1: 2 1 | s2: 3 2 1 | alive 5\nafter the block: alive 0&quot;},{&quot;in&quot;:&quot;0 2 5 6&quot;,&quot;out&quot;:&quot;s1: | s2: | alive 0\nafter the block: alive 0&quot;},{&quot;in&quot;:&quot;2 1 2 0&quot;,&quot;out&quot;:&quot;s1: 1 | s2: 2 1 | alive 3\nafter the block: alive 0&quot;},{&quot;in&quot;:&quot;1 7 1 7&quot;,&quot;out&quot;:&quot;s1: | s2: 7 | alive 1\nafter the block: alive 0&quot;},{&quot;in&quot;:&quot;0 0&quot;,&quot;out&quot;:&quot;s1: | s2: | alive 0\nafter the block: alive 0&quot;}]"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-k">int</span> alive = 0;   <span class="tk-c">// wie viele Knoten gerade existieren</span>
+
+<span class="tk-k">struct</span> lnode {
+  <span class="tk-k">int</span> value;
+  lnode* next;
+  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) { ++alive; }
+  ~lnode() { --alive; }
+};
+
+<span class="tk-k">class</span> stack {
+  lnode* topn;
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: ein leerer Stapel</span>
+  stack() : topn(<span class="tk-k">nullptr</span>) {}
+
+  <span class="tk-c">// POST: *this wird mit einer Kopie von s initialisiert</span>
+  stack(<span class="tk-k">const</span> stack&amp; s) : topn(s.copy_nodes()) {}
+
+  <span class="tk-c">// POST: Dynamischer Speicher von *this ist freigegeben</span>
+  ~stack() {
+    clean_up_nodes();
+  }
+
+  <span class="tk-c">// POST: *this (linker Operand) wird eine Kopie von s (rechter Operand)</span>
+  stack&amp; <span class="tk-k">operator</span>=(<span class="tk-k">const</span> stack&amp; s) {
+    <span class="tk-c">// TODO</span>
+    <span class="tk-k">return</span> *<span class="tk-k">this</span>;                <span class="tk-c">// Konvention</span>
+  }
+
+  <span class="tk-c">// POST: Gibt true zurück, falls Stapel leer, sonst false</span>
+  <span class="tk-k">bool</span> empty() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> topn == <span class="tk-k">nullptr</span>;
+  }
+
+  <span class="tk-c">// PRE: Stapel muss nicht-leer sein</span>
+  <span class="tk-c">// POST: Gibt obersten Stapelwert zurück</span>
+  <span class="tk-k">int</span> top() <span class="tk-k">const</span> {
+    assert(!empty());
+    <span class="tk-k">return</span> topn-&gt;value;
+  }
+
+  <span class="tk-c">// POST: Wert wurde auf den Stapel gelegt</span>
+  <span class="tk-k">void</span> push(<span class="tk-k">int</span> value) {
+    topn = <span class="tk-k">new</span> lnode(value, topn);
+  }
+
+  <span class="tk-c">// PRE: Stapel muss nicht-leer sein</span>
+  <span class="tk-c">// POST: Oberstes Element wurde entfernt und sein Knoten gelöscht</span>
+  <span class="tk-k">void</span> pop() {
+    assert(!empty());
+    lnode* old_topn = topn;
+    topn = topn-&gt;next;
+    <span class="tk-k">delete</span> old_topn;
+  }
+  <span class="tk-c">// POST: Werte wurden von oben nach unten ausgegeben</span>
+  <span class="tk-k">void</span> print() <span class="tk-k">const</span> {
+    <span class="tk-k">for</span> (lnode* n = topn; n != <span class="tk-k">nullptr</span>; n = n-&gt;next)
+      <span class="tk-k">std</span>::cout &lt;&lt; n-&gt;value &lt;&lt; <span class="tk-s">" "</span>;
+  }
+
+<span class="tk-k">private</span>:
+  <span class="tk-c">// POST: Gibt einen Zeiger auf eine Kopie der Knoten von *this zurück</span>
+  lnode* copy_nodes() <span class="tk-k">const</span> {
+    <span class="tk-k">if</span> (topn == <span class="tk-k">nullptr</span>) <span class="tk-k">return</span> <span class="tk-k">nullptr</span>;
+    lnode* topn_copy = <span class="tk-k">new</span> lnode(topn-&gt;value, <span class="tk-k">nullptr</span>);
+    lnode* last = topn_copy;
+    <span class="tk-k">for</span> (lnode* n = topn-&gt;next; n != <span class="tk-k">nullptr</span>; n = n-&gt;next) {
+      lnode* copy = <span class="tk-k">new</span> lnode(n-&gt;value, <span class="tk-k">nullptr</span>);
+      last-&gt;next = copy;
+      last = copy;
+    }
+    <span class="tk-k">return</span> topn_copy;
+  }
+
+  <span class="tk-c">// POST: Räumt die Knoten von *this auf und setzt topn auf nullptr</span>
+  <span class="tk-k">void</span> clean_up_nodes() {
+    <span class="tk-k">while</span> (topn != <span class="tk-k">nullptr</span>) {
+      lnode* old_topn = topn;
+      topn = topn-&gt;next;
+      <span class="tk-k">delete</span> old_topn;
+    }
+  }
+};
+
+<span class="tk-c">// POST: Liest eine Anzahl und so viele Werte, legt sie auf s</span>
+<span class="tk-k">void</span> read_into(stack&amp; s) {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
+    <span class="tk-k">int</span> x;
+    <span class="tk-k">std</span>::cin &gt;&gt; x;
+    s.push(x);
+  }
+}
+
+<span class="tk-k">int</span> main() {
+  {
+    stack s1;
+    stack s2;
+    read_into(s1);
+    read_into(s2);
+    s2 = s1;                <span class="tk-c">// Zuweisung</span>
+    s2 = s2;                <span class="tk-c">// Selbstzuweisung: darf nichts ändern</span>
+    <span class="tk-k">if</span> (!s1.empty())
+      s1.pop();
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"s1: "</span>;
+    s1.print();
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"| s2: "</span>;
+    s2.print();
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"| alive "</span> &lt;&lt; alive &lt;&lt; <span class="tk-s">"\n"</span>;
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"after the block: alive "</span> &lt;&lt; alive &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was passiert in <code>s2 = s2</code> ohne die Selbstzuweisungsprüfung?</strong>
+  <details><summary>Meine Antwort</summary><div><p>clean_up_nodes() löscht alle Knoten von s2, und dann kopiert s.copy_nodes() s2, das jetzt leer ist. s2 verliert seinen Inhalt. Der Test mit „s2 = s2“ erkennt genau das.</p></div></details></li>
+  <li><strong>Warum überhaupt die alten Knoten aufräumen?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Nach <code>topn = s.copy_nodes()</code> zeigt nichts mehr auf die alten Knoten: ein Leck. „alive“ würde es zeigen.</p></div></details></li>
+  <li><strong>Warum <code>*this</code> als Referenz zurückgeben?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Konvention, wie bei den eingebauten Typen: <code>a = b = c</code> weist c an b zu und dann das Resultat, b, an a. Derselbe Grund wie bei <code>operator+=</code> in Lektion 9.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (nach Skript S. 208, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Selbstzuweisung abfangen; aufräumen; kopieren; *this zurückgeben.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Sollst du eine Kiste zur Kopie ihrer selbst machen? Nichts zu tun. Sonst gib die alten Bretter der Kiste zurück und fülle sie dann mit Zwillingen der Bretter der anderen Kiste.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (<span class="tk-k">this</span> != &amp;s) {            <span class="tk-c">// keine Selbstzuweisung</span>
+  clean_up_nodes();          <span class="tk-c">// alte Daten aufräumen</span>
+  topn = s.copy_nodes();     <span class="tk-c">// Daten von s kopieren</span>
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Gib die Kiste selbst zurück.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> *<span class="tk-k">this</span>;                <span class="tk-c">// Konvention</span></code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="3 1 2 3 2 8 9"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-k">int</span> alive = 0;   <span class="tk-c">// wie viele Knoten gerade existieren</span>
+
+<span class="tk-k">struct</span> lnode {
+  <span class="tk-k">int</span> value;
+  lnode* next;
+  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) { ++alive; }
+  ~lnode() { --alive; }
+};
+
+<span class="tk-k">class</span> stack {
+  lnode* topn;
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: ein leerer Stapel</span>
+  stack() : topn(<span class="tk-k">nullptr</span>) {}
+
+  <span class="tk-c">// POST: *this wird mit einer Kopie von s initialisiert</span>
+  stack(<span class="tk-k">const</span> stack&amp; s) : topn(s.copy_nodes()) {}
+
+  <span class="tk-c">// POST: Dynamischer Speicher von *this ist freigegeben</span>
+  ~stack() {
+    clean_up_nodes();
+  }
+
+  <span class="tk-c">// POST: *this (linker Operand) wird eine Kopie von s (rechter Operand)</span>
+  stack&amp; <span class="tk-k">operator</span>=(<span class="tk-k">const</span> stack&amp; s) {
+    <span class="tk-k">if</span> (<span class="tk-k">this</span> != &amp;s) {            <span class="tk-c">// keine Selbstzuweisung</span>
+      clean_up_nodes();          <span class="tk-c">// alte Daten aufräumen</span>
+      topn = s.copy_nodes();     <span class="tk-c">// Daten von s kopieren</span>
+    }
+    <span class="tk-k">return</span> *<span class="tk-k">this</span>;                <span class="tk-c">// Konvention</span>
+  }
+
+  <span class="tk-c">// POST: Gibt true zurück, falls Stapel leer, sonst false</span>
+  <span class="tk-k">bool</span> empty() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> topn == <span class="tk-k">nullptr</span>;
+  }
+
+  <span class="tk-c">// PRE: Stapel muss nicht-leer sein</span>
+  <span class="tk-c">// POST: Gibt obersten Stapelwert zurück</span>
+  <span class="tk-k">int</span> top() <span class="tk-k">const</span> {
+    assert(!empty());
+    <span class="tk-k">return</span> topn-&gt;value;
+  }
+
+  <span class="tk-c">// POST: Wert wurde auf den Stapel gelegt</span>
+  <span class="tk-k">void</span> push(<span class="tk-k">int</span> value) {
+    topn = <span class="tk-k">new</span> lnode(value, topn);
+  }
+
+  <span class="tk-c">// PRE: Stapel muss nicht-leer sein</span>
+  <span class="tk-c">// POST: Oberstes Element wurde entfernt und sein Knoten gelöscht</span>
+  <span class="tk-k">void</span> pop() {
+    assert(!empty());
+    lnode* old_topn = topn;
+    topn = topn-&gt;next;
+    <span class="tk-k">delete</span> old_topn;
+  }
+  <span class="tk-c">// POST: Werte wurden von oben nach unten ausgegeben</span>
+  <span class="tk-k">void</span> print() <span class="tk-k">const</span> {
+    <span class="tk-k">for</span> (lnode* n = topn; n != <span class="tk-k">nullptr</span>; n = n-&gt;next)
+      <span class="tk-k">std</span>::cout &lt;&lt; n-&gt;value &lt;&lt; <span class="tk-s">" "</span>;
+  }
+
+<span class="tk-k">private</span>:
+  <span class="tk-c">// POST: Gibt einen Zeiger auf eine Kopie der Knoten von *this zurück</span>
+  lnode* copy_nodes() <span class="tk-k">const</span> {
+    <span class="tk-k">if</span> (topn == <span class="tk-k">nullptr</span>) <span class="tk-k">return</span> <span class="tk-k">nullptr</span>;
+    lnode* topn_copy = <span class="tk-k">new</span> lnode(topn-&gt;value, <span class="tk-k">nullptr</span>);
+    lnode* last = topn_copy;
+    <span class="tk-k">for</span> (lnode* n = topn-&gt;next; n != <span class="tk-k">nullptr</span>; n = n-&gt;next) {
+      lnode* copy = <span class="tk-k">new</span> lnode(n-&gt;value, <span class="tk-k">nullptr</span>);
+      last-&gt;next = copy;
+      last = copy;
+    }
+    <span class="tk-k">return</span> topn_copy;
+  }
+
+  <span class="tk-c">// POST: Räumt die Knoten von *this auf und setzt topn auf nullptr</span>
+  <span class="tk-k">void</span> clean_up_nodes() {
+    <span class="tk-k">while</span> (topn != <span class="tk-k">nullptr</span>) {
+      lnode* old_topn = topn;
+      topn = topn-&gt;next;
+      <span class="tk-k">delete</span> old_topn;
+    }
+  }
+};
+
+<span class="tk-c">// POST: Liest eine Anzahl und so viele Werte, legt sie auf s</span>
+<span class="tk-k">void</span> read_into(stack&amp; s) {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
+    <span class="tk-k">int</span> x;
+    <span class="tk-k">std</span>::cin &gt;&gt; x;
+    s.push(x);
+  }
+}
+
+<span class="tk-k">int</span> main() {
+  {
+    stack s1;
+    stack s2;
+    read_into(s1);
+    read_into(s2);
+    s2 = s1;                <span class="tk-c">// Zuweisung</span>
+    s2 = s2;                <span class="tk-c">// Selbstzuweisung: darf nichts ändern</span>
+    <span class="tk-k">if</span> (!s1.empty())
+      s1.pop();
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"s1: "</span>;
+    s1.print();
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"| s2: "</span>;
+    s2.print();
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"| alive "</span> &lt;&lt; alive &lt;&lt; <span class="tk-s">"\n"</span>;
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"after the block: alive "</span> &lt;&lt; alive &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>s1: 2 1 | s2: 3 2 1 | alive 5
+after the block: alive 0</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Beide nicht leer (die alten 9 8 von s2 müssen gelöscht werden: alive 5, nicht 7); s1 leer (s2 wird leer); s2 vorher leer; gleicher Inhalt; beide leer. Jeder Test enthält die Selbstzuweisung.</p></div></details></li>
+  <li><strong>Schreibe denselben Operator mit Copy-and-swap.</strong>
+  <details><summary>Meine Antwort</summary><div><p><code>if (this != &amp;s) { stack copy = s; std::swap(topn, copy.topn); } return *this;</code> (braucht <code>&lt;utility&gt;</code>). Der Destruktor von copy löscht die alten Knoten an der schliessenden Klammer (Abschnitt 5).</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-assign">Zuweisungsoperator</a> <a class="mvl" href="inf-method.html#p-deepcopy">tiefe Kopie</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Vier Zeilen in fester Reihenfolge:</strong> Selbstzuweisung prüfen, aufräumen, kopieren, *this zurückgeben.</li>
+  <li><strong>Dreierregel:</strong> Wenn eine Klasse eine Ressource direkt besitzt, lege Destruktion, Kopierkonstruktion und Kopierzuweisung ausdrücklich fest. Tief kopieren oder Kopieren verbieten (S. 209–210).</li>
+  <li><strong>Keine Kopien gewünscht?</strong> <code>= delete</code> beide Kopierfunktionen.</li>
+</ol>
+<p>Kurz: „Nicht ich selbst? Aufräumen, kopieren, mich zurückgeben“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> s1 = 3 2 1 und s2 = 8 9. Wie viele Knoten werden durch <code>s2 = s1;</code> erzeugt und gelöscht?</p>
+  <details><summary>Antwort</summary><div><p>2 gelöscht (8, 9), 3 erzeugt (Kopien von 3, 2, 1).</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Mache stattdessen das Kopieren von Stapeln unmöglich.</p>
+  <details><summary>Antwort</summary><div><p><code>stack(const stack&amp; s) = delete;</code> und <code>stack&amp; operator=(const stack&amp; s) = delete;</code>. Dann sind <code>stack s2 = s1;</code> und <code>s2 = s1;</code> Compilerfehler (S. 210).</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe operator= bei geschlossenen Antworten im Editor oben und drücke auf Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-4"><h3 id="ct-4">Programmieraufgabe 4: Einen Kontakt entfernen (Informatikprüfung Winter 2018/19, Aufgabe 9, Teil remove)</h3>
+<p>Eves Kontaktliste aus <a class="xl" href="inf-12.html#ex-4">Lektion 12, Übung 4</a>: Ein Vektor aus n Zeigern, jeder der Anfang einer verketteten Liste von Kontakten, deren Telefonnummer modulo n gleich ist. Vervollständige <code>remove(number)</code>: Wenn ein Kontakt mit dieser Nummer existiert, hänge ihn aus seiner Liste aus, lösche ihn und gib true zurück; sonst false. Das Programm fügt Kontakte ein, entfernt einige und gibt jede Liste aus.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Den Durchlauf aus Lektion 12, einen zweiten Zeiger <code>prev</code> einen Knoten dahinter und delete (<a class="xl" href="#s2-stack-delete">Abschnitt 2</a>).</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> die Listen an jedem Index; eine Nummer, die in ihrer Liste sein kann oder nicht.</li>
+  <li><strong>Muss am Ende gelten:</strong> Der Kontakt ist aus seiner ansonsten intakten Liste entfernt und sein Speicher freigegeben; oder nichts ist geändert und false.</li>
+  <li><strong>Die Lücke:</strong> Zum Aushängen eines Knotens musst du den Zeiger <em>auf</em> ihn ändern: entweder den Vektoreintrag (erster Knoten) oder next des Knotens davor.</li>
+</ul></div>
+<p><strong>Versuche es selbst:</strong> Vervollständige <code>remove</code>, drücke dann <em>Prüfen</em>. Eingabe: Tabellengrösse, Anzahl und Paare „Name Nummer“, dann Anzahl und zu entfernende Nummern.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3 4 Irmgard 3 Richi 6 Michi 9 Kevin 4 1 6&quot;,&quot;out&quot;:&quot;removed\n0: Michi Irmgard\n1: Kevin\n2:&quot;},{&quot;in&quot;:&quot;3 4 Irmgard 3 Richi 6 Michi 9 Kevin 4 1 9&quot;,&quot;out&quot;:&quot;removed\n0: Richi Irmgard\n1: Kevin\n2:&quot;},{&quot;in&quot;:&quot;3 4 Irmgard 3 Richi 6 Michi 9 Kevin 4 1 3&quot;,&quot;out&quot;:&quot;removed\n0: Michi Richi\n1: Kevin\n2:&quot;},{&quot;in&quot;:&quot;2 1 Ann 5 2 7 5&quot;,&quot;out&quot;:&quot;not found removed\n0:\n1:&quot;},{&quot;in&quot;:&quot;3 3 A 1 B 4 C 7 3 4 4 1&quot;,&quot;out&quot;:&quot;removed not found removed\n0:\n1: C\n2:&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-k">struct</span> contact {
+  <span class="tk-k">std</span>::string name;      <span class="tk-c">// Name des Kontakts</span>
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> number;   <span class="tk-c">// Telefonnummer des Kontakts</span>
+  contact* next;         <span class="tk-c">// Weiterer Kontakt (oder nullptr)</span>
+};
+
+<span class="tk-k">class</span> contact_list {
+  <span class="tk-k">std</span>::vector&lt;contact*&gt; contacts;
+
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: Initialisiert Vektor 'contacts' mit 'size' Nullzeigern</span>
+  contact_list(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> size)
+    : contacts(<span class="tk-k">std</span>::vector&lt;contact*&gt;(size, <span class="tk-k">nullptr</span>)) {}
+
+  <span class="tk-c">// POST: Der neue Kontakt wurde vorne an die Kontaktliste angefügt</span>
+  <span class="tk-k">void</span> insert(<span class="tk-k">std</span>::string&amp; name, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> number) {
+    <span class="tk-k">unsigned</span> <span class="tk-k">int</span> idx = number % contacts.size();
+    contacts[idx] = <span class="tk-k">new</span> contact{name, number, contacts[idx]};
+  }
+
+  <span class="tk-c">// POST: Gibt true zurück, falls ein Kontakt mit der Telefonnummer</span>
+  <span class="tk-c">//       gefunden und entfernt wurde, sonst false</span>
+  <span class="tk-k">bool</span> remove(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> number) {
+    <span class="tk-k">unsigned</span> <span class="tk-k">int</span> idx = number % contacts.size();
+    contact* prev = <span class="tk-k">nullptr</span>;
+    contact* curr = contacts[idx];
+    <span class="tk-c">// TODO: Kontakt finden, aushängen, löschen</span>
+    <span class="tk-k">return</span> <span class="tk-k">false</span>;
+  }
+
+  <span class="tk-c">// POST: Jeder Index und seine Namen wurden ausgegeben, je eine Zeile</span>
+  <span class="tk-k">void</span> print() <span class="tk-k">const</span> {
+    <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt; contacts.size(); ++i) {
+      <span class="tk-k">std</span>::cout &lt;&lt; i &lt;&lt; <span class="tk-s">":"</span>;
+      <span class="tk-k">for</span> (contact* c = contacts[i]; c != <span class="tk-k">nullptr</span>; c = c-&gt;next)
+        <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; c-&gt;name;
+      <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+    }
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> size, c, r;
+  <span class="tk-k">std</span>::cin &gt;&gt; size &gt;&gt; c;
+  contact_list list(size);
+  <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt; c; ++i) {
+    <span class="tk-k">std</span>::string name;
+    <span class="tk-k">unsigned</span> <span class="tk-k">int</span> number;
+    <span class="tk-k">std</span>::cin &gt;&gt; name &gt;&gt; number;
+    list.insert(name, number);
+  }
+  <span class="tk-k">std</span>::cin &gt;&gt; r;
+  <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt; r; ++i) {
+    <span class="tk-k">unsigned</span> <span class="tk-k">int</span> number;
+    <span class="tk-k">std</span>::cin &gt;&gt; number;
+    <span class="tk-k">std</span>::cout &lt;&lt; (list.remove(number) ? <span class="tk-s">"removed "</span> : <span class="tk-s">"not found "</span>);
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  list.print();
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details class="hint"><summary>Hinweis</summary><div><p>Lass curr die Liste durchlaufen, bis es nullptr ist oder die Nummer hat, und bewege prev einen Knoten dahinter mit. Dann: nicht gefunden? Erster Knoten (curr == contacts[idx])? Sonst überspringt prev-&gt;next curr.</p></div></details>
+<ol class="gq">
+  <li><strong>Warum brauchen wir prev überhaupt?</strong>
+  <details><summary>Meine Antwort</summary><div><p>curr zu entfernen bedeutet, den Zeiger, der zu curr führt, curr überspringen zu lassen. In der Mitte ist das prev->next; die Liste hat von curr keinen Weg zurück zum vorherigen Knoten, also führen wir prev mit.</p></div></details></li>
+  <li><strong>Wann ist curr der erste Knoten, und was ändert sich dann?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Wenn die Schleife nicht lief: curr == contacts[idx] (und prev ist noch nullptr). Dann muss der Vektoreintrag selbst ihn überspringen: <code>contacts[idx] = curr-&gt;next;</code>.</p></div></details></li>
+  <li><strong>Wohin genau kommt delete?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Nach dem Aushängen, und nur wenn gefunden. Zuerst aushängen, dann löschen: die Reihenfolge von pop. Und curr wird bis zum Ende des Aushängens benötigt, weil <code style="white-space:nowrap">curr-&gt;next</code> gelesen wird.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (von StudyHub erstellt; keine offizielle Lösung vorhanden; durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Suchdurchlauf mit einem nachfolgenden Zeiger; dann drei Fälle: nicht gefunden, erster, mittlerer oder letzter.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Gehe die Kette am richtigen Haken entlang, einen Finger auf der aktuellen Karte und einen auf der Karte davor, bis die richtige Nummer auftaucht oder die Kette endet.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">while</span> (curr != <span class="tk-k">nullptr</span> &amp;&amp; curr-&gt;number != number) {
+  prev = curr;
+  curr = curr-&gt;next;
+}
+<span class="tk-k">if</span> (curr == <span class="tk-k">nullptr</span>) <span class="tk-k">return</span> <span class="tk-k">false</span>;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Ist es die erste Karte, hänge den Haken an die zweite; sonst lass die Karte davor sie überspringen.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (curr == contacts[idx]) {
+  contacts[idx] = curr-&gt;next;
+} <span class="tk-k">else</span> {
+  prev-&gt;next = curr-&gt;next;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Gib die Karte ins Lager zurück.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">delete</span> curr;
+<span class="tk-k">return</span> <span class="tk-k">true</span>;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="3 4 Irmgard 3 Richi 6 Michi 9 Kevin 4 1 6"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-k">struct</span> contact {
+  <span class="tk-k">std</span>::string name;      <span class="tk-c">// Name des Kontakts</span>
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> number;   <span class="tk-c">// Telefonnummer des Kontakts</span>
+  contact* next;         <span class="tk-c">// Weiterer Kontakt (oder nullptr)</span>
+};
+
+<span class="tk-k">class</span> contact_list {
+  <span class="tk-k">std</span>::vector&lt;contact*&gt; contacts;
+
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: Initialisiert Vektor 'contacts' mit 'size' Nullzeigern</span>
+  contact_list(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> size)
+    : contacts(<span class="tk-k">std</span>::vector&lt;contact*&gt;(size, <span class="tk-k">nullptr</span>)) {}
+
+  <span class="tk-c">// POST: Der neue Kontakt wurde vorne an die Kontaktliste angefügt</span>
+  <span class="tk-k">void</span> insert(<span class="tk-k">std</span>::string&amp; name, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> number) {
+    <span class="tk-k">unsigned</span> <span class="tk-k">int</span> idx = number % contacts.size();
+    contacts[idx] = <span class="tk-k">new</span> contact{name, number, contacts[idx]};
+  }
+
+  <span class="tk-c">// POST: Gibt true zurück, falls ein Kontakt mit der Telefonnummer</span>
+  <span class="tk-c">//       gefunden und entfernt wurde, sonst false</span>
+  <span class="tk-k">bool</span> remove(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> number) {
+    <span class="tk-k">unsigned</span> <span class="tk-k">int</span> idx = number % contacts.size();
+    contact* prev = <span class="tk-k">nullptr</span>;
+    contact* curr = contacts[idx];
+    <span class="tk-k">while</span> (curr != <span class="tk-k">nullptr</span> &amp;&amp; curr-&gt;number != number) {
+      prev = curr;
+      curr = curr-&gt;next;
+    }
+    <span class="tk-k">if</span> (curr == <span class="tk-k">nullptr</span>) <span class="tk-k">return</span> <span class="tk-k">false</span>;
+    <span class="tk-k">if</span> (curr == contacts[idx]) {
+      contacts[idx] = curr-&gt;next;
+    } <span class="tk-k">else</span> {
+      prev-&gt;next = curr-&gt;next;
+    }
+    <span class="tk-k">delete</span> curr;
+    <span class="tk-k">return</span> <span class="tk-k">true</span>;
+  }
+
+  <span class="tk-c">// POST: Jeder Index und seine Namen wurden ausgegeben, je eine Zeile</span>
+  <span class="tk-k">void</span> print() <span class="tk-k">const</span> {
+    <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt; contacts.size(); ++i) {
+      <span class="tk-k">std</span>::cout &lt;&lt; i &lt;&lt; <span class="tk-s">":"</span>;
+      <span class="tk-k">for</span> (contact* c = contacts[i]; c != <span class="tk-k">nullptr</span>; c = c-&gt;next)
+        <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; c-&gt;name;
+      <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+    }
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> size, c, r;
+  <span class="tk-k">std</span>::cin &gt;&gt; size &gt;&gt; c;
+  contact_list list(size);
+  <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt; c; ++i) {
+    <span class="tk-k">std</span>::string name;
+    <span class="tk-k">unsigned</span> <span class="tk-k">int</span> number;
+    <span class="tk-k">std</span>::cin &gt;&gt; name &gt;&gt; number;
+    list.insert(name, number);
+  }
+  <span class="tk-k">std</span>::cin &gt;&gt; r;
+  <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt; r; ++i) {
+    <span class="tk-k">unsigned</span> <span class="tk-k">int</span> number;
+    <span class="tk-k">std</span>::cin &gt;&gt; number;
+    <span class="tk-k">std</span>::cout &lt;&lt; (list.remove(number) ? <span class="tk-s">"removed "</span> : <span class="tk-s">"not found "</span>);
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  list.print();
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>removed
+0: Michi Irmgard
+1: Kevin
+2:</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Mit n = 3 kommen Irmgard (3), Richi (6) und Michi (9) alle zu Index 0, vorne angefügt, also ist die Liste Michi, Richi, Irmgard. Entfernen von 6 (Mitte), 9 (erste) und 3 (letzte) testet jeden Fall; eine Nummer in einer leeren Liste (nicht gefunden); dieselbe Nummer zweimal entfernen (beim zweiten Mal nicht gefunden).</p></div></details></li>
+  <li><strong>Welche Zeile würdest du falsch machen, wenn du vergisst, dass insert vorne anfügt?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Keine in remove: Es sucht nach Nummer und behandelt jede Position. Aber du würdest die Ausgabereihenfolge der Tests falsch vorhersagen. Zeichne die Listen zuerst.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-unlink">merken, aushängen, löschen</a> <a class="mvl" href="inf-method.html#p-nodewalk">die Knoten durchlaufen</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Zeichne die Liste mit prev und curr</strong> für „erste“, „Mitte“ und „nicht gefunden“.</li>
+  <li><strong>Der zu ändernde Zeiger ist derjenige, der auf curr zeigt.</strong></li>
+  <li><strong>Aushängen, dann löschen, dann zurückgeben.</strong></li>
+</ol>
+<p>Kurz: „mit zwei Fingern finden, überspringen, löschen“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Bei n = 7, an welchem Index ist die Telefonnummer 700003?</p>
+  <details><summary>Antwort</summary><div><p>700003 mod 7 = 3 (das eigene Beispiel der Prüfung).</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe den Destruktor von contact_list.</p>
+  <details><summary>Antwort</summary><div><p>Lösche für jeden Index die Kette wie im Stapeldestruktor: <code>for (unsigned int i = 0; i &lt; contacts.size(); ++i) while (contacts[i] != nullptr) { contact* old = contacts[i]; contacts[i] = old-&gt;next; delete old; }</code>. Der Vektor selbst räumt seinen eigenen Speicher auf.</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe remove bei geschlossenen Antworten im Editor oben und drücke auf Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<h3 id="why-it-s-cool">Was daran spannend ist</h3>
+<p>Ein Destruktor läuft von selbst, wenn das Leben eines Objekts endet, an der schliessenden Klammer seines Blocks, sogar wenn eine Funktion früh über ein <code>return</code> verlassen wird. C++-Programmierer nutzen dies für jede Ressource, nicht nur Speicher. Eine Datei schliesst sich, und eine Sperre wird gelöst, wenn das Objekt, das sie hält, stirbt. Das Muster heisst RAII („resource acquisition is initialization“). Deshalb hat <code>std::vector</code> nie ein Leck, obwohl es intern <code>new</code> verwendet. Mit der Dreierregel kannst du jetzt Klassen schreiben, die ebenso sicher sind.</p>
+
+<h2 id="worked-examples">Gemischte Beispiele vor den Übungen</h2>
+<div class="box"><h3 id="we-3">Durchgerechnetes Beispiel 3: Copy-and-swap, gezeichnet (Skript Abb. 17.8)</h3>
+<p>*this ist der Stapel 6 → 7, s ist 3 → 2 → 1. Wir führen die Copy-and-swap-Zuweisung aus Abschnitt 5 aus.</p>
+<ol class="gq">
+  <li>Was existiert direkt nach <code>stack copy = s;</code>?
+  <details><summary>Antwort</summary><div><p>Drei Ketten: 3 2 1 von s, 6 7 von this->topn und die neuen 3 2 1 von copy.</p></div></details></li>
+  <li>Und nach <code>std::swap(topn, copy.topn);</code>?
+  <details><summary>Antwort</summary><div><p>this->topn zeigt auf die neuen 3 2 1; copy.topn zeigt auf die alten 6 7.</p></div></details></li>
+  <li>Wer löscht 6 und 7?
+  <details><summary>Antwort</summary><div><p>Der Destruktor von copy an der schliessenden Klammer des if. Kein Aufräumcode wird von Hand geschrieben: Der Kopierkonstruktor kopiert, der Destruktor räumt auf.</p></div></details></li>
+</ol></div>
+
+<div class="box"><h3 id="we-4">Durchgerechnetes Beispiel 4: Verbotene Kopien (Skript S. 210)</h3>
+<pre class="code"><code><span class="tk-k">class</span> stack {
+<span class="tk-k">public</span>:
+  stack();
+  ~stack();
+  stack(<span class="tk-k">const</span> stack&amp; s) = <span class="tk-k">delete</span>;
+  stack&amp; <span class="tk-k">operator</span>=(<span class="tk-k">const</span> stack&amp; s) = <span class="tk-k">delete</span>;
+  ...
+};</code></pre>
+<ol class="gq">
+  <li>Welche dieser Zeilen kompilieren: <code>stack s1;</code>, <code>stack s2 = s1;</code>, <code>stack s3; s3 = s1;</code>, <code>void f(stack s);</code> aufgerufen als <code>f(s1);</code>?
+  <details><summary>Antwort</summary><div><p>Nur <code>stack s1;</code> (und s3 deklarieren). <code>stack s2 = s1;</code> und <code>s3 = s1;</code> sind Fehler („use of deleted function“). <code>f(s1)</code> ebenfalls: Wertübergabe kopiert. Eine Funktion, die einen Stapel braucht, muss <code>stack&amp;</code> oder <code>const stack&amp;</code> entgegennehmen.</p></div></details></li>
+</ol></div>
+
+<h2 id="exercises">Übungen</h2>
+<p>Antworten von StudyHub, falls keine offizielle Lösung vorliegt; aller Code durch Kompilieren geprüft.</p>
+<div class="check">
+  <p><strong>Selbstbewertung:</strong> Verwende die angegebenen Punkte; die Übungen 1–6 ergeben 29 Punkte. <strong>23 von 29, wobei Übung 6 jeden Test bestehen muss, und du bist fertig</strong> mit Lektion 13. Übung 6 ist die Prüfungsaufgabe am Computer: Ohne sie reichen Multiple Choice und Ablaufverfolgung nie für „fertig“.</p>
+</div>
+
+<h3 id="ex-1">Übung 1 (Informatikprüfung Sommer 2019, Aufgabe 8, alte Prüfung) · 6 Punkte (unsere Aufteilung)</h3>
+<pre class="code"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-k">using</span> vector = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>*&gt;;
+<span class="tk-k">using</span> iterator = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>*&gt;::iterator;
+
+<span class="tk-k">int</span> main () {
+  <span class="tk-k">int</span>* a = <span class="tk-k">new</span> <span class="tk-k">int</span> (1);
+  <span class="tk-k">int</span>* b = <span class="tk-k">new</span> <span class="tk-k">int</span> (2);
+  vector v = {a,a,b};
+  *v[1] = 3;
+  <span class="tk-k">for</span> (iterator it = v.begin(); it != v.end(); ++it){
+    <span class="tk-k">std</span>::cout &lt;&lt; *(*it) &lt;&lt; <span class="tk-s">" "</span>;
+  }
+}</code></pre>
+<p>(a) Was ist die Ausgabe? (2 Punkte) (b) Dieselbe ganze Zahl soll von mehreren Stellen des Vektors erreichbar sein. Was ist das Problem dieses Programms? (1 Punkt) (c) Jemand schlägt vor, <code>release_vec(v)</code> am Ende von main aufzurufen, mit</p>
+<pre class="code"><code><span class="tk-k">void</span> release_vec(<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>*&gt; v){
+  <span class="tk-k">for</span> (iterator it = v.begin(); it != v.end(); ++it){
+    <span class="tk-k">delete</span> *it;
+  }
+}</code></pre>
+<p>Was ist jetzt das Problem? (1 Punkt) (d) Die Prüfung zeigt dann eine Klasse <code>SharedInteger</code> mit Membern <code>int* shared;</code> und <code>unsigned* count;</code>: Der Konstruktor erzeugt beide mit new (Zähler 1), der Kopierkonstruktor kopiert beide Zeiger und macht <code>++(*count)</code>, der Destruktor macht <code>if (--(*count) == 0) { delete count; delete shared; }</code>, und die Zuweisung verwendet Copy-and-swap. Erkläre kurz, wie dieser geteilte Zeiger funktioniert. (2 Punkte)</p>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Zähle die new und delete für jedes Objekt; zwei Zeiger auf ein Objekt sind der Ausgangspunkt für Probleme.</p>
+<p>(a) <strong><code>3 3 2</code></strong>: v[0] und v[1] sind beide a, also ändert das Setzen von *v[1] auf 3 auch, was v[0] zeigt. (b) <strong>Ein Speicherleck:</strong> Die beiden mit new erzeugten int werden nie gelöscht. (c) <strong>a wird zweimal gelöscht</strong> (v[0] und v[1] enthalten dieselbe Adresse): undefiniertes Verhalten. (d) Alle Kopien eines SharedInteger teilen einen int und einen Zähler. Jede Kopie addiert 1 zum Zähler; jeder Destruktor subtrahiert 1; derjenige, der ihn auf 0 bringt, ist der letzte Benutzer und löscht den int und den Zähler. So wird der int genau einmal gelöscht, wenn ihn niemand mehr verwendet: das, was <code>std::shared_ptr</code> tut (Abschnitt 6).</p></div></details>
+
+<h3 id="ex-2">Übung 2 (Finde den Fehler, nach Skript S. 200–201) · 3 Punkte</h3>
+<p>Nenne den Fehler in jedem Fragment: Leck, hängender Zeiger oder doppeltes delete. (Je 1 Punkt.)</p>
+<pre class="code"><code><span class="tk-c">// (a)</span>
+<span class="tk-k">int</span>* p = <span class="tk-k">new</span> <span class="tk-k">int</span>(5);
+p = <span class="tk-k">new</span> <span class="tk-k">int</span>(6);
+<span class="tk-k">delete</span> p;
+<span class="tk-c">// (b)</span>
+<span class="tk-k">int</span>* q = <span class="tk-k">new</span> <span class="tk-k">int</span>(5);
+<span class="tk-k">int</span>* r = q;
+<span class="tk-k">delete</span> q;
+<span class="tk-k">std</span>::cout &lt;&lt; *r;
+<span class="tk-c">// (c)</span>
+stack* s = <span class="tk-k">new</span> stack();
+stack* t = s;
+<span class="tk-k">delete</span> t;
+<span class="tk-k">delete</span> s;</code></pre>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Finde für jedes new sein delete; prüfe dann, dass danach nichts mehr verwendet wird.</p>
+<p>(a) <strong>Leck</strong>: Der int 5 verliert seinen einzigen Zeiger und wird nie gelöscht. (b) <strong>Hängender Zeiger</strong>: r zeigt auf den gelöschten int. (c) <strong>Doppeltes delete</strong>: s und t sind derselbe Stapel.</p></div></details>
+
+<h3 id="ex-3">Übung 3 (Referenzzähler geteilter Zeiger, nach Skript S. 211) · 4 Punkte</h3>
+<pre class="code"><code><span class="tk-k">std</span>::shared_ptr&lt;<span class="tk-k">int</span>&gt; a = <span class="tk-k">std</span>::make_shared&lt;<span class="tk-k">int</span>&gt;(7);
+<span class="tk-k">std</span>::shared_ptr&lt;<span class="tk-k">int</span>&gt; b = a;
+{
+  <span class="tk-k">std</span>::shared_ptr&lt;<span class="tk-k">int</span>&gt; c = b;
+  <span class="tk-k">std</span>::cout &lt;&lt; a.use_count();       <span class="tk-c">// (1)</span>
+}
+<span class="tk-k">std</span>::cout &lt;&lt; b.use_count();         <span class="tk-c">// (2)</span>
+a = <span class="tk-k">nullptr</span>;
+<span class="tk-k">std</span>::cout &lt;&lt; b.use_count() &lt;&lt; *b;   <span class="tk-c">// (3), (4)</span></code></pre>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Zähle die geteilten Zeiger, die zu jedem Zeitpunkt auf den int zeigen.</p>
+<p>(1) <strong>3</strong> (a, b, c). (2) <strong>2</strong>: c starb an der Klammer. (3) <strong>1</strong>: a lässt los. (4) <strong>7</strong>: Der int lebt noch, weil b auf ihn zeigt. (Je 1 Punkt.)</p></div></details>
+
+<h3 id="ex-4">Übung 4 (Welche Funktion läuft?) · 4 Punkte</h3>
+<p>Nenne für unseren Stapel mit allen drei Spezialfunktionen die von jeder markierten Zeile aufgerufene Funktion. (Je 1 Punkt.)</p>
+<pre class="code"><code>{
+  stack s1;
+  stack s2 = s1;   <span class="tk-c">// (a)</span>
+  stack s3(s1);    <span class="tk-c">// (b)</span>
+  s3 = s2;         <span class="tk-c">// (c)</span>
+}                  <span class="tk-c">// (d)</span></code></pre>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Ein neues Objekt aus einem vorhandenen ist eine Konstruktion; ein vorhandenes Objekt links ist eine Zuweisung.</p>
+<p>(a) <strong>Kopierkonstruktor</strong>, trotz =. (b) <strong>Kopierkonstruktor</strong>. (c) <strong>Zuweisungsoperator</strong>. (d) <strong>Drei Destruktoren</strong> in umgekehrter Reihenfolge: s3, s2, s1.</p></div></details>
+
+<h3 id="ex-5">Übung 5 (richtig oder falsch) · 4 Punkte</h3>
+<ol>
+  <li><code>delete p;</code> setzt p auf nullptr.</li>
+  <li>Eine Klasse, die ihren eigenen Destruktor braucht, braucht meist auch ihren eigenen Kopierkonstruktor und Zuweisungsoperator.</li>
+  <li>Um in <code>operator=</code> aufzuräumen, rufe <code style="white-space:nowrap">this-&gt;~stack()</code> auf.</li>
+  <li>Der Destruktor einer lokalen Variablen läuft am Ende ihres Gültigkeitsbereichs.</li>
+</ol>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Abschnitte 2 bis 5, je eine Regel.</p>
+<p>1. <strong>Falsch</strong>: p behält die alte Adresse und hängt (S. 200). 2. <strong>Richtig</strong>: die Dreierregel. 3. <strong>Falsch</strong>: Nach dem Destruktor ist das Objekt ungültig; verwende eine Hilfsfunktion wie clean_up_nodes (S. 208). 4. <strong>Richtig</strong>.</p></div></details>
+
+<h3 id="ex-6">Übung 6 (Prüfungsaufgabe am Computer: Ein Suchbaum, der aufräumt, IFMP August 2017, Aufgabe 8, erweitert) · 8 Punkte</h3>
+<p class="small"><strong>Prüfungsbedingungen:</strong> Keine Hinweise und keine Leitfragen. So ist die Aufgabe am Computer gestellt. Schreibe sie im Editor und drücke <em>Prüfen</em>. Sie zählt nur, wenn jeder Test besteht und du sie vor dem Öffnen der Lösung geschrieben hast. Die echte Prüfung bewertet auch mit Tests, die du nicht siehst. Probiere daher zuerst einen eigenen Randfall.</p>
+<p>Ein <strong>binärer Suchbaum</strong> speichert Schlüssel in Knoten mit höchstens zwei Kindern, einem linken und einem rechten. Für jeden Knoten mit Schlüssel $k$ sind alle Schlüssel in seinem linken Teilbaum kleiner als $k$ und alle Schlüssel in seinem rechten Teilbaum grösser. Vervollständige die Klasse <code>binary_tree</code>:</p>
+<ul>
+  <li><code>insert(k)</code>: Ist der Baum leer, wird der neue Knoten zur Wurzel. Sonst vergleiche <code>k</code> mit dem Schlüssel der Wurzel und gehe nach links, wenn er kleiner ist, nach rechts, wenn grösser, bis der Teilbaum in dieser Richtung leer ist. Setze den neuen Knoten dort hin. Falls ein Knoten mit Schlüssel <code>k</code> bereits existiert, geschieht nichts.</li>
+  <li><code>number(nd)</code>: die Anzahl Knoten im Teilbaum mit Wurzel <code>nd</code>, rekursiv.</li>
+  <li><code>destroy(nd)</code>, das der Destruktor aufruft: Es löscht jeden Knoten des Teilbaums mit Wurzel <code>nd</code>.</li>
+</ul>
+<p>Wie in den Programmieraufgaben dieser Lektion zählen sich die Knoten in <code>alive</code> selbst. <code>main</code> baut einen Baum in einem Block, gibt seine Grösse aus und gibt <code>alive</code> aus, nachdem der Block beendet ist. Jede andere Zahl als 0 dort ist ein Leck.</p>
+<p class="small">Quelle: IFMP-Prüfung August 2017, Aufgabe 8 (12 Punkte: <code>insert</code> und <code>number</code> als zu füllende Lücken). Der Destruktor und die <code>alive</code>-Prüfung sind StudyHubs Ergänzung für diese Lektion.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;10 5 11 6&quot;,&quot;out&quot;:&quot;4\nalive: 0&quot;},{&quot;in&quot;:&quot;3 3 3&quot;,&quot;out&quot;:&quot;1\nalive: 0&quot;},{&quot;in&quot;:&quot;&quot;,&quot;out&quot;:&quot;0\nalive: 0&quot;},{&quot;in&quot;:&quot;1 2 3 4 5&quot;,&quot;out&quot;:&quot;5\nalive: 0&quot;},{&quot;in&quot;:&quot;5 3 8 3 9 1 8&quot;,&quot;out&quot;:&quot;5\nalive: 0&quot;},{&quot;in&quot;:&quot;7&quot;,&quot;out&quot;:&quot;1\nalive: 0&quot;},{&quot;in&quot;:&quot;0 -5 -10 -5 -7 -10 -1&quot;,&quot;out&quot;:&quot;5\nalive: 0&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> alive = 0;   <span class="tk-c">// Anzahl gerade existierender Knoten</span>
+
+<span class="tk-k">struct</span> node {
+  <span class="tk-k">int</span> key;
+  node* left;
+  node* right;
+  node(<span class="tk-k">int</span> k) : key(k), left(<span class="tk-k">nullptr</span>), right(<span class="tk-k">nullptr</span>) { ++alive; }
+  ~node() { --alive; }
+};
+
+<span class="tk-k">class</span> binary_tree {
+  node* root;
+
+  <span class="tk-c">// POST: Gibt Anzahl Knoten im Teilbaum mit Wurzel nd zurück</span>
+  <span class="tk-k">int</span> number(<span class="tk-k">const</span> node* nd) <span class="tk-k">const</span> {
+    <span class="tk-c">// dein Code</span>
+  }
+
+  <span class="tk-c">// POST: Alle Knoten des Teilbaums mit Wurzel nd sind gelöscht</span>
+  <span class="tk-k">void</span> destroy(node* nd) {
+    <span class="tk-c">// dein Code</span>
+  }
+
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: ein leerer Baum</span>
+  binary_tree() : root(<span class="tk-k">nullptr</span>) {}
+
+  <span class="tk-c">// POST: alle Knoten sind gelöscht</span>
+  ~binary_tree() { destroy(root); }
+
+  <span class="tk-c">// POST: k ist im Baum (eingefügt, falls noch nicht vorhanden)</span>
+  <span class="tk-k">void</span> insert(<span class="tk-k">int</span> k) {
+    <span class="tk-c">// dein Code</span>
+  }
+
+  <span class="tk-c">// POST: Gibt die Anzahl Knoten des Baums zurück</span>
+  <span class="tk-k">int</span> number() <span class="tk-k">const</span> { <span class="tk-k">return</span> number(root); }
+};
+
+<span class="tk-k">int</span> main() {
+  {
+    binary_tree t;
+    <span class="tk-k">int</span> k;
+    <span class="tk-k">while</span> (<span class="tk-k">std</span>::cin &gt;&gt; k) {
+      t.insert(k);
+    }
+    <span class="tk-k">std</span>::cout &lt;&lt; t.number() &lt;&lt; <span class="tk-s">"\n"</span>;
+  }  <span class="tk-c">// t stirbt hier: sein Destruktor läuft</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"alive: "</span> &lt;&lt; alive &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details><summary>Lösung (StudyHub, kompiliert und getestet)</summary><div>
+<p><em>Rahmen:</em> <code>insert</code> läuft mit einem Zeiger von der Wurzel abwärts, genau wie die Prüfungslücken. Gleicher Schlüssel: Stopp. Kleiner: nach links, wenn es ein linkes Kind gibt, sonst den neuen Knoten dort anhängen. Grösser: dasselbe rechts. <code>number</code> ist eine Rekursion auf dem Baum: 0 für den leeren Baum, sonst 1 plus beide Teilbäume. <code>destroy</code> ist dieselbe Rekursion mit einer Regel: Lösche die Kinder <em>vor</em> dem Knoten. Nach <code>delete nd</code> würde das Lesen von <code>nd-&gt;left</code> einen hängenden Zeiger verwenden (<a class="xl" href="#s2-stack-delete">Abschnitt 2</a>). Die Klasse besitzt auch Speicher, also sollte sie nach der Dreierregel ihren Kopierkonstruktor und ihre Zuweisung verbieten oder schreiben (<a class="xl" href="#s5-assignment">Abschnitt 5</a>). Diese Lösung verbietet beide Kopieroperationen ausdrücklich. So kann kein zweiter Baum aus Versehen dieselbe Wurzel besitzen (S. 209–210).</p>
+<pre class="code" data-run="1" data-stdin="10 5 11 6"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> alive = 0;   <span class="tk-c">// Anzahl gerade existierender Knoten</span>
+
+<span class="tk-k">struct</span> node {
+  <span class="tk-k">int</span> key;
+  node* left;
+  node* right;
+  node(<span class="tk-k">int</span> k) : key(k), left(<span class="tk-k">nullptr</span>), right(<span class="tk-k">nullptr</span>) { ++alive; }
+  ~node() { --alive; }
+};
+
+<span class="tk-k">class</span> binary_tree {
+  node* root;
+
+  <span class="tk-c">// POST: Gibt Anzahl Knoten im Teilbaum mit Wurzel nd zurück</span>
+  <span class="tk-k">int</span> number(<span class="tk-k">const</span> node* nd) <span class="tk-k">const</span> {
+    <span class="tk-k">if</span> (nd == <span class="tk-k">nullptr</span>) {
+      <span class="tk-k">return</span> 0;
+    }
+    <span class="tk-k">return</span> 1 + number(nd-&gt;left) + number(nd-&gt;right);
+  }
+
+  <span class="tk-c">// POST: Alle Knoten des Teilbaums mit Wurzel nd sind gelöscht</span>
+  <span class="tk-k">void</span> destroy(node* nd) {
+    <span class="tk-k">if</span> (nd != <span class="tk-k">nullptr</span>) {
+      destroy(nd-&gt;left);    <span class="tk-c">// zuerst die Kinder ...</span>
+      destroy(nd-&gt;right);
+      <span class="tk-k">delete</span> nd;            <span class="tk-c">// ... dann der Knoten selbst</span>
+    }
+  }
+
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: ein leerer Baum</span>
+  binary_tree() : root(<span class="tk-k">nullptr</span>) {}
+  binary_tree(const binary_tree&amp;) = delete;
+  binary_tree&amp; operator=(const binary_tree&amp;) = delete;
+
+  <span class="tk-c">// POST: alle Knoten sind gelöscht</span>
+  ~binary_tree() { destroy(root); }
+
+  <span class="tk-c">// POST: k ist im Baum (eingefügt, falls noch nicht vorhanden)</span>
+  <span class="tk-k">void</span> insert(<span class="tk-k">int</span> k) {
+    <span class="tk-k">if</span> (root == <span class="tk-k">nullptr</span>) {
+      root = <span class="tk-k">new</span> node(k);
+      <span class="tk-k">return</span>;
+    }
+    node* nd = root;
+    <span class="tk-k">while</span> (<span class="tk-k">true</span>) {
+      <span class="tk-k">if</span> (k == nd-&gt;key) {
+        <span class="tk-k">return</span>;                         <span class="tk-c">// bereits vorhanden</span>
+      }
+      <span class="tk-k">if</span> (k &lt; nd-&gt;key) {
+        <span class="tk-k">if</span> (nd-&gt;left != <span class="tk-k">nullptr</span>) {
+          nd = nd-&gt;left;
+        } <span class="tk-k">else</span> {
+          nd-&gt;left = <span class="tk-k">new</span> node(k);
+          <span class="tk-k">return</span>;
+        }
+      } <span class="tk-k">else</span> {
+        <span class="tk-k">if</span> (nd-&gt;right != <span class="tk-k">nullptr</span>) {
+          nd = nd-&gt;right;
+        } <span class="tk-k">else</span> {
+          nd-&gt;right = <span class="tk-k">new</span> node(k);
+          <span class="tk-k">return</span>;
+        }
+      }
+    }
+  }
+
+  <span class="tk-c">// POST: Gibt die Anzahl Knoten des Baums zurück</span>
+  <span class="tk-k">int</span> number() <span class="tk-k">const</span> { <span class="tk-k">return</span> number(root); }
+};
+
+<span class="tk-k">int</span> main() {
+  {
+    binary_tree t;
+    <span class="tk-k">int</span> k;
+    <span class="tk-k">while</span> (<span class="tk-k">std</span>::cin &gt;&gt; k) {
+      t.insert(k);
+    }
+    <span class="tk-k">std</span>::cout &lt;&lt; t.number() &lt;&lt; <span class="tk-s">"\n"</span>;
+  }  <span class="tk-c">// t stirbt hier: sein Destruktor läuft</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"alive: "</span> &lt;&lt; alive &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>4
+alive: 0</code></pre>
+<p><strong>Bewertung (8 Punkte):</strong> <code>insert</code> 4 (leerer Baum, bei gleichem Schlüssel anhalten, links oder rechts gehen, Knoten an der leeren Stelle anhängen), <code>number</code> 2, <code>destroy</code> 2 (Kinder vor dem Knoten und leerer Baum). Die eigene Prüfungsbewertung vergab ihre 12 Punkte für die Lücken von <code>insert</code> und <code>number</code>. Der Test „3 3 3“ erkennt ein <code>insert</code>, das Duplikate hinzufügt. Ein fehlendes <code>destroy</code> zeigt sich dadurch, dass <code>alive</code> nicht 0 ist. Eine falsche Reihenfolge (Knoten vor seinen Kindern) kann trotzdem 0 ausgeben, weil das Lesen eines gelöschten Knotens undefiniertes Verhalten ist, das unbemerkt bleiben kann: Prüfe die Reihenfolge selbst.</p>
+</div></details>
+
+<h2 id="exam-challenge">Prüfungsaufgaben (optional)</h2>
+<p>Selbstständige Übungen im Prüfungsstil, von StudyHub erstellt. Diese Punkte zählen nicht zur Punktzahl oder zum Abschluss der Lektion. Versuche jede Aufgabe ohne Hilfe und öffne dann ihre Lösung.</p>
+<h3 id="exam-challenge-1">Aufgabe 1: Geteilten Besitz verfolgen · 6 Punkte</h3>
+<p>Gib p.use_count() bei A, B und C und den Wert von *q bei C an. Wann wird der verwaltete int zerstört? Nimm an, Allokation gelingt.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>std::shared_ptr&lt;int&gt; p(new int(4));
+std::shared_ptr&lt;int&gt; q = p;
+// A
+{
+  std::shared_ptr&lt;int&gt; r = q;
+  *r += 3;
+  // B
+}
+// C
+p.reset();
+q.reset();</code></pre>
+<details><summary>Lösung (6 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Zähle besitzende shared_ptr-Instanzen, nicht Zeigervariablennamen oder Integerwerte.</p>
+<p>A=2, B=3, C=2. Bei C gilt *q=7; derselbe int wurde über r geändert. Das Verlassen des Blocks zerstört r, aber zwei Besitzer bleiben; p.reset lässt einen übrig, q.reset entfernt den letzten Besitzer und zerstört den int. (3 Punkte Zähler; 1 Wert; 2 Lebensdauer.)</p>
+<p class="small">Von StudyHub erstellt.</p>
+</div></details>
+<h3 id="exam-challenge-2">Aufgabe 2: Tiefe Zuweisung mit Selbstzuweisung · 8 Punkte</h3>
+<p>Eine Klasse Box besitzt genau einen dynamisch allozierten int über ihren privaten int* p. Konstruktor und Destruktor befolgen diese Invariante bereits; der Kopierkonstruktor erzeugt eine tiefe Kopie. Implementiere Box&amp; operator=(const Box&amp; rhs) innerhalb der Klasse, sodass die Zuweisung den Wert in unabhängigen Speicher kopiert, verkettete und Selbstzuweisung unterstützt und den ursprünglichen Wert bewahrt, wenn new eine Ausnahme auslöst. Erkläre die Lebensdauer jeder Allokation.</p>
+<details><summary>Lösung (8 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Erzeuge den Ersatz vor dem Freigeben der alten besessenen Allokation; gib das aktuelle Objekt als Referenz zurück.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>Box&amp; operator=(const Box&amp; rhs) {
+  if (this == &amp;rhs) return *this;
+  int* replacement = new int(*rhs.p);
+  delete p;
+  p = replacement;
+  return *this;
+}</code></pre>
+<p>Bei Selbstzuweisung ändert sich nichts. Sonst kopiert new den Wert von rhs in frischen Speicher, bevor die alte Allokation gelöscht wird. Falls die Allokation fehlschlägt, hat sich kein Zustand geändert. rhs behält seine eigene unabhängige Allokation; der nächste Destruktor gibt den Ersatz frei. Die Rückgabe von *this unterstützt Verkettung. (2 Punkte Selbstzuweisung/Alias; 2 tiefe Kopie; 2 Freigabe/Reihenfolge; 2 Rückgabe und Ausnahmebegründung.)</p>
+<p class="small">Von StudyHub erstellt.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Aufgabe 3: Geteilten Zustand mit Referenzzähler implementieren · 11 Punkte</h3>
+<p>Implementiere class SharedValue. Jedes Objekt hat einen privaten Zeiger auf einen State mit einem int value und unsigned owner count. Konstruktion erzeugt einen Zustand mit Zähler 1; Kopierkonstruktion und Zuweisung teilen den Zustand (keine tiefe Kopie); Zerstörung gibt ihn frei und löscht ihn genau dann, wenn der letzte Besitzer geht. Biete get() const und set(int) an. Behandle Selbstzuweisung und Zuweisung zwischen bereits teilenden Objekten. Nimm an, Allokation gelingt und Zähler laufen nie über. Verfolge die Werte und Besitzerzahlen nach SharedValue a(3); SharedValue b=a; SharedValue c(9); c=b; b.set(7); a=c; und erkläre, was bei der Zerstörung der Objekte geschieht.</p>
+<details><summary>Lösung (11 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Jedes lebende Objekt trägt genau einen Zählschritt zu seinem Zustand bei; erhöhe den eingehenden Zustand vor dem Freigeben des alten.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>class SharedValue {
+  struct State { int value; unsigned owners; };
+  State* p;
+  void release() {
+    if (--p-&gt;owners==0) delete p;
+  }
+public:
+  SharedValue(int v):p(new State{v,1}) {}
+  SharedValue(const SharedValue&amp; rhs):p(rhs.p) {
+    ++p-&gt;owners;
+  }
+  ~SharedValue() { release(); }
+  SharedValue&amp; operator=(const SharedValue&amp; rhs) {
+    State* next=rhs.p;
+    ++next-&gt;owners;
+    release();
+    p=next;
+    return *this;
+  }
+  int get() const { return p-&gt;value; }
+  void set(int v) { p-&gt;value=v; }
+};</code></pre>
+<p>Konstruktor und Kopierkonstruktor stellen Besitz her oder erhöhen ihn. release verringert einmal und löscht nur bei null. Zuweisung erhöht zuerst den Zähler von rhs, gibt dann den aktuellen Zustand frei, sodass der Zustand sogar dann lebt, wenn beide Zeiger gleich sind. Sie gibt *this für Verkettung zurück. Anfangs teilen a und b den Wert 3 mit Zähler 2; c besitzt 9 mit Zähler 1. c=b löscht den Zustand mit 9 und macht den Zähler 3. b.set(7) ändert den gemeinsamen Wert; a=c lässt Zähler 3. Alle drei get()-Aufrufe geben 7 zurück. Bei Zerstörung gehen die Zähler 2,1,0, dann wird der verbleibende Zustand genau einmal gelöscht. (2 Punkte Konstruktion/Kopie; 3 Freigabe/Zerstörung; 3 Zuweisung; 1 Beobachter; 2 Ablauf/Invariante.)</p>
+<p class="small">StudyHub-Aufgabe, angelehnt an Informatik Sommer 2019, Aufgabe 8.</p>
+</div></details>
+
+<h2 id="summary">Zusammenfassung: Was aus Lektion 13 bleiben soll</h2>
+<div class="box"><ul>
+  <li><strong>Für jedes new genau ein delete.</strong> Keines: ein Leck. Verwendung nach delete: ein hängender Zeiger. Zweimal: undefiniertes Verhalten. <code>delete</code> setzt den Zeiger nicht zurück.</li>
+  <li><strong>pop</strong>: Knoten merken, aushängen, löschen, in dieser Reihenfolge.</li>
+  <li><strong>Destruktor</strong> <code>~T()</code>: Läuft am Ende eines Gültigkeitsbereichs oder bei delete; eine Klasse, die Knoten besitzt, löscht dort alle.</li>
+  <li><strong>Kopien</strong>: Der erzeugte Kopierkonstruktor und die Zuweisung kopieren den Zeiger (geteilte Knoten, später doppeltes delete). Schreibe eine tiefe Kopie: <code>T(const T&amp;)</code> und <code>T&amp; operator=(const T&amp;)</code> mit Selbstprüfung, Aufräumen, Kopieren, <code>return *this</code>; oder verbiete beide mit <code>= delete</code>.</li>
+  <li><strong>Dreierregel</strong>: Destruktor, Kopierkonstruktor, Zuweisung: alle drei oder keine.</li>
+  <li><strong>Geteilte Zeiger</strong>: <code>std::make_shared</code>, <code>use_count()</code>; das Objekt wird gelöscht, wenn der letzte geteilte Zeiger loslässt.</li>
+</ul></div>
+
+<h2 id="for-wonder">Zum Staunen: Eine ganze Sprache auf Basis dieses Kapitels <span class="small">(optional, 5 Min.)</span></h2>
+<p>Speicherfehler genau der Art in dieser Lektion (Verwendung nach delete, doppeltes delete, Lecks) stecken hinter einem grossen Teil schwerer Sicherheitslücken in Browsern und Betriebssystemen: Microsoft und Google haben beide berichtet, dass ungefähr 70 % ihrer schweren Sicherheitsfehler Speichersicherheitsfehler waren. Eine Antwort ist Garbage Collection, wie in Java (Abschnitt 6). Eine andere ist die Sprache Rust, erstmals 2015 veröffentlicht: Jeder Wert hat genau einen Besitzer, wie bei einem <code>std::unique_ptr</code>, und der Compiler prüft, bevor das Programm je läuft, dass nichts verwendet wird, nachdem sein Besitzer weg ist, und nichts zweimal freigegeben wird. Es ist die Regel dieses Kapitels, „für jedes new genau ein delete“, als Gesetz, das der Compiler durchsetzt. In C++ setzt du es selbst durch, mit Destruktoren, der Dreierregel und Smart Pointern.</p>
+
+<h2 id="what-we-skipped">Was wir ausgelassen haben</h2>
+<p>Auch auf der <a class="xl" href="skipped.html#informatik">Auslassungsliste</a>.</p>
+<ul>
+  <li><strong>Das Code-Expert-Blatt zur Speicherverwaltung.</strong> Priorität: hoch. Versteckte Tests; prüfe jedes new auf sein delete.</li>
+  <li><strong>Das vollständige Werkstattbeispiel</strong> (Werkzeuge, Arbeiter und <code>std::map</code>, S. 211–215). Priorität: niedrig. In Abschnitt 6 zusammengefasst; es braucht <code>std::map</code>, das der Kurs sonst nicht verwendet.</li>
+  <li><strong>Unique Pointer</strong> (S. 210). Priorität: niedrig. Im Skript nur genannt.</li>
+</ul>
+<p><strong>Weiter:</strong> <a class="xl" href="inf-14.html">Lektion 14</a>, dynamische Arrays: <code>new T[n]</code>, wie std::vector intern funktioniert und wie ein Array wächst.</p>
+
+<link rel="stylesheet" href="../assets/inf-ide.css?v=inf1123f">
+<script src="../assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="../assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lektionsnavigation">
+<a href="inf-12.html">← Lektion 12: Der Golem baut einen Zug</a> <a href="informatik.html">Informatik-Übersicht</a> <a href="inf-14.html">Lektion 14: Der Golem legt eine Reihe aus →</a> <span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="feedback.html">Feedback geben</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>

@@ -3,6 +3,7 @@ import functools
 import http.server
 import json
 import threading
+from urllib.parse import quote, urlsplit
 
 from check_account import FIXTURE
 
@@ -22,7 +23,7 @@ def audit_feedback(browser, root):
     failures = []
     checks = 0
 
-    def open_page(state, url, width):
+    def open_page(state, url, width, gate=False):
         messages = [
             {'id': 11, 'from': 'student', 'body': 'Please add a Physics exercise.', 'reply_to_id': None, 'at': NOW},
             {'id': 12, 'from': 'team', 'body': 'We will review it.', 'reply_to_id': 11, 'at': NOW},
@@ -73,6 +74,23 @@ def audit_feedback(browser, root):
                       and route.request.method in ('GET', 'HEAD', 'POST') else route.abort())
         context.route('**/__feedback_rpc', route_api)
         context.route('**/api/feedback-chat.php', route_api)
+        if gate:
+            def gate_page(route):
+                if 'sh_access=synthetic' in route.request.headers.get('cookie', ''):
+                    route.continue_()
+                    return
+                requested = urlsplit(route.request.url)
+                path = requested.path + ('?' + requested.query if requested.query else '')
+                route.fulfill(status=302, headers={'Location': '/signin.html?next=' + quote(path, safe='')})
+
+            def gate_session(route):
+                if route.request.method == 'POST' and route.request.headers.get('authorization') == 'Bearer synthetic-synthetic-student':
+                    route.fulfill(status=204, headers={'Set-Cookie': 'sh_access=synthetic; Path=/; HttpOnly; SameSite=Lax'})
+                else:
+                    route.fulfill(status=403)
+
+            context.route('**/feedback-chat.html*', gate_page)
+            context.route('**/api/session.php', gate_session)
         context.add_init_script(script='(' + FIXTURE + ')(' + json.dumps(state) + ');')
         page = context.new_page()
         page_errors = []
@@ -157,6 +175,22 @@ def audit_feedback(browser, root):
             checks += 2
         except Exception as error:
             failures.append(f'other account: {error}')
+            context.close()
+        # Use the actual sign-in page from main and a disposable gate cookie.
+        # The server redirect cannot contain the URL fragment; the browser must carry it through login.
+        context, page, errors = open_page('feedback-student-gate', 'feedback-chat.html#' + TOKEN, 390, gate=True)
+        try:
+            page.wait_for_url('**/signin.html?next=*', timeout=15000)
+            assert page.url.endswith('#' + TOKEN), f'private link fragment lost on gate redirect: {page.url}'
+            page.locator('#gate-signin').click()
+            page.wait_for_url('**/feedback-chat.html#' + TOKEN, timeout=15000)
+            page.wait_for_selector('#fc-list .team .who', timeout=15000)
+            assert 'StudyHub team' in page.locator('#fc-list .team .who').first.inner_text()
+            assert_page(context, page, errors, 'login return to own conversation', 390)
+            checks += 4
+            print('FEEDBACK PASS: login return to own conversation', flush=True)
+        except Exception as error:
+            failures.append(f'login return: {type(error).__name__}: {error}; url={page.url}; page errors={errors}')
             context.close()
     finally:
         server.shutdown()

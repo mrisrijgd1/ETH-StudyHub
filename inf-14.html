@@ -229,6 +229,9 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <link rel="stylesheet" href="assets/studyhub.css?v=dw1201">
 <script defer src="assets/studyhub.js?v=deinfo1201"></script>
 <link rel="canonical" href="https://study-hub.ch/inf-14.html">
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-14.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-14.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-14.html">
 </head>
 <body class="studyhub-app sh-unified" data-subject="informatik">
 <header class="study-shell" data-lang="en"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Main"><span class="study-nav-item">Subjects</span><a class="study-nav-item" href="FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=en">Flashcards</a><a class="study-nav-item" href="practice.html">Practice</a><span class="study-nav-item">About</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Subject modes"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lessons</a><a href="inf-method.html" data-mode="practice">Task method</a></nav></header>
@@ -238,7 +241,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <span class="eyebrow">Informatik · Lesson 14 of 14</span>
 <h1>The Golem Lays Out a Row</h1>
 <p class="lesson-chapter-subtitle"><strong>Dynamic arrays and vector implementation</strong></p>
-<p class="lead">Dynamic arrays: new T[n] and delete[]; pointer arithmetic, the subscript operator and pointer ranges; an array-based vector with the rule of three; and how a vector grows by doubling its memory.</p>
+<p class="lead">Dynamic arrays: new T[n] and delete[]; pointer arithmetic, the subscript operator and pointer ranges; an array-based vector with the rule of three; and how this teaching vector grows by doubling its capacity.</p>
 </header>
 <details class="toc" open><summary>Contents</summary><ol>
 <ol>
@@ -301,7 +304,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
     <li>compute what <code>p + i</code>, <code>p - i</code> and <code>p1 - p2</code> point to or are;</li>
     <li>write a function on a pointer range <code>[begin, end)</code> and call it on part of an array;</li>
     <li>give an array-based vector a destructor, a copy constructor and an assignment operator;</li>
-    <li>explain why a vector doubles its memory when it is full, and write that push_back;</li>
+    <li>explain why our teaching vector doubles its capacity when full, and write that push_back;</li>
     <li>score <strong>25 of 31</strong> in the exercises, with Exercise 5, the exam task at the computer, <strong>passing every test</strong>.</li>
   </ol></dd></div>
   <div><dt>Time</dt><dd>About 90 minutes. The last chapter, and it closes the circle: lesson 5's <code>std::vector</code>, lesson 11's iterators, lesson 12's pointers and lesson 13's rule of three all meet in one class.</dd></div>
@@ -336,7 +339,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
     <tr><td>sequential access, random access</td><td>sequentieller Zugriff, wahlfreier Zugriff</td></tr>
     <tr><td>range, subarray</td><td>Bereich, Teilfeld</td></tr>
     <tr><td>to resize, to double</td><td>vergrössern, verdoppeln</td></tr>
-    <tr><td>capacity (maximum size)</td><td>Kapazität (maximale Grösse)</td></tr>
+    <tr><td>capacity (allocated slots before growth)</td><td>Kapazität (maximale Grösse)</td></tr>
   </tbody>
 </table></div>
 
@@ -351,10 +354,10 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <h2 id="s2-arrays">2. Dynamic arrays and pointer arithmetic (script 18.1.1)</h2>
 <p>A <code>std::vector</code> can have a size known only at runtime, can grow, and stores its elements <strong>contiguously</strong>, side by side in memory, which is what allows fast access by index (p. 216). Allocating each element with its own new would scatter them over the heap. Instead we allocate a whole chunk:</p>
 <div class="box">
-<p><code>new T[n]</code> allocates memory for n consecutive objects of type T, an <strong>array</strong> of length n (n is an int expression, possibly from input). Its value is the address of the first element; its type is <code>T*</code> (p. 216–217). An initialiser list may follow: <code>new int[7]{1, 2, 3, 4, 5, 6, 7}</code>. Without one, the ints are not initialised.</p>
+<p><code>new T[n]</code> allocates memory for n consecutive objects of type T, an <strong>array</strong> of length n (n is an int expression, possibly from input). The array's length is fixed after allocation; growing a vector requires a new block. For n &gt; 0 the returned pointer is the address of the first element; for n = 0 there is no element to dereference. Its type is <code>T*</code> (p. 216–217). An initialiser list may follow: <code>new int[7]{1, 2, 3, 4, 5, 6, 7}</code>. Without one, the ints are not initialised.</p>
 <p><strong>Pointer arithmetic</strong> (p. 217–219), for a pointer p to the first element of an array of length n:</p>
 <ul>
-  <li><code>p + i</code>, for 0 ≤ i ≤ n, points to the element with index i; <code>p + n</code> points <strong>behind</strong> the array, like end() (Figure 18.3). Anything outside [0, n] is undefined behaviour.</li>
+  <li><code>p + i</code>, for 0 ≤ i &lt; n, points to the element with index i; <code>p + n</code> points <strong>behind</strong> the array, like end() (Figure 18.3). Anything outside [0, n] is undefined behaviour.</li>
   <li><code>p[i]</code> is shorthand for <code>*(p + i)</code>, the <strong>subscript operator</strong>.</li>
   <li><code>q - i</code> moves back, as long as you stay inside the array (or right behind it).</li>
   <li><code>q1 - q2</code>, for two pointers into the same array at indices k1 and k2, is the number k1 − k2.</li>
@@ -402,7 +405,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <pre class="code"><code><span class="tk-k">char</span>* p = <span class="tk-k">new</span> <span class="tk-k">char</span>[3]{<span class="tk-s">'x'</span>, <span class="tk-s">'y'</span>, <span class="tk-s">'z'</span>};
 <span class="tk-k">for</span> (<span class="tk-k">char</span>* it = p; it != p + 3; ++it)
   <span class="tk-k">std</span>::cout &lt;&lt; *it &lt;&lt; <span class="tk-s">" "</span>;        <span class="tk-c">// output current element</span></code></pre>
-<p>That is the iterator loop of lesson 11, with a plain pointer as the iterator. The index loop <code>for (int i = 0; i &lt; 3; ++i) std::cout &lt;&lt; p[i];</code> does the same, but each <code>p[i]</code> computes the address p + i·s again, while <code>++it</code> just steps once. The script's picture (p. 220): reading a book page by page, against closing it after every page and opening it again at the next page number. For a walk, prefer the pointer.</p>
+<p>That is the iterator loop of lesson 11, with a plain pointer as the iterator. The index loop <code>for (int i = 0; i &lt; 3; ++i) std::cout &lt;&lt; p[i];</code> does the same. In the source, <code>p[i]</code> expresses an offset from p, while <code>++it</code> expresses a step. The script's picture (p. 220): reading a book page by page, against closing it after every page and opening it again at the next page number. Optimizing compilers can generate equivalent code for either loop; there is no general performance advantage. Use the pointer form here to practise ranges.</p>
 <div class="box">
 <p><strong>Arrays in functions</strong> (p. 220–221): by convention, an array or part of one is passed as two pointers, <code>begin</code> to the first element and <code>end</code> behind the last. [begin, end) is the segment; it is empty if begin == end.</p>
 <pre class="code"><code><span class="tk-c">// PRE:  [begin, end) is a valid range</span>
@@ -481,7 +484,7 @@ our_vector&amp; our_vector::<span class="tk-k">operator</span>=(<span class="tk-
 <p>A vector must grow and shrink: <code>push_back</code>, <code>push_front</code>, <code>remove(i)</code> (p. 227). But an allocated block can't be resized. One idea: allocate more than needed and keep the elements in the middle, with pointers to the first and last element, so they can grow in both directions (Figure 18.8). Eventually the block is full anyway, and then there is no way around it: allocate a larger block, copy every element over, free the old block (p. 228). That is expensive, so it should happen rarely.</p>
 <p>Removing or inserting in the middle is costly too: every element behind the gap must be shifted by one to keep the array contiguous (Figure 18.10). That is where a linked list wins. Overall (p. 228), vectors are usually faster, except for inserting and removing at the front, and they need much less memory: about n ints for n elements, against about 3n for our list (each node also holds a pointer of 8 bytes).</p>
 <div class="box">
-<p><strong>Doubling.</strong> How much larger should the new block be? Growing by one element at a time means copying 1, then 2, then 3, … elements: for n push_backs about n²/2 copies. Growing to <strong>double</strong> the size means that a copy happens only at sizes 1, 2, 4, 8, …, and all copies together are fewer than 2n. On average, every push_back costs a constant amount of work. The winter 2018/19 exam (task 6) asks exactly for this push_back: coding task 4.</p>
+<p><strong>Doubling.</strong> How much larger should the new block be? Growing by one element at a time means copying 1, then 2, then 3, … elements: for n push_backs about n²/2 copies. Growing to <strong>double</strong> the size means that a copy happens only at sizes 1, 2, 4, 8, …, and all copies together are fewer than 2n. A sequence of n appends takes O(n) work in this model, for amortised O(1) per append. A single reallocation still takes time proportional to the current size (pp. 227–229). The winter 2018/19 exam (task 6) asks exactly for this push_back: coding task 4.</p>
 </div>
 <div class="box"><h3 id="we-2">Worked example 2: counting the copies</h3>
 <p>A vector starts with room for 1 element. We push_back 9 elements.</p>
@@ -944,7 +947,7 @@ our_vector&amp; our_vector::<span class="tk-k">operator</span>=(<span class="tk-
 <div class="need"><span class="label">You'll need these</span><p><code>new int[…]</code> and <code>delete[]</code> (<a class="xl" href="#s5-memory">section 5</a>), a pointer walk with two pointers at once, and doubling (<a class="xl" href="#s6-growing">section 6</a>).</p></div>
 <div class="frame"><span class="label">What the contract forces (before any idea)</span>
 <ul>
-  <li><strong>Given:</strong> size ≤ max_size; the elements in elements[0 .. size − 1].</li>
+  <li><strong>Given:</strong> 0 ≤ size ≤ max_size, with max_size positive; the elements in elements[0 .. size − 1]. The exercise assumes successful allocations and that doubling max_size, increasing size and computing the reported sum are representable as <code>int</code>. Check those bounds before arithmetic in a general-purpose version (integer ranges, pp. 37–39; array growth, pp. 227–229).</li>
   <li><strong>Must hold at the end:</strong> the old elements in order, new_element after them, size one larger; max_size doubled exactly when it was full; no old array left behind.</li>
   <li><strong>The gap to fill:</strong> the order of copy, free and switch, so that no element and no array is lost.</li>
 </ul></div>
@@ -1348,7 +1351,7 @@ our_vector&amp; our_vector::<span class="tk-k">operator</span>=(<span class="tk-
 </ul></div>
 
 <h2 id="for-wonder">For wonder: why exactly double? <span class="small">(optional, 5 min)</span></h2>
-<p>Doubling makes every push_back cost a constant amount of work on average: in "amortised constant time", as the algorithms course will call it. But why 2? Any factor larger than 1 gives the same average; the factor only trades memory against copying. With factor 2 there is a curious catch: the new block is always larger than all the old blocks put together (1 + 2 + 4 = 7 &lt; 8), so the memory freed earlier can never be reused for the next block. That is why some libraries grow by 1.5 instead: after a few steps, the freed blocks add up to enough room for the next one. The C++ standard doesn't fix the factor; GCC's library doubles, Microsoft's grows by 1.5. You can watch your own: print <code>v.capacity()</code> after each <code>push_back</code>.</p>
+<p>In the doubling model (pp. 227–229), the total over many appends is linear, not constant for every single append: in "amortised constant time", as the algorithms course will call it. But why 2? Any factor larger than 1 gives the same average; the factor only trades memory against copying. With factor 2 there is a curious catch: the new block is always larger than all the old blocks put together (1 + 2 + 4 = 7 &lt; 8), so the memory freed earlier can never be reused for the next block. A smaller fixed factor can make reuse possible in this simplified model, but free blocks may be fragmented and allocator behaviour varies. The C++ standard does not specify a growth factor for <code>std::vector</code>; doubling here is a policy of this example, not a guarantee. You can watch your own: print <code>v.capacity()</code> after each <code>push_back</code>.</p>
 
 <h2 id="what-we-skipped">What we skipped</h2>
 <p>Also on the <a class="xl" href="skipped.html#informatik">skip list</a>.</p>
