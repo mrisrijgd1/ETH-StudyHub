@@ -81,7 +81,7 @@ $body = "Kind: $kind\nPage: " . ($page ?: '-') . "\nLanguage: $lang\nE-mail: " .
 $mailed = fb_mail(FB_TEAM, $subject, $body, '');
 
 if ($token !== null) {
-    header('Location: /feedback-chat.html?new=1#' . $token, true, 303);
+    header('Location: /feedback-chat.html?new=1' . ($lang === 'de' ? '&lang=de' : '') . '#' . $token, true, 303);
     exit;
 }
 back($lang, ($saved || $mailed) ? 'sent' : 'error');

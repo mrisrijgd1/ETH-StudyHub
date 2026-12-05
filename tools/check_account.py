@@ -30,9 +30,9 @@ FIXTURE = r"""(state) => {
   const store=JSON.parse(sessionStorage.getItem(key)||'null')||seed;
   const persist=()=>sessionStorage.setItem(key,JSON.stringify(store));
   let signed=sessionStorage.getItem(key+':signed');
-  signed=signed===null?state!=='guest':signed==='true';
-  const student={id:'synthetic-student',email:'synthetic@example.invalid',app_metadata:{provider:'custom:eduid'}};
-  const session=()=>signed?{user:student}:null;
+  signed=signed===null?!['guest','feedback-student-gate'].includes(state):signed==='true';
+  const student={id:state==='feedback-team'?'synthetic-team':state==='feedback-other'?'synthetic-other':'synthetic-student',email:'synthetic@example.invalid',app_metadata:{provider:'custom:eduid'}};
+  const session=()=>signed?{user:student,access_token:'synthetic-'+student.id}:null;
   let onChange=null;
   const auth={
     getSession:()=>Promise.resolve({data:{session:session()}}),
@@ -68,7 +68,11 @@ FIXTURE = r"""(state) => {
       }
     };return query;
   }
-  const client={auth,from,rpc:(name)=>Promise.resolve({data:name==='is_admin'?false:[],error:null})};
+  const client={auth,from,rpc:(name,args={})=>{
+    if(name.startsWith('feedback_')&&state.startsWith('feedback-'))
+      return fetch('/__feedback_rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,args,uid:student.id})}).then(r=>r.json());
+    return Promise.resolve({data:name==='is_admin'?state==='feedback-team':[],error:null});
+  }};
   window.__accountFixture={store,fail:null};
   window.supabase={createClient:()=>client};
   window.SHDB={wrap:()=>client};
@@ -220,4 +224,5 @@ def audit_account(browser, root):
         server.shutdown();server.server_close();worker.join()
     print(f'Account totals: {cases}/12 journeys; {scenarios} appearance scenarios; {checks} checks; minimum text contrast {minimum:.3f}:1; {len(failures)} findings',flush=True)
     for finding in failures:print('ACCOUNT FAIL: '+finding,flush=True)
-    return bool(failures)
+    from check_feedback import audit_feedback
+    return bool(failures) or audit_feedback(browser, root)

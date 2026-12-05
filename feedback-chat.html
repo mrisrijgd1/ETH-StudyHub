@@ -57,6 +57,11 @@ a { color: var(--accent); }
 .chat li.team { border-left-color:var(--accent); background:var(--accent-soft); }
 .chat .who { font-family:var(--font-util); font-size:.75rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
 .chat .txt { white-space:pre-wrap; }
+.chat .context { border-left:3px solid var(--accent);padding:.35rem .6rem;color:var(--muted);overflow-wrap:anywhere; }
+.chat .reply-pick { align-self:flex-start;font:inherit;font-size:.9rem;min-height:44px;padding:.35rem .7rem;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer; }
+.chat .reply-pick[aria-pressed=true] { border-color:var(--accent);background:var(--accent-soft); }
+#fc-target { border-left:3px solid var(--accent);padding:.35rem .6rem;overflow-wrap:anywhere; }
+#fc-cancel { font:inherit;border:0;background:none;text-decoration:underline;color:var(--accent);cursor:pointer;min-height:44px; }
 [hidden] { display:none !important; }
 </style>
 </head>
@@ -71,15 +76,17 @@ a { color: var(--accent); }
 </header>
 <p class="fbmsg" id="fc-status" role="status" hidden></p>
 <div class="keep" id="fc-keep" hidden>
-<p><strong>Keep this link.</strong> It is the only way back to this conversation, so bookmark this page or copy the link. Anyone who has it can read the conversation, so keep it to yourself.</p>
+<p><strong>Keep this link.</strong> If you connect this conversation to your StudyHub account, you can find it on another device. Keep the link private.</p>
 <div class="row"><input id="fc-link" type="text" readonly aria-label="Your private link"><button type="button" id="fc-copy">Copy link</button></div>
+<button type="button" id="fc-claim" hidden>Add this conversation to my StudyHub account</button>
 </div>
 <section id="fc-conv" hidden>
 <h2>Messages</h2>
 <p class="muted" id="fc-wait" hidden>No answer yet. We read every message. Come back to this link any time to see our reply.</p>
 <ol class="chat" id="fc-list"></ol>
 <form class="fbform" id="fc-form">
-<label>Write back <small>Optional. Add something or answer the team.</small><textarea id="fc-msg" required maxlength="4000"></textarea></label>
+<label>Write back <small>Send a new message or choose a team message above to answer it directly.</small><textarea id="fc-msg" required maxlength="4000"></textarea></label>
+<p id="fc-target" hidden></p><button type="button" id="fc-cancel" hidden>Cancel reply</button>
 <button type="submit">Send</button>
 </form>
 <p class="muted"><button type="button" id="fc-del" style="font:inherit;background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;min-height:44px">Delete this conversation</button> (for good, also for the team).</p>
@@ -89,62 +96,139 @@ a { color: var(--accent); }
 <script>
 (function () {
   var token = (location.hash || '').slice(1).toLowerCase();
+  var isGerman = new URLSearchParams(location.search).get('lang') === 'de';
+  function L(en, de) { return isGerman ? de : en; }
   var $ = function (id) { return document.getElementById(id); };
   var box = $('fc-status');
+  if (isGerman) {
+    document.documentElement.lang = 'de';
+    document.querySelector('main > header h1').textContent = 'Dein Feedback-Gespräch';
+    document.querySelector('main > header .lead').textContent = 'Diese Seite zeigt nur dein Gespräch mit dem StudyHub-Team. Du kannst auf eine Nachricht antworten oder eine neue schreiben.';
+    document.querySelector('#fc-keep p').innerHTML = '<strong>Privaten Link behalten.</strong> Mit deinem StudyHub-Konto findest du dieses Gespräch auch auf einem anderen Gerät. Gib den Link nicht weiter.';
+    $('fc-copy').textContent = 'Link kopieren';
+    $('fc-claim').textContent = 'Gespräch mit meinem StudyHub-Konto verknüpfen';
+    document.querySelector('#fc-conv h2').textContent = 'Nachrichten';
+    $('fc-wait').textContent = 'Noch keine Antwort. Wir lesen jede Nachricht.';
+    document.querySelector('#fc-form label').firstChild.textContent = 'Nachricht schreiben ';
+    document.querySelector('#fc-form small').textContent = 'Schreibe eine neue Nachricht oder wähle oben eine Team-Nachricht für eine direkte Antwort.';
+    $('fc-cancel').textContent = 'Antwort abbrechen';
+    document.querySelector('#fc-form button[type="submit"]').textContent = 'Senden';
+    $('fc-del').textContent = 'Gespräch löschen';
+    document.querySelector('#fc-del').parentNode.lastChild.textContent = ' (endgültig, auch für das Team).';
+    var bottom = document.querySelector('main > p.muted:last-child');
+    bottom.innerHTML = 'Noch eine neue Rückmeldung? Nutze das <a href="de/feedback.html">Feedback-Formular</a>. Details: <a href="de/privacy.html#feedback">Datenschutz</a>.';
+  }
   function say(t) { box.textContent = t; box.hidden = !t; }
-  var ERR = { notfound: 'This link does not open a conversation. Check that you copied all of it. Conversations are deleted two years after the last message.',
-              empty: 'Please write a message first.', limit: 'That was a lot of messages in a short time. Please try again in an hour.',
-              error: 'Sorry, that did not work. Please try again later, or write to contact@study-hub.ch.' };
+  var ERR = {
+    notfound: L('This link does not open a conversation. Check that you copied all of it.', 'Dieser Link öffnet kein Gespräch. Prüfe, ob du ihn vollständig kopiert hast.'),
+    empty: L('Please write a message first.', 'Schreibe zuerst eine Nachricht.'),
+    target: L('That message is no longer available. Reload and try again.', 'Diese Nachricht ist nicht mehr verfügbar. Lade die Seite neu.'),
+    limit: L('Too many messages in a short time. Please try again in an hour.', 'Zu viele Nachrichten in kurzer Zeit. Versuche es in einer Stunde erneut.'),
+    signin: L('Sign in to the StudyHub account linked to this conversation.', 'Melde dich mit dem StudyHub-Konto an, zu dem dieses Gespräch gehört.'),
+    error: L('Sorry, that did not work. Please try again later, or write to contact@study-hub.ch.', 'Das hat leider nicht geklappt. Versuche es später erneut oder schreibe an contact@study-hub.ch.')
+  };
   if (!/^[0-9a-f]{32}$/.test(token)) { say(ERR.notfound); return; }
   var isNew = /[?&]new=1/.test(location.search);
-  if (isNew) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
-  var link = location.origin + location.pathname + '#' + token;
+  if (isNew) { try { history.replaceState(null, '', location.pathname + (isGerman ? '?lang=de' : '') + location.hash); } catch (e) {} }
+  var link = location.origin + location.pathname + (isGerman ? '?lang=de' : '') + '#' + token;
   $('fc-link').value = link; $('fc-keep').hidden = false;
   $('fc-copy').onclick = function () {
-    var done = function () { $('fc-copy').textContent = 'Copied'; };
+    var done = function () { $('fc-copy').textContent = L('Copied', 'Kopiert'); };
     if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, function () { $('fc-link').select(); });
     else { $('fc-link').select(); try { document.execCommand('copy'); done(); } catch (e) {} }
   };
   // Remember the link on this device only, so the feedback form can show "Your conversations".
-  try { var L = JSON.parse(localStorage.getItem('sh-feedback-links') || '[]') || [];
-        if (L.indexOf(token) < 0) { L.unshift(token); localStorage.setItem('sh-feedback-links', JSON.stringify(L.slice(0, 10))); } } catch (e) {}
+  try { var savedLinks = JSON.parse(localStorage.getItem('sh-feedback-links') || '[]') || [];
+        if (savedLinks.indexOf(token) < 0) { savedLinks.unshift(token); localStorage.setItem('sh-feedback-links', JSON.stringify(savedLinks.slice(0, 10))); } } catch (e) {}
+  var authReady = Promise.race([new Promise(function (resolve) {
+    function start() {
+      if (!window.SH || !SH.sdk) { document.addEventListener('sh-auth', start, { once: true }); return; }
+      SH.sdk().then(function () { return SH.sb.auth.getSession(); }).then(function (r) {
+        resolve(r.data && r.data.session ? r.data.session.access_token : '');
+      }).catch(function () { resolve(''); });
+    }
+    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start, { once: true }) : start();
+  }), new Promise(function (resolve) { setTimeout(function () { resolve(''); }, 7000); })]);
   function api(body) {
     body.token = token;
-    return fetch('api/feedback-chat.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'omit' })
-      .then(function (r) { return r.json(); }).catch(function () { return { error: 'error' }; });
+    return authReady.then(function () {
+      return window.SH && SH.sb ? SH.sb.auth.getSession().then(function (r) { return r.data && r.data.session ? r.data.session.access_token : ''; }) : '';
+    }).then(function (access) {
+      var headers = { 'Content-Type': 'application/json' };
+      if (access) headers.Authorization = 'Bearer ' + access;
+      return fetch('api/feedback-chat.php', { method: 'POST', headers: headers, body: JSON.stringify(body), credentials: 'omit' });
+    }).then(function (r) { return r.json(); }).catch(function () { return { error: 'error' }; });
   }
   function when(s) { try { return new Date(s).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return ''; } }
+  var replyTo = 0;
+  function resetReply() { replyTo = 0; $('fc-target').hidden = true; $('fc-cancel').hidden = true; $('fc-list').querySelectorAll('.reply-pick').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); }); }
+  $('fc-cancel').onclick = resetReply;
   function show(r) {
     if (r.error) { say(ERR[r.error] || ERR.error); if (r.error === 'notfound') { $('fc-keep').hidden = true; $('fc-conv').hidden = true; } return false; }
     var d = r.data, list = $('fc-list'); list.textContent = '';
     d.messages.forEach(function (m) {
       var li = document.createElement('li'); li.className = m.from === 'team' ? 'team' : 'you';
-      var w = document.createElement('span'); w.className = 'who'; w.textContent = (m.from === 'team' ? 'StudyHub team' : 'You') + ' · ' + when(m.at);
+      var w = document.createElement('span'); w.className = 'who'; w.textContent = (m.from === 'team' ? L('StudyHub team', 'StudyHub-Team') : L('You', 'Du')) + ' · ' + when(m.at);
+      li.appendChild(w);
+      var parent = d.messages.find(function (x) { return x.id === m.reply_to_id; });
+      if (parent) {
+        var quote = document.createElement('div'); quote.className = 'context';
+        quote.textContent = L('Reply to message #', 'Antwort auf Nachricht #') + parent.id + ': ' + (parent.body || '').slice(0, 140);
+        li.appendChild(quote);
+      }
       var t = document.createElement('div'); t.className = 'txt'; t.textContent = m.body;
-      li.appendChild(w); li.appendChild(t); list.appendChild(li);
+      li.appendChild(t);
+      if (m.from === 'team') {
+        var pick = document.createElement('button'); pick.type = 'button'; pick.className = 'reply-pick'; pick.textContent = L('Reply to this message', 'Auf diese Nachricht antworten');
+        pick.setAttribute('aria-pressed', m.id === replyTo ? 'true' : 'false');
+        pick.onclick = function () {
+          replyTo = m.id;
+          list.querySelectorAll('.reply-pick').forEach(function (b) { b.setAttribute('aria-pressed', b === pick ? 'true' : 'false'); });
+          $('fc-target').textContent = L('Replying to message #', 'Antwort auf Nachricht #') + m.id + ': ' + (m.body || '').slice(0, 140);
+          $('fc-target').hidden = false; $('fc-cancel').hidden = false; $('fc-msg').focus();
+        };
+        li.appendChild(pick);
+      }
+      list.appendChild(li);
     });
     $('fc-wait').hidden = d.messages.some(function (m) { return m.from === 'team'; });
     $('fc-conv').hidden = false;
+    authReady.then(function (access) { $('fc-claim').hidden = !access || !!d.owned; });
     return true;
   }
-  api({ action: 'get' }).then(function (r) {
-    if (show(r) && isNew) say('Thank you! Your message has reached the team.' + (r.data.email ? ' We will e-mail you when we reply.' : ''));
+  authReady.then(function (access) {
+    if (!access || !isNew) return null;
+    return SH.sb.rpc('feedback_claim', { p_token: token });
+  }).then(function (claim) {
+    if (claim && claim.error) { say(ERR.signin); return null; }
+    return api({ action: 'get' });
+  }).then(function (r) {
+    if (!r) return;
+    if (show(r) && isNew) say(L('Thank you! Your message has reached the team.', 'Danke! Deine Nachricht ist beim Team angekommen.') + (r.data.email ? L(' We will e-mail you when we reply.', ' Du erhältst eine E-Mail, sobald wir antworten.') : ''));
   });
+  $('fc-claim').onclick = function () {
+    var button = this; button.disabled = true;
+    SH.sb.rpc('feedback_claim', { p_token: token }).then(function (r) {
+      button.disabled = false;
+      if (r.error) { say(ERR.signin); return; }
+      button.hidden = true; say(L('Saved to your StudyHub account. You can find it on another device.', 'Mit deinem StudyHub-Konto verknüpft. Du findest das Gespräch auch auf einem anderen Gerät.'));
+    }).catch(function () { button.disabled = false; say(ERR.error); });
+  };
   $('fc-del').onclick = function () {
-    if (!window.confirm('Delete this conversation for good? The team will not see it any more and this link will stop working.')) return;
+    if (!window.confirm(L('Delete this conversation for good? The team will not see it any more and this link will stop working.', 'Gespräch endgültig löschen? Auch das Team sieht es dann nicht mehr und der Link funktioniert nicht mehr.'))) return;
     api({ action: 'delete' }).then(function (r) {
       if (r.error) { say(ERR[r.error] || ERR.error); return; }
-      try { var L = (JSON.parse(localStorage.getItem('sh-feedback-links') || '[]') || []).filter(function (t) { return t !== token; }); localStorage.setItem('sh-feedback-links', JSON.stringify(L)); } catch (e) {}
-      $('fc-keep').hidden = true; $('fc-conv').hidden = true; say('Deleted. Thank you for writing to us.');
+      try { var savedLinks = (JSON.parse(localStorage.getItem('sh-feedback-links') || '[]') || []).filter(function (t) { return t !== token; }); localStorage.setItem('sh-feedback-links', JSON.stringify(savedLinks)); } catch (e) {}
+      $('fc-keep').hidden = true; $('fc-conv').hidden = true; say(L('Deleted. Thank you for writing to us.', 'Gelöscht. Danke für deine Nachricht.'));
     });
   };
   $('fc-form').onsubmit = function (e) {
     e.preventDefault();
     var msg = $('fc-msg').value.trim(); if (!msg) { say(ERR.empty); return; }
     var b = this.querySelector('button'); b.disabled = true;
-    api({ action: 'send', message: msg }).then(function (r) {
+    api({ action: 'send', message: msg, reply_to: replyTo || null }).then(function (r) {
       b.disabled = false;
-      if (show(r)) { $('fc-msg').value = ''; say('Sent. The team will see it.'); }
+      if (show(r)) { $('fc-msg').value = ''; resetReply(); say(L('Sent. The team will see it.', 'Gesendet. Das Team sieht deine Nachricht.')); }
     });
   };
 })();

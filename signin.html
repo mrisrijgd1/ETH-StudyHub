@@ -56,6 +56,9 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-siz
   // Only a path on this site: never send someone to another site after sign-in.
   var next = new URLSearchParams(location.search).get('next') || '';
   if (!/^\/(?!\/)[^\s\\]*$/.test(next) || /^\/(?:de\/)?signin(?:\.html)?(?:[?#]|$)/.test(next)) next = DE ? '/de/index.html' : '/index.html';
+  // The server cannot see a private conversation's URL fragment when it redirects to sign-in.
+  // Browsers carry the fragment to this page; retain it only for the feedback conversation return.
+  if (new URL(next, location.origin).pathname === '/feedback-chat.html' && !next.includes('#') && /^#[0-9a-f]{32}$/i.test(location.hash)) next += location.hash;
   var langLink = document.querySelector('nav a[hreflang]');
   if (langLink) langLink.search = '?next=' + encodeURIComponent(next);
   function say(text, bad) { out.textContent = text; out.className = bad ? 'err' : ''; }
