@@ -19,54 +19,54 @@ def audit_feedback(browser, root):
     worker = threading.Thread(target=server.serve_forever, daemon=True)
     worker.start()
     origin = f'http://127.0.0.1:{server.server_port}'
-    messages = [
-        {'id': 11, 'from': 'student', 'body': 'Please add a Physics exercise.', 'reply_to_id': None, 'at': NOW},
-        {'id': 12, 'from': 'team', 'body': 'We will review it.', 'reply_to_id': 11, 'at': NOW},
-    ]
-    row = {'id': 4, 'kind': 'Idea', 'page': '/physics.html', 'lang': 'en', 'author_name': 'Jamie',
-           'has_email': False, 'status': 'open', 'last_from': 'student', 'n': 2,
-           'created_at': NOW, 'updated_at': NOW}
     failures = []
     checks = 0
 
-    def route_api(route):
-        nonlocal checks
-        request = route.request
-        data = json.loads(request.post_data or '{}')
-        if request.url.endswith('/__feedback_rpc'):
-            name, args, user = data.get('name'), data.get('args') or {}, data.get('uid')
-            if name == 'feedback_my_list':
-                value = [{'id': 4, 'token': TOKEN, 'kind': 'Idea', 'status': 'open', 'last_from': 'team',
-                          'created_at': NOW, 'updated_at': NOW}] if user == 'synthetic-student' else []
-            elif name == 'feedback_admin_list':
-                value = [row] if user == 'synthetic-team' else []
-            elif name == 'feedback_admin_thread':
-                value = list(messages) if user == 'synthetic-team' and args.get('p_id') == 4 else []
-            elif name == 'feedback_admin_reply':
-                assert user == 'synthetic-team' and args.get('p_id') == 4 and args.get('p_reply_to') == 11
-                messages.append({'id': 20 + len(messages), 'from': 'team', 'body': args['p_message'], 'reply_to_id': 11, 'at': NOW})
-                value = {'emailed': False}
+    def open_page(state, url, width):
+        messages = [
+            {'id': 11, 'from': 'student', 'body': 'Please add a Physics exercise.', 'reply_to_id': None, 'at': NOW},
+            {'id': 12, 'from': 'team', 'body': 'We will review it.', 'reply_to_id': 11, 'at': NOW},
+        ]
+        row = {'id': 4, 'kind': 'Idea', 'page': '/physics.html', 'lang': 'en', 'author_name': 'Jamie',
+               'has_email': False, 'status': 'open', 'last_from': 'student', 'n': 2,
+               'created_at': NOW, 'updated_at': NOW}
+        def route_api(route):
+            nonlocal checks
+            request = route.request
+            data = json.loads(request.post_data or '{}')
+            if request.url.endswith('/__feedback_rpc'):
+                name, args, user = data.get('name'), data.get('args') or {}, data.get('uid')
+                if name == 'feedback_my_list':
+                    value = [{'id': 4, 'token': TOKEN, 'kind': 'Idea', 'status': 'open', 'last_from': 'team',
+                              'created_at': NOW, 'updated_at': NOW}] if user == 'synthetic-student' else []
+                elif name == 'feedback_admin_list':
+                    value = [row] if user == 'synthetic-team' else []
+                elif name == 'feedback_admin_thread':
+                    value = list(messages) if user == 'synthetic-team' and args.get('p_id') == 4 else []
+                elif name == 'feedback_admin_reply':
+                    assert user == 'synthetic-team' and args.get('p_id') == 4 and args.get('p_reply_to') == 11
+                    messages.append({'id': 20 + len(messages), 'from': 'team', 'body': args['p_message'], 'reply_to_id': 11, 'at': NOW})
+                    value = {'emailed': False}
+                    checks += 1
+                else:
+                    value = None
+                route.fulfill(json={'data': value, 'error': None})
+                return
+            assert request.url.endswith('/api/feedback-chat.php')
+            owner = request.headers.get('authorization') == 'Bearer synthetic-synthetic-student'
+            if data.get('token') != TOKEN:
+                route.fulfill(status=404, json={'data': None, 'error': 'notfound'})
+            elif not owner:
+                route.fulfill(status=403, json={'data': None, 'error': 'signin'})
                 checks += 1
             else:
-                value = None
-            route.fulfill(json={'data': value, 'error': None})
-            return
-        assert request.url.endswith('/api/feedback-chat.php')
-        owner = request.headers.get('authorization') == 'Bearer synthetic-synthetic-student'
-        if data.get('token') != TOKEN:
-            route.fulfill(status=404, json={'data': None, 'error': 'notfound'})
-        elif not owner:
-            route.fulfill(status=403, json={'data': None, 'error': 'signin'})
-            checks += 1
-        else:
-            if data.get('action') == 'send':
-                assert data.get('reply_to') == 12
-                messages.append({'id': 20 + len(messages), 'from': 'student', 'body': data['message'], 'reply_to_id': 12, 'at': NOW})
-                checks += 1
-            route.fulfill(json={'data': {'kind': 'Idea', 'status': 'open', 'email': False,
-                                          'owned': True, 'messages': list(messages)}, 'error': None})
+                if data.get('action') == 'send':
+                    assert data.get('reply_to') == 12
+                    messages.append({'id': 20 + len(messages), 'from': 'student', 'body': data['message'], 'reply_to_id': 12, 'at': NOW})
+                    checks += 1
+                route.fulfill(json={'data': {'kind': 'Idea', 'status': 'open', 'email': False,
+                                              'owned': True, 'messages': list(messages)}, 'error': None})
 
-    def open_page(state, url, width):
         context = browser.new_context(viewport={'width': width, 'height': 844}, is_mobile=width == 390,
                                       has_touch=width == 390, service_workers='block')
         context.route('**/*', lambda route: route.continue_() if route.request.url.startswith(origin + '/')
@@ -102,15 +102,17 @@ def audit_feedback(browser, root):
                     page.locator('[data-fbr="11"]').click()
                     page.locator('#fb-message').fill('Targeted team answer')
                     page.locator('#fb-send').click()
-                    page.get_by_text('Targeted team answer', exact=True).wait_for()
-                    assert 'Targeted team answer' in page.locator('#fb-detail').inner_text()
+                    answer = page.locator('#fb-detail .fb-team .fb-message-body').filter(has_text='Targeted team answer')
+                    answer.wait_for()
+                    assert answer.count() == 1, f'{label}: expected one targeted team reply, got {answer.count()}'
                     if width == 1280:
                         columns = page.locator('.fb-layout').evaluate('(e)=>getComputedStyle(e).gridTemplateColumns.split(" ").map(parseFloat)')
                         assert abs(columns[0] - columns[1]) <= 2, f'unequal columns: {columns}'
                     assert_page(context, page, errors, label, width)
                     checks += 3
+                    print(f'FEEDBACK PASS: {label}', flush=True)
                 except Exception as error:
-                    failures.append(f'{label}: {error}')
+                    failures.append(f'{label}: {type(error).__name__}: {error}; page errors={errors}')
                     context.close()
         for de in (False, True):
             language = 'de/' if de else ''
@@ -118,22 +120,30 @@ def audit_feedback(browser, root):
             context, page, errors = open_page('feedback-student', language + 'account.html', 390)
             try:
                 page.locator('[data-account-tab="workspace"]').click()
-                page.wait_for_selector('#my-own-fb a[href*="feedback-chat.html"]', timeout=15000)
+                panel = page.locator('#my-own-feedback details.account-disclosure')
+                panel.locator('summary').click()
+                link = page.locator('#my-own-fb a[href*="feedback-chat.html"]')
+                link.wait_for(timeout=15000)
                 assert 'Idea' in page.locator('#my-own-fb').inner_text()
-                page.goto(origin + '/feedback-chat.html' + ('?lang=de' if de else '') + '#' + TOKEN)
+                link.click()
+                assert page.url.endswith('/feedback-chat.html' + ('?lang=de' if de else '') + '#' + TOKEN), f'{label}: wrong conversation link: {page.url}'
                 page.wait_for_selector('.reply-pick', timeout=15000)
                 assert 'Jamie' not in page.locator('#fc-list').inner_text()
                 assert ('StudyHub-Team' if de else 'StudyHub team') in page.locator('#fc-list').inner_text()
                 page.locator('.reply-pick').first.click()
                 page.locator('#fc-msg').fill('Thanks')
                 page.locator('#fc-form button[type=submit]').click()
-                page.get_by_text('Thanks', exact=True).wait_for()
+                reply = page.locator('#fc-list .txt').filter(has_text='Thanks')
+                reply.wait_for()
+                assert reply.count() == 1, f'{label}: expected one sent reply, got {reply.count()}'
                 page.reload()
-                page.get_by_text('Thanks', exact=True).wait_for()
+                reply.wait_for()
+                assert reply.count() == 1, f'{label}: reply not retained after reload'
                 assert_page(context, page, errors, label, 390)
                 checks += 4
+                print(f'FEEDBACK PASS: {label}', flush=True)
             except Exception as error:
-                failures.append(f'{label}: {error}')
+                failures.append(f'{label}: {type(error).__name__}: {error}; page errors={errors}')
                 context.close()
         context, page, errors = open_page('feedback-other', 'account.html', 390)
         try:
