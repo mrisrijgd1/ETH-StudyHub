@@ -21,7 +21,7 @@ const rows=[
   ],
   [
     "review",
-    "toolbox.html",
+    "analysis.html",
     "main a.tool[href='flashcards.html']",
     "Recall what you learned",
     "Use flashcards for quick recall of terms and proof moves. Find refreshers in Practice when you need to write a proof, derivation or program.",

@@ -32,13 +32,13 @@ def is_redirect(html):
 
 
 # Hub and tool pages: findable by their title and lead only.
-PAGE_ONLY = {'help.html', 'community.html', 'more.html', 'tips.html', 'path.html', 'toolbox.html', 'download.html',
+PAGE_ONLY = {'help.html', 'community.html', 'more.html', 'tips.html', 'path.html', 'download.html',
              'flashcards.html', 'feedback.html', 'account.html', 'index.html', 'script.html', 'phys-script.html',
              'linalg-script.html', 'tree.html'}
 # Not for search engines, but useful to find on the site.
 INDEX_ANYWAY = {'docs.html', 'phys-docs.html'}
 # Extra search words for pages whose title alone does not say what they are.
-ALIASES = {'tree.html': 'theorem tree family stammbaum der satze satzbaum', 'toolbox.html': 'werkzeugkasten',
+ALIASES = {'tree.html': 'theorem tree family stammbaum der satze satzbaum',
            'realm.html': 'realm map weltkarte reich karte'}
 
 
