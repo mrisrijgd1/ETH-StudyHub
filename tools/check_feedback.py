@@ -147,7 +147,8 @@ def audit_feedback(browser, root):
                 assert page.url.endswith('/feedback-chat.html' + ('?lang=de' if de else '') + '#' + TOKEN), f'{label}: wrong conversation link: {page.url}'
                 page.wait_for_selector('.reply-pick', timeout=15000)
                 assert 'Jamie' not in page.locator('#fc-list').inner_text(), f'{label}: profile name exposed in student conversation'
-                assert ('StudyHub-Team' if de else 'StudyHub team') in page.locator('#fc-list').inner_text(), f'{label}: team label missing in {page.locator("#fc-list").inner_text()!r}'
+                team_label = page.locator('#fc-list .team .who').first.text_content() or ''
+                assert team_label.startswith(('StudyHub-Team' if de else 'StudyHub team') + ' · '), f'{label}: team label missing in {team_label!r}'
                 page.locator('.reply-pick').first.click()
                 page.locator('#fc-msg').fill('Thanks')
                 page.locator('#fc-form button[type=submit]').click()
@@ -185,7 +186,8 @@ def audit_feedback(browser, root):
             page.locator('#gate-signin').click()
             page.wait_for_url('**/feedback-chat.html#' + TOKEN, timeout=15000)
             page.wait_for_selector('#fc-list .team .who', timeout=15000)
-            assert 'StudyHub team' in page.locator('#fc-list .team .who').first.inner_text(), f'team label missing after login: {page.locator("#fc-list").inner_text()!r}'
+            team_label = page.locator('#fc-list .team .who').first.text_content() or ''
+            assert team_label.startswith('StudyHub team · '), f'team label missing after login: {team_label!r}'
             assert_page(context, page, errors, 'login return to own conversation', 390)
             checks += 4
             print('FEEDBACK PASS: login return to own conversation', flush=True)
