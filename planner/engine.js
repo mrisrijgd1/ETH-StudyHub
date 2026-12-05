@@ -797,8 +797,13 @@
         return c.done / c.need < Math.min(1, (diffDays(pace.start, day.date) + 1) / span);
       });
       if (behind.length) return { ch: behind[0], kind: 'material' };
+      // An approved chapter match can bring its prerequisite forward in this
+      // subject. Otherwise a low-weight chapter can starve its selected PDF.
+      var pending = chs.filter(c => c.source && c.k === ks[i] && c.done < c.need && day.date <= addDays(exams[c.k], -3));
+      var prerequisite = pending.map(c => sourceTopic(c, chs)).find(topic =>
+        topic && !topic.firstDay && !topic.studiedBefore && pool.includes(topic));
       pool.sort(function (x, y) { return priority(y) - priority(x); });
-      var ch = pool[0];
+      var ch = prerequisite || pool[0];
       if (ch.mat || ch.source) return { ch: ch, kind: 'material' };
       if (light) return { ch: ch, kind: ch.done ? 'review' : 'theory' };
       var kind = 'theory';
@@ -840,4 +845,3 @@
   return { VERSION: VERSION, LLM_ENABLED: false, makePlan: makePlan, check: check,
     _: { addDays: addDays, dow: dow, freeTime: freeTime, settings: settings, subtract: subtract, toMin: toMin, hm: hm, attending: attending, confirmed: confirmed, prepCheckins: prepCheckins, priority: priority } };
 });
-

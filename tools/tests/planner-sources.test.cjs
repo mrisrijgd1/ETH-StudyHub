@@ -108,3 +108,16 @@ test('approved topic reading follows regular syllabus work and remains before th
   assert.ok(schedule.filter(session=>session.sources).every(session=>session.date<'2027-01-27'));
   assert.deepEqual(engine.check(plan,programme,answers,{}),[]);
 });
+
+test('adding a website keeps an approved low-weight PDF schedulable after replanning', () => {
+  const profile = {...answers, F5_b:'50'};
+  const pdf = {...imported, items:[{id:'q',from:2,to:3,min:10,chapter:'lesson-01.html'}]};
+  const web = {id:'site',type:'web',k:'ana',name:'Notes',items:[{id:'note',label:'Chain rule',min:30}]};
+  const original = engine.makePlan(programme, profile, {}, {today:'2026-12-20'});
+  const options = {...opts, now:480, previousPlan:original};
+  const first = engine.makePlan(programme, {...profile,SRC:[pdf]}, {}, options);
+  const next = engine.makePlan(programme, {...profile,SRC:[pdf,web]}, {}, {...options,previousPlan:first});
+  assert.deepEqual(next.days[0], original.days[0]);
+  assert.deepEqual(new Set(selectedParts(next).map(part=>part.id)), new Set(['p','site']));
+  assert.deepEqual(next.sourceShortfalls, []);
+});
