@@ -1569,33 +1569,7 @@ after the block: alive 0</code></pre>
   <p><strong>Scoring yourself:</strong> use the points given; exercises 1–6 make 29 points. <strong>23 of 29, with Exercise 6 passing every test, and you're done</strong> with lesson 13. Exercise 6 is the exam task at the computer: without it, multiple choice and tracing alone never make "done".</p>
 </div>
 
-<h3 id="ex-1">Exercise 1 (Informatik exam summer 2019, task 8, old exam) · 6 points (our split)</h3>
-<pre class="code"><code><span class="tk-p">#include &lt;iostream&gt;</span>
-<span class="tk-p">#include &lt;vector&gt;</span>
-
-<span class="tk-k">using</span> vector = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>*&gt;;
-<span class="tk-k">using</span> iterator = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>*&gt;::iterator;
-
-<span class="tk-k">int</span> main () {
-  <span class="tk-k">int</span>* a = <span class="tk-k">new</span> <span class="tk-k">int</span> (1);
-  <span class="tk-k">int</span>* b = <span class="tk-k">new</span> <span class="tk-k">int</span> (2);
-  vector v = {a,a,b};
-  *v[1] = 3;
-  <span class="tk-k">for</span> (iterator it = v.begin(); it != v.end(); ++it){
-    <span class="tk-k">std</span>::cout &lt;&lt; *(*it) &lt;&lt; <span class="tk-s">" "</span>;
-  }
-}</code></pre>
-<p>(a) What is the output? (2 points) (b) The same integer is meant to be reachable from several places of the vector. What is the problem of this program? (1 point) (c) Someone suggests calling <code>release_vec(v)</code> at the end of main, with</p>
-<pre class="code"><code><span class="tk-k">void</span> release_vec(<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>*&gt; v){
-  <span class="tk-k">for</span> (iterator it = v.begin(); it != v.end(); ++it){
-    <span class="tk-k">delete</span> *it;
-  }
-}</code></pre>
-<p>What is the problem now? (1 point) (d) The exam then shows a class <code>SharedInteger</code> with members <code>int* shared;</code> and <code>unsigned* count;</code>: the constructor makes both with new (count 1), the copy constructor copies both pointers and does <code>++(*count)</code>, the destructor does <code>if (--(*count) == 0) { delete count; delete shared; }</code>, and the assignment uses copy-and-swap. Briefly explain how this shared pointer works. (2 points)</p>
-<details><summary>Solution</summary><div><p><em>Frame:</em> count the news and the deletes for each object; two pointers to one object is where trouble starts.</p>
-<p>(a) <strong><code>3 3 2</code></strong>: v[0] and v[1] are both a, so setting *v[1] to 3 changes what v[0] shows too. (b) <strong>A memory leak:</strong> the two ints made with new are never deleted. (c) <strong>a is deleted twice</strong> (v[0] and v[1] hold the same address): undefined behaviour. (d) All copies of a SharedInteger share one int and one counter. Each copy adds 1 to the counter; each destructor subtracts 1; the one that brings it to 0 is the last user and deletes the int and the counter. So the int is deleted exactly once, when nobody uses it any more: what <code>std::shared_ptr</code> does (section 6).</p></div></details>
-
-<h3 id="ex-2">Exercise 2 (spot the error, after script p. 200–201) · 3 points</h3>
+<!-- removed: old exam item (VMP, Dec 2026) --><h3 id="ex-2">Exercise 2 (spot the error, after script p. 200–201) · 3 points</h3>
 <p>Name the error in each fragment: leak, dangling pointer, or double delete. (1 point each)</p>
 <pre class="code"><code><span class="tk-c">// (a)</span>
 <span class="tk-k">int</span>* p = <span class="tk-k">new</span> <span class="tk-k">int</span>(5);
