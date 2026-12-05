@@ -107,7 +107,14 @@ def wrap_inline_math(body):
         pieces = []
         for q in split_inline(tex):
             if len(q) > 40:
-                bits = re.split(r'(?=\\cdot)|(?=\+)', q)
+                bits, depth, cur2 = [], 0, ''
+                for k, ch in enumerate(q):
+                    if ch == '{': depth += 1
+                    elif ch == '}': depth -= 1
+                    if depth == 0 and cur2 and (q.startswith('\\cdot', k) or ch == '+'):
+                        bits.append(cur2); cur2 = ''
+                    cur2 += ch
+                bits.append(cur2)
                 acc = ''
                 for b in bits:
                     if acc and len(acc) + len(b) > 34:
