@@ -22,8 +22,8 @@ if (location.protocol === 'https:' && location.hostname !== 'study-hub.ch') wind
 <script defer src="assets/account.js?v=eid1201"></script>
 </body>
 </html>
-<script src="planner/review-schedule.js?v=study-review1"></script>
-<script src="planner/engine.js?v=study-review1"></script>
+<script src="planner/review-schedule.js?v=study-review2"></script>
+<script src="planner/engine.js?v=study-review2"></script>
 </body>
 </html>
 <style>
@@ -634,17 +634,18 @@ function prepCoursePanel(){
    el("p",{class:"hint"},newCopy("Choose the chapters you covered. They receive less independent-study time, but are not marked mastered. Clear the selections and save to remove that day's check-in.","Wähle die behandelten Kapitel. Sie erhalten weniger Zeit im Selbststudium, gelten aber nicht als beherrscht. Um den Check-in dieses Tages zu entfernen, speichere ihn ohne ausgewählte Kapitel.")),
    el("label",{class:"check"},newCopy("Course date","Kursdatum"),field),list,message,submit));
 }
-function reviewPanel(p){
+function reviewStatus(p){
  const live=reviewInputs(),d=live?PlannerReview.allocate(live,get("FC_EXCLUDE",[]),[],p.flashcardReview?.goal||PROG.exam_session.from,Object.fromEntries(p.exams.map(e=>[e.k,e.date]))):null;
  const links=d?d.dueNow.slice(0,12).map(c=>el("li",null,el("a",{href:c.href},c.label))):[];
- return el("div",{class:"q"},
+ return el("div",{id:"planner-review-status","aria-live":"polite"},
+  d?el("p",{class:"note"},d.reviewedToday+newCopy(" reviewed today · "," heute wiederholt · ")+d.dueNow.length+newCopy(" due today"," heute fällig")):null,
   d?el("p",{class:"note"},d.readiness+" / "+d.total+newCopy(" included cards recalled successfully on at least two separate days."," ausgewählte Karten wurden an mindestens zwei verschiedenen Tagen erfolgreich abgerufen.")):el("p",{class:"note"},newCopy("Flashcard ratings are not available in this browser yet.","In diesem Browser sind noch keine Lernkarten-Bewertungen verfügbar.")),
-  d?el("p",{class:"note"},newCopy("Due today: ","Heute fällig: ")+d.dueNow.length):null,
   links.length?el("ul",null,links):null,
   d?.unsupported?.length?el("p",{class:"note"},newCopy("No connected deck: ","Kein verknüpfter Kartensatz: ")+d.unsupported.join(", ")):null,
-  el("p",{class:"note"},newCopy("The goal is full coverage before the exam phase starts, not a guarantee of mastery.","Ziel ist die vollständige Abdeckung bis zum Beginn der Prüfungsphase. Der Plan garantiert keine Beherrschung aller Karten.")),
-  el("button",{type:"button",class:"btn small ghost",disabled:!live,onclick:()=>{if(S.user)refreshReview(S.user.id).then(()=>remake());}},newCopy("Update plan from latest reviews","Plan mit aktuellen Bewertungen aktualisieren")),
-  reviewOptionPanel());
+  el("p",{class:"note"},newCopy("Ratings in Flashcards update this plan automatically. Coverage before the exam phase is a goal, not a guarantee of mastery.","Bewertungen in den Lernkarten aktualisieren diesen Plan automatisch. Die vollständige Abdeckung bis zur Prüfungsphase ist ein Ziel, keine Garantie.")));
+}
+function reviewPanel(p){
+ return el("div",{class:"q"},reviewStatus(p),reviewOptionPanel());
 }
 function reviewInputs(){return reviewOwner&&S.user&&reviewOwner===S.user.id?reviewData:null;}
 function planOptions(){return {today:TODAY_ISO,progress:progressMap(),flashcardReview:reviewInputs()};}
@@ -660,10 +661,42 @@ async function refreshReview(userId){
  try{
   if(!reviewIndex)reviewIndex=await fetch("planner/data/flashcard-review-index.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("catalogue");return r.json();});
   if(!S.user||S.user.id!==userId||window.SH?.user?.id!==userId)return;
-  reviewOwner=userId;reviewData=PlannerReview.snapshot(reviewIndex,PROG,userId,key=>localStorage.getItem(key),TODAY_ISO,newCopy("en","de"));
+  reviewOwner=userId;reviewData=PlannerReview.snapshot(reviewIndex,PROG,userId,key=>localStorage.getItem(key),PlannerReview.day(Date.now()),newCopy("en","de"));
  }catch(e){if(S.user?.id===userId){reviewOwner=userId;reviewData=null;}}
 }
-window.addEventListener("focus",()=>{if(S.user)refreshReview(S.user.id).then(()=>{if(S.cur==="plan")render();});});
+function reviewPlanForDisplay(plan){
+ const live=reviewInputs();
+ return live?PlannerReview.refreshPlan(plan,live,get("FC_EXCLUDE",[]),live.today,newCopy("en","de")):plan;
+}
+function reviewReminder(p){
+ const live=reviewInputs(),exams=Object.fromEntries(p.exams.map(e=>[e.k,e.date])),excluded=get("FC_EXCLUDE",[]);
+ const due=live?live.cards.filter(c=>c.due&&c.due<=live.today&&!c.reviewedToday&&!excluded.includes(c.deck)&&live.today<exams[c.k]).length:0;
+ return el("p",{id:"planner-review-reminder",class:"note",hidden:!due},el("a",{href:"#psec-flashcards"},due+newCopy(" flashcards due today"," Lernkarten heute fällig")));
+}
+let reviewWake=null;
+function syncReviewUI(){
+ clearTimeout(reviewWake);
+ reviewWake=setTimeout(async()=>{
+  const id=S.user?.id;
+  if(!id||window.SH?.user?.id!==id)return;
+  await refreshReview(id);
+  if(S.cur!=="plan"||!S.plan||S.user?.id!==id||window.SH?.user?.id!==id)return;
+  const view=reviewPlanForDisplay(S.plan);
+  const status=document.getElementById("planner-review-status");
+  if(status)status.replaceWith(reviewStatus(view));
+  const reminder=document.getElementById("planner-review-reminder");
+  if(reminder)reminder.replaceWith(reviewReminder(view));
+  const future=new Map(view.days.map(d=>[d.date,d.sessions.find(s=>s.kind==="flashcards")]));
+  document.querySelectorAll("[data-review-day]").forEach(row=>{
+   const date=row.dataset.reviewDay,session=future.get(date);
+   if(session&&date>=reviewInputs()?.today)row.replaceWith(sessionRow(session,date));
+  });
+ },60);
+}
+window.addEventListener("focus",syncReviewUI);
+window.addEventListener("pageshow",syncReviewUI);
+window.addEventListener("storage",e=>{if(e.storageArea===localStorage&&(e.key===null||window.PlannerReview?.isStorageKey(e.key)))syncReviewUI();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncReviewUI();});
 /* ---------- making the plan ---------- */
 function progressMap(){const out={};try{const p=JSON.parse(localStorage.getItem("sh-progress")||"{}")||{};Object.keys(p).forEach(k=>{if(p[k]&&p[k].done)out[k]=true;});}catch(e){}return out;}
 SC.make=()=>{let plan;try{plan=PlannerEngine.makePlan(PROG,S.a,S.cal,planOptions());}catch(e){return [el("h1",null,"The plan could not be made"),el("p",{class:"lead"},"Something went wrong: "+(e&&e.message||e)+". Please tell us in the feedback form."),el("div",{class:"nav"},el("button",{type:"button",class:"btn ghost",onclick:()=>go("J")},"Back"),el("span"))];}
@@ -675,6 +708,12 @@ const WD=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"
 function dIso(s){const p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
 function dayTitle(s){const d=dIso(s);return WD[(d.getDay()+6)%7]+", "+short(d);}
 function hrs(m){const h=Math.floor(m/60),mm=m%60;return h?h+" h"+(mm?" "+mm+" min":""):mm+" min";}
+function sessionRow(s,date){
+ return el("div",{class:"sess","data-review-day":s.kind==="flashcards"?date:null},el("time",null,s.from+"–"+s.to),el("div",null,
+   el("div",null,el("span",{class:"k"+(s.kind==="mock"?" mock":"")},KIND[s.kind]||s.kind),el("b",null,s.title)),
+   el("ul",null,s.tasks.map(t=>el("li",null,t))),
+   el("div",{class:"links"},s.links.filter(l=>l.href).map(l=>el("a",{href:l.href},l.t)))));
+}
 function dayCard(d,isToday){const box=el("div",{class:"day"+(isToday?" today":"")});
  const hasBody=d.sessions.length||d.kind==="rest"||d.kind==="exam";
  const fb=hasBody?el("button",{type:"button",class:"fold-b","aria-expanded":"true",onclick:()=>{const f=box.classList.toggle("fold");fb.textContent=f?"Show":"Hide";fb.setAttribute("aria-expanded",f?"false":"true");}},"Hide"):null;
@@ -682,10 +721,7 @@ function dayCard(d,isToday){const box=el("div",{class:"day"+(isToday?" today":""
  box.append(el("h3",null,(isToday?"Today · ":"")+dayTitle(d.date),el("small",null,sub),fb));
  if(d.kind==="rest")box.append(el("p",{class:"note",style:"margin:0"},"No study today. Sleep in, move, see people: rest is part of the plan."));
  if(d.kind==="exam")box.append(el("p",{class:"note",style:"margin:0"},"Good luck! Nothing else is planned today."));
- d.sessions.forEach(s=>box.append(el("div",{class:"sess"},el("time",null,s.from+"–"+s.to),el("div",null,
-  el("div",null,el("span",{class:"k"+(s.kind==="mock"?" mock":"")},KIND[s.kind]||s.kind),el("b",null,s.title)),
-  el("ul",null,s.tasks.map(t=>el("li",null,t))),
-  el("div",{class:"links"},s.links.filter(l=>l.href).map(l=>el("a",{href:l.href},l.t)))))));
+ d.sessions.forEach(s=>box.append(sessionRow(s,d.date)));
  return box;}
 function weekRows(plan){const W={};plan.days.forEach(d=>{const dt=dIso(d.date);const mon=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-((dt.getDay()+6)%7));const k=iso(mon);W[k]=W[k]||{ana:0,phy:0,inf:0,t:0};d.sessions.forEach(s=>{W[k][s.k]=(W[k][s.k]||0)+s.min;W[k].t+=s.min;});});
  const max=Math.max(...Object.values(W).map(w=>w.t),60);
@@ -763,15 +799,13 @@ function sec(id,title,body){const closed=!!(uiGet().closed||{})[id];
  w.append(el("h2",null,b),el("div",{class:"psec-b",id:"psec-"+id},...body.filter(Boolean)));return w;}
 const SECS=["exams","notes","today","flashcards","prep-checkin","week","next","hours","change","data"];
 function foldAll(c){const m={};if(c)SECS.forEach(k=>m[k]=1);uiSet("closed",m);render();}
-SC.plan=()=>{const p=S.plan;if(!p)return SC.intro();
+SC.plan=()=>{const p=reviewPlanForDisplay(S.plan);if(!p)return SC.intro();
  const today=p.days.find(d=>d.date>=TODAY_ISO&&d.kind!=="off")||p.days[0];
  const idx=p.days.indexOf(today);
  const next=p.days.slice(idx+1,showAll?p.days.length:idx+14);
  const exCards=el("div",{class:"exams"},p.exams.map(e=>{const n=Math.round((dIso(e.date)-dIso(TODAY_ISO))/864e5);return el("div",null,el("span",{class:"note"},e.name),el("b",null,n>0?n+" days":n===0?"today":"done"),el("span",{class:"note"},e.known?short(dIso(e.date)):"date not set yet: the plan aims for "+short(dIso(e.date))));}));
  const tgt={};SUBJ.forEach(s=>{const m=PROG.subjects.find(x=>x.k===s.k).mocks;tgt[s.k]=m.min+" to "+m.max;});
- const latest=reviewInputs();
- const dueToday=latest?.cards.filter(c=>c.due&&c.due<=TODAY_ISO&&!get("FC_EXCLUDE",[]).includes(c.deck)&&p.exams.some(e=>e.k===c.k&&e.date>TODAY_ISO)).length;
- const reminder=dueToday?el("p",{class:"note"},el("a",{href:"#psec-flashcards"},dueToday+newCopy(" flashcards due today"," Lernkarten heute fällig"))):null;
+ const reminder=reviewReminder(p);
  const del=el("button",{type:"button",class:"btn small ghost",onclick:()=>{if(del.dataset.sure){wipe();}else{del.dataset.sure="1";del.textContent="Click again to delete everything";}}},"Delete all my planner data");
  setTimeout(applyTasks,0);
  const noTasks=!!uiGet().noTasks;

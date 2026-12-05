@@ -40,16 +40,17 @@
      const attempts=[...(log[card.id]?.values()||[])].sort((a,b)=>a[0]-b[0]);
      const history=Array.isArray(record?.h)?record.h.filter(x=>codes.includes(x)):[];
      const valid=record&&!record.migrated&&Number.isFinite(record.last)&&record.last>0&&record.last<=now&&history.length;
-     let due=null,ready=false,risk=0;
+     let due=null,ready=false,risk=0,reviewedToday=false;
      if(valid){
       const last=day(record.last),rating=history.at(-1);
+      reviewedToday=last===today;
       let streak=0;for(let i=attempts.length-1;i>=0&&attempts[i][2]==="g";i--)streak++;
       if(attempts.at(-1)?.[2]!=="g"||day(attempts.at(-1)[0])!==last||rating!=="g")streak=0;
       const interval=rating==="a"?1:rating==="u"?2:[1,3,7,14,21][Math.min(4,streak)];
       due=add(last,interval);ready=streak>=2;risk=rating==="a"?2:rating==="u"?1:0;
      }
      cards.push({key:key+":"+card.id,deck:key,k:subj.k,label:(lang==="de"?card.title:card.titleEn)||card.title||card.id,
-      href:base+"/session/card/"+encodeURIComponent(card.id),due,ready,risk});
+      href:base+"/session/card/"+encodeURIComponent(card.id),due,ready,risk,reviewedToday});
     }
    }
   }
@@ -65,14 +66,33 @@
    const active=c=>remaining.has(c.key)&&s.date<(exams[c.k]||"9999-12-31");
    const laterBefore=slots.slice(i).filter(x=>x.date<=introduction).length;
    const unseen=fresh.filter(active);
-   const assigned=due.filter(c=>active(c)&&c.due<=s.date).slice(0,s.capacity);
+   const assigned=due.filter(c=>active(c)&&c.due<=s.date&&!(s.date===input.today&&c.reviewedToday)).slice(0,s.capacity);
    const allowance=s.date<goal?Math.ceil(unseen.length/Math.max(1,laterBefore)):0;
    assigned.push(...unseen.slice(0,Math.min(allowance,s.capacity-assigned.length)));
    assigned.forEach(c=>remaining.delete(c.key));rows[s.date]=assigned;
    if(s.date<goal)leftBeforeGoal=fresh.filter(c=>remaining.has(c.key)).length;
   }
   if(!slots.some(s=>s.date<goal))leftBeforeGoal=fresh.length;
-  return {rows,total:cards.length,readiness:cards.filter(c=>c.ready).length,dueNow:cards.filter(c=>c.due&&c.due<=input.today&&input.today<(exams[c.k]||"9999-12-31")),leftBeforeGoal,goal,unsupported:input.unsupported};
+  return {rows,total:cards.length,readiness:cards.filter(c=>c.ready).length,dueNow:cards.filter(c=>c.due&&c.due<=input.today&&input.today<(exams[c.k]||"9999-12-31")),reviewedToday:cards.filter(c=>c.reviewedToday).length,leftBeforeGoal,goal,unsupported:input.unsupported};
  }
- return {snapshot,allocate,add};
+ // Rebuild card queues within already-reserved minutes, never reset other
+ // sessions, past days or schedule times when a flashcard is rated.
+ function refreshPlan(plan,data,excluded,today,lang){
+  if(!plan||!data||!plan.flashcardReview)return plan;
+  const dates=Object.fromEntries(plan.exams.map(x=>[x.k,x.date]));
+  const goal=plan.flashcardReview.goal;
+  const slots=plan.days.filter(d=>d.date>=today).map(d=>({date:d.date,capacity:d.sessions.find(s=>s.kind==="flashcards")?.min||0})).filter(s=>s.capacity);
+  const queue=allocate(data,excluded,slots,goal,dates);
+  const de=lang==="de";
+  const days=plan.days.map(d=>{
+   if(!Object.hasOwn(queue.rows,d.date))return d;
+   const chosen=queue.rows[d.date];
+   return {...d,sessions:d.sessions.map(s=>s.kind!=="flashcards"?s:{...s,
+    title:chosen.length?(de?chosen.length+" Lernkarten wiederholen":"Review "+chosen.length+" cards"):(de?"Keine Lernkarten in diesem Block fällig":"No cards queued in this block"),
+    tasks:chosen.length?[de?"Rufe die Antwort ab, bevor du sie anschaust. Bewerte sie in den Lernkarten.":"Recall each answer before looking. Rate it in Flashcards."]:[de?"Die nächste Wiederholung wird automatisch geplant.":"Your next review is scheduled automatically."],
+    links:chosen.map(c=>({t:c.label,href:c.href}))})};
+  });
+  return {...plan,days,flashcardReview:{...plan.flashcardReview,total:queue.total,readiness:queue.readiness,leftBeforeGoal:queue.leftBeforeGoal}};
+ }
+ return {snapshot,allocate,add,day,refreshPlan,isStorageKey:key=>Object.values(KEY).includes(key)};
 });
