@@ -70,7 +70,8 @@ jobs:
             FLAGS="$FLAGS --dry-run"
             echo "DRY RUN: nothing will be changed on the server."
           fi
-          # Not copied: git data, workflows, the connector source and handoff notes.
+          # Not copied: git data, workflows, the connector source, handoff notes and the Plan C test login
+          # (test.study-hub.ch only, approved 5 Dec 2026: never on the live site).
           # Protected on the server: Infomaniak's own settings file, the private feedback folder and the
           # Kindle books (rebuild-on-merge.yml uploads them straight to the server; they are not in git).
           rsync $FLAGS \
@@ -78,11 +79,19 @@ jobs:
             --exclude='.github/' \
             --exclude='connector/' \
             --exclude='handoff/' \
+            --exclude='/api/test-login.php' \
+            --exclude='/api/lib/test-login.php' \
             --filter='P /.user.ini' \
             --filter='P /_private/' \
             --filter='P /ebooks/' \
             -e "ssh -i $HOME/.ssh/deploy_key -o BatchMode=yes" \
             ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
+
+      - name: Make sure the test login is not on the live site
+        if: ${{ !inputs.dry_run }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" \
+            "rm -f '$DEPLOY_PATH/api/test-login.php' '$DEPLOY_PATH/api/lib/test-login.php' && rm -rf studyhub-data/test-login && echo 'No test login on the live site.'"
 
       - name: Remove the key
         if: always()
