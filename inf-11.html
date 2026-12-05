@@ -229,6 +229,9 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <link rel="stylesheet" href="assets/studyhub.css?v=dw1201">
 <script defer src="assets/studyhub.js?v=deinfo1201"></script>
 <link rel="canonical" href="https://study-hub.ch/inf-11.html">
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-11.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-11.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-11.html">
 </head>
 <body class="studyhub-app sh-unified" data-subject="informatik">
 <header class="study-shell" data-lang="en"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Main"><span class="study-nav-item">Subjects</span><a class="study-nav-item" href="FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=en">Flashcards</a><a class="study-nav-item" href="practice.html">Practice</a><span class="study-nav-item">About</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Subject modes"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lessons</a><a href="inf-method.html" data-mode="practice">Task method</a></nav></header>
@@ -353,9 +356,9 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <thead><tr><th>container</th><th>good at</th><th>weak at</th><th>also</th></tr></thead>
 <tbody>
 <tr><td><code>std::vector&lt;T&gt;</code></td><td>access by index <code>v[i]</code>; little memory</td><td>inserting or removing in the middle; searching</td><td>duplicates allowed; insertion order</td></tr>
-<tr><td><code>std::list&lt;T&gt;</code></td><td>inserting and removing anywhere (<code>push_front</code>, <code>push_back</code>, …)</td><td>no index access; more memory</td><td>duplicates allowed; insertion order</td></tr>
-<tr><td><code>std::unordered_set&lt;T&gt;</code></td><td>"is e contained?", inserting, removing</td><td>no order; no index access</td><td>no duplicates</td></tr>
-<tr><td><code>std::set&lt;T&gt;</code></td><td>like unordered_set, and the elements are <strong>sorted</strong></td><td>a bit slower than unordered_set</td><td>no duplicates</td></tr>
+<tr><td><code>std::list&lt;T&gt;</code></td><td>constant-time single-element insertion/removal at a known iterator (<code>push_front</code>, <code>push_back</code>, …)</td><td>no index access; more memory</td><td>duplicates allowed; insertion order</td></tr>
+<tr><td><code>std::unordered_set&lt;T&gt;</code></td><td>"is e contained?", inserting, removing (average constant time; worst case linear)</td><td>no order; no index access</td><td>no duplicates</td></tr>
+<tr><td><code>std::set&lt;T&gt;</code></td><td>like unordered_set, and the elements are <strong>sorted</strong></td><td>key lookup, insertion and removal by key take logarithmic time (not necessarily slower in every case)</td><td>no duplicates</td></tr>
 </tbody></table></div>
 <p>A set models a mathematical set: $\{1, 2, 1\} = \{1, 2\} = \{2, 1\}$ (p. 172). <code>s.insert(x)</code> adds x if it isn't there yet. How they work inside (hash tables, red-black trees) is a topic of later courses. The script's use case (p. 172–173): read pairs "name score" and list everyone with at least 50 points once, which a <code>std::set&lt;std::string&gt;</code> does by itself: duplicates vanish, and the names come out in alphabetical order. That is coding task 1.</p>
 <div class="box"><h3 id="we-1">Worked example 1: which container?</h3>
@@ -365,9 +368,9 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
   <li>All different words of a book, printed alphabetically.
   <details><summary>Answer</summary><div><p><code>std::set&lt;std::string&gt;</code>: no duplicates, sorted.</p></div></details></li>
   <li>A queue at a ticket counter: people join at the back, leave at the front, and sometimes someone in the middle gives up.
-  <details><summary>Answer</summary><div><p><code>std::list</code>: inserting and removing anywhere is cheap, and nobody asks for "the 57th person".</p></div></details></li>
+  <details><summary>Answer</summary><div><p><code>std::list</code>: inserting and removing at a known position is cheap; finding that position may take a linear walk.</p></div></details></li>
   <li>Has this student ID already voted? (thousands of checks)
-  <details><summary>Answer</summary><div><p><code>std::unordered_set</code>: the fastest "contained?" check, order irrelevant.</p></div></details></li>
+  <details><summary>Answer</summary><div><p><code>std::unordered_set</code>: average constant-time membership lookup; order irrelevant.</p></div></details></li>
 </ol></div>
 
 <h2 id="s3-iterators">3. Iterators (script 14.2)</h2>
@@ -1027,7 +1030,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <p>Which container? One sentence each. (1 point each)</p>
 <p>(a) The 365 daily step counts of a year, often asked "how many steps on day 100?". (b) The distinct email addresses in a log, printed in sorted order. (c) A playlist where songs are often inserted between others. (d) A list of blocked user IDs, checked on every login, order irrelevant.</p>
 <details><summary>Solution</summary><div><p><em>Frame:</em> what is the frequent operation, and does order or uniqueness matter? (Section 2.)</p>
-<p>(a) <strong>vector</strong>: index access. (b) <strong>set</strong>: unique and sorted. (c) <strong>list</strong>: inserting anywhere is cheap. (d) <strong>unordered_set</strong>: fastest "contained?".</p></div></details>
+<p>(a) <strong>vector</strong>: index access. (b) <strong>set</strong>: unique and sorted. (c) <strong>list</strong>: inserting at a known position is cheap. (d) <strong>unordered_set</strong>: average constant-time membership lookup.</p></div></details>
 
 <h3 id="ex-4">Exercise 4 (what does it print?) · 4 points</h3>
 <pre class="code"><code><span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; v = {5, 3, 8, 1};

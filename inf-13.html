@@ -229,6 +229,9 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <link rel="stylesheet" href="assets/studyhub.css?v=dw1201">
 <script defer src="assets/studyhub.js?v=deinfo1201"></script>
 <link rel="canonical" href="https://study-hub.ch/inf-13.html">
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-13.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-13.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-13.html">
 </head>
 <body class="studyhub-app sh-unified" data-subject="informatik">
 <header class="study-shell" data-lang="en"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Main"><span class="study-nav-item">Subjects</span><a class="study-nav-item" href="FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=en">Flashcards</a><a class="study-nav-item" href="practice.html">Practice</a><span class="study-nav-item">About</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Subject modes"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lessons</a><a href="inf-method.html" data-mode="practice">Task method</a></nav></header>
@@ -472,7 +475,7 @@ destroy a</code></pre>
 <p><code>stack s2 = s1;</code> looks harmless. The generated copy makes a <strong>member-wise copy</strong>: it copies topn, the address, not the nodes (p. 203). Now s1 and s2 share the same node. At the brace, s2's destructor deletes it; then s1's destructor deletes it again, through a dangling pointer: undefined behaviour. In Code 17.1 the same sharing makes <code>s1.pop()</code> delete a node that s2 still uses.</p>
 <p>There are three ways out (p. 204): make a real copy of all the data (a <strong>deep copy</strong>); forbid copies altogether; or share the data deliberately (section 6).</p>
 <div class="box">
-<p>The <strong>copy constructor</strong> of a class T is the unique constructor <code>T(const T&amp; t)</code> (p. 205). It runs whenever a T is initialised with a T: <code>T x = t;</code> or <code>T x(t);</code>, and also when a T is passed or returned by value. The generated one copies member by member; for a deep copy we write our own:</p>
+<p>The <strong>copy constructor</strong> of a class T typically has the form <code>T(const T&amp; t)</code> (p. 205). It runs when a T is copied from an existing lvalue of type T, as in <code>T x = t;</code> or <code>T x(t);</code>. Passing or returning by value can involve a copy, but moving or copy elision can avoid it. The generated one copies member by member; for a deep copy we write our own:</p>
 <pre class="code"><code><span class="tk-c">// POST: *this is initialized with a copy of s</span>
 stack::stack(<span class="tk-k">const</span> stack&amp; s) : topn(<span class="tk-k">nullptr</span>) {
   <span class="tk-k">if</span> (s.topn == <span class="tk-k">nullptr</span>) <span class="tk-k">return</span>;
@@ -521,7 +524,7 @@ stack&amp; stack::<span class="tk-k">operator</span>=(<span class="tk-k">const</
 <p>Forbidding (p. 209–210) is the second way out of section 4: <code>stack(const stack&amp; s) = delete;</code> and <code>stack&amp; operator=(const stack&amp; s) = delete;</code> make every copy a compiler error. That <code>delete</code> has nothing to do with <code>delete p</code>. The destructor can't be deleted.</p></div>
 
 <h2 id="s6-shared">6. Shared pointers and garbage collection (script 17.8–17.9)</h2>
-<p><strong>Smart pointers</strong> do the memory management for you (p. 210). A <code>std::shared_ptr&lt;T&gt;</code> (from <code>&lt;memory&gt;</code>) counts how many shared pointers point to its object, and deletes the object when the count reaches 0. Make one with <code>std::make_shared&lt;T&gt;(constructor arguments)</code>; use it like a pointer, with <code>*</code> and <code style="white-space:nowrap">-&gt;</code>; ask for the count with <code>use_count()</code>. (A <code>std::unique_ptr</code> is the sole owner of its object; the script doesn't go further.)</p>
+<p><strong>Smart pointers</strong> do the memory management for you (p. 210). A <code>std::shared_ptr&lt;T&gt;</code> (from <code>&lt;memory&gt;</code>) shares an ownership record (control block) with its copies. The managed object is destroyed when its last owning shared pointer releases it. The count tracks owners, not all raw pointers to that address; cycles of shared ownership require care. Make one with <code>std::make_shared&lt;T&gt;(constructor arguments)</code>; use it like a pointer, with <code>*</code> and <code style="white-space:nowrap">-&gt;</code>; ask for the count with <code>use_count()</code>. (A <code>std::unique_ptr</code> is the sole owner of its object; the script doesn't go further.)</p>
 <pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
 <span class="tk-p">#include &lt;memory&gt;</span>
 

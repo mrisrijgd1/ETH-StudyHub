@@ -197,6 +197,36 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+def audit_active_outline(page):
+    """Reproduce #403's off-screen active link on a short desktop viewport."""
+    page.set_viewport_size({"width":1280,"height":480})
+    button=page.locator(".reader-all")
+    for expanded in (False, True):
+        if (button.get_attribute("aria-pressed")=="true") != expanded:
+            button.evaluate("(button)=>button.click()")
+        for anchor in ("proof-a", "ex-8", "proof-a"):
+            # Scroll the actual lesson, not an outline link: Playwright clicking
+            # a hidden link would scroll the rail itself and mask the regression.
+            y=page.evaluate("""id=>{
+                document.getElementById(id).scrollIntoView({block:'start',behavior:'instant'});
+                return scrollY;
+            }""",anchor)
+            page.wait_for_function("""id=>document.querySelector(
+                '.reader-rail a[aria-current=location]')?.hash==='#'+id""",arg=anchor)
+            geometry=page.evaluate("""()=>{
+                const rail=document.querySelector('.reader-rail');
+                const link=rail.querySelector('a[aria-current=location]');
+                const rr=rail.getBoundingClientRect(), ar=link.getBoundingClientRect();
+                const top=rr.top+rail.clientTop;
+                return {visible:ar.top>=top-1 && ar.bottom<=top+rail.clientHeight+1,
+                        overflow:rail.scrollHeight>rail.clientHeight, y:scrollY};
+            }""")
+            assert geometry["overflow"], "outline fixture did not overflow"
+            assert geometry["visible"], f"active outline link clipped: {anchor}, expanded={expanded}"
+            assert abs(geometry["y"]-y)<=1, "outline follow moved the lesson"
+    print("Reader active outline: six desktop scroll transitions passed.",flush=True)
+
+
 def audit_lesson_reader(browser, root, screenshots=None):
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
     worker = threading.Thread(target=server.serve_forever, daemon=True)
@@ -267,6 +297,8 @@ def audit_lesson_reader(browser, root, screenshots=None):
                     m=page.evaluate(MATRIX,path in FULL_PALETTE_PATHS)
                     scenarios+=m["scenarios"];checks+=m["checks"];minimum=min(minimum,m["min"])
                     failures.extend(tag+": "+s for s in m["failures"])
+                    if width==1280 and path.endswith("lesson-11.html"):
+                        audit_active_outline(page)
                     journeys+=1
                     print(f"Reader {tag}: {m['scenarios']} appearance scenarios, {m['checks']} checks; {len(m['failures'])} findings.",flush=True)
                 except Exception as error:

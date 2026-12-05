@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Der Golem klebt Schachteln zusammen">
+<script defer src="../assets/tips.js?v=sa1201"></script>
+<script defer src="../assets/listen.js?v=427792c7"></script>
+<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Golem klebt Schachteln zusammen</title>
+<meta name="description" content="Informatik Lektion 9: Strukturen und Operatorüberladung. Kostenlose Lernhilfe für das erste Studienjahr an der ETH Zürich.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="../assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Ausgabe"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="../assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="../assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="../assets/studyhub.css?v=dw1201">
+<script defer src="../assets/studyhub.js?v=deinfo1201"></script>
+<link rel="canonical" href="https://study-hub.ch/de/inf-09.html">
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-09.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-09.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-09.html">
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="de"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span><a class="study-nav-item" href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=de">Lernkarten</a><a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Bereiche im Fach"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lektionen</a><a href="inf-method.html" data-mode="practice">Aufgabenmethode</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">Informatik · Lektion 9 von 14</span>
+<h1>Der Golem klebt Schachteln zusammen</h1>
+<p class="lesson-chapter-subtitle"><strong>Strukturen und Operatorüberladung</strong></p>
+<p class="lead">Benutzerdefinierte Datentypen: Structs mit Membervariablen, ihre Initialisierung, Zuweisung und Übergabe; Funktionsüberladung und Operatorüberladung, damit deine eigenen Typen mit +, +=, ==, << and >> genauso funktionieren wie int.</p>
+</header>
+<details class="toc" open><summary>Inhalt</summary><ol>
+<ol>
+<li><a href="#recap">Rückblick auf Lektion 8 und Lektion 5 (5 Minuten)</a></li>
+</ol></li>
+<li><a href="#words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</a>
+</li>
+<li><a href="#s1-the-story">1. Die Geschichte: der Golem klebt Schachteln zusammen</a>
+</li>
+<li><a href="#s2-struct">2. Ein Struct deklarieren (Skript 12.1)</a>
+</li>
+<li><a href="#s3-init">3. Initialisierung und Zuweisung (Skript 12.2–12.3)</a>
+</li>
+<li><a href="#s4-functions">4. Structs als Funktionsargumente (Skript 12.4)</a>
+<ol>
+<li><a href="#we-1">Beispiel 1: <code>add({2, 3}, {3, 4})</code> (Skript S. 152)</a></li>
+</ol></li>
+<li><a href="#s5-function-overloading">5. Funktionsüberladung (Skript 12.5.1)</a>
+<ol>
+<li><a href="#we-2">Beispiel 2: Welches <code>sq</code>?</a></li>
+</ol></li>
+<li><a href="#s6-operators">6. Operatorüberladung (Skript 12.5.2–12.5.4)</a>
+<ol>
+<li><a href="#writing-an-operator-overload">Einen Operator in fünf Schritten überladen</a></li>
+<li><a href="#we-3">Beispiel 3: der Fehler bei <code>+=</code> (Skript S. 155)</a></li>
+</ol></li>
+<li><a href="#s7-compare-io">7. Vergleich, Ausgabe und Eingabe (Skript 12.5.5–12.5.6)</a>
+<ol>
+<li><a href="#we-4">Beispiel 4: Warum <code>&lt;&lt;</code> den Stream zurückgeben muss</a></li>
+</ol></li>
+<li><a href="#s8-invariant">8. Das offene Problem: Invarianten (Skript 12.6)</a>
+</li>
+<li><a href="#s9-coding-tasks">9. Eigene Typen bauen: Programmieraufgaben</a>
+<ol>
+<li><a href="#ct-1">Programmieraufgabe 1: rationale Zahlen addieren und vergleichen (Skript Abschnitte 12.5.3 und 12.5.5)</a></li>
+<li><a href="#ct-2">Programmieraufgabe 2: Vektoren im Raum (nach IFMP Januar 2016, Aufgabe 6, 8 Punkte)</a></li>
+<li><a href="#ct-3">Programmieraufgabe 3: eine tickende Uhr (nach Informatikprüfung Sommer 2010, Aufgabe 5)</a></li>
+<li><a href="#ct-4">Programmieraufgabe 4: Wer ist der König? (nach Informatikprüfung Sommer 2011, Aufgabe 6, 20 Punkte)</a></li>
+<li><a href="#why-it-s-cool">Was daran spannend ist</a></li>
+</ol></li>
+<li><a href="#worked-examples">Gemischte Beispiele vor den Übungen</a>
+<ol>
+<li><a href="#we-5">Beispiel 5: Structs in Structs (Skript S. 150)</a></li>
+<li><a href="#we-6">Beispiel 6: Was wird ausgegeben? (unäres und binäres Minus)</a></li>
+</ol></li>
+<li><a href="#exercises">Übungen</a>
+<ol>
+<li><a href="#ex-1">Übung 1 (Überladungen, nach Skript 12.5.1) · 4 Punkte</a></li>
+<li><a href="#ex-2">Übung 2 (arithmetische Zuweisung, nach Skript S. 155–156) · 4 Punkte</a></li>
+<li><a href="#ex-3">Übung 3 (Informatikprüfung Winter 2009/10, Aufgabe 5, alte Prüfung) · 23 Punkte</a></li>
+<li><a href="#ex-4">Übung 4 (Ausgabeketten, nach Skript S. 157) · 3 Punkte</a></li>
+<li><a href="#ex-5">Übung 5 (richtig oder falsch) · 4 Punkte</a></li>
+<li><a href="#ex-6">Übung 6 (Prüfungsaufgabe am Computer: Skalarprodukt und Skalierung, ETH Informatik I Self-Assessment IV 2017, Aufgabe 3) · 7 Punkte</a></li>
+</ol></li>
+<li><a href="#exam-challenge">Prüfungsaufgaben (optional)</a><ol><li><a href="#exam-challenge-1">Aufgabe 1: Überladungsauflösung und Kopien</a></li><li><a href="#exam-challenge-2">Aufgabe 2: eine lexikografische Ordnung</a></li><li><a href="#exam-challenge-3">Aufgabe 3: einen eigenen arithmetischen Typ implementieren und testen</a></li></ol></li>
+<li><a href="#summary">Zusammenfassung: Was aus Lektion 9 bleibt</a>
+</li>
+<li><a href="#for-wonder">Zum Staunen: Zahlen, die ihre eigene Ableitung kennen <span class="small">(optional, 5 Min.)</span></a>
+</li>
+<li><a href="#what-we-skipped">Was wir ausgelassen haben</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Ein schlechter Tag?</strong> Bearbeite nur die Abschnitte 2 und 6: Lies, wie man ein Struct deklariert, und die <a href="#op-method">Methode zur Operatorüberladung</a>. Löse dann <a href="#we-3">Beispiel 3</a>. Das zählt. Mach morgen einfach hier weiter: Ein ausgelassener oder kurzer Lerntag bedeutet keinen Neustart.</div></aside>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<dl class="meta">
+  <div><dt>Du bist fertig, wenn du</dt><dd><ol>
+    <li>ein <strong>Struct</strong> mit Membervariablen deklarieren und seinen Wertebereich angeben kannst;</li>
+    <li>es initialisieren (Default-, Aggregat-, Kopierinitialisierung), ihm Werte zuweisen und seine Member mit <code>.</code> lesen und ändern kannst;</li>
+    <li>Structs an Funktionen übergeben und zurückgeben kannst, per Wert oder per (konstanter) Referenz;</li>
+    <li>angeben kannst, welche <strong>Überladung</strong> einer Funktion der Compiler auswählt und warum der Rückgabetyp nicht zählt;</li>
+    <li><strong>Operatorüberladungen</strong> für <code>+</code>, unäres <code>-</code>, <code>+=</code>, <code>==</code>, <code>&lt;&lt;</code> und <code>&gt;&gt;</code> mit den richtigen Parameter- und Rückgabetypen schreiben kannst;</li>
+    <li>erklären kannst, warum <code>+=</code> eine Referenz braucht und warum <code>&lt;&lt;</code> den Stream zurückgibt;</li>
+    <li>bei den Übungen <strong>36 von 45 Punkten</strong> erreichst und bei Übung 6, der Prüfungsaufgabe am Computer, <strong>alle Tests bestehst</strong>.</li>
+  </ol></dd></div>
+  <div><dt>Zeit</dt><dd>Etwa 80 Minuten. Es sind wenige Grundideen; die Arbeit besteht darin, die Typen der Operatoren genau richtig zu wählen, und das prüfen die Prüfungen.</dd></div>
+  <div><dt>Skript (englisches Vorlesungsskript, gedruckte Seitenzahlen)</dt><dd>
+    <ul>
+      <li><strong>Kapitel 12, Benutzerdefinierte Datentypen, S. 149–159:</strong> Struct-Deklaration (12.1), Initialisierung (12.2), Zuweisung (12.3), Structs als Funktionsargumente (12.4), Funktions- und Operatorüberladung: arithmetische Operatoren, arithmetische Zuweisung, Vergleich, Ein- und Ausgabeoperatoren (12.5), Zusammenfassung und das offene Problem der Invarianten (12.6).</li>
+    </ul></dd></div>
+  <div><dt>In der Vorlesung</dt><dd>Vorlesung 9, zweiter Teil (Folienkapitel 15 „Custom Data Types I“). Code Expert <strong>Exercise 9</strong> (Rekursion II, benutzerdefinierte Datentypen: Dualzahlen).</dd></div>
+</dl>
+
+<div class="exam"><span class="label">Warum das für die Prüfung wichtig ist</span>
+<p>In Prüfungen sollst du Operatorüberladungen mit vorgegebener Signatur schreiben: IFMP Januar 2016, Aufgabe 6, verlangte <code>operator*</code> für ein Skalar mal Vektor (3 Punkte) und <code>operator&lt;&lt;</code> in einem exakten Format (5 Punkte); die Sommerprüfung 2010 verlangte <code>operator&lt;&lt;</code> für eine Uhr. Ältere Prüfungen verlangen den Entwurf eines Structs für ein geometrisches Objekt oder für Personen in einer Hierarchie (Winter 2009/10 und Sommer 2011: 23 bzw. 20 Punkte). Am Computer prüfen die Tests deine Ausgabe Zeichen für Zeichen, also kommt es auf das Format von <code>&lt;&lt;</code> an. Programmieraufgaben 2, 3 und 4 sowie Übung 3 behandeln diese Aufgaben.</p></div>
+
+<div class="box"><h3 id="recap">Rückblick auf <a class="xl" href="inf-08.html">Lektion 8</a> und <a class="xl" href="inf-05.html">Lektion 5</a> (5 Minuten)</h3>
+<p>Aus Lektion 5: Ein Referenzparameter <code>int&amp; x</code> ist ein weiterer Name für die Variable des Aufrufers; eine <code>const</code>-Referenz vermeidet eine Kopie und verspricht, sie nicht zu ändern. Aus Lektion 8: Jeder Wert ist ein Bitmuster, und der Typ bestimmt, wie es zu lesen ist. In dieser Lektion bauen wir neue Typen. Prüfe dich selbst:</p>
+<ol class="gq">
+  <li>Welchen Wert hat a nach <code>void f(int x) { x = 5; }</code> und <code>int a = 1; f(a);</code>? Und mit <code>void f(int&amp; x)</code>?
+  <details><summary>Antwort</summary><div><p>1, weil f seine eigene Kopie geändert hat. Mit der Referenz: 5. In Abschnitt 6 begegnet uns das wieder, als bekannter Fehler bei <code>+=</code>.</p></div></details></li>
+  <li>Wie wird <code>std::cout &lt;&lt; a &lt;&lt; b</code> geklammert?
+  <details><summary>Antwort</summary><div><p><code>(std::cout &lt;&lt; a) &lt;&lt; b</code>: Operatoren gleicher Präzedenz binden von links (<a class="xl" href="inf-02.html#binding-of-operators">Lektion 2</a>). Also muss <code>std::cout &lt;&lt; a</code> etwas zurückgeben, in das du b schreiben kannst. Abschnitt 7 zeigt, was.</p></div></details></li>
+</ol></div>
+
+<h2 id="words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Englisch</th><th>Deutsch</th></tr></thead>
+  <tbody>
+    <tr><td>custom (user-defined) data type</td><td>benutzerdefinierter Datentyp</td></tr>
+    <tr><td>struct</td><td>Struct (Struktur, Verbund)</td></tr>
+    <tr><td>member variable, member access</td><td>Membervariable (Datenfeld), Memberzugriff</td></tr>
+    <tr><td>default / aggregate initialization</td><td>Default-Initialisierung / Aggregat-Initialisierung</td></tr>
+    <tr><td>copy assignment</td><td>Kopierzuweisung</td></tr>
+    <tr><td>numerator, denominator</td><td>Zähler, Nenner</td></tr>
+    <tr><td>signature</td><td>Signatur</td></tr>
+    <tr><td>function overloading</td><td>Überladen von Funktionen</td></tr>
+    <tr><td>operator overloading</td><td>Überladen von Operatoren</td></tr>
+    <tr><td>unary / binary operator</td><td>unärer / binärer Operator</td></tr>
+    <tr><td>infix notation</td><td>Infixnotation</td></tr>
+    <tr><td>output / input stream</td><td>Ausgabe- / Eingabestrom</td></tr>
+    <tr><td>invariant</td><td>Invariante</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s1-the-story">1. Die Geschichte: der Golem klebt Schachteln zusammen</h2>
+<div class="story">
+<p>In jede Schachtel des Golems passt eine Sache: eine ganze Zahl, ein Buchstabe, ein Messwert. Doch die Händler der Stadt brauchen Dinge, die paarweise auftreten. Ein Preis von „zwei Dritteln eines Silberstücks“ besteht aus zwei Zahlen, oben und unten. Ein Ort auf der Karte besteht aus drei Zahlen. Ein Stadtbewohner hat einen Namen, ein Alter und einen Vorgesetzten.</p>
+<p>Also erfinden die Schreiber die zusammengeklebte Schachtel. Ein Schild auf dem Deckel sagt, was sie ist, <em>rational</em>, und innen liegen zwei kleine Schachteln mit eigenen Schildern, <em>n</em> und <em>d</em>. Die zusammengeklebte Schachtel kann überallhin, wohin eine einzelne Schachtel kann: Du kannst sie kopieren, einem Helfer übergeben und eine zurückbekommen.</p>
+<p>Doch der Golem nimmt alles wörtlich. Soll er zwei zusammengeklebte Schachteln addieren, sagt er: „Ich weiss, wie man Zahlen addiert. Niemand hat mir gesagt, wie man diese addiert.“ Also schreiben ihm die Schreiber für jedes Zeichen eine Seite: Das bedeutet <em>+</em> für rationale Zahlen, das bedeutet <em>==</em>, so schreibt man eine an die Wand. Von da an liest der Golem <em>r + s</em> und schlägt die richtige Seite auf.</p>
+</div>
+<p>In C++: Die zusammengeklebte Schachtel ist ein <strong>Struct</strong>, die kleinen Schachteln darin sind seine <strong>Membervariablen</strong> und die Seiten zu den Zeichen sind <strong>Operatorüberladungen</strong>. Das Ziel des Skripts (S. 149): ein Typ <code>rational</code>, den du mit <code>std::cin &gt;&gt; r</code> einlesen, mit <code>r + s</code> addieren und mit <code>std::cout &lt;&lt; t</code> ausgeben kannst, genau wie einen <code>int</code>.</p>
+
+<h2 id="s2-struct">2. Ein Struct deklarieren (Skript 12.1)</h2>
+<div class="box">
+<p>Ein <strong>Struct</strong> führt einen neuen Typ T mit einer festen Liste von <strong>Membervariablen</strong> ein (S. 149):</p>
+<pre class="code"><code><span class="tk-k">struct</span> T {
+  T1 name1;
+  T2 name2;
+  <span class="tk-c">// ...</span>
+  Tn namen;
+};</code></pre>
+<p>Sein Wertebereich ist das kartesische Produkt $T_1 \times \dots \times T_n$ (S. 150): Ein Wert von T besteht aus je einem Wert für jede Membervariable. Für ein Objekt t vom Typ T ist <code>t.name1</code> seine erste Membervariable: Das ist der <strong>Memberzugriff</strong>. Vergiss das Semikolon nach der schliessenden Klammer nicht.</p>
+</div>
+<p>Das Hauptbeispiel aus dem Skript, eine rationale Zahl $n/d$ (S. 150):</p>
+<pre class="code"><code><span class="tk-k">struct</span> rational {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">int</span> d; <span class="tk-c">// INV: d != 0</span>
+};</code></pre>
+<p>Nicht jedes Paar von <code>int</code>-Werten ist eine gültige rationale Zahl: Der Nenner darf nicht 0 sein. Eine Bedingung, die für die Membervariablen stets gelten muss, ist eine <strong>Invariante</strong>, notiert als Kommentar <code>// INV:</code>. Vorerst setzen wir sie einfach voraus; Lektion 10 zeigt, wie wir sie durchsetzen.</p>
+<p>Membervariablen können beliebige Typen haben, auch ein anderes Struct oder <code>std::string</code>, und sie müssen nicht alle denselben Typ haben (S. 150–151):</p>
+<pre class="code"><code><span class="tk-k">struct</span> rational_vector_3 {
+  rational x;
+  rational y;
+  rational z;
+};
+
+<span class="tk-k">struct</span> extended_int {
+  <span class="tk-c">// stellt value dar, falls is_positive == true, sonst -value</span>
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> value;
+  <span class="tk-k">bool</span> is_positive;
+};</code></pre>
+<p>Für <code>rational_vector_3 v;</code> ist der Zähler der zweiten Komponente <code>v.y.n</code>: Die Memberzugriffe werden von links nach rechts verkettet.</p>
+
+<h2 id="s3-init">3. Initialisierung und Zuweisung (Skript 12.2–12.3)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Code</th><th>Was passiert</th></tr></thead>
+<tbody>
+<tr><td style="white-space:nowrap"><code>rational r;</code></td><td><strong>Default-Initialisierung</strong>: r existiert, aber seine <code>int</code>-Member sind <em>nicht</em> initialisiert; ihre Werte sind undefiniert (S. 151)</td></tr>
+<tr><td style="white-space:nowrap"><code>rational s = {5, 2};</code></td><td><strong>Aggregat-Initialisierung</strong>: Die Werte werden den Membern in Deklarationsreihenfolge zugeordnet, n = 5, d = 2</td></tr>
+<tr><td style="white-space:nowrap"><code>rational t = s;</code></td><td>Memberweise Kopie: t.n = 5, t.d = 2</td></tr>
+<tr><td style="white-space:nowrap"><code>r = {3, 4};</code></td><td>Zuweisung aus einer Werteliste</td></tr>
+<tr><td style="white-space:nowrap"><code>s = r;</code></td><td><strong>Kopierzuweisung</strong>: memberweise Kopie (S. 152)</td></tr>
+<tr><td style="white-space:nowrap"><code>r.n = 5; r.d = 2;</code></td><td>Zuweisung an einzelne Member</td></tr>
+</tbody></table></div>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> rational {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">int</span> d; <span class="tk-c">// INV: d != 0</span>
+};
+
+<span class="tk-k">int</span> main() {
+  rational s = {5, 2};
+  rational t = s;          <span class="tk-c">// Kopie</span>
+  t.n = 7;                 <span class="tk-c">// ändert nur t</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; s.n &lt;&lt; <span class="tk-s">" / "</span> &lt;&lt; s.d &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; t.n &lt;&lt; <span class="tk-s">" / "</span> &lt;&lt; t.d &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>5 / 2
+7 / 2</code></pre>
+<p>Eine Kopie ist ein neues, unabhängiges Objekt: Wenn du t später änderst, bleibt s unverändert. Das ist wie bei <code>int</code> und <code>std::vector</code>.</p>
+
+<h2 id="s4-functions">4. Structs als Funktionsargumente (Skript 12.4)</h2>
+<p>Structs können wie fundamentale Typen Parameter und Rückgabewerte sein (S. 152). Addition zweier rationaler Zahlen mit $\frac{a_n}{a_d} + \frac{b_n}{b_d} = \frac{a_n b_d + a_d b_n}{a_d b_d}$:</p>
+<pre class="code"><code>rational add(rational a, rational b) {
+  rational result;
+  result.n = a.n * b.d + a.d * b.n;
+  result.d = a.d * b.d;
+  <span class="tk-k">return</span> result;
+}</code></pre>
+<p>Die Argumente werden <strong>per Wert</strong> übergeben: a und b sind Kopien. Um die Kopien zu vermeiden, schreibe <code>rational add(const rational&amp; a, const rational&amp; b)</code>. Das Wesentliche (S. 153): Du arbeitest mit Structs genau wie mit fundamentalen Typen oder Vektoren, mit denselben Abwägungen: Kopie oder nicht, <code>const</code> oder nicht. Zwei <code>int</code>-Werte zu kopieren ist günstig; bei einem Struct mit einem langen <code>std::string</code> darin spart eine konstante Referenz Arbeit.</p>
+<div class="box"><h3 id="we-1">Beispiel 1: <code>add({2, 3}, {3, 4})</code> (Skript S. 152)</h3>
+<ol class="gq">
+  <li>Fülle die Tabelle zum Aufruf aus.
+  <details><summary>Antwort</summary><div>
+  <div class="table-wrap"><table class="trace" data-fill="1"><thead><tr><th>Variable</th><th>Wert</th></tr></thead><tbody>
+  <tr><td>a.n</td><td>2</td></tr>
+  <tr><td>a.d</td><td>3</td></tr>
+  <tr><td>b.n</td><td>3</td></tr>
+  <tr><td>b.d</td><td>4</td></tr>
+  <tr><td>result.n</td><td>17</td></tr>
+  <tr><td>result.d</td><td>12</td></tr>
+  </tbody></table></div>
+  <p>result.n = 2 · 4 + 3 · 3 = 17, result.d = 3 · 4 = 12. Ausgabe: <code>17 / 12</code>.</p></div></details></li>
+  <li><code>add({1, 2}, {1, 2})</code>?
+  <details><summary>Antwort</summary><div><p>(1 · 2 + 2 · 1) / (2 · 2) = 4 / 4. Richtig, aber nicht gekürzt: <code>rational</code> aus dem Skript kürzt nie. Denk daran bei <code>==</code> in Abschnitt 7.</p></div></details></li>
+</ol></div>
+
+<h2 id="s5-function-overloading">5. Funktionsüberladung (Skript 12.5.1)</h2>
+<div class="box">
+<p>Eine Funktion wird durch ihre <strong>Signatur</strong> identifiziert: ihren Namen sowie Anzahl und Typen ihrer Parameter, <strong>ohne den Rückgabetyp</strong> (S. 153). Mehrere Funktionen dürfen also denselben Namen tragen, solange ihre Parameterlisten verschieden sind. Der Compiler wählt die Version, die „am besten“ zu den Argumenten passt.</p>
+<pre class="code"><code><span class="tk-k">double</span> sq(<span class="tk-k">double</span> x) { ... }           <span class="tk-c">// f1</span>
+<span class="tk-k">int</span> sq(<span class="tk-k">int</span> x) { ... }                 <span class="tk-c">// f2</span>
+<span class="tk-k">int</span> pow(<span class="tk-k">int</span> b, <span class="tk-k">int</span> e) { ... }         <span class="tk-c">// f3</span>
+<span class="tk-k">int</span> pow(<span class="tk-k">int</span> e) { <span class="tk-k">return</span> pow(2, e); }  <span class="tk-c">// f4</span></code></pre>
+<p><code>sq(3)</code> ruft f2 auf, <code>sq(1.414)</code> ruft f1 auf, <code>pow(2)</code> ruft f4 auf (ein Argument), <code>pow(3, 3)</code> ruft f3 auf.</p>
+</div>
+<p>Zwei Faustregeln für „am besten“: Eine exakte Übereinstimmung gewinnt; und die <em>Promotion</em> eines kleinen Typs zu einem grösseren derselben Art (<code>float</code> → <code>double</code>, <code>char</code> → <code>int</code>) ist besser als eine Umwandlung zwischen Arten. Das Skript geht nicht ins Detail; diese beiden Regeln decken die Prüfungsfälle ab.</p>
+<div class="box"><h3 id="we-2">Beispiel 2: Welches <code>sq</code>?</h3>
+<p>Mit f1 und f2 von oben:</p>
+<ol class="gq">
+  <li><code>sq(2.5f)</code>?
+  <details><summary>Antwort</summary><div><p>Keine exakte Übereinstimmung für <code>float</code>. <code>float</code> → <code>double</code> ist eine Promotion, <code>float</code> → <code>int</code> eine Konversion: <strong>f1</strong>, Ergebnis 6,25.</p></div></details></li>
+  <li><code>sq('a')</code>?
+  <details><summary>Antwort</summary><div><p><code>char</code> → <code>int</code> ist eine Promotion: <strong>f2</strong>, 97 · 97 = 9409.</p></div></details></li>
+  <li>Kannst du neben f2 noch <code>double sq(int x)</code> hinzufügen?
+  <details><summary>Antwort</summary><div><p>Nein: Die Signatur <code>sq(int)</code> ist gleich, nur der Rückgabetyp unterscheidet sich. Der Compiler meldet einen Fehler („ambiguating new declaration“). Hier siehst du f1 und f2 in Aktion, mit einem Hinweis, welche Funktion ausgeführt wird:</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">double</span> sq(<span class="tk-k">double</span> x) { <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"f1: "</span>; <span class="tk-k">return</span> x * x; }
+<span class="tk-k">int</span> sq(<span class="tk-k">int</span> x) { <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"f2: "</span>; <span class="tk-k">return</span> x * x; }
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::cout &lt;&lt; sq(3) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; sq(1.414) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; sq(2.5f) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; sq(<span class="tk-s">'a'</span>) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>f2: 9
+f1: 1.9994
+f1: 6.25
+f2: 9409</code></pre>
+  </div></details></li>
+</ol></div>
+
+<h2 id="s6-operators">6. Operatorüberladung (Skript 12.5.2–12.5.4)</h2>
+<p>Operatoren sind Funktionen mit einem besonderen Namen und einer besonderen Aufrufweise (S. 153). <code>a + b</code> ruft eine Funktion namens <code>operator+</code> mit den Argumenten a und b auf; bei Strings könntest du sogar direkt <code>operator+(x, y)</code> schreiben. Damit <code>+</code> für <code>rational</code> funktioniert, fügen wir eine weitere Überladung von <code>operator+</code> hinzu (S. 154):</p>
+<pre class="code"><code><span class="tk-c">// POST: Rückgabewert ist die Summe von a und b</span>
+rational <span class="tk-k">operator</span>+(rational a, rational b) {
+  rational result;
+  result.n = a.n * b.d + a.d * b.n;
+  result.d = a.d * b.d;
+  <span class="tk-k">return</span> result;
+}</code></pre>
+<p>Dasselbe funktioniert für <code>-</code>, <code>*</code>, <code>/</code>. Das <strong>unäre Minus</strong> hat denselben Namen <code>operator-</code>, aber nur einen Parameter: eine weitere Überladung.</p>
+<pre class="code"><code><span class="tk-c">// POST: Rückgabewert ist -a</span>
+rational <span class="tk-k">operator</span>-(rational a) {
+  a.n = -a.n;
+  <span class="tk-k">return</span> a;
+}</code></pre>
+<p>a hier zu ändern ist in Ordnung: a ist eine Kopie, die wir zurückgeben.</p>
+<p>Die <strong>arithmetische Zuweisung</strong> <code>r += s</code> ruft <code>operator+=</code> auf (S. 154–155). Sie muss ihren linken Operanden ändern, also muss der linke Parameter eine <strong>Referenz</strong> sein. Nach C++-Konvention hat eine Zuweisung auch einen Wert: Sie gibt eine Referenz auf die linke Seite zurück und ermöglicht damit Ketten wie <code>r += s += t</code>.</p>
+<pre class="code"><code><span class="tk-c">// POST: weist a die Summe a + b zu</span>
+rational&amp; <span class="tk-k">operator</span>+=(rational&amp; a, rational b) {
+  a = a + b;
+  <span class="tk-k">return</span> a;
+}</code></pre>
+<div class="method" id="op-method">
+<h3 id="writing-an-operator-overload">Einen Operator in fünf Schritten überladen</h3>
+<ol>
+  <li><span class="q">Wie lautet der Name?</span> <code>operator</code> gefolgt vom Symbol: <code>operator+</code>, <code>operator==</code>, <code>operator&lt;&lt;</code>.</li>
+  <li><span class="q">Wie viele Parameter, in welcher Reihenfolge?</span> Einer pro Operand, linker Operand zuerst. Binäres <code>a - b</code>: zwei. Unäres <code>-a</code>: einer. <code>2 * v</code>: zuerst ein <code>double</code>, dann der Vektor.</li>
+  <li><span class="q">Ändert er einen Operanden?</span> Dann ist dieser Parameter eine Referenz (<code>+=</code>: der linke; <code>&gt;&gt;</code>: die Variable, in die eingelesen wird; <code>&lt;&lt;</code> und <code>&gt;&gt;</code>: der Stream). Die übrigen per Wert oder per konstanter Referenz.</li>
+  <li><span class="q">Was gibt er zurück?</span> Einen neuen Wert (per Wert) bei <code>+ - * /</code> und unärem Minus; <code>bool</code> bei <code>==</code> und <code>!=</code>; eine Referenz auf den linken Operanden bei <code>+=</code>; eine Referenz auf den Stream bei <code>&lt;&lt;</code> und <code>&gt;&gt;</code>.</li>
+  <li><span class="q">Kann ich einen vorhandenen Operator wiederverwenden?</span> <code>+=</code> über <code>+</code>, <code>!=</code> über <code>==</code>, binäres Minus über Plus und unäres Minus. Weniger Code, weniger Fehler.</li>
+</ol></div>
+<div class="box"><h3 id="we-3">Beispiel 3: der Fehler bei <code>+=</code> (Skript S. 155)</h3>
+<p>Ein erster Versuch übergibt beide Operanden per Wert:</p>
+<pre class="code"><code><span class="tk-k">void</span> <span class="tk-k">operator</span>+=(rational a, rational b) {
+  a = a + b;
+}</code></pre>
+<ol class="gq">
+  <li>Was ergibt <code>rational r = {2, 3}; rational s = {3, 4}; r += s;</code> mit anschliessender Ausgabe von r?
+  <details><summary>Antwort</summary><div><p><code>2 / 3</code> (S. 155): a ist eine Kopie von r; die Summe 17/12 landet in der Kopie, die beim Verlassen der Funktion verschwindet. r bleibt unverändert. Das kompiliert ohne Warnung.</p></div></details></li>
+  <li>Welcher Schritt der <a class="xl" href="#op-method">Methode</a> wurde ausgelassen?
+  <details><summary>Antwort</summary><div><p>Schritt 3: <code>+=</code> ändert seinen linken Operanden, also <code>rational&amp; a</code>. Damit wird r zu 17/12.</p></div></details></li>
+  <li>Verfolge mit der korrekten Version <code>r = {3, 1}; s = {2, 1}; t = {1, 1}; r += s += t;</code>.
+  <details><summary>Antwort</summary><div><p>Zuweisungen binden von rechts: Zuerst <code>s += t</code>, s = (2 · 1 + 1 · 1)/(1 · 1) = 3/1, und der Aufruf gibt s selbst zurück. Dann <code>r += s</code>, r = (3 + 3)/1 = <code>6 / 1</code> (S. 156). Das Skript nennt solchen Code ironisch „schön“.</p></div></details></li>
+</ol></div>
+
+<h2 id="s7-compare-io">7. Vergleich, Ausgabe und Eingabe (Skript 12.5.5–12.5.6)</h2>
+<p><strong>Vergleich.</strong> <code>r == s</code> für zwei Structs kompiliert nicht: „no match for 'operator=='“ (S. 156). C++ weiss nicht, wann zwei Structs gleich sind, und ein memberweiser Vergleich wäre hier falsch: 2/3 und 4/6 sind dieselbe Zahl mit unterschiedlichen Membern. Also legen wir durch Kreuzmultiplikation fest, was Gleichheit bedeutet:</p>
+<pre class="code"><code><span class="tk-c">// POST: gibt genau dann true zurück, wenn a und b dieselbe rationale Zahl darstellen</span>
+<span class="tk-k">bool</span> <span class="tk-k">operator</span>==(rational a, rational b) {
+  <span class="tk-k">return</span> a.n * b.d == a.d * b.n;
+}</code></pre>
+<p><strong>Ausgabe.</strong> <code>std::cout &lt;&lt; r</code> ruft <code>operator&lt;&lt;(std::cout, r)</code> auf. Der linke Operand hat den Typ <code>std::ostream</code>, einen Ausgabestream. Hineinzuschreiben ändert ihn, also wird er per Referenz übergeben (S. 157). Eine erste Version mit Rückgabetyp <code>void</code> funktioniert für <code>std::cout &lt;&lt; r</code>, aber nicht für <code>std::cout &lt;&lt; r &lt;&lt; " and " &lt;&lt; s</code>, denn das ist</p>
+<p><code>operator&lt;&lt;(operator&lt;&lt;(operator&lt;&lt;(std::cout, r), " and "), s)</code></p>
+<p>Der innere Aufruf muss den Stream zurückgeben, damit der nächste Aufruf hineinschreiben kann. Daher (S. 158):</p>
+<pre class="code"><code><span class="tk-c">// POST: r wurde in out geschrieben</span>
+<span class="tk-k">std</span>::ostream&amp; <span class="tk-k">operator</span>&lt;&lt;(<span class="tk-k">std</span>::ostream&amp; out, rational r) {
+  <span class="tk-k">return</span> out &lt;&lt; r.n &lt;&lt; <span class="tk-s">" / "</span> &lt;&lt; r.d;
+}</code></pre>
+<p><code>out &lt;&lt; r.n &lt;&lt; " / " &lt;&lt; r.d</code> selbst gibt <code>out</code> zurück, also geben wir das direkt zurück.</p>
+<p><strong>Eingabe.</strong> <code>std::cin &gt;&gt; r</code> ruft <code>operator&gt;&gt;(std::cin, r)</code> auf. Einlesen verändert den Stream (die gelesenen Zeichen sind verbraucht) und r: beide per Referenz. Auch hier wird der Stream zurückgegeben, für Ketten wie <code>std::cin &gt;&gt; r &gt;&gt; s</code> (S. 158):</p>
+<pre class="code"><code><span class="tk-c">// PRE:  in beginnt mit einer rationalen Zahl der Form "n/d"</span>
+<span class="tk-c">// POST: r wurde aus in gelesen</span>
+<span class="tk-k">std</span>::istream&amp; <span class="tk-k">operator</span>&gt;&gt;(<span class="tk-k">std</span>::istream&amp; in, rational&amp; r) {
+  <span class="tk-k">char</span> c; <span class="tk-c">// Trennzeichen, z. B. '/'</span>
+  <span class="tk-k">return</span> in &gt;&gt; r.n &gt;&gt; c &gt;&gt; r.d;
+}</code></pre>
+<p>Nun funktioniert das Zielprogramm aus dem Skript (S. 159):</p>
+<pre class="code" data-run="1" data-stdin="2/3 3/4"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> rational {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">int</span> d; <span class="tk-c">// INV: d != 0</span>
+};
+
+rational <span class="tk-k">operator</span>+(rational a, rational b) {
+  rational result;
+  result.n = a.n * b.d + a.d * b.n;
+  result.d = a.d * b.d;
+  <span class="tk-k">return</span> result;
+}
+
+<span class="tk-k">std</span>::ostream&amp; <span class="tk-k">operator</span>&lt;&lt;(<span class="tk-k">std</span>::ostream&amp; out, rational r) {
+  <span class="tk-k">return</span> out &lt;&lt; r.n &lt;&lt; <span class="tk-s">" / "</span> &lt;&lt; r.d;
+}
+
+<span class="tk-k">std</span>::istream&amp; <span class="tk-k">operator</span>&gt;&gt;(<span class="tk-k">std</span>::istream&amp; in, rational&amp; r) {
+  <span class="tk-k">char</span> c;
+  <span class="tk-k">return</span> in &gt;&gt; r.n &gt;&gt; c &gt;&gt; r.d;
+}
+
+<span class="tk-k">int</span> main() {
+  rational r;
+  rational s;
+  <span class="tk-k">std</span>::cin &gt;&gt; r &gt;&gt; s;
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"sum is "</span> &lt;&lt; r + s &lt;&lt; <span class="tk-s">".\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>sum is 17 / 12.</code></pre>
+<div class="box"><h3 id="we-4">Beispiel 4: Warum <code>&lt;&lt;</code> den Stream zurückgeben muss</h3>
+<ol class="gq">
+  <li>Schreibe <code>std::cout &lt;&lt; r &lt;&lt; "\n";</code> als verschachtelte Funktionsaufrufe.
+  <details><summary>Antwort</summary><div><p><code>operator&lt;&lt;(operator&lt;&lt;(std::cout, r), "\n")</code>. Der innere Aufruf ist unsere Überladung, der äussere die Standardüberladung für Text.</p></div></details></li>
+  <li>Was würde der äussere Aufruf erhalten, wenn unsere Überladung <code>void</code> zurückgäbe?
+  <details><summary>Antwort</summary><div><p>Nichts: <code>operator&lt;&lt;(void, "\n")</code> ergibt keinen Sinn, und der Compiler weist die Zeile zurück (S. 157). Mit <code>std::ostream&amp;</code> gibt der innere Aufruf <code>std::cout</code> selbst zurück.</p></div></details></li>
+  <li>Warum <code>std::ostream&amp;</code> und nicht <code>std::ostream</code> als Rückgabetyp?
+  <details><summary>Antwort</summary><div><p>Ein Stream lässt sich nicht kopieren (es gibt nur eine Konsole), und die nächste Ausgabe soll in genau denselben Stream gehen. Eine Referenz ist dieser Stream unter einem anderen Namen.</p></div></details></li>
+</ol></div>
+
+<h2 id="s8-invariant">8. Das offene Problem: Invarianten (Skript 12.6)</h2>
+<p>Unser <code>rational</code> verhält sich nun wie ein eingebauter Typ. Ein Problem bleibt (S. 159): Niemand wird daran gehindert, die Invariante zu verletzen.</p>
+<pre class="code"><code>rational r;
+r.n = 1;
+r.d = 1;
+<span class="tk-c">// ... viel später ...</span>
+r.d--;      <span class="tk-c">// nun d == 0: r ist keine rationale Zahl mehr</span></code></pre>
+<p>Alle Member sind für alle zugänglich. Das Struct kann sich nicht selbst schützen. Lektion 10 führt <strong>Klassen</strong> mit privaten Membern ein, die genau dieses Problem lösen.</p>
+
+<h2 id="s9-coding-tasks">9. Eigene Typen bauen: Programmieraufgaben</h2>
+<p>Jede Aufgabe gibt dir einen Vertrag; du schreibst die Funktionsrümpfe mithilfe der sechs Fragen der <a class="xl" href="inf-method.html">Aufgabenmethode</a> und der <a class="xl" href="#op-method">Methode zur Operatorüberladung</a>. Neue Muster in dieser Lektion:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Muster</th><th>Form</th></tr></thead>
+<tbody>
+<tr><td>Operator als Funktion</td><td><code>T operator+(T a, T b) { T result; …; return result; }</code></td></tr>
+<tr><td>verkettbare Ausgabe</td><td><code>std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, T x) { return out &lt;&lt; …; }</code></td></tr>
+<tr><td>Änderung per Referenz</td><td><code>void tick(T&amp; t)</code>, <code>T&amp; operator+=(T&amp; a, T b) { …; return a; }</code></td></tr>
+<tr><td>den Verweisen folgen</td><td><code>while (v[i].next != -1) i = v[i].next;</code></td></tr>
+</tbody></table></div>
+
+<div class="task" id="task-1"><h3 id="ct-1">Programmieraufgabe 1: rationale Zahlen addieren und vergleichen (Skript Abschnitte 12.5.3 und 12.5.5)</h3>
+<p>Ein- und Ausgabe für <code>rational</code> sind vorgegeben. Schreibe <code>operator+</code> und <code>operator==</code>, sodass das Programm zwei rationale Zahlen einliest, ihre Summe ausgibt und angibt, ob sie gleich sind.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Memberzugriff (<a class="xl" href="#s2-struct">Abschnitt 2</a>), Rückgabe eines Structs (<a class="xl" href="#s4-functions">Abschnitt 4</a>) und die <a class="xl" href="#op-method">Methode zur Operatorüberladung</a>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> zwei rationale Zahlen mit Nennern ungleich null.</li>
+  <li><strong>Am Ende muss gelten:</strong> <code>a + b</code> ist eine rationale Zahl mit dem Wert $a + b$ (ungekürzt); <code>a == b</code> ist genau dann wahr, wenn die Werte gleich sind, auch bei 2/3 und 4/6.</li>
+  <li><strong>Die Lücke:</strong> die Formel für die Summe und ein Gleichheitstest, der ohne Kürzen funktioniert.</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe die beiden Funktionsrümpfe und drücke dann <em>Prüfen</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;2/3 3/4&quot;,&quot;out&quot;:&quot;17 / 12\nnot equal&quot;},{&quot;in&quot;:&quot;2/3 4/6&quot;,&quot;out&quot;:&quot;24 / 18\nequal&quot;},{&quot;in&quot;:&quot;1/2 1/2&quot;,&quot;out&quot;:&quot;4 / 4\nequal&quot;},{&quot;in&quot;:&quot;-1/2 1/2&quot;,&quot;out&quot;:&quot;0 / 4\nnot equal&quot;},{&quot;in&quot;:&quot;5/1 3/7&quot;,&quot;out&quot;:&quot;38 / 7\nnot equal&quot;},{&quot;in&quot;:&quot;0/1 0/5&quot;,&quot;out&quot;:&quot;0 / 5\nequal&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> rational {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">int</span> d; <span class="tk-c">// INV: d != 0</span>
+};
+
+<span class="tk-c">// POST: Rückgabewert ist die Summe von a und b</span>
+rational <span class="tk-k">operator</span>+(rational a, rational b) {
+  <span class="tk-k">return</span> a; <span class="tk-c">// ergänzen</span>
+}
+
+<span class="tk-c">// POST: gibt genau dann true zurück, wenn a und b dieselbe rationale Zahl sind</span>
+<span class="tk-k">bool</span> <span class="tk-k">operator</span>==(rational a, rational b) {
+  <span class="tk-k">return</span> <span class="tk-k">false</span>; <span class="tk-c">// ergänzen</span>
+}
+
+<span class="tk-c">// POST: r wurde in out geschrieben</span>
+<span class="tk-k">std</span>::ostream&amp; <span class="tk-k">operator</span>&lt;&lt;(<span class="tk-k">std</span>::ostream&amp; out, rational r) {
+  <span class="tk-k">return</span> out &lt;&lt; r.n &lt;&lt; <span class="tk-s">" / "</span> &lt;&lt; r.d;
+}
+
+<span class="tk-c">// PRE:  in beginnt mit einer rationalen Zahl der Form "n/d"</span>
+<span class="tk-c">// POST: r wurde aus in gelesen</span>
+<span class="tk-k">std</span>::istream&amp; <span class="tk-k">operator</span>&gt;&gt;(<span class="tk-k">std</span>::istream&amp; in, rational&amp; r) {
+  <span class="tk-k">char</span> c; <span class="tk-c">// Trennzeichen, z. B. '/'</span>
+  <span class="tk-k">return</span> in &gt;&gt; r.n &gt;&gt; c &gt;&gt; r.d;
+}
+
+<span class="tk-k">int</span> main() {
+  rational r;
+  rational s;
+  <span class="tk-k">std</span>::cin &gt;&gt; r &gt;&gt; s;
+  <span class="tk-k">std</span>::cout &lt;&lt; r + s &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">if</span> (r == s)
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"equal\n"</span>;
+  <span class="tk-k">else</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"not equal\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Die fünf Schritte für <code>operator+</code>.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Name <code>operator+</code>; zwei Parameter, linker zuerst; ändert nichts, also per Wert; gibt einen neuen <code>rational</code>-Wert zurück; noch nichts wiederzuverwenden.</p></div></details></li>
+  <li><strong>Die Formel und eine Kontrolle der Invariante.</strong>
+  <details><summary>Meine Antwort</summary><div><p>n = a.n · b.d + a.d · b.n, d = a.d · b.d. Da a.d ≠ 0 und b.d ≠ 0, gilt auch d ≠ 0: Die Summe erhält die Invariante.</p></div></details></li>
+  <li><strong>Warum nicht <code>a.n == b.n &amp;&amp; a.d == b.d</code>?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Das würde 2/3 ≠ 4/6 ergeben. Gleicher Wert bedeutet $a_n/a_d = b_n/b_d$; multipliziere beide Seiten mit $a_d b_d \ne 0$: $a_n b_d = a_d b_n$. Nur ganze Zahlen, keine Division, keine Rundung.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (von StudyHub erstellt, nach Skript S. 154 und 156, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Jeder Operator ist eine kurze Funktion: Berechne die Member des Ergebnisses; vergleiche die Kreuzprodukte.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Seite „+“: Nimm eine neue zusammengeklebte Schachtel. Oben steht oben mal das andere unten plus unten mal das andere oben, unten das Produkt der beiden unteren Werte.</p></div><div class="sp-formal">
+<pre class="code"><code>rational result;
+result.n = a.n * b.d + a.d * b.n;
+result.d = a.d * b.d;
+<span class="tk-k">return</span> result;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Seite „==“: Multipliziere über Kreuz und vergleiche zwei ganze Zahlen.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> a.n * b.d == a.d * b.n;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="2/3 4/6"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> rational {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">int</span> d; <span class="tk-c">// INV: d != 0</span>
+};
+
+<span class="tk-c">// POST: Rückgabewert ist die Summe von a und b</span>
+rational <span class="tk-k">operator</span>+(rational a, rational b) {
+  rational result;
+  result.n = a.n * b.d + a.d * b.n;
+  result.d = a.d * b.d;
+  <span class="tk-k">return</span> result;
+}
+
+<span class="tk-c">// POST: gibt genau dann true zurück, wenn a und b dieselbe rationale Zahl sind</span>
+<span class="tk-k">bool</span> <span class="tk-k">operator</span>==(rational a, rational b) {
+  <span class="tk-k">return</span> a.n * b.d == a.d * b.n;
+}
+
+<span class="tk-c">// POST: r wurde in out geschrieben</span>
+<span class="tk-k">std</span>::ostream&amp; <span class="tk-k">operator</span>&lt;&lt;(<span class="tk-k">std</span>::ostream&amp; out, rational r) {
+  <span class="tk-k">return</span> out &lt;&lt; r.n &lt;&lt; <span class="tk-s">" / "</span> &lt;&lt; r.d;
+}
+
+<span class="tk-c">// PRE:  in beginnt mit einer rationalen Zahl der Form "n/d"</span>
+<span class="tk-c">// POST: r wurde aus in gelesen</span>
+<span class="tk-k">std</span>::istream&amp; <span class="tk-k">operator</span>&gt;&gt;(<span class="tk-k">std</span>::istream&amp; in, rational&amp; r) {
+  <span class="tk-k">char</span> c; <span class="tk-c">// Trennzeichen, z. B. '/'</span>
+  <span class="tk-k">return</span> in &gt;&gt; r.n &gt;&gt; c &gt;&gt; r.d;
+}
+
+<span class="tk-k">int</span> main() {
+  rational r;
+  rational s;
+  <span class="tk-k">std</span>::cin &gt;&gt; r &gt;&gt; s;
+  <span class="tk-k">std</span>::cout &lt;&lt; r + s &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">if</span> (r == s)
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"equal\n"</span>;
+  <span class="tk-k">else</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"not equal\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>24 / 18
+equal</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>2/3 + 3/4 aus dem Skript; gleiche Werte mit verschiedenen Membern (2/3, 4/6); identische Eingaben; ein negativer Zähler, der die Summe 0 ergibt; die ganze Zahl 5/1; und zwei unterschiedlich dargestellte Nullen, 0/1 und 0/5, die gleich sind.</p></div></details></li>
+  <li><strong>Wo könnte ein Überlauf von <code>int</code> auftreten?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Bei jeder Addition werden die Nenner multipliziert: Nach einigen Dutzend Summen überschreiten die Produkte $2^{31}$ (<a class="xl" href="inf-08.html#s4-signed">Lektion 8</a>). Kürzen mit dem ggT (<a class="xl" href="inf-07.html#s4-gcd">Lektion 7</a>) nach jeder Operation hält die Zahlen klein; das ist Stufe 2 der Leiter.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-opfun">Operator als Funktion</a> <a class="mvl" href="inf-method.html#p-ostream">verkettbare Ausgabe</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Übernimm die Signatur genau</strong> wie vorgegeben; die Tests rufen sie auf.</li>
+  <li><strong>Schreibe zuerst die Mathematik auf Papier</strong>, Member für Member.</li>
+  <li><strong>Denke bei Gleichheit an „gleicher Wert“</strong>, nicht an „gleiche Member“.</li>
+</ol>
+<p>Kurz: „eine Funktion pro Zeichen; zuerst die Mathematik, dann die Member“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Schreibe <code>operator!=</code> für rationale Zahlen durch Wiederverwendung von <code>==</code>.</p>
+  <details><summary>Antwort</summary><div><p><code>bool operator!=(rational a, rational b) { return !(a == b); }</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe <code>rational reduce(rational r)</code> mit einer Funktion <code>gcd</code>, sodass aus 24/18 der Bruch 4/3 wird.</p>
+  <details><summary>Antwort</summary><div><p><code>int g = gcd(std::abs(r.n), std::abs(r.d)); if (g != 0) { r.n /= g; r.d /= g; } return r;</code> mit ggT aus Lektion 7 und <code>&lt;cstdlib&gt;</code> für <code>std::abs</code>. (0/5 ergibt g = 5 und 0/1.)</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe bei geschlossenen Antworten <code>operator+</code> und <code>operator==</code> im Editor oben und drücke Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-2"><h3 id="ct-2">Programmieraufgabe 2: Vektoren im Raum (nach IFMP Januar 2016, Aufgabe 6, 8 Punkte)</h3>
+<p>Die Prüfung deklarierte einen 3D-Vektortyp und verlangte Skalarmultiplikation (3 Punkte) und Ausgabe im Format <code>(x, y, z)</code> (5 Punkte); <code>2 * v + 3 * w</code> mit v = (1, 2, 3) und w = (3, 4, 5) muss <code>(11, 16, 21)</code> ausgeben. Das Struct der Prüfung speichert ein Array und hat Konstruktoren (Lektionen 10 und 14); hier hat es drei Member. Du schreibst alle drei Operatoren.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Aggregat-Initialisierung (<a class="xl" href="#s3-init">Abschnitt 3</a>), die <a class="xl" href="#op-method">Methode zur Operatorüberladung</a> und der Ausgabeoperator aus <a class="xl" href="#s7-compare-io">Abschnitt 7</a>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> zwei Vektoren v, w und eine reelle Zahl s.</li>
+  <li><strong>Am Ende muss gelten:</strong> $v + w = (v_1 + w_1, v_2 + w_2, v_3 + w_3)$, $s v = (s v_1, s v_2, s v_3)$, und die Ausgabe ist genau <code>(x, y, z)</code> mit einem Komma und einem Leerzeichen zwischen den Zahlen.</li>
+  <li><strong>Die Lücke:</strong> die Parameterreihenfolge von <code>2 * v</code> und das genaue Ausgabeformat.</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe die drei Funktionsrümpfe und drücke dann <em>Prüfen</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;1 2 3 3 4 5&quot;,&quot;out&quot;:&quot;(11, 16, 21)&quot;},{&quot;in&quot;:&quot;0 0 0 0 0 0&quot;,&quot;out&quot;:&quot;(0, 0, 0)&quot;},{&quot;in&quot;:&quot;0.5 -1 2 1 1 1&quot;,&quot;out&quot;:&quot;(4, 1, 7)&quot;},{&quot;in&quot;:&quot;1 0 0 0 1 0&quot;,&quot;out&quot;:&quot;(2, 3, 0)&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> vec3 {
+  <span class="tk-k">double</span> x;
+  <span class="tk-k">double</span> y;
+  <span class="tk-k">double</span> z;
+};
+
+<span class="tk-c">// POST: gibt v + w zurück (Vektoraddition)</span>
+vec3 <span class="tk-k">operator</span>+(vec3 v, vec3 w) {
+  <span class="tk-k">return</span> v; <span class="tk-c">// ergänzen</span>
+}
+
+<span class="tk-c">// POST: gibt s * v zurück (Skalarmultiplikation)</span>
+vec3 <span class="tk-k">operator</span>*(<span class="tk-k">double</span> s, vec3 v) {
+  <span class="tk-k">return</span> v; <span class="tk-c">// ergänzen</span>
+}
+
+<span class="tk-c">// POST: schreibt v im Format (x, y, z) in out</span>
+<span class="tk-k">std</span>::ostream&amp; <span class="tk-k">operator</span>&lt;&lt;(<span class="tk-k">std</span>::ostream&amp; out, vec3 v) {
+  <span class="tk-k">return</span> out; <span class="tk-c">// ergänzen</span>
+}
+
+<span class="tk-k">int</span> main() {
+  vec3 v;
+  vec3 w;
+  <span class="tk-k">std</span>::cin &gt;&gt; v.x &gt;&gt; v.y &gt;&gt; v.z &gt;&gt; w.x &gt;&gt; w.y &gt;&gt; w.z;
+  <span class="tk-k">std</span>::cout &lt;&lt; 2 * v + 3 * w &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Welche Operatoren werden in <code>2 * v + 3 * w</code> aufgerufen, in welcher Reihenfolge?</strong>
+  <details><summary>Meine Antwort</summary><div><p><code>*</code> bindet stärker als <code>+</code>: <code>operator*(2, v)</code>, <code>operator*(3, w)</code>, dann <code>operator+</code> der beiden Ergebnisse, danach <code>operator&lt;&lt;</code>. Der int-Wert 2 wird für den ersten Parameter in <code>double</code> umgewandelt.</p></div></details></li>
+  <li><strong>Warum <code>operator*(double s, vec3 v)</code> und nicht <code>(vec3 v, double s)</code>?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Der linke Operand ist der erste Parameter. Bei <code>2 * v</code> steht die Zahl links. Für <code>v * 2</code> brauchst du eine zweite Überladung.</p></div></details></li>
+  <li><strong>Wie baust du das Ergebnis in einer Zeile?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Aggregat-Initialisierung: <code>vec3 result = {v.x + w.x, v.y + w.y, v.z + w.z};</code></p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (von StudyHub erstellt, nach der Idee der offiziellen Lösung, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Zwei arithmetische Operatoren geben einen neuen <code>vec3</code>-Wert zurück; ein Ausgabeoperator gibt den Stream zurück.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Seite „+“: eine neue zusammengeklebte Schachtel, jede kleine Schachtel die Summe der entsprechenden beiden.</p></div><div class="sp-formal">
+<pre class="code"><code>vec3 result = {v.x + w.x, v.y + w.y, v.z + w.z};
+<span class="tk-k">return</span> result;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Seite „*“: die Zahl mal jede kleine Schachtel.</p></div><div class="sp-formal">
+<pre class="code"><code>vec3 result = {s * v.x, s * v.y, s * v.z};
+<span class="tk-k">return</span> result;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Seite „an die Wand schreiben“: Klammer, die drei Zahlen mit Komma und Leerzeichen, Klammer. Gib die Wand zurück.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> out &lt;&lt; <span class="tk-s">"("</span> &lt;&lt; v.x &lt;&lt; <span class="tk-s">", "</span> &lt;&lt; v.y &lt;&lt; <span class="tk-s">", "</span> &lt;&lt; v.z &lt;&lt; <span class="tk-s">")"</span>;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="1 2 3 3 4 5"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> vec3 {
+  <span class="tk-k">double</span> x;
+  <span class="tk-k">double</span> y;
+  <span class="tk-k">double</span> z;
+};
+
+<span class="tk-c">// POST: gibt v + w zurück (Vektoraddition)</span>
+vec3 <span class="tk-k">operator</span>+(vec3 v, vec3 w) {
+  vec3 result = {v.x + w.x, v.y + w.y, v.z + w.z};
+  <span class="tk-k">return</span> result;
+}
+
+<span class="tk-c">// POST: gibt s * v zurück (Skalarmultiplikation)</span>
+vec3 <span class="tk-k">operator</span>*(<span class="tk-k">double</span> s, vec3 v) {
+  vec3 result = {s * v.x, s * v.y, s * v.z};
+  <span class="tk-k">return</span> result;
+}
+
+<span class="tk-c">// POST: schreibt v im Format (x, y, z) in out</span>
+<span class="tk-k">std</span>::ostream&amp; <span class="tk-k">operator</span>&lt;&lt;(<span class="tk-k">std</span>::ostream&amp; out, vec3 v) {
+  <span class="tk-k">return</span> out &lt;&lt; <span class="tk-s">"("</span> &lt;&lt; v.x &lt;&lt; <span class="tk-s">", "</span> &lt;&lt; v.y &lt;&lt; <span class="tk-s">", "</span> &lt;&lt; v.z &lt;&lt; <span class="tk-s">")"</span>;
+}
+
+<span class="tk-k">int</span> main() {
+  vec3 v;
+  vec3 w;
+  <span class="tk-k">std</span>::cin &gt;&gt; v.x &gt;&gt; v.y &gt;&gt; v.z &gt;&gt; w.x &gt;&gt; w.y &gt;&gt; w.z;
+  <span class="tk-k">std</span>::cout &lt;&lt; 2 * v + 3 * w &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>(11, 16, 21)</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Das Beispiel aus der Prüfung; der Nullvektor; ein Bruch und eine negative Zahl, 2 · (0,5; −1; 2) + 3 · (1; 1; 1) = (4; 1; 7); und Einheitsvektoren, die zeigen, dass die Komponenten nicht vertauscht werden.</p></div></details></li>
+  <li><strong>Die offizielle Lösung verwendete eine Schleife über das Array mit „falls nicht das letzte Element, gib ein Komma aus“. Warum brauchen wir das nicht?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Mit drei benannten Membern schreiben wir die Trennzeichen von Hand. Bei einem Array oder Vektor verwendest du eine Schleife, und das Komma steht nur zwischen den Elementen: Die Prüfung „nicht nach dem letzten“ ist eine typische Quelle für Formatfehler.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-opfun">Operator als Funktion</a> <a class="mvl" href="inf-method.html#p-ostream">verkettbare Ausgabe</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Linker Operand = erster Parameter.</strong> Vergleiche ihn mit der Verwendung in <code>main</code>.</li>
+  <li><strong>Übernimm das Ausgabeformat Zeichen für Zeichen</strong> aus der Nachbedingung; die Tests vergleichen exakt.</li>
+  <li><strong>Gib den Stream zurück</strong>, sonst kompiliert <code>&lt;&lt; "\n"</code> nach deiner Ausgabe nicht.</li>
+</ol>
+<p>Kurz: „Reihenfolge wie im Ausdruck, Format wie in der Nachbedingung“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Schreibe die Deklaration, mit der auch <code>v * 2</code> funktioniert.</p>
+  <details><summary>Antwort</summary><div><p><code>vec3 operator*(vec3 v, double s) { return s * v; }</code>, unter Wiederverwendung des anderen Operators.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe <code>double operator*(vec3 v, vec3 w)</code>, das Skalarprodukt. Kann es neben den Skalarmultiplikationen existieren?</p>
+  <details><summary>Antwort</summary><div><p><code>return v.x * w.x + v.y * w.y + v.z * w.z;</code>. Ja: Die Parametertypen unterscheiden sich, also auch die Signaturen.</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe bei geschlossenen Antworten die drei Operatoren im Editor oben und drücke Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-3"><h3 id="ct-3">Programmieraufgabe 3: eine tickende Uhr (nach Informatikprüfung Sommer 2010, Aufgabe 5)</h3>
+<p>Die Sommerprüfung 2010 enthielt eine Uhr mit Stunden, Minuten und Sekunden, einer Funktion <code>tick()</code> für eine Sekunde und einem Ausgabeoperator im Format <code>h:m:s</code> ohne führende Nullen (<code>1:2:20</code> ist in Ordnung). Dort war es eine Klasse; hier ist es ein Struct mit einer freien Funktion.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Ein Referenzparameter, der die Variable des Aufrufers ändert (<a class="xl" href="inf-05.html#s6-pass-by-reference">Lektion 5</a>), <code>%</code> (<a class="xl" href="inf-02.html#modulo">Lektion 2</a>) und der Ausgabeoperator aus <a class="xl" href="#s7-compare-io">Abschnitt 7</a>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> eine Uhrzeit mit h &lt; 24, m &lt; 60, s &lt; 60 (die Invariante).</li>
+  <li><strong>Am Ende muss gelten:</strong> Nach <code>tick(t)</code> ist t eine Sekunde später, und die Invariante gilt weiterhin; nach 23:59:59 folgt 0:0:0.</li>
+  <li><strong>Die Lücke:</strong> Wann gibt es einen Übertrag zu den Minuten, wann zu den Stunden?</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe die Funktionsrümpfe von <code>tick</code> und <code>operator&lt;&lt;</code> und drücke dann <em>Prüfen</em>. Das Programm liest eine Uhrzeit und eine Zahl k ein, lässt die Uhr k-mal ticken und gibt sie aus.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;23 59 58 3&quot;,&quot;out&quot;:&quot;0:0:1&quot;},{&quot;in&quot;:&quot;12 0 0 0&quot;,&quot;out&quot;:&quot;12:0:0&quot;},{&quot;in&quot;:&quot;9 59 59 1&quot;,&quot;out&quot;:&quot;10:0:0&quot;},{&quot;in&quot;:&quot;0 0 0 3661&quot;,&quot;out&quot;:&quot;1:1:1&quot;},{&quot;in&quot;:&quot;23 59 59 86400&quot;,&quot;out&quot;:&quot;23:59:59&quot;},{&quot;in&quot;:&quot;13 5 9 50&quot;,&quot;out&quot;:&quot;13:5:59&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> clock_time {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> h; <span class="tk-c">// INV: h &lt; 24</span>
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> m; <span class="tk-c">// INV: m &lt; 60</span>
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> s; <span class="tk-c">// INV: s &lt; 60</span>
+};
+
+<span class="tk-c">// POST: t ist eine Sekunde später (nach 23:59:59 folgt 0:0:0)</span>
+<span class="tk-k">void</span> tick(clock_time&amp; t) {
+  <span class="tk-c">// ergänzen</span>
+}
+
+<span class="tk-c">// POST: t wurde im Format h:m:s in out geschrieben</span>
+<span class="tk-k">std</span>::ostream&amp; <span class="tk-k">operator</span>&lt;&lt;(<span class="tk-k">std</span>::ostream&amp; out, clock_time t) {
+  <span class="tk-k">return</span> out; <span class="tk-c">// ergänzen</span>
+}
+
+<span class="tk-k">int</span> main() {
+  clock_time t;
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> k;
+  <span class="tk-k">std</span>::cin &gt;&gt; t.h &gt;&gt; t.m &gt;&gt; t.s &gt;&gt; k;
+  <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt; k; ++i)
+    tick(t);
+  <span class="tk-k">std</span>::cout &lt;&lt; t &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Warum ist der Parameter von <code>tick</code> eine Referenz?</strong>
+  <details><summary>Meine Antwort</summary><div><p>tick muss die Uhr des Aufrufers ändern. Mit <code>clock_time t</code> würde eine Kopie ticken, genau wie beim Fehler mit <code>+=</code> aus Beispiel 3.</p></div></details></li>
+  <li><strong>Wann gibt es einen Übertrag?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Die Sekunden erreichen 60: zurück auf 0, eine Minute mehr. Erst dann können die Minuten 60 erreichen: zurück auf 0, eine Stunde mehr. Die Stunden springen bei 24 wieder auf 0.</p></div></details></li>
+  <li><strong>Gilt die Invariante nach tick weiterhin?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Ja: Jeder Member, der seine Grenze erreicht, wird sofort auf 0 gesetzt, und <code>% 24</code> hält h unter 24.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (von StudyHub erstellt, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Addiere eine Sekunde; übertrage nur dann nach aussen, wenn ein Member seine Grenze erreicht; Ausgabe mit Doppelpunkten.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Eine Sekunde mehr. Zeigt die Sekundenschachtel 60, leere sie und addiere eine Minute.</p></div><div class="sp-formal">
+<pre class="code"><code>t.s = t.s + 1;
+<span class="tk-k">if</span> (t.s == 60) {
+  t.s = 0;
+  t.m = t.m + 1;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Zeigt nun die Minutenschachtel 60, leere sie und stelle die Stunde weiter, nach 23 wieder auf 0.</p></div><div class="sp-formal">
+<pre class="code"><code>  <span class="tk-k">if</span> (t.m == 60) {
+    t.m = 0;
+    t.h = (t.h + 1) % 24;
+  }
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>An die Wand: Stunden, Doppelpunkt, Minuten, Doppelpunkt, Sekunden.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> out &lt;&lt; t.h &lt;&lt; <span class="tk-s">":"</span> &lt;&lt; t.m &lt;&lt; <span class="tk-s">":"</span> &lt;&lt; t.s;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="23 59 58 3"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> clock_time {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> h; <span class="tk-c">// INV: h &lt; 24</span>
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> m; <span class="tk-c">// INV: m &lt; 60</span>
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> s; <span class="tk-c">// INV: s &lt; 60</span>
+};
+
+<span class="tk-c">// POST: t ist eine Sekunde später (nach 23:59:59 folgt 0:0:0)</span>
+<span class="tk-k">void</span> tick(clock_time&amp; t) {
+  t.s = t.s + 1;
+  <span class="tk-k">if</span> (t.s == 60) {
+    t.s = 0;
+    t.m = t.m + 1;
+    <span class="tk-k">if</span> (t.m == 60) {
+      t.m = 0;
+      t.h = (t.h + 1) % 24;
+    }
+  }
+}
+
+<span class="tk-c">// POST: t wurde im Format h:m:s in out geschrieben</span>
+<span class="tk-k">std</span>::ostream&amp; <span class="tk-k">operator</span>&lt;&lt;(<span class="tk-k">std</span>::ostream&amp; out, clock_time t) {
+  <span class="tk-k">return</span> out &lt;&lt; t.h &lt;&lt; <span class="tk-s">":"</span> &lt;&lt; t.m &lt;&lt; <span class="tk-s">":"</span> &lt;&lt; t.s;
+}
+
+<span class="tk-k">int</span> main() {
+  clock_time t;
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> k;
+  <span class="tk-k">std</span>::cin &gt;&gt; t.h &gt;&gt; t.m &gt;&gt; t.s &gt;&gt; k;
+  <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt; k; ++i)
+    tick(t);
+  <span class="tk-k">std</span>::cout &lt;&lt; t &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>0:0:1</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>k = 0 (nichts ändert sich); Übertrag (9:59:59 → 10:0:0); Mitternacht (23:59:58 + 3); 3661 Sekunden = 1 h 1 min 1 s; ein ganzer Tag, 86400 Ticks, muss wieder dieselbe Uhrzeit ergeben; und ein Tick ohne Übertrag.</p></div></details></li>
+  <li><strong>Die ursprüngliche Prüfung schrieb <code>h_ += (m_ += (s_ += 1) / 60) / 60;</code> und dann drei <code>%=</code>. Ist das dasselbe?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Ja, sofern die Invariante zuvor galt: s + 1 ist höchstens 60, also ist (s + 1) / 60 der Übertrag 0 oder 1, und so weiter. Kurz, aber schwer lesbar; die Prüfung verlangte eine Erklärung, keine Bewunderung.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-opref">Änderung per Referenz</a> <a class="mvl" href="inf-method.html#p-ostream">verkettbare Ausgabe</a> <a class="mvl" href="inf-method.html#p-mod">zyklisch umbrechen mit %</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Ändert die Funktion das Argument?</strong> Referenzparameter, kein Rückgabewert nötig.</li>
+  <li><strong>Überträge gehen von der kleinsten Einheit nach aussen</strong>, jeweils nur, wenn die vorherige ihre Grenze überschritten hat.</li>
+  <li><strong>Teste die Grenzen:</strong> 59, 60 und Mitternacht.</li>
+</ol>
+<p>Kurz: „Referenz hinein, Übertrag nach aussen, Mitternacht testen“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Was gibt das Programm bei der Eingabe <code>0 59 59 2</code> aus?</p>
+  <details><summary>Antwort</summary><div><p><code>1:0:1</code>.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe <code>unsigned int seconds(clock_time t)</code>, die Sekunden seit Mitternacht, und <code>bool operator&lt;(clock_time a, clock_time b)</code> mithilfe dieser Funktion.</p>
+  <details><summary>Antwort</summary><div><p><code>return 3600 * t.h + 60 * t.m + t.s;</code> und <code>return seconds(a) &lt; seconds(b);</code></p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe bei geschlossenen Antworten <code>tick</code> und <code>operator&lt;&lt;</code> im Editor oben und drücke Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-4"><h3 id="ct-4">Programmieraufgabe 4: Wer ist der König? (nach Informatikprüfung Sommer 2011, Aufgabe 6, 20 Punkte)</h3>
+<p>Auf dem Planeten Plato hat jeder Bewohner genau einen Vorgesetzten, der ebenfalls Bewohner ist. Nur Könige haben keinen Vorgesetzten, und es gibt mehrere Könige. Die Prüfung verlangte (a) ein Struct mit den Initialen eines Bewohners, dem Alter in Jahren und dem Index seines Vorgesetzten, −1 für einen König (10 Punkte); und (b) eine Funktion, die den Index des Königs eines gegebenen Bewohners findet, oder −1, falls dieser Bewohner ein König ist (10 Punkte). Es gab keine Zyklen. Die Prüfung verwendete ein Array; wir verwenden einen Vektor.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Ein Vektor von Structs und Memberzugriff über einen Index, <code>people[i].master</code>; eine <code>while</code>-Schleife, die einer Kette folgt (wie die 3n + 1-Schleife aus <a class="xl" href="inf-03.html">Lektion 3</a>); Übergabe eines Vektors per konstanter Referenz (<a class="xl" href="inf-05.html#s8-const-references">Lektion 5</a>).</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> die Bewohner, nur lesbar; ein gültiger Index; keine Zyklen.</li>
+  <li><strong>Am Ende muss gelten:</strong> Der Index des Bewohners an der Spitze der Kette der Vorgesetzten, oder −1, falls der Bewohner keinen Vorgesetzten hat.</li>
+  <li><strong>Die Lücke:</strong> Warum endet das Folgen der Vorgesetzten? Und der Sonderfall der Könige.</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Das Struct ist deklariert; schreibe den Funktionsrumpf von <code>find_king</code> und drücke dann <em>Prüfen</em>. Eingabe: n, danach n Zeilen „Initialen Alter Vorgesetzter“, danach der Index.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;5\nAK 80 -1\nBL 50 0\nCM 20 1\nDN 70 -1\nEO 30 3\n2&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;5\nAK 80 -1\nBL 50 0\nCM 20 1\nDN 70 -1\nEO 30 3\n0&quot;,&quot;out&quot;:&quot;-1&quot;},{&quot;in&quot;:&quot;5\nAK 80 -1\nBL 50 0\nCM 20 1\nDN 70 -1\nEO 30 3\n4&quot;,&quot;out&quot;:&quot;3&quot;},{&quot;in&quot;:&quot;3\nXA 9 2\nYB 9 -1\nZC 9 1\n0&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;1\nQQ 1 -1\n0&quot;,&quot;out&quot;:&quot;-1&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-k">struct</span> resident {
+  <span class="tk-k">std</span>::string initials; <span class="tk-c">// Anfangsbuchstaben von Vor- und Nachname</span>
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> age;     <span class="tk-c">// in Jahren</span>
+  <span class="tk-k">int</span> master;           <span class="tk-c">// Index des Vorgesetzten, -1 für einen König</span>
+};
+
+<span class="tk-c">// PRE:  die Verweise enthalten keine Zyklen; 0 &lt;= index &lt; std::ssize(people)</span>
+<span class="tk-c">// POST: gibt den Index des Königs von people[index] zurück,</span>
+<span class="tk-c">//       oder -1, falls people[index] König ist</span>
+<span class="tk-k">int</span> find_king(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;resident&gt;&amp; people, <span class="tk-k">int</span> index) {
+  <span class="tk-k">return</span> -1; <span class="tk-c">// ergänzen</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::vector&lt;resident&gt; people(n);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i)
+    <span class="tk-k">std</span>::cin &gt;&gt; people[i].initials &gt;&gt; people[i].age &gt;&gt; people[i].master;
+  <span class="tk-k">int</span> index;
+  <span class="tk-k">std</span>::cin &gt;&gt; index;
+  <span class="tk-k">std</span>::cout &lt;&lt; find_king(people, index) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Warum passen die Initialen in einen <code>std::string</code> und warum ist master ein <code>int</code>, nicht <code>unsigned int</code>?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Ein String kann beliebig viele Buchstaben aufnehmen (zwei <code>char</code>-Member würden auch reichen). master muss −1 enthalten können, also vorzeichenbehaftet sein.</p></div></details></li>
+  <li><strong>Wie gehst du die Kette nach oben?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Beginne mit i = index; solange <code>people[i].master != -1</code> gilt, setze <code>i = people[i].master</code>. Wenn die Schleife endet, hat i keinen Vorgesetzten: Er ist der König.</p></div></details></li>
+  <li><strong>Warum endet die Schleife, und was ist mit Königen?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Keine Zyklen: Jeder Schritt führt zu einem neuen Bewohner, und es gibt nur n. Also erreichen wir nach höchstens n − 1 Schritten jemanden ohne Vorgesetzten. Ist people[index] selbst König, würde die Schleife nicht laufen und index zurückgeben; die Nachbedingung verlangt −1, also prüfe das zuerst.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (von StudyHub erstellt, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Sonderfall „ist König“; danach den Verweisen auf Vorgesetzte folgen, bis es keinen mehr gibt.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Hat dieser Bewohner keinen Vorgesetzten, ist er selbst König: Die Antwort ist −1.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (people[index].master == -1) <span class="tk-k">return</span> -1;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Sonst gehe immer zur Tür des Vorgesetzten weiter, bis du jemanden triffst, der niemandem untersteht.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> i = index;
+<span class="tk-k">while</span> (people[i].master != -1)
+  i = people[i].master;
+<span class="tk-k">return</span> i;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="5\nAK 80 -1\nBL 50 0\nCM 20 1\nDN 70 -1\nEO 30 3\n2"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-k">struct</span> resident {
+  <span class="tk-k">std</span>::string initials; <span class="tk-c">// Anfangsbuchstaben von Vor- und Nachname</span>
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> age;     <span class="tk-c">// in Jahren</span>
+  <span class="tk-k">int</span> master;           <span class="tk-c">// Index des Vorgesetzten, -1 für einen König</span>
+};
+
+<span class="tk-c">// PRE:  die Verweise enthalten keine Zyklen; 0 &lt;= index &lt; std::ssize(people)</span>
+<span class="tk-c">// POST: gibt den Index des Königs von people[index] zurück,</span>
+<span class="tk-c">//       oder -1, falls people[index] König ist</span>
+<span class="tk-k">int</span> find_king(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;resident&gt;&amp; people, <span class="tk-k">int</span> index) {
+  <span class="tk-k">if</span> (people[index].master == -1) <span class="tk-k">return</span> -1;
+  <span class="tk-k">int</span> i = index;
+  <span class="tk-k">while</span> (people[i].master != -1)
+    i = people[i].master;
+  <span class="tk-k">return</span> i;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::vector&lt;resident&gt; people(n);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i)
+    <span class="tk-k">std</span>::cin &gt;&gt; people[i].initials &gt;&gt; people[i].age &gt;&gt; people[i].master;
+  <span class="tk-k">int</span> index;
+  <span class="tk-k">std</span>::cin &gt;&gt; index;
+  <span class="tk-k">std</span>::cout &lt;&lt; find_king(people, index) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>0</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Zwei Königreiche: 2 → 1 → 0 (König 0) und 4 → 3 (König 3); Abfrage eines Königs (−1); ein Vorgesetzter mit <em>höherem</em> Index (0 → 2 → 1), den eine Schleife „von vorne“ übersehen würde; und ein einzelner Bewohner.</p></div></details></li>
+  <li><strong>Schreibe es rekursiv.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Eine Hilfsfunktion: <code>int top(people, i) { if (people[i].master == -1) return i; return top(people, people[i].master); }</code>, und <code>find_king</code> gibt −1 für einen König zurück, sonst <code>top(people, index)</code>. Basisfall: kein Vorgesetzter; Fortschritt: keine Zyklen.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-follow">den Verweisen folgen</a> <a class="mvl" href="inf-method.html#p-cref">konstante Referenz für grosse Eingaben</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Entwirf das Struct anhand der Liste in der Aufgabe</strong>, ein Member pro Eintrag; wähle Typen, die alle Werte aufnehmen können (−1!).</li>
+  <li><strong>Behandle den in der Nachbedingung genannten Sonderfall</strong> vor der Schleife.</li>
+  <li><strong>Sage in einer Zeile, warum die Schleife endet</strong>: hier die Vorbedingung „keine Zyklen“.</li>
+</ol>
+<p>Kurz: „ein Member pro Eintrag; Sonderfall zuerst; Verweisen bis zum Ende folgen“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Wie viele Schritte macht die Schleife im ersten Test ab Index 2?</p>
+  <details><summary>Antwort</summary><div><p>Zwei: 2 → 1 → 0.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe <code>int rank(const std::vector&lt;resident&gt;&amp; people, int index)</code>: die Anzahl Vorgesetzter über einem Bewohner (0 für einen König).</p>
+  <details><summary>Antwort</summary><div><p>Dieselbe Schleife mit einem Zähler: <code>int r = 0; int i = index; while (people[i].master != -1) { i = people[i].master; ++r; } return r;</code></p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe bei geschlossenen Antworten <code>find_king</code> im Editor oben und drücke Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<h3 id="why-it-s-cool">Was daran spannend ist</h3>
+<p>Durch Operatorüberladung lassen sich eigene Typen wie Mathematik lesen. <code>a + b</code> für zwei rationale Zahlen sieht genauso aus wie auf Papier, und niemand muss sich einen Funktionsnamen merken. Die Standardbibliothek verwendet dasselbe Werkzeug. <code>std::complex</code> ist eine Klasse (Template), die zwei Zahlen enthält, mit überladenem <code>+</code>, <code>*</code> und <code>&lt;&lt;</code>; <code>std::string</code> verkettet mit <code>+</code>. Physik- und Grafikcode mit Vektor- und Matrixtypen liest sich dadurch fast wie die Formeln im Lehrbuch.</p>
+
+<h2 id="worked-examples">Gemischte Beispiele vor den Übungen</h2>
+<div class="box"><h3 id="we-5">Beispiel 5: Structs in Structs (Skript S. 150)</h3>
+<p>Mit <code>rational</code> und <code>rational_vector_3</code> aus Abschnitt 2: <code>rational_vector_3 v = {{1, 2}, {3, 4}, {5, 6}};</code></p>
+<ol class="gq">
+  <li>Was ist <code>v.y.d</code>?
+  <details><summary>Antwort</summary><div><p>4: v.y ist die rationale Zahl 3/4, ihr d ist 4. Die inneren geschweiften Klammern initialisieren die inneren Structs der Reihe nach.</p></div></details></li>
+  <li>Schreibe <code>rational_vector_3 operator+(rational_vector_3 a, rational_vector_3 b)</code>.
+  <details><summary>Antwort</summary><div><p><code>rational_vector_3 r = {a.x + b.x, a.y + b.y, a.z + b.z}; return r;</code>. Jedes <code>+</code> hier ist das rationale <code>operator+</code>: Eine Überladung baut auf der anderen auf.</p></div></details></li>
+</ol></div>
+
+<div class="box"><h3 id="we-6">Beispiel 6: Was wird ausgegeben? (unäres und binäres Minus)</h3>
+<p>Mit dem unären Minus aus Abschnitt 6 und einem binären Minus <code>rational operator-(rational a, rational b) { return a + (-b); }</code>:</p>
+<pre class="code"><code>rational r = {1, 2};
+rational s = {1, 3};
+<span class="tk-k">std</span>::cout &lt;&lt; -r - s &lt;&lt; <span class="tk-s">"\n"</span>;</code></pre>
+<ol class="gq">
+  <li>Welche Überladungen werden in welcher Reihenfolge aufgerufen?
+  <details><summary>Antwort</summary><div><p><code>-r</code> ist unär (links davon steht nichts): <code>operator-(r)</code> ergibt −1/2. Dann das binäre <code>operator-(−1/2, s)</code>, das das unäre Minus auf s (−1/3) und <code>operator+</code> aufruft.</p></div></details></li>
+  <li>Die Ausgabe?
+  <details><summary>Antwort</summary><div><p>−1/2 + (−1/3) = (−1 · 3 + 2 · (−1)) / (2 · 3) = <code>-5 / 6</code>.</p></div></details></li>
+</ol></div>
+
+<h2 id="exercises">Übungen</h2>
+<p>Antworten von StudyHub, falls keine offizielle Lösung vorliegt; aller Code durch Kompilieren geprüft.</p>
+<div class="check">
+  <p><strong>Selbstbewertung:</strong> Verwende die angegebenen Punkte; Übungen 1–6 ergeben 45 Punkte. Mit <strong>36 von 45 Punkten und allen bestandenen Tests in Übung 6 bist du fertig</strong> mit Lektion 9. Übung 6 ist die Prüfungsaufgabe am Computer: Ohne sie reichen Multiple Choice und das Nachvollziehen von Code nicht aus.</p>
+</div>
+
+<h3 id="ex-1">Übung 1 (Überladungen, nach Skript 12.5.1) · 4 Punkte</h3>
+<p>Gegeben sind <code>int pow(int b, int e)</code> (f3) und <code>int pow(int e)</code> (f4) aus Abschnitt 5 sowie zusätzlich <code>double pow(double b, int e)</code> (f5). Welche Funktion wird aufgerufen, oder tritt ein Fehler auf? (je 1 Punkt)</p>
+<p>(a) <code>pow(5)</code> &nbsp; (b) <code>pow(2.0, 3)</code> &nbsp; (c) <code>pow(2, 3)</code> &nbsp; (d) Hinzufügen von <code>double pow(int e)</code></p>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Zähle zuerst die Argumente, vergleiche dann die Typen genau; Rückgabetypen zählen nie.</p>
+<p>(a) <strong>f4</strong>: ein Argument. (b) <strong>f5</strong>: exakte Übereinstimmung (double, int). (c) <strong>f3</strong>: exakte Übereinstimmung (int, int) ist besser als die Umwandlung von 2 in <code>double</code>. (d) <strong>Fehler</strong>: dieselbe Signatur <code>pow(int)</code> wie f4; nur der Rückgabetyp unterscheidet sich.</p></div></details>
+
+<h3 id="ex-2">Übung 2 (arithmetische Zuweisung, nach Skript S. 155–156) · 4 Punkte</h3>
+<p>Mit dem korrekten <code>operator+=</code> aus Abschnitt 6 (Rückgabe <code>rational&amp;</code>): Was wird ausgegeben? (je 2 Punkte)</p>
+<pre class="code"><code>rational a = {1, 2};
+rational b = {1, 3};
+a += b;
+<span class="tk-k">std</span>::cout &lt;&lt; a &lt;&lt; <span class="tk-s">"\n"</span>;
+rational c = {1, 1};
+rational d = {1, 2};
+(c += d) += d;
+<span class="tk-k">std</span>::cout &lt;&lt; c &lt;&lt; <span class="tk-s">"\n"</span>;</code></pre>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Ein Referenzparameter ändert das Objekt des Aufrufers; die zurückgegebene Referenz ist wieder dieses Objekt.</p>
+<p>Erste Zeile: a = (1 · 3 + 2 · 1)/(2 · 3) = <code>5 / 6</code>. Zweite: <code>c += d</code> macht c zu (1 · 2 + 1 · 1)/(1 · 2) = 3/2 und gibt c selbst zurück; danach erneut <code>+= d</code> auf c: (3 · 2 + 2 · 1)/(2 · 2) = 8/4. Ausgabe: <code>8 / 4</code>. Würde <code>+=</code> einen <code>rational</code>-Wert per Wert zurückgeben, änderte das zweite <code>+=</code> eine temporäre Kopie, und c bliebe 3/2.</p></div></details>
+
+<h3 id="ex-3">Übung 3 (Informatikprüfung Winter 2009/10, Aufgabe 5, alte Prüfung) · 23 Punkte</h3>
+<p>Für ein Computerspiel sind Punkte im Raum gegeben als</p>
+<pre class="code"><code><span class="tk-k">struct</span> point {
+  <span class="tk-k">double</span> x, y, z;
+};</code></pre>
+<p>(a) Implementiere <code>double distance(const point&amp; p)</code>: den Abstand von p zum Ursprung. Tipp: <code>std::sqrt</code>. (7 Punkte)</p>
+<p>(b) Schlage ein Struct <code>line</code> vor, das Geraden im Raum darstellt. Eine Gerade braucht keine eindeutige Darstellung, doch jedes Objekt vom Typ <code>line</code> muss eine eindeutige Gerade bestimmen. Definiere bei Bedarf eine Invariante (<code>// INV:</code>). (8 Punkte)</p>
+<p>(c) Implementiere auf Grundlage deines Vorschlags <code>line line_through(const point&amp; a, const point&amp; b)</code>, die Gerade durch a und b. Stelle sicher, dass die Invariante gilt, entweder durch eine Vorbedingung oder durch Prüfungen in der Funktion. (8 Punkte)</p>
+<details class="hint"><summary>Hinweis 1</summary><div><p>Aus der linearen Algebra: Eine Gerade ist ein Punkt plus alle Vielfachen einer Richtung, $\{p + t\,d : t \in \mathbb{R}\}$. Welches d muss verboten werden?</p></div></details>
+<details class="hint"><summary>Hinweis 2</summary><div><p>Für (c) ist die Richtung von a nach b gleich b − a. Wann ist sie verboten?</p></div></details>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> (a) Memberzugriff und eine Formel; (b) Member, die das Objekt beschreiben, plus eine Invariante, die ungültige Kombinationen ausschliesst; (c) eine Vorbedingung, welche die Invariante garantiert. Keine offizielle Lösung vorhanden; von StudyHub erstellt, durch Kompilieren geprüft.</p>
+<pre class="code"><code><span class="tk-p">#include &lt;cmath&gt;</span>
+
+<span class="tk-c">// POST: gibt den Abstand von p zum Ursprung zurück</span>
+<span class="tk-k">double</span> distance(<span class="tk-k">const</span> point&amp; p) {
+  <span class="tk-k">return</span> <span class="tk-k">std</span>::sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
+}
+
+<span class="tk-c">// stellt die Gerade {p + t * d : t reell} dar</span>
+<span class="tk-k">struct</span> line {
+  point p;  <span class="tk-c">// ein Punkt auf der Geraden</span>
+  point d;  <span class="tk-c">// die Richtung</span>
+  <span class="tk-c">// INV: d ist nicht (0, 0, 0)</span>
+};
+
+<span class="tk-c">// PRE:  a und b sind verschiedene Punkte</span>
+<span class="tk-c">// POST: gibt die Gerade durch a und b zurück</span>
+line line_through(<span class="tk-k">const</span> point&amp; a, <span class="tk-k">const</span> point&amp; b) {
+  line result;
+  result.p = a;
+  result.d = {b.x - a.x, b.y - a.y, b.z - a.z};
+  <span class="tk-k">return</span> result;
+}</code></pre>
+<p>Warum die Invariante: Bei d = (0, 0, 0) ist $\{p + t\,d\}$ der einzelne Punkt p, keine Gerade. Jedes andere d ergibt genau eine Gerade (verschiedene p, d können dieselbe Gerade ergeben: erlaubt). In (c) ist a ≠ b genau die Bedingung für b − a ≠ 0. Punkte: (a) richtige Formel und Rückgabe; (b) zwei Punkt-Member, schriftlich erklärte Bedeutung, Invariante; (c) Vorbedingung, Richtung b − a, Rückgabe des Structs.</p></div></details>
+
+<h3 id="ex-4">Übung 4 (Ausgabeketten, nach Skript S. 157) · 3 Punkte</h3>
+<p>Jemand schreibt <code>void operator&lt;&lt;(std::ostream&amp; out, rational r) { out &lt;&lt; r.n &lt;&lt; "/" &lt;&lt; r.d; }</code>. Welche dieser Zeilen kompilieren? (je 1 Punkt)</p>
+<p>(a) <code>std::cout &lt;&lt; r;</code> &nbsp; (b) <code>std::cout &lt;&lt; r &lt;&lt; "\n";</code> &nbsp; (c) <code>std::cout &lt;&lt; "r = " &lt;&lt; r;</code></p>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Schreibe jede Zeile als verschachtelte Aufrufe; unsere Überladung darf nur der äusserste Aufruf sein.</p>
+<p>(a) <strong>Kompiliert</strong>: ein Aufruf, sein Ergebnis wird nicht verwendet. (b) <strong>Fehler</strong>: <code>operator&lt;&lt;(operator&lt;&lt;(std::cout, r), "\n")</code> würde in <code>void</code> schreiben. (c) <strong>Kompiliert</strong>: <code>operator&lt;&lt;(operator&lt;&lt;(std::cout, "r = "), r)</code>: Der innere Standardaufruf gibt den Stream zurück, und unserer ist der äusserste. Gib <code>std::ostream&amp;</code> zurück, dann funktionieren alle drei.</p></div></details>
+
+<h3 id="ex-5">Übung 5 (richtig oder falsch) · 4 Punkte</h3>
+<ol>
+  <li>Nach <code>rational r;</code> ist <code>r.n</code> gleich 0.</li>
+  <li><code>rational t = s;</code> kopiert s memberweise.</li>
+  <li>Für zwei Structs desselben Typs vergleicht <code>==</code> alle Member, sofern du es nicht überlädst.</li>
+  <li><code>operator&gt;&gt;</code> muss seinen zweiten Parameter per Referenz übernehmen.</li>
+</ol>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Jede Aussage betrifft eine Regel aus den Abschnitten 3, 7 und der Methode.</p>
+<p>1. <strong>Falsch</strong>: Die Default-Initialisierung lässt <code>int</code>-Member undefiniert (S. 151). 2. <strong>Richtig</strong> (S. 151). 3. <strong>Falsch</strong>: Es gibt für Structs gar kein <code>==</code>; es kompiliert nicht (S. 156). 4. <strong>Richtig</strong>: Der Operator schreibt in die Variable des Aufrufers (S. 158).</p></div></details>
+
+<h3 id="ex-6">Übung 6 (Prüfungsaufgabe am Computer: Skalarprodukt und Skalierung, ETH Informatik I Self-Assessment IV 2017, Aufgabe 3) · 7 Punkte</h3>
+<p class="small"><strong>Prüfungsbedingungen:</strong> Keine Hinweise und keine Leitfragen. So ist die Aufgabe am Computer gestellt. Schreibe sie im Editor und drücke <em>Prüfen</em>. Sie zählt nur, wenn jeder Test besteht und du sie vor dem Öffnen der Lösung geschrieben hast. Die echte Prüfung bewertet auch mit Tests, die du nicht siehst. Probiere daher zuerst einen eigenen Randfall.</p>
+<p>Das Programm unten rechnet mit zweidimensionalen Vektoren. Schreibe die beiden Operatoren, sodass es funktioniert. Das <strong>Skalarprodukt</strong> von $(a_x, a_y)$ und $(b_x, b_y)$ ist die Zahl $a_x b_x + a_y b_y$. <strong>Skalieren</strong> von $(x, y)$ mit $\lambda$ ergibt den Vektor $(\lambda x, \lambda y)$. Jeder Funktionsrumpf besteht wie in der ursprünglichen Aufgabe aus einer einzigen <code>return</code>-Anweisung. Die beiden Funktionsköpfe zu schreiben gehört zur Aufgabe; das Programm kompiliert also erst, wenn beide Operatoren existieren.</p>
+<p class="small">Quelle: ETH Informatik I (D-ITET) Self-Assessment IV, 2017, Aufgabe 3 (7 Punkte), ein offizieller Übungstest der Schwesterveranstaltung. Dort verwendete <code>main</code> feste Vektoren. Hier liest es sie ein, damit die Tests andere Zahlen ausprobieren können.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;1 2 3 4 5&quot;,&quot;out&quot;:&quot;11\n(5, 10)&quot;},{&quot;in&quot;:&quot;0 0 1 1 2&quot;,&quot;out&quot;:&quot;0\n(0, 0)&quot;},{&quot;in&quot;:&quot;1.5 -2 2 0.5 -1&quot;,&quot;out&quot;:&quot;2\n(-1.5, 2)&quot;},{&quot;in&quot;:&quot;-1 4 2 3 0.5&quot;,&quot;out&quot;:&quot;10\n(-0.5, 2)&quot;},{&quot;in&quot;:&quot;3 0 0 7 0&quot;,&quot;out&quot;:&quot;0\n(0, 0)&quot;},{&quot;in&quot;:&quot;-2 -3 4 -1 -2&quot;,&quot;out&quot;:&quot;-5\n(4, 6)&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> vector_2 {
+  <span class="tk-k">double</span> x;
+  <span class="tk-k">double</span> y;
+};
+
+<span class="tk-c">// POST: gibt das Skalarprodukt von v und w zurück</span>
+<span class="tk-c">// dein Operator hier</span>
+
+<span class="tk-c">// POST: gibt den skalierten Vektor lambda * v zurück</span>
+<span class="tk-c">// dein Operator hier</span>
+
+<span class="tk-c">// Vorlage unvollständig: kompiliert, sobald beide Operatoren existieren</span>
+<span class="tk-k">int</span> main() {
+  vector_2 v;
+  vector_2 w;
+  <span class="tk-k">double</span> lambda;
+  <span class="tk-k">std</span>::cin &gt;&gt; v.x &gt;&gt; v.y &gt;&gt; w.x &gt;&gt; w.y &gt;&gt; lambda;
+  <span class="tk-k">std</span>::cout &lt;&lt; v * w &lt;&lt; <span class="tk-s">"\n"</span>;
+  vector_2 u = lambda * v;
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">'('</span> &lt;&lt; u.x &lt;&lt; <span class="tk-s">", "</span> &lt;&lt; u.y &lt;&lt; <span class="tk-s">')'</span> &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details><summary>Lösung (StudyHub, kompiliert und getestet)</summary><div>
+<p><em>Rahmen:</em> Der Compiler macht aus <code>v * w</code> den Aufruf <code>operator*(v, w)</code> und aus <code>lambda * v</code> den Aufruf <code>operator*(lambda, v)</code> (<a class="xl" href="#s6-operators">Abschnitt 6</a>). Also brauchen wir zwei Überladungen von <code>operator*</code>, unterschieden durch ihre Parametertypen (Funktionsüberladung, <a class="xl" href="#s5-function-overloading">Abschnitt 5</a>). Die erste gibt einen <code>double</code>-Wert zurück, die zweite einen <code>vector_2</code>. Die Reihenfolge der Parameter zählt: <code>(double, vector_2)</code> passt zu <code>lambda * v</code>, aber nicht zu <code>v * lambda</code>.</p>
+<pre class="code" data-run="1" data-stdin="1 2 3 4 5"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> vector_2 {
+  <span class="tk-k">double</span> x;
+  <span class="tk-k">double</span> y;
+};
+
+<span class="tk-c">// POST: gibt das Skalarprodukt von v und w zurück</span>
+<span class="tk-k">double</span> <span class="tk-k">operator</span>*(<span class="tk-k">const</span> vector_2&amp; v, <span class="tk-k">const</span> vector_2&amp; w) {
+  <span class="tk-k">return</span> v.x * w.x + v.y * w.y;
+}
+
+<span class="tk-c">// POST: gibt den skalierten Vektor lambda * v zurück</span>
+vector_2 <span class="tk-k">operator</span>*(<span class="tk-k">double</span> lambda, <span class="tk-k">const</span> vector_2&amp; v) {
+  <span class="tk-k">return</span> vector_2{lambda * v.x, lambda * v.y};
+}
+
+<span class="tk-k">int</span> main() {
+  vector_2 v;
+  vector_2 w;
+  <span class="tk-k">double</span> lambda;
+  <span class="tk-k">std</span>::cin &gt;&gt; v.x &gt;&gt; v.y &gt;&gt; w.x &gt;&gt; w.y &gt;&gt; lambda;
+  <span class="tk-k">std</span>::cout &lt;&lt; v * w &lt;&lt; <span class="tk-s">"\n"</span>;
+  vector_2 u = lambda * v;
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">'('</span> &lt;&lt; u.x &lt;&lt; <span class="tk-s">", "</span> &lt;&lt; u.y &lt;&lt; <span class="tk-s">')'</span> &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>11
+(5, 10)</code></pre>
+<p><strong>Bewertung (7 Punkte):</strong> Pro Operator 1 für den richtigen Rückgabetyp, 1 für die richtige Parameterliste, 1 für den Funktionsrumpf (insgesamt 6), und 1 für <code>const vector_2&amp;</code> oder Wertübergabe, beides akzeptiert. Im zweiten Operator ist <code>lambda * v.x</code> die eingebaute Multiplikation <code>double</code> mal <code>double</code>: Sie ruft deinen Operator nicht erneut auf.</p>
+</div></details>
+
+<h2 id="exam-challenge">Prüfungsaufgaben (optional)</h2>
+<p>Selbstständige Übungen im Prüfungsstil, von StudyHub erstellt. Diese Punkte zählen nicht zur Punktzahl oder zum Abschluss der Lektion. Versuche jede Aufgabe ohne Hilfe und öffne dann ihre Lösung.</p>
+<h3 id="exam-challenge-1">Aufgabe 1: Überladungsauflösung und Kopien · 6 Punkte</h3>
+<p>Gib die Endwerte von a.x, a.y, b.x, b.y und t an. Erkläre, welche Überladung bei jedem Aufruf gewählt wird und warum.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>struct Pair { int x, y; };
+int shift(Pair&amp; p, int d) {
+  p.x += d;
+  return p.x;
+}
+Pair shift(Pair p) {
+  p.y += p.x;
+  return p;
+}
+// in main:
+Pair a{2, 5};
+Pair b = shift(a);
+int t = shift(a, b.y);</code></pre>
+<details><summary>Lösung (6 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Unterscheide die Wertüberladung mit einem Argument von der Referenzüberladung mit zwei Argumenten.</p>
+<p>shift(a) kopiert a, gibt {2,7} zurück, also b={2,7}. shift(a,b.y) wählt die Funktion mit zwei Argumenten und ändert a.x auf 9; a.y bleibt 5 und t=9. (2 Punkte für Überladungen; 2 für b; 2 für a und t.)</p>
+<p class="small">Von StudyHub erstellt.</p>
+</div></details>
+<h3 id="exam-challenge-2">Aufgabe 2: eine lexikografische Ordnung · 7 Punkte</h3>
+<p>Gegeben struct Stamp { int day, minute; }; definiere operator&lt; für zwei Stamps, zuerst nach Tag geordnet, dann nach Minute bei gleichem Tag. Kein Operand darf geändert oder kopiert werden. Erkläre, warum die Relation irreflexiv und transitiv ist.</p>
+<details><summary>Lösung (7 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Vergleiche zuerst den Tag; nur bei Gleichstand zählt die Minute. Verwende konstante Referenzparameter.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>bool operator&lt;(const Stamp&amp; a,
+               const Stamp&amp; b) {
+  return a.day &lt; b.day ||
+    (a.day == b.day &amp;&amp; a.minute &lt; b.minute);
+}</code></pre>
+<p>Weder ein strenger Tagesvergleich noch der Minutenvergleich ist für denselben Zeitstempel wahr. Falls a&lt;b und b&lt;c, sind die Tage monoton nicht fallend; steigt der Tag bei einem Vergleich strikt, gilt a.day&lt;c.day, andernfalls stimmen alle Tage überein und a.minute&lt;b.minute&lt;c.minute. (3 Punkte Vergleich; 2 Signatur; 2 Beweis.)</p>
+<p class="small">Von StudyHub erstellt.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Aufgabe 3: einen eigenen arithmetischen Typ implementieren und testen · 10 Punkte</h3>
+<p>Gegeben struct Reading { int low, high; }; beide Member liegen in [-1000,1000], und low&lt;=high gilt. Definiere operator+ für zwei Readings, operator* für einen int-Wert k in [-10,10] links und ein Reading rechts sowie operator==. Die Summe hat Endpunkte low+low und high+high; die Skalierung stellt das Intervall aller k*x für x im ursprünglichen Intervall dar. Ändere keine Operanden. Berechne -3 * (Reading{-2,4} + Reading{1,2}) und erkläre, warum jede arithmetische Operation low&lt;=high erhält. Die Schranke für Member gilt für die Eingabeoperanden jeder Operation; im Beispiel gilt sie.</p>
+<details><summary>Lösung (10 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Berechne die Endpunkte aus konstanten Referenzen; ein negativer Multiplikator kehrt ihre Reihenfolge um.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>Reading operator+(const Reading&amp; a,
+                  const Reading&amp; b) {
+  return {a.low+b.low,a.high+b.high};
+}
+Reading operator*(int k,
+                  const Reading&amp; a) {
+  if (k&gt;=0) return {k*a.low,k*a.high};
+  return {k*a.high,k*a.low};
+}
+bool operator==(const Reading&amp; a,
+                const Reading&amp; b) {
+  return a.low==b.low &amp;&amp; a.high==b.high;
+}</code></pre>
+<p>Addition erhält die Ordnung, da Summen unterer Schranken nicht grösser als Summen oberer Schranken sein können. Nichtnegative Skalierung erhält die Ordnung; negative kehrt sie um, also tausche die Rollen der Endpunkte. Gleichheit vergleicht beide Endpunkte. Das Zwischenintervall ist [-1,6], dann ergibt Skalierung [-18,3]. Alle angegebenen Zwischenprodukte passen in einen 32-Bit-int. (3 Punkte Addition; 4 Skalierung; 1 Gleichheit; 2 Beispiel und Invariante.)</p>
+<p class="small">StudyHub-Aufgabe, verwandt mit IFMP Januar 2016, Aufgabe 6.</p>
+</div></details>
+
+<h2 id="summary">Zusammenfassung: Was aus Lektion 9 bleibt</h2>
+<div class="box"><ul>
+  <li>Ein <strong>Struct</strong> gruppiert Membervariablen zu einem neuen Typ; seine Werte sind Tupel. Greife mit <code>t.name</code> auf Member zu. Schreibe Invarianten als <code>// INV:</code>.</li>
+  <li><code>T t;</code> lässt fundamentale Member undefiniert; <code>T t = {…};</code> füllt sie der Reihe nach; Kopien und Zuweisungen erfolgen memberweise.</li>
+  <li>Structs werden wie <code>int</code> übergeben und zurückgegeben: per Wert (Kopie) oder per (konstanter) Referenz.</li>
+  <li><strong>Überladung:</strong> gleicher Name, verschiedene Parameterlisten. Die Signatur besteht aus Name + Parametertypen; der Rückgabetyp zählt nicht.</li>
+  <li><strong>Operatoren</strong> sind Funktionen namens <code>operator+</code> usw. Linker Operand = erster Parameter. <code>+ - * /</code> geben einen neuen Wert zurück; <code>+=</code> nimmt den linken Operanden per Referenz und gibt ihn zurück; <code>==</code> gibt <code>bool</code> zurück und muss <em>Werte</em> vergleichen.</li>
+  <li><code>&lt;&lt;</code> und <code>&gt;&gt;</code> übernehmen den Stream per Referenz und geben ihn zurück, damit Ketten funktionieren; <code>&gt;&gt;</code> übernimmt auch das Ziel per Referenz.</li>
+  <li>Offenes Problem: Alle können die Invariante verletzen. Klassen (Lektion 10) lösen es.</li>
+</ul></div>
+
+<h2 id="for-wonder">Zum Staunen: Zahlen, die ihre eigene Ableitung kennen <span class="small">(optional, 5 Min.)</span></h2>
+<p>In Code Expert Exercise 9 baust du <strong>Dualzahlen</strong> $a + b\varepsilon$ mit der seltsamen Regel $\varepsilon^2 = 0$. Multipliziere aus: $(x + \varepsilon)^2 = x^2 + 2x\varepsilon$ und $(x + \varepsilon)^3 = x^3 + 3x^2\varepsilon$. Der ε-Anteil ist die Ableitung! Das gilt für jedes Polynom und mit etwas mehr Arbeit auch für sin, exp und weitere Funktionen: $f(x + \varepsilon) = f(x) + f'(x)\,\varepsilon$. Wenn du also ein Struct für Dualzahlen mit überladenem <code>+</code> und <code>*</code> schreibst und $x + 1\varepsilon$ an eine mit diesen Operatoren geschriebene Funktion übergibst, enthält das Ergebnis $f'(x)$ gratis, bis auf Rundungsfehler exakt, ohne Formel für die Ableitung. Das ist <strong>automatische Differenzierung im Vorwärtsmodus</strong>, und Bibliotheken für maschinelles Lernen verwenden dieselbe Idee, um Gradienten von Modellen mit Millionen von Parametern zu berechnen. Operatorüberladung macht das unsichtbar: Die Funktion weiss nicht, dass sie differenziert wird.</p>
+
+<h2 id="what-we-skipped">Was wir ausgelassen haben</h2>
+<p>Auch auf der <a class="xl" href="skipped.html#informatik">Auslassungsliste</a>.</p>
+<ul>
+  <li><strong>Mengenprodukt und alle Permutationen</strong> (Code Expert Exercise 9, Tasks 1 und 2, Rekursion II). Priorität: mittel. Rekursion, die Mengen von Strings aufbaut; gute Übung nach <a class="xl" href="inf-07.html">Lektion 7</a>.</li>
+  <li><strong>Wege im Verlies</strong> (Code Expert Exercise 9, Task 4). Priorität: mittel. Wege in einem Gitter rekursiv zählen.</li>
+  <li><strong>Fehlerbehandlung in <code>operator&gt;&gt;</code></strong> (S. 158). Priorität: niedrig. Eingaben zurückweisen, die nicht die Form n/d haben; im Skript nicht weiter besprochen.</li>
+</ul>
+<p><strong>Als Nächstes:</strong> <a class="xl" href="inf-10.html">Lektion 10</a>, Klassen: Wie der Golem die zusammengeklebte Schachtel verschliesst, damit die Invariante nicht verletzt werden kann.</p>
+
+<link rel="stylesheet" href="../assets/inf-ide.css?v=inf1123f">
+<script src="../assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="../assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lektionsnavigation">
+<a href="inf-08.html">← Lektion 8: Der Golem zählt mit Lampen</a>
+<a href="informatik.html">Informatik-Übersicht</a>
+<a href="inf-10.html">Lektion 10: Der Golem verschliesst die Schachtel →</a>
+<span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="feedback.html">Feedback geben</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>

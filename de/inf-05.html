@@ -1,0 +1,1618 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Die Gefässreihe des Golems">
+<script defer src="../assets/tips.js?v=sa1201"></script>
+<script defer src="../assets/listen.js?v=427792c7"></script>
+<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Die Gefässreihe des Golems</title>
+<link rel="canonical" href="https://study-hub.ch/de/inf-05.html">
+<meta name="description" content="Informatik Lektion 5: Vektoren und Referenzen. Kostenlose Lernhilfe für das erste Studienjahr an der ETH Zürich.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="../assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Ausgabe"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="../assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="../assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="../assets/studyhub.css?v=dw1201">
+<script defer src="../assets/studyhub.js?v=deinfo1201"></script>
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-05.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-05.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-05.html">
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="de"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span><a class="study-nav-item" href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=de">Lernkarten</a><a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Bereiche im Fach"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lektionen</a><a href="inf-method.html" data-mode="practice">Aufgabenmethode</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">Informatik · Lektion 5 von 14</span>
+<h1>Die Gefässreihe des Golems</h1>
+<p class="lesson-chapter-subtitle"><strong>Vektoren und Referenzen</strong></p>
+<p class="lead">Vektoren und Referenzen: Wie du viele Werte eines Typs unter einem Namen speicherst und jeden über seinen Index erreichst; wie ein Vektor von Vektoren eine Tabelle speichert; und wie eine Referenz einer Variablen einen zweiten Namen gibt, sodass eine Funktion die Variable des Aufrufers ändern oder einen grossen Vektor ohne Kopieren lesen kann.</p>
+</header>
+<details class="toc" open><summary>Inhalt</summary><ol>
+<ol>
+<li><a href="#recap">Rückblick auf Lektion 4 (5 Minuten)</a></li>
+</ol></li>
+<li><a href="#words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</a>
+</li>
+<li><a href="#s1-the-story">1. Die Geschichte: die Gefässreihe des Golems</a>
+</li>
+<li><a href="#s2-vectors">2. Ein Vektor: viele Schachteln unter einem Namen</a>
+<ol>
+<li><a href="#we-1">Beispiel 1: das Sieb für n = 12 (Skript Code 7.1, S. 98)</a></li>
+</ol></li>
+<li><a href="#s3-bounds">3. Im Vektor bleiben: size, push_back, at</a>
+<ol>
+<li><a href="#mixed-integers">Die Grösse ist vorzeichenlos: die Falle aus Abschnitt 7.2.1</a></li>
+<li><a href="#we-2">Beispiel 2: eine Endlosschleife (Skript Beispiel 7.8, S. 101)</a></li>
+<li><a href="#the-ssize-rule">Unsere Regel</a></li>
+</ol></li>
+<li><a href="#s4-nested">4. Vektoren von Vektoren: Tabellen und Matrizen</a>
+</li>
+<li><a href="#s5-references">5. Referenzen: ein zweiter Name für eine Schachtel</a>
+</li>
+<li><a href="#s6-pass-by-reference">6. Referenzübergabe</a>
+<ol>
+<li><a href="#a-call-with-references-in-five-steps">Ein Aufruf mit Referenzen in fünf Schritten</a></li>
+<li><a href="#we-3">Beispiel 3: der Aufruf <code>swap(a, b)</code> mit Referenzen (Skript Beispiel 8.2, S. 107)</a></li>
+</ol></li>
+<li><a href="#s7-return-by-reference">7. Rückgabe per Referenz und eine ungültige Referenz</a>
+</li>
+<li><a href="#s8-const-references">8. Const-Referenzen: lesen ohne zu kopieren</a>
+<ol>
+<li><a href="#which-parameter-type">Welcher Parametertyp? Drei Fragen</a></li>
+</ol></li>
+<li><a href="#s9-coding-tasks">9. Funktionen mit Vektoren und Referenzen schreiben: Programmieraufgaben</a>
+<ol>
+<li><a href="#ct-1">Programmieraufgabe 1: eine Liste einlesen und rückwärts ausgeben (Vorbereitung auf Code Expert Exercise 6, Task 2)</a></li>
+<li><a href="#ct-2">Programmieraufgabe 2: drei Zahlen mit swap sortieren (Skript Beispiel 8.2, S. 107)</a></li>
+<li><a href="#ct-3">Programmieraufgabe 3: Ist eine Matrix symmetrisch? (Skript Abschnitt 7.3, S. 103–105)</a></li>
+<li><a href="#ct-4">Programmieraufgabe 4: zwei Folgen verzahnen (angepasst nach IFMP Januar 2016, Aufgabe 7, Originalprüfung, 6 Punkte)</a></li>
+<li><a href="#why-it-s-cool">Warum das spannend ist</a></li>
+</ol></li>
+<li><a href="#worked-examples">Gemischte Beispiele vor den Übungen</a>
+<ol>
+<li><a href="#we-4">Beispiel 4: IFMP Januar 2015, Aufgabe 9 (Originalprüfung, 8 Punkte)</a></li>
+<li><a href="#we-5">Beispiel 5: ein Vektor per Wert, Referenz und Const-Referenz (von StudyHub geschrieben)</a></li>
+</ol></li>
+<li><a href="#exercises">Übungen</a>
+<ol>
+<li><a href="#ex-1">Übung 1 (IFMP August 2015, Aufgabe 9, Originalprüfung) · 6 Punkte</a></li>
+<li><a href="#ex-2">Übung 2 (Argumenttypen; (a) und (d) aus IFMP Januar 2016, Aufgabe 8, Originalprüfung) · 8 Punkte</a></li>
+<li><a href="#ex-3">Übung 3 (Const- und Referenztypen, im Stil von Code Expert Exercise 6, Task 1) · 5 Punkte</a></li>
+<li><a href="#ex-4">Übung 4 (drei Vektorfehler) · 3 Punkte</a></li>
+<li><a href="#ex-5">Übung 5 (wahr oder falsch) · 4 Punkte</a></li>
+<li><a href="#ex-6">Übung 6 (Prüfungsaufgabe am Computer: Inversionen einer Permutation, Informatikprüfung Sommer 2013, Aufgabe 4, angepasst) · 8 Punkte</a></li>
+</ol></li>
+<li><a href="#exam-challenge">Prüfungs-Challenge (optional)</a><ol><li><a href="#exam-challenge-1">Aufgabe 1: Aliase und Kopien</a></li><li><a href="#exam-challenge-2">Aufgabe 2: Stabiles Kompaktieren per Referenz</a></li><li><a href="#exam-challenge-3">Aufgabe 3: Zwei sortierte Bestände vergleichen</a></li></ol></li>
+<li><a href="#summary">Zusammenfassung: Das Wichtigste aus Lektion 5</a>
+</li>
+<li><a href="#for-wonder">Zum Staunen: der Mann, der die Erde vermass <span class="small">(optional, 5 min)</span></a>
+</li>
+<li><a href="#what-we-skipped">Was wir ausgelassen haben</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Ein schwerer Tag?</strong> Mach nur die Abschnitte 2 und 5: Lies, wie ein Vektor erstellt und indiziert wird, dann das <a href="#anakin">Beispiel mit Anakin und Darth Vader</a> und <a href="#we-3">Beispiel 3</a>. Das zählt. Mach morgen einfach hier weiter: Nach einem ausgelassenen oder ruhigen Tag musst du nicht neu anfangen.</div></aside>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<dl class="meta">
+  <div><dt>Du bist fertig, wenn du Folgendes kannst</dt><dd><ol>
+    <li>einen <strong>Vektor</strong> auf die vier Arten aus dem Skript erstellen und seine Elemente lesen und schreiben mit <code>[]</code>, wobei die Zählung bei 0 beginnt;</li>
+    <li>erklären, warum <code>vec[10]</code> bei einem Vektor mit 10 Elementen <strong>undefiniertes Verhalten</strong> ist und was <code>vec.at(10)</code> stattdessen tut;</li>
+    <li>mit einer Schleife über einen Vektor iterieren mit <code>std::ssize</code> und erklären, warum <code>a.size() - x - 1 &gt;= 0</code> nie falsch wird;</li>
+    <li>eine Matrix als <strong>Vektor von Vektoren</strong> aufbauen und sie mit zwei verschachtelten Schleifen durchlaufen;</li>
+    <li>einen Aufruf mit <strong>Referenz</strong>parametern nachvollziehen (eine Referenz ist ein zweiter Name einer bestehenden Schachtel, nie eine neue Schachtel) und alle acht Fälle der Prüfungsaufgabe „int oder int&amp;?“ lösen;</li>
+    <li>den richtigen Parametertyp wählen: <code>T</code>, <code>T&amp;</code> oder <code>const T&amp;</code>;</li>
+    <li>erreichen: <strong>27 von 34 Punkten</strong> in den Übungen, wobei Übung 6, die Prüfungsaufgabe am Computer, <strong>alle Tests bestehen muss</strong>.</li>
+  </ol></dd></div>
+  <div><dt>Zeit</dt><dd>Etwa 80 Minuten. Die Aufgabe „int oder int&amp;“ kam in drei der sieben schriftlichen Prüfungen vor; widme Abschnitt 6 deine volle Aufmerksamkeit.</dd></div>
+  <div><dt>Skript (englische Vorlesungsnotizen, gedruckte Seiten)</dt><dd>
+    <ul>
+      <li><strong>Kapitel 7, Vectors, S. 97–106:</strong> Sieb des Eratosthenes (Code 7.1), Speicheranordnung und wahlfreier Zugriff (7.1), Initialisierung, Grenzen, <code>at</code>, <code>push_back</code>, <code>size</code> (7.2), gemischte Ganzzahlausdrücke und <code>std::ssize</code> (7.2.1), verschachtelte Vektoren, Typ-Aliase und <code>auto</code> (7.3).</li>
+      <li><strong>Kapitel 8, Reference Types, S. 107–113:</strong> Referenztypen, Referenz- und Wertübergabe (8.1), Rückgabe per Referenz und temporäre Objekte (8.2), Const-Referenzen (8.3).</li>
+    </ul></dd></div>
+  <div><dt>In der Vorlesung</dt><dd>Vorlesung 6 (Folienkapitel 9 „Vectors“ und 10 „Reference Types“). Code Expert <strong>Exercise 6</strong> (Const- und Referenztypen, Anzahl der Vorkommen, Sortieren durch Vertauschen, Vektor- und Matrixoperationen).</dd></div>
+</dl>
+
+<div class="exam"><span class="label">Warum das für die Prüfung wichtig ist</span>
+<p>Bei Programmieraufgaben am Computer wird die Eingabe häufig in einem <code>std::vector</code> gespeichert und deiner Funktion übergeben als <code>const std::vector&lt;int&gt;&amp;</code> oder als <code>std::vector&lt;int&gt;&amp;</code>, wenn deine Funktion sie ändern muss. Du musst einen Vektor durchlaufen, ohne seine Grenzen zu überschreiten, da ein einziges <code>v[v.size()]</code> einen verdeckten Test scheitern lassen kann. In den schriftlichen IFMP-Prüfungen wurde dreimal nach der Ausgabe gefragt, abhängig von <code>int</code> oder <code>int&amp;</code>: Januar 2015, Aufgabe 9 (8 Punkte), August 2015, Aufgabe 9 (6 Punkte), und Januar 2016, Aufgabe 8 (8 Punkte, passende Argumenttypen angeben). Alle drei stehen auf dieser Seite mit den zugehörigen Antworten.</p></div>
+
+<div class="box"><h3 id="recap">Rückblick auf <a class="xl" href="inf-04.html">Lektion 4</a> (5 Minuten)</h3>
+<p>Ein Aufruf wertet die Argumente aus, erstellt eine neue Tabelle mit <strong>Kopien</strong> davon, führt den Rumpf aus, und das erste <code>return</code> gibt einen Wert zurück. PRE sagt, was beim Aufruf gelten muss, POST, was danach gilt. Prüfe dich:</p>
+<ol class="gq">
+  <li>Nach <code>int f(int x) { x = 2 * x; return x; }</code> und <code>int a = 5; int b = f(a);</code>, welchen Wert haben a und b?
+  <details><summary>Antwort</summary><div><p>a = 5, b = 10. f verdoppelte seine eigene Kopie von 5; a in main wurde nie erreicht (Wertübergabe). Diese Lektion zeigt, wie du f so schreibst, dass es a <em>gezielt</em> ändern kann.</p></div></details></li>
+  <li>Was ist falsch an <code>int g(int n) { if (n &gt; 0) return 1; }</code>?
+  <details><summary>Antwort</summary><div><p>Für n ≤ 0 wird das Ende des Rumpfs ohne ein <code>return</code> erreicht: undefiniertes Verhalten, obwohl der Code kompiliert (Lektion 4, Abschnitt 5).</p></div></details></li>
+</ol></div>
+
+<h2 id="words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>English</th><th>Deutsch</th></tr></thead>
+  <tbody>
+    <tr><td>vector, element</td><td>Vektor, Element</td></tr>
+    <tr><td>base type (of a vector)</td><td>zugrundeliegender Typ</td></tr>
+    <tr><td>index, index (subscript) operator</td><td>Index, Indexoperator (Subskript-Operator)</td></tr>
+    <tr><td>random access</td><td>wahlfreier Zugriff</td></tr>
+    <tr><td>out of bounds access</td><td>Zugriff ausserhalb der Grenzen</td></tr>
+    <tr><td>bound check</td><td>Bereichsprüfung</td></tr>
+    <tr><td>nested vector (vector of vectors)</td><td>verschachtelter Vektor (Vektor von Vektoren)</td></tr>
+    <tr><td>type alias</td><td>Typ-Alias</td></tr>
+    <tr><td>reference type, alias</td><td>Referenztyp, Alias</td></tr>
+    <tr><td>pass by reference (call by reference)</td><td>Referenzübergabe (call by reference)</td></tr>
+    <tr><td>return by reference</td><td>Rückgabe per Referenz</td></tr>
+    <tr><td>temporary object</td><td>temporäres Objekt</td></tr>
+    <tr><td>const reference</td><td>Const-Referenz</td></tr>
+    <tr><td>sieve of Eratosthenes</td><td>Sieb des Eratosthenes</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s1-the-story">1. Die Geschichte: die Gefässreihe des Golems</h2>
+<div class="story">
+<p>Bisher hatte jede Schachtel in der Werkstatt des Golems ihren eigenen Namen: <em>a</em>, <em>b</em>, <em>count</em>. Dann kamen die Landvermesser aus den benachbarten Gärten mit einer Bitte: Bewahre die Niederschlagsmenge jedes Tages im Jahr auf. Dreihundertfünfundsechzig Namen? Niemand wollte sie schreiben.</p>
+<p>Also baute der Gefässmacher ein <em>Regal</em>: eine lange Reihe gleich geformter Gefässe nebeneinander, mit einem Namen für die ganze Reihe: <em>rain</em>. Die Gefässe sind nummeriert, das erste trägt die Nummer 0. Bring mir Gefäss 41 von <em>rain</em>, sagt die Schriftrolle, und der Golem geht direkt dorthin: Er weiss, wo das Regal beginnt und wie breit ein Gefäss ist, also muss er die Reihe nicht abzählen. Doch das Regal endet irgendwo. Verlangst du Gefäss 365 eines Regals mit 365 Gefässen, greift der Golem nach dem, was dahinter steht. Der Torwächter hält ihn nicht auf.</p>
+<p>Die zweite Neuerung war kleiner: ein <em>Namensschild</em>. Ein Schild kann an einer vorhandenen Schachtel befestigt werden, die fortan zwei Namen hat. Was du unter dem einen Namen einfüllst, findest du unter dem anderen. Mit solchen Schildern kann ein Zauber im Zauberbuch endlich eine Schachtel in der Werkstatt des Aufrufers erreichen: Statt einer Kopie übergibt der Aufrufer ein Schild für seine eigene Schachtel.</p>
+</div>
+<p>In C++: Das Regal ist ein <strong>Vektor</strong>, die Gefässnummern sind <strong>Indizes</strong> ab 0, direkt zu einem Gefäss zu gelangen ist <strong>random access</strong>, hinter das Regal zu greifen ist ein <strong>out of bounds access</strong> (undefiniertes Verhalten), und das Namensschild ist eine <strong>Referenz</strong>. Die Motivation für Vektoren im Skript (S. 97): Oft müssen wir nicht nur über Zahlen, sondern über Daten iterieren.</p>
+
+<h2 id="s2-vectors">2. Ein Vektor: viele Schachteln unter einem Namen</h2>
+<div class="box">
+<p><strong>Vektortyp</strong> (Skript S. 97): <code>std::vector&lt;T&gt;</code>, wobei <code>T</code> der Typ der Elemente ist, der <strong>zugrundeliegende Typ</strong>. Du benötigst <code>#include &lt;vector&gt;</code>. Die vier Arten, einen Vektor zu erstellen (S. 100):</p>
+<ul>
+  <li><code>std::vector&lt;int&gt; fivezeros = std::vector&lt;int&gt;(5);</code> fünf Elemente, alle 0;</li>
+  <li><code>std::vector&lt;int&gt; fivetwos = std::vector&lt;int&gt;(5, 2);</code> fünf Elemente, alle 2 (allgemein <code>std::vector&lt;T&gt;(n, e)</code>: n Elemente mit Wert e);</li>
+  <li><code>std::vector&lt;int&gt; countdown = {5, 4, 3, 2, 1};</code> die aufgelisteten Werte;</li>
+  <li><code>std::vector&lt;int&gt; empty;</code> gar keine Elemente.</li>
+</ul>
+<p><strong>Indexoperator</strong> (S. 99): Für einen Vektor <code>vec</code> und einen ganzzahligen Ausdruck mit Wert i ≥ 0 ist <code>vec[i]</code> ein <strong>L-Wert</strong> vom Typ <code>T</code>: das Element Nummer i, <strong>gezählt ab 0</strong>. Als L-Wert kann es gelesen und geschrieben werden: <code>vec[2] = vec[0] + 1;</code></p>
+</div>
+<p>Warum ist <code>vec[i]</code> schnell, egal wie lang der Vektor ist? Die Elemente liegen nebeneinander in einem Speicherblock (S. 98–99). Beginnt der Vektor bei Adresse p und belegt ein Element s Speicherzellen, dann liegt Element i bei Adresse $p + s\cdot i$: eine Multiplikation und eine Addition, unabhängig von i. Das ist <strong>random access</strong>.</p>
+<figure style="margin:0">
+<svg viewBox="0 0 340 92" role="img" aria-label="Four boxes side by side labelled vec[0] to vec[3]; the first starts at address p, element i starts at p plus s times i" style="width:100%;max-width:380px;display:block;margin:0 auto">
+<g font-family="ui-monospace,Menlo,monospace" font-size="12" fill="var(--ink)">
+<rect x="20" y="20" width="70" height="34" fill="var(--surface)" stroke="var(--rule)"/>
+<rect x="90" y="20" width="70" height="34" fill="var(--surface)" stroke="var(--rule)"/>
+<rect x="160" y="20" width="70" height="34" fill="color-mix(in srgb,var(--accent) 15%,var(--surface))" stroke="var(--accent)"/>
+<rect x="230" y="20" width="70" height="34" fill="var(--surface)" stroke="var(--rule)"/>
+<text x="31" y="42">vec[0]</text><text x="101" y="42">vec[1]</text><text x="171" y="42">vec[2]</text><text x="241" y="42">vec[3]</text>
+<text x="20" y="14" fill="var(--muted)">p</text>
+<text x="160" y="14" fill="var(--accent)">p + s·2</text>
+<text x="20" y="76" fill="var(--muted)">one element = s cells</text>
+</g></svg>
+<figcaption class="small">Ein Vektor mit 4 Elementen im Speicher (Skript Beispiele 7.2 und 7.3, S. 99).</figcaption>
+</figure>
+
+<p>Das Skript führt Vektoren mit einem alten Algorithmus für die Primzahlen unterhalb n ein, dem <strong>Sieb des Eratosthenes</strong> (S. 97): Schreibe 2, 3, …, n − 1 auf; nimm die kleinste noch nicht gestrichene Zahl, sie ist prim; streiche alle ihre echten Vielfachen; wiederhole. Ein Vektor von <code>bool</code>-Werten merkt sich, was gestrichen ist. Code 7.1, S. 98 (mit gekürzter Eingabeaufforderung):</p>
+<pre class="code" data-run="1" data-stdin="30"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>   <span class="tk-c">// standard containers with vector functionality</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-c">// crossed_out[0], ..., crossed_out[n-1], all initialised to false</span>
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">bool</span>&gt; crossed_out = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">bool</span>&gt;(n, <span class="tk-k">false</span>);
+
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"Prime numbers in {2,...,"</span> &lt;&lt; n - 1 &lt;&lt; <span class="tk-s">"}:\n"</span>;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 2; i &lt; n; ++i) {
+    <span class="tk-k">if</span> (!crossed_out[i]) {          <span class="tk-c">// i is prime</span>
+      <span class="tk-k">std</span>::cout &lt;&lt; i &lt;&lt; <span class="tk-s">" "</span>;
+      <span class="tk-k">for</span> (<span class="tk-k">int</span> m = 2 * i; m &lt; n; m += i) {
+        crossed_out[m] = <span class="tk-k">true</span>;      <span class="tk-c">// cross out all proper multiples of i</span>
+      }
+    }
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>Prime numbers in {2,...,29}:
+2 3 5 7 11 13 17 19 23 29</code></pre>
+
+<div class="box"><h3 id="we-1">Beispiel 1: das Sieb für n = 12 (Skript Code 7.1, S. 98)</h3>
+<ol class="gq">
+  <li>Wie sieht der Vektor nach seiner Deklaration aus?
+  <details><summary>Antwort</summary><div><p>Zwölf Elemente, <code>crossed_out[0]</code> bis <code>crossed_out[11]</code>, alle <code>false</code>. Die Indizes 0 und 1 werden nie verwendet: Die äussere Schleife beginnt bei i = 2. Zwei Elemente zu verschwenden lohnt sich hier, denn dadurch entspricht der Index der Zahl.</p></div></details></li>
+  <li>Verfolge die äussere Schleife: Wird i ausgegeben, und welche Elemente werden zu <code>true</code>?
+  <details><summary>Antwort</summary><div>
+  <div class="table-wrap"><table class="trace" data-fill="1"><thead><tr><th>i</th><th>crossed_out[i]?</th><th>ausgegeben</th><th>neu gestrichen (m)</th></tr></thead><tbody>
+  <tr><td>2</td><td>false</td><td>2</td><td>4, 6, 8, 10</td></tr>
+  <tr><td>3</td><td>false</td><td>3</td><td>6, 9</td></tr>
+  <tr><td>4</td><td>true</td><td>–</td><td>–</td></tr>
+  <tr><td>5</td><td>false</td><td>5</td><td>10</td></tr>
+  <tr><td>6</td><td>true</td><td>–</td><td>–</td></tr>
+  <tr><td>7</td><td>false</td><td>7</td><td>keine (14 ≥ 12)</td></tr>
+  <tr><td>8, 9, 10</td><td>true</td><td>–</td><td>–</td></tr>
+  <tr><td>11</td><td>false</td><td>11</td><td>keine</td></tr>
+  </tbody></table></div>
+  <p>Ausgabe <code>2 3 5 7 11</code>. Dass 6 zweimal gestrichen wird (für 2 und für 3), schadet nicht: <code>true</code> bleibt <code>true</code>.</p></div></details></li>
+  <li>Warum ist <code>m &lt; n</code> in der inneren Schleife unverzichtbar?
+  <details><summary>Antwort</summary><div><p>Das letzte Element ist <code>crossed_out[n-1]</code>. Ohne die Grenze würde in <code>crossed_out[12]</code> geschrieben: ausserhalb des Vektors (Abschnitt 3).</p></div></details></li>
+</ol></div>
+
+<h2 id="s3-bounds">3. Im Vektor bleiben: size, push_back, at</h2>
+<div class="box">
+<p><strong>Zugriff ausserhalb der Grenzen</strong> (S. 100): Der Zugriff auf ein Element ausserhalb der gültigen Indizes 0, …, size − 1 ist <strong>undefiniertes Verhalten</strong>. Die Prüfung liegt allein in unserer Verantwortung als Programmierende. Beispiel 7.5 im Skript:</p>
+<pre class="code"><code><span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; vec = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;(10);
+<span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt;= 10; ++i)
+  vec[i] = 30;   <span class="tk-c">// Undefined behavior: accessing vec[10]</span></code></pre>
+<p>Undefiniert bedeutet, dass alles passieren kann: Das Programm scheint zu funktionieren, gibt Unsinn aus oder stürzt auf Code Expert beispielsweise mit Exit-Code −11 (Segmentation Fault) ab.</p>
+</div>
+<p>Drei Memberfunktionen, die du ständig verwenden wirst (S. 100):</p>
+<ul>
+  <li><code>v.size()</code>: die Anzahl Elemente.</li>
+  <li><code>v.push_back(x)</code>: Hängt x am Ende an; der Vektor wächst um eins. So füllst du einen Vektor, dessen Länge du vorher nicht kennst.</li>
+  <li><code>v.at(i)</code>: wie <code>v[i]</code>, aber <strong>mit einer Bereichsprüfung zur Laufzeit</strong>: Ein Index ausserhalb des Vektors löst eine Ausnahme aus, statt unbemerkt anderswo zu lesen oder zu schreiben. Eine unbehandelte Ausnahme beendet das Programm.</li>
+</ul>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; v;          <span class="tk-c">// empty</span>
+  v.push_back(4);
+  v.push_back(8);
+  v.push_back(15);             <span class="tk-c">// v is now {4, 8, 15}</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; v.size() &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; v[0] &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; v.at(2) &lt;&lt; <span class="tk-s">"\n"</span>;
+  v[1] = v[0] + v[2];          <span class="tk-c">// v[1] is an L-value: we can write it</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(v); ++i) {
+    <span class="tk-k">std</span>::cout &lt;&lt; v[i] &lt;&lt; <span class="tk-s">" "</span>;
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>3 4 15
+4 19 15</code></pre>
+<p class="small">Ändere <code>v.at(2)</code> bis <code>v.at(3)</code> und drücke Run: Das Programm endet mit <code>std::out_of_range</code>. Bei <code>v[3]</code> stattdessen erhältst du keine verlässliche Warnung.</p>
+
+<h3 id="mixed-integers">Die Grösse ist vorzeichenlos: die Falle aus Abschnitt 7.2.1</h3>
+<p><code>v.size()</code> hat den Typ <code>std::size_t</code>, einen <strong>vorzeichenlosen</strong> Ganzzahltyp (S. 101). Aus Lektion 2 kennst du die Folgen, wenn er auf einen <code>int</code> trifft: Der <code>int</code> wird hier in einen vorzeichenlosen Wert konvertiert, und vorzeichenlose Arithmetik fällt nie unter 0.</p>
+<div class="box"><h3 id="we-2">Beispiel 2: eine Endlosschleife (Skript Beispiel 7.8, S. 101)</h3>
+<pre class="code"><code><span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; a {1, 2, 3};
+<span class="tk-k">for</span> (<span class="tk-k">int</span> x = 0; a.size() - x - 1 &gt;= 0; ++x) {
+  <span class="tk-k">std</span>::cout &lt;&lt; x;
+}</code></pre>
+<ol class="gq">
+  <li>Welchen Typ hat <code>a.size() - x - 1</code>?
+  <details><summary>Antwort</summary><div><p><code>a.size()</code> ist vorzeichenlos, daher werden <code>x</code> und <code>1</code> in vorzeichenlose Werte konvertiert (<a class="xl" href="inf-02.html#mixed-expressions">Lektion 2, gemischte Ausdrücke</a>), und der gesamte Ausdruck ist vorzeichenlos.</p></div></details></li>
+  <li>Was geschieht für x = 3?
+  <details><summary>Antwort</summary><div><p>3 − 3 − 1 wäre −1, doch in vorzeichenloser Arithmetik läuft es zum grössten Wert um, $2^{64}-1$ bei einem 64-Bit- <code>size_t</code>. Ein vorzeichenloser Wert ist stets ≥ 0, also ist die Bedingung <strong>immer wahr</strong>: Die Schleife endet nicht aufgrund dieser Bedingung. (Mit der Option <code>-Wextra</code> warnt der Compiler beispielsweise: „comparison of unsigned expression in '&gt;= 0' is always true“.)</p></div></details></li>
+  <li>Wie korrigiert das Skript den Fehler?
+  <details><summary>Antwort</summary><div><p>Mit <code>std::ssize(a)</code>, der <strong>vorzeichenbehafteten</strong> Grösse (C++20, S. 101–102): <code>std::ssize(a) - x - 1 &gt;= 0</code> ein <code>int</code>-artiger Ausdruck, der bei x = 3 falsch wird. Ohne C++20 erreicht <code>int(a.size())</code> dasselbe, sofern die Grösse in int darstellbar ist.</p></div></details></li>
+</ol></div>
+<div class="method" id="ssize-rule">
+<h3 id="the-ssize-rule">Unsere Regel</h3>
+<p><strong>Empfehlung (S. 102):</strong> Verwende <code>std::ssize(v)</code> für die Grösse eines Vektors v, um gemischte Ganzzahlausdrücke zu vermeiden. Unsere Schleife über einen Vektor lautet:</p>
+<pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(v); ++i) {
+  ... v[i] ...
+}</code></pre>
+<p>Drei Prüfungen vor Run: Der erste Index ist 0; die Bedingung ist <code>&lt;</code>, nicht <code>&lt;=</code>; jedes <code>v[…]</code> im Rumpf hat einen Index zwischen 0 und <code>std::ssize(v) - 1</code>, auch im ersten und letzten Durchlauf.</p></div>
+
+<h2 id="s4-nested">4. Vektoren von Vektoren: Tabellen und Matrizen</h2>
+<p>Der zugrundeliegende Typ eines Vektors kann selbst ein Vektor sein (S. 103). <code>std::vector&lt;std::vector&lt;int&gt;&gt; m;</code> ist ein Vektor, dessen Elemente Vektoren von <code>int</code> sind: eine Tabelle mit einem inneren Vektor pro Zeile. Zwei übliche Arten, eine solche zu erstellen:</p>
+<pre class="code"><code><span class="tk-c">// the 3-by-3 identity matrix, written out</span>
+<span class="tk-k">std</span>::vector&lt;<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&gt; id = {
+  {1, 0, 0},
+  {0, 1, 0},
+  {0, 0, 1}
+};
+<span class="tk-c">// rows-by-cols, every entry 1</span>
+<span class="tk-k">std</span>::vector&lt;<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&gt; m =
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&gt;(rows, <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;(cols, 1));</code></pre>
+<p><code>m[i]</code> ist Zeile i (ein ganzer <code>std::vector&lt;int&gt;</code>), <code>m[i][j]</code> ist der Eintrag in Zeile i, Spalte j. <code>m.size()</code> ist die Anzahl Zeilen, <code>m[0].size()</code> die Anzahl Spalten der Zeile 0 (S. 103), falls diese Zeile existiert. Die äusseren Vektorelemente liegen nebeneinander; die inneren Vektoren speichern ihre Elemente jeweils separat. Zeilen zuerst ist unsere gewählte Sichtweise (Abb. 7.1, S. 104).</p>
+<p>Eine Tabelle zu durchlaufen erfordert <strong>zwei verschachtelte Schleifen</strong>, die äussere über die Zeilen, die innere über die Spalten. Das Beispiel des Skripts summiert das untere Dreieck einer quadratischen Matrix, die Einträge unterhalb der Diagonalen (S. 104):</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-c">// POST: returns the sum of all entries below the diagonal of matrix</span>
+<span class="tk-k">int</span> lower_triangle_sum(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&gt;&amp; matrix) {
+  <span class="tk-k">int</span> sum = 0;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> row = 0; row &lt; <span class="tk-k">std</span>::ssize(matrix); ++row) {
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> column = 0; column &lt; row; ++column) {   <span class="tk-c">// only left of the diagonal</span>
+      sum += matrix[row][column];
+    }
+  }
+  <span class="tk-k">return</span> sum;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&gt; m = {
+    {1, 2, 3},
+    {4, 5, 6},
+    {7, 8, 9}
+  };
+  <span class="tk-k">std</span>::cout &lt;&lt; lower_triangle_sum(m) &lt;&lt; <span class="tk-s">"\n"</span>;   <span class="tk-c">// 4 + 7 + 8</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>19</code></pre>
+<p class="small">Das Skript schreibt <code>row &lt; matrix.size()</code>; wir schreiben <code>std::ssize</code> nach der Regel aus Abschnitt 3. Der Parametertyp <code>const std::vector&lt;…&gt;&amp;</code> wird in Abschnitt 8 erklärt: Lies die Matrix des Aufrufers, ohne sie zu kopieren.</p>
+<p>Zwei weitere Dinge aus Abschnitt 7.3:</p>
+<ul>
+  <li><strong>Zeilen verschiedener Länge sind erlaubt</strong> (S. 105). Das Kantonsbeispiel des Skripts hat Zeilen mit 8, 4 und 6 Namen; <code>cantons[1].size()</code> ist 4. Dann ist <code>m[0].size()</code> nicht <em>die Länge jeder Zeile: Verwende</em> Verwende <code>std::ssize(m[row])</code> in der inneren Schleife.</li>
+  <li><strong>Kürzere Typnamen</strong> (S. 105–106). Ein <strong>type alias</strong> <code>using imatrix = std::vector&lt;std::vector&lt;int&gt;&gt;;</code> erlaubt dir, überall <code>imatrix</code> zu schreiben. Und <code>auto m = std::vector&lt;std::vector&lt;int&gt;&gt;(rows, std::vector&lt;int&gt;(cols, 1));</code> lässt den Compiler den Typ aus der rechten Seite ableiten. <code>auto</code> ist weiterhin ein fester, zur Kompilierzeit bekannter Typ, kein beliebiger Typ wie in Python; verwende es nur, wo der Typ offensichtlich ist.</li>
+</ul>
+
+<h2 id="s5-references">5. Referenzen: ein zweiter Name für eine Schachtel</h2>
+<p>Hier ist das Problem, das Lektion 4 offenliess. Dieser Tausch ändert beim Aufrufer nichts (Skript Beispiel 8.1, S. 107):</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">void</span> swap(<span class="tk-k">int</span> x, <span class="tk-k">int</span> y) {   <span class="tk-c">// x and y are copies</span>
+  <span class="tk-k">int</span> t = x;
+  x = y;
+  y = t;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> a = 2;
+  <span class="tk-k">int</span> b = 1;
+  swap(a, b);
+  <span class="tk-k">std</span>::cout &lt;&lt; a &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; b &lt;&lt; <span class="tk-s">"\n"</span>;   <span class="tk-c">// still 2 1</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>2 1</code></pre>
+<p>Der Tausch im Inneren funktioniert perfekt, aber an Kopien. Ändere nun zwei Zeichen, <code>int</code> bis <code>int&amp;</code> (Beispiel 8.2, S. 107):</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: values of x and y are exchanged</span>
+<span class="tk-k">void</span> swap(<span class="tk-k">int</span>&amp; x, <span class="tk-k">int</span>&amp; y) {   <span class="tk-c">// x and y are other names for a and b</span>
+  <span class="tk-k">int</span> t = x;
+  x = y;
+  y = t;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> a = 2;
+  <span class="tk-k">int</span> b = 1;
+  swap(a, b);
+  <span class="tk-k">std</span>::cout &lt;&lt; a &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; b &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1 2</code></pre>
+<div class="box">
+<p><strong>Referenztyp</strong> (S. 108): <code>T&amp;</code>, gelesen T-Referenz, wobei T der zugrundeliegende Typ ist. Eine <code>T&amp;</code> hat die Werte und Operationen eines T, aber Initialisierung und Zuweisung funktionieren anders:</p>
+<ul>
+  <li>Eine Referenz <strong>muss hier mit einem passenden L-Wert initialisiert werden</strong> und wird ein <strong>Alias</strong> davon: ein weiterer Name für dasselbe Objekt.</li>
+  <li>Von da an wirkt jede Verwendung der Referenz, auch eine Zuweisung, auf dieses Objekt. Eine Referenz kann später nicht auf ein anderes Objekt umgebunden werden.</li>
+</ul>
+<p>Intern kann eine Referenz als Adresse ihres Objekts gespeichert werden (S. 108).</p>
+</div>
+<p id="anakin">Beispiel des Skripts (Beispiel 8.3, S. 108):</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> anakin_skywalker = 9;
+  <span class="tk-k">int</span>&amp; darth_vader = anakin_skywalker;   <span class="tk-c">// alias: a second name, no new box</span>
+  darth_vader = 22;
+  <span class="tk-k">std</span>::cout &lt;&lt; anakin_skywalker &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>22</code></pre>
+<figure style="margin:0">
+<svg viewBox="0 0 320 84" role="img" aria-label="One box containing 22 with two name tags: anakin_skywalker and darth_vader" style="width:100%;max-width:340px;display:block;margin:0 auto">
+<g font-family="ui-monospace,Menlo,monospace" font-size="12" fill="var(--ink)">
+<rect x="120" y="30" width="80" height="40" rx="6" fill="var(--surface)" stroke="var(--accent)"/>
+<text x="150" y="55" font-size="15">22</text>
+<text x="6" y="22">anakin_skywalker</text>
+<line x1="80" y1="26" x2="128" y2="34" stroke="var(--muted)"/>
+<text x="214" y="22" fill="var(--accent)">darth_vader</text>
+<line x1="240" y1="26" x2="194" y2="34" stroke="var(--accent)"/>
+</g></svg>
+<figcaption class="small">Eine Schachtel, zwei Namen (Skript S. 108).</figcaption>
+</figure>
+<p>Was der Torwächter verweigert (S. 108):</p>
+<pre class="code"><code><span class="tk-k">int</span>&amp; darth_vader = anakin_skywalker; <span class="tk-c">// ok</span>
+<span class="tk-k">int</span>&amp; j;        <span class="tk-c">// error: j must be an alias of something</span>
+<span class="tk-k">int</span>&amp; k = 5;    <span class="tk-c">// error: the literal 5 has no address</span></code></pre>
+
+<h2 id="s6-pass-by-reference">6. Referenzübergabe</h2>
+<p>Ein Referenzparameter wird beim Aufruf mit dem Aufrufargument initialisiert. Dadurch wird der Parameter ein zweiter Name für die Variable des Aufrufers (S. 108–109):</p>
+<div class="box">
+<p><strong>Referenzübergabe</strong> (S. 109): Der formale Parameter hat Referenztyp und wird an das Aufrufargument gebunden (hier ein <strong>L-Wert</strong>); er wird ein <strong>Alias</strong>.</p>
+<p><strong>Wertübergabe</strong> (Standard): Der formale Parameter ist keine Referenz; er wird mit dem Wert des Aufrufarguments initialisiert und wird eine <strong>Kopie</strong>.</p>
+<p>Folge: Das Argument für einen nicht-konstanten Referenzparameter muss hier ein passender L-Wert sein. <code>swap(a, b)</code> ist zulässig; <code>swap(a, 3)</code> und <code>swap(a, b + 1)</code> kompilieren nicht.</p>
+</div>
+<p>Die fünf Schritte aus <a class="xl" href="inf-04.html#call-trace-method">Lektion 4</a> benötigen eine Änderung in Schritt 2:</p>
+<div class="method" id="ref-trace-method">
+<h3 id="a-call-with-references-in-five-steps">Ein Aufruf mit Referenzen in fünf Schritten</h3>
+<ol>
+  <li><span class="q">Was sind die Argumente?</span> Für einen Wertparameter: der Wert. Für einen Referenzparameter: <strong>welche Variable</strong> (es muss hier eine sein; ein Wert wie <code>5</code> oder <code>a + 1</code> wird abgewiesen).</li>
+  <li><span class="q">Wie sieht die neue Tabelle aus?</span> Beginne eine neue Tabelle für den Aufruf. Ein Wertparameter erhält eine eigene Zeile mit einer Kopie. Ein Referenzparameter erhält <strong>keine eigene Zeile</strong>: Schreibe seinen Namen als zweites Schild neben die Variable des Aufrufers, zum Beispiel <code>x → main's a</code>.</li>
+  <li><span class="q">Was tut der Rumpf?</span> Verfolge den Rumpf. Jeder Lese- oder Schreibzugriff auf einen Referenzparameter geht zur Variable des Aufrufers in dessen Tabelle.</li>
+  <li><span class="q">Welches <code>return</code> wird erreicht?</span> Wie zuvor.</li>
+  <li><span class="q">Was bleibt?</span> Streiche die neue Tabelle durch: Die Kopien sind weg, ebenso die zweiten Schilder. Jede Änderung über eine Referenz bleibt in der Tabelle des Aufrufers.</li>
+</ol></div>
+
+<div class="box"><h3 id="we-3">Beispiel 3: der Aufruf <code>swap(a, b)</code> mit Referenzen (Skript Beispiel 8.2, S. 107)</h3>
+<ol class="gq">
+  <li>Schritte 1 und 2: Wie sieht die Tabelle für <code>swap</code> am Anfang aus?
+  <details><summary>Antwort</summary><div><p>x und y sind Referenzen, daher erhalten sie keine eigenen Zeilen: x ist ein zweiter Name für a in main, y für b in main. Die einzige eigene Zeile von swap ist die lokale Variable t, die im Rumpf angelegt wird.</p></div></details></li>
+  <li>Schritt 3: Verfolge den Rumpf. Notiere die Werte von a und b in main sowie von t.
+  <details><summary>Antwort</summary><div>
+  <div class="table-wrap"><table class="trace" data-fill="1"><thead><tr><th>Zeile</th><th>a (auch x)</th><th>b (auch y)</th><th>t</th></tr></thead><tbody>
+  <tr><td>Start</td><td>2</td><td>1</td><td></td></tr>
+  <tr><td>int t = x;</td><td>2</td><td>1</td><td>2</td></tr>
+  <tr><td>x = y;</td><td>1</td><td>1</td><td>2</td></tr>
+  <tr><td>y = t;</td><td>1</td><td>2</td><td>2</td></tr>
+  </tbody></table></div></div></details></li>
+  <li>Schritt 5: Was bleibt nach dem Aufruf?
+  <details><summary>Antwort</summary><div><p>t ist weg, ebenso die Schilder x und y. In main bleiben a = 1, b = 2: Der Tausch wirkte auf die Schachteln von main selbst.</p></div></details></li>
+</ol></div>
+
+<p>Ein weiteres Beispiel aus dem Skript, eine Funktion, die ihr Argument ändert (Beispiel 8.4, S. 109):</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">void</span> increment(<span class="tk-k">int</span>&amp; i) {   <span class="tk-c">// i becomes an alias of the argument</span>
+  ++i;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> j = 5;
+  increment(j);
+  <span class="tk-k">std</span>::cout &lt;&lt; j &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>6</code></pre>
+
+<h2 id="s7-return-by-reference">7. Rückgabe per Referenz und eine ungültige Referenz</h2>
+<p>Eine Funktion kann auch eine Referenz <em>zurückgeben</em> (S. 109–110). Dann ist der Aufruf selbst ein <strong>L-Wert</strong>: Er kann links von <code>=</code> stehen oder an einen weiteren Referenzparameter übergeben werden. Die Funktion <code>inc</code> des Skripts (Beispiel 8.6, S. 110) verhält sich genau wie <code>++x</code>:</p>
+<pre class="code"><code><span class="tk-k">int</span>&amp; inc(<span class="tk-k">int</span>&amp; i) {
+  i = i + 1;
+  <span class="tk-k">return</span> i;          <span class="tk-c">// returns the caller's variable itself, not a copy</span>
+}
+<span class="tk-c">// inc(inc(x)) increments x twice</span></code></pre>
+<p>Ein nützlicheres Beispiel: ein Vektor mit umlaufenden Indizes, sodass Index 4 eines Vektors mit vier Elementen wieder Index 0 meint (Beispiele 8.7–8.10, S. 110–111). Mit Rückgabetyp <code>int</code> könntest du nur lesen; mit <code>int&amp;</code> kannst du auch schreiben:</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-c">// PRE:  vec is not empty, index &gt;= 0</span>
+<span class="tk-c">// POST: returns (a reference to) the element at index % size of vec</span>
+<span class="tk-k">int</span>&amp; wrap_at(<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; vec, <span class="tk-k">int</span> index) {
+  <span class="tk-k">return</span> vec[index % <span class="tk-k">std</span>::ssize(vec)];
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; v = {0, 1, 2, 3};
+  <span class="tk-k">std</span>::cout &lt;&lt; wrap_at(v, 2) &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; wrap_at(v, 6) &lt;&lt; <span class="tk-s">"\n"</span>;   <span class="tk-c">// both v[2]</span>
+  wrap_at(v, 6) = 6;               <span class="tk-c">// allowed: the call is an L-value</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; wrap_at(v, 2) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>2 2
+6</code></pre>
+<p>Mit Rückgabetyp <code>int</code> wird die Zeile <code>wrap_at(v, 6) = 6;</code> abgewiesen: „lvalue required as left operand of assignment“ (S. 111).</p>
+<div class="box">
+<p><strong>Die Gefahr</strong> (S. 111): Was ist hier falsch?</p>
+<pre class="code"><code><span class="tk-k">int</span>&amp; foo(<span class="tk-k">int</span> i) {
+  <span class="tk-k">return</span> i;          <span class="tk-c">// i is foo's own copy: it dies at the return</span>
+}
+<span class="tk-k">int</span> k = 3;
+<span class="tk-k">int</span>&amp; j = foo(k);     <span class="tk-c">// j is an alias of a "zombie"</span>
+<span class="tk-k">std</span>::cout &lt;&lt; j;      <span class="tk-c">// undefined behavior!</span></code></pre>
+<p><strong>Referenzleitlinie</strong> (S. 111): Wird eine Referenz angelegt, muss das Objekt, auf das sie verweist, mindestens so lange leben wie ihre Verwendung. Gib daher nie eine Referenz auf eine lokale Variable oder einen Wertparameter zurück. Eine Referenz auf etwas, das der Aufrufer per Referenz übergeben hat (wie <code>vec[…]</code> in <code>wrap_at</code>), ist zulässig, solange das Objekt weiterlebt.</p>
+</div>
+
+<h2 id="s8-const-references">8. Const-Referenzen: lesen ohne zu kopieren</h2>
+<p>Referenzübergabe hat ausser der Änderung des Arguments einen zweiten Nutzen: Sie <strong>vermeidet Kopieren</strong> (S. 112). Ein per Wert übergebener Vektor wird bei jedem Aufruf Element für Element kopiert; eine Referenz benötigt nur die Bindung an das Objekt. Eine gewöhnliche Referenz erlaubt jedoch Änderungen und weist daher ein <code>const</code>-Argument ab (Beispiele 8.12–8.14, S. 112):</p>
+<pre class="code"><code><span class="tk-k">double</span> average(<span class="tk-k">std</span>::vector&lt;<span class="tk-k">double</span>&gt;&amp; values);   <span class="tk-c">// may change values?</span>
+
+<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">double</span>&gt; temperatures = {0.9, 1.3, 5.1};
+<span class="tk-k">std</span>::cout &lt;&lt; average(temperatures);           <span class="tk-c">// compiler error</span></code></pre>
+<p>Der Compiler kann nicht allein an der Signatur erkennen, dass <code>average</code> den Vektor nicht verändert, und wir ebenso wenig, ohne den Rumpf zu lesen. Die Lösung ist ein weiteres Wort (Beispiel 8.15, S. 113):</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-c">// PRE:  values is not empty</span>
+<span class="tk-c">// POST: returns the average of the elements of values</span>
+<span class="tk-k">double</span> average(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">double</span>&gt;&amp; values) {
+  <span class="tk-k">double</span> sum = 0;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(values); ++i) {
+    sum += values[i];
+  }
+  <span class="tk-k">return</span> sum / <span class="tk-k">std</span>::ssize(values);
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">double</span>&gt; temperatures =
+    {0.9, 1.3, 5.1, 9.1, 13.2, 17.1, 18.8, 18.6, 14.7, 10.6, 5.2, 1.8};
+  <span class="tk-k">std</span>::cout &lt;&lt; average(temperatures) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>9.7</code></pre>
+<div class="box">
+<p><strong>Const-Referenz</strong> (S. 113): <code>const T&amp;</code>, gelesen als (const T)&amp;. Sie verspricht, dass die Funktion das Objekt nicht über diese Referenz verändert, und der Compiler prüft das: Eine Zeile wie <code>values[0] = 0;</code> in <code>average</code> wird abgewiesen. Eine <code>const T&amp;</code> kann sogar mit einem R-Wert wie <code>5</code> oder <code>a + b</code> initialisiert werden; der Compiler materialisiert dann nötigenfalls ein temporäres Objekt, das für den Aufruf lange genug lebt.</p>
+<p><strong>Regel (Übergabe per Lese-Referenz, S. 113):</strong> Deklariere nach Möglichkeit lesende Funktionsargumente nichtfundamentaler Typen als <code>const T&amp;</code>. Das ist effizient und sicher.</p>
+</div>
+<div class="method" id="param-choice">
+<h3 id="which-parameter-type">Welcher Parametertyp? Drei Fragen</h3>
+<ol>
+  <li><span class="q">Muss die Funktion die Variable des Aufrufers ändern?</span> Dann <code>T&amp;</code>. Die POST-Bedingung beschreibt, was mit ihr geschieht, beispielsweise dass die Werte von x und y vertauscht werden.</li>
+  <li><span class="q">Andernfalls: Ist T ein fundamentaler Typ</span> (<code>int</code>, <code>unsigned int</code>, <code>bool</code>, <code>double</code>, …)? Dann einfach <code>T</code>: Eine Kopie ist ähnlich günstig wie eine Adresse.</li>
+  <li><span class="q">Andernfalls</span> (ein Vektor, später Strings und Structs): <code>const T&amp;</code>.</li>
+</ol>
+<p>Lies POST damit im Kopf: Nur eine Rückgabe bedeutet hier keine Änderung; setzt …, erhöht …, ist sortiert bedeutet ein <code>T&amp;</code>.</p></div>
+
+<h2 id="s9-coding-tasks">9. Funktionen mit Vektoren und Referenzen schreiben: Programmieraufgaben</h2>
+<p>Jede Aufgabe gibt dir einen Vertrag; du schreibst den Rumpf. Gehe die sechs Fragen aus der <a class="xl" href="inf-method.html">Aufgabenmethode</a> durch, bevor du die Antworten öffnest. Neue Muster in dieser Lektion:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Muster</th><th>Form</th></tr></thead>
+<tbody>
+<tr><td>einen Vektor durchlaufen</td><td><code>for (int i = 0; i &lt; std::ssize(v); ++i) { … v[i] … }</code></td></tr>
+<tr><td>rückwärts durchlaufen</td><td><code>for (int i = std::ssize(v) - 1; i &gt;= 0; --i)</code></td></tr>
+<tr><td>mit push_back wachsen</td><td><code>std::vector&lt;int&gt; r; … r.push_back(x); … return r;</code></td></tr>
+<tr><td>eine Matrix durchlaufen</td><td><code>for (row …) { for (col …) { … m[row][col] … } }</code></td></tr>
+<tr><td>die Variable des Aufrufers ändern</td><td>Parameter <code>T&amp;</code>, POST sagt, was sich ändert</td></tr>
+<tr><td>lesen ohne zu kopieren</td><td>Parameter <code>const T&amp;</code> für Vektoren</td></tr>
+</tbody></table></div>
+
+<div class="task" id="task-1"><h3 id="ct-1">Programmieraufgabe 1: eine Liste einlesen und rückwärts ausgeben (Vorbereitung auf Code Expert Exercise 6, Task 2)</h3>
+<p>Lies ganze Zahlen bis zur ersten negativen Zahl ein und gib dann die nichtnegativen Zahlen in umgekehrter Reihenfolge, durch Leerzeichen getrennt, aus. Für die Eingabe <code>3 1 4 1 5 -1</code> lautet die Ausgabe <code>5 1 4 1 3</code>. Schreibe die beiden Funktionen; <code>main</code> ist vorgegeben.</p>
+<div class="need"><span class="label">Dazu brauchst du</span><p>die Schleife mit Abbruchwert aus <a class="xl" href="inf-03.html#s7-jumps">Lektion 3</a> und <code>push_back</code> und <code>std::ssize</code> aus <a class="xl" href="#s3-bounds">Abschnitt 3</a>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> eine Folge ganzer Zahlen, die mit einer negativen endet; wir kennen ihre Länge nicht.</li>
+  <li><strong>Am Ende muss gelten:</strong> <code>values</code> enthält die Zahlen in der Reihenfolge der Eingabe (erste Funktion, die den Vektor des Aufrufers ändern muss), und sie werden von hinten nach vorne ausgegeben (zweite Funktion, die nur liest).</li>
+  <li><strong>Die Lücke:</strong> Wie speichert man eine unbekannte Anzahl Werte, und wie läuft man einen Vektor vom Ende aus durch, ohne seine Grenzen zu überschreiten?</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Ersetze die beiden <code>// your code</code>-Zeilen, dann drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3 1 4 1 5 -1&quot;,&quot;out&quot;:&quot;5 1 4 1 3&quot;},{&quot;in&quot;:&quot;-7&quot;,&quot;out&quot;:&quot;&quot;},{&quot;in&quot;:&quot;42 -1&quot;,&quot;out&quot;:&quot;42&quot;},{&quot;in&quot;:&quot;0 0 2 -3 9&quot;,&quot;out&quot;:&quot;2 0 0&quot;},{&quot;in&quot;:&quot;10 20 30 40 50 60 -100&quot;,&quot;out&quot;:&quot;60 50 40 30 20 10&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-c">// POST: integers from input up to the first negative one have been read,</span>
+<span class="tk-c">//       and the non-negative ones appended to values in order of appearance</span>
+<span class="tk-k">void</span> read_until_negative(<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; values) {
+  <span class="tk-c">// your code</span>
+}
+
+<span class="tk-c">// POST: the elements of values are written to std::cout from the last</span>
+<span class="tk-c">//       to the first, each followed by a space</span>
+<span class="tk-k">void</span> print_backwards(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; values) {
+  <span class="tk-c">// your code</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; values;
+  read_until_negative(values);
+  print_backwards(values);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was geht hinein, was kommt heraus? Warum die beiden Parametertypen?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Eingabe: Zahlen. Ausgabe: dieselben Zahlen, umgekehrt. <code>read_until_negative</code> muss den Vektor von main <em>füllen</em>, daher nimmt die Funktion <code>std::vector&lt;int&gt;&amp;</code> (Frage 1 der <a class="xl" href="#param-choice">drei Fragen</a>). <code>print_backwards</code> liest nur einen Vektor, also <code>const std::vector&lt;int&gt;&amp;</code> (Frage 3).</p></div></details></li>
+  <li><strong>Von Hand, Eingabe <code>3 1 4 -1</code>.</strong> Was steht in <code>values</code> nach dem Lesen, und welche Indizes besucht die Ausgabe?
+  <details><summary>Meine Antwort</summary><div><p>Lies 3: anhängen, values = {3}. Lies 1: {3, 1}. Lies 4: {3, 1, 4}. Lies −1: anhalten, ohne die Zahl anzuhängen. Die Ausgabe besucht die Indizes 2, 1, 0: von <code>std::ssize(values) - 1</code> abwärts bis 0.</p></div></details></li>
+  <li><strong>Schritte und die Falle.</strong> Warum nicht <code>for (int i = values.size() - 1; …)</code>?
+  <details><summary>Meine Antwort</summary><div><p>Bei einem leeren Vektor ist <code>values.size() - 1</code> vorzeichenlos und läuft zu einer riesigen Zahl um (Abschnitt 3). Die Konversion nach <code>int</code> ergibt auf vielen Maschinen −1, aber darauf zu vertrauen ist genau das Spiel mit gemischten Ganzzahltypen, vor dem das Skript warnt. <code>std::ssize(values) - 1</code> ist für einen leeren Vektor −1, und die Schleife läuft einfach nicht.</p></div></details></li>
+  <li><strong>Schreibe es.</strong>
+  <details><summary>Antwort (von StudyHub)</summary><div>
+<p><em>Rahmen:</em> Lies mit der Abbruchwertschleife ein und hänge mit <code>push_back</code> an den Vektor des Aufrufers an; durchlaufe ihn dann rückwärts vom letzten gültigen Index bis 0.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Lies eine Zahl. Ist sie negativ, halte an; sonst stelle ein neues Gefäss ans Ende des Regals des Aufrufers.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">while</span> (<span class="tk-k">true</span>) {
+  <span class="tk-k">int</span> x;
+  <span class="tk-k">std</span>::cin &gt;&gt; x;
+  <span class="tk-k">if</span> (x &lt; 0) <span class="tk-k">break</span>;
+  values.push_back(x);
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Durchlaufe das Regal vom letzten Gefäss bis Gefäss 0 und gib jedes aus.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">int</span> i = <span class="tk-k">std</span>::ssize(values) - 1; i &gt;= 0; --i) {
+  <span class="tk-k">std</span>::cout &lt;&lt; values[i] &lt;&lt; <span class="tk-s">" "</span>;
+}</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="3 1 4 1 5 -1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-c">// POST: integers from input up to the first negative one have been read,</span>
+<span class="tk-c">//       and the non-negative ones appended to values in order of appearance</span>
+<span class="tk-k">void</span> read_until_negative(<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; values) {
+  <span class="tk-k">while</span> (<span class="tk-k">true</span>) {               <span class="tk-c">// loop-and-a-half</span>
+    <span class="tk-k">int</span> x;
+    <span class="tk-k">std</span>::cin &gt;&gt; x;
+    <span class="tk-k">if</span> (x &lt; 0) <span class="tk-k">break</span>;          <span class="tk-c">// the stop value is not stored</span>
+    values.push_back(x);       <span class="tk-c">// changes main's vector (reference)</span>
+  }
+}
+
+<span class="tk-c">// POST: the elements of values are written to std::cout from the last</span>
+<span class="tk-c">//       to the first, each followed by a space</span>
+<span class="tk-k">void</span> print_backwards(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; values) {
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = <span class="tk-k">std</span>::ssize(values) - 1; i &gt;= 0; --i) {   <span class="tk-c">// -1 if empty: no round</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; values[i] &lt;&lt; <span class="tk-s">" "</span>;
+  }
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; values;
+  read_until_negative(values);
+  print_backwards(values);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>5 1 4 1 3 </code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Eine negative Zahl zuerst (<code>-7</code>): leerer Vektor, leere Zeile. Eine Zahl. Nullen (sie sind nicht negativ, zählen also). Zahlen nach der negativen Zahl werden nie gelesen. Die Check-Schaltfläche prüft diese Fälle.</p></div></details></li>
+  <li><strong>Was passiert, wenn du das <code>&amp;</code> in <code>read_until_negative</code>?</strong>
+  <details><summary>Meine Antwort</summary><div><p>vergisst? Der Code kompiliert, liest alles in seine Kopie ein, und die Kopie endet beim return. Der Vektor von main bleibt leer, jeder Test gibt eine leere Zeile aus. Ein vergessenes <code>&amp;</code> ist eine häufige Ursache für einen scheiternden Test trotz scheinbar korrekten Rumpfs.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-half">Schleife mit Abbruchwert</a> <a class="mvl" href="inf-method.html#p-grow">mit push_back wachsen</a> <a class="mvl" href="inf-method.html#p-back">rückwärts durchlaufen</a> <a class="mvl" href="inf-method.html#p-ref">die Variable des Aufrufers ändern</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Lies zuerst die Parametertypen:</strong> <code>&amp;</code> bedeutet füllen oder ändern, <code>const &amp;</code> bedeutet nur lesen.</li>
+  <li><strong>Unbekannte Länge:</strong> Beginne leer und hänge mit <code>push_back</code> jeden Wert an.</li>
+  <li><strong>Rückwärts:</strong> <code>std::ssize(v) - 1</code> abwärts bis <code>0</code>, mit <code>i &gt;= 0</code>.</li>
+  <li><strong>Teste die leere Eingabe</strong> im Kopf vor der Abgabe.</li>
+</ol>
+<p>Kurz: Referenz zum Füllen, push_back zum Wachsen, ssize zum Durchlaufen.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 min).</strong> Schreibe den Kopf einer Schleife, welche die Indizes von <code>values</code> vom letzten bis zum ersten besucht.</p>
+  <details><summary>Antwort</summary><div><p><code>for (int i = std::ssize(values) - 1; i &gt;= 0; --i)</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 min).</strong> Ändere <code>print_backwards</code> so, dass nur jedes zweite Element ausgegeben wird, beginnend mit dem letzten.</p>
+  <details><summary>Antwort</summary><div><p>Ersetze <code>--i</code> durch <code>i -= 2</code>. Die Grenze <code>i &gt;= 0</code> bleibt richtig, weil der Index nur sinkt.</p></div></details></li>
+  <li><p><strong>Stufe 3 (5 min).</strong> Schliesse die Antworten, schreibe beide Rümpfe im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-2"><h3 id="ct-2">Programmieraufgabe 2: drei Zahlen mit swap sortieren (Skript Beispiel 8.2, S. 107)</h3>
+<p>Schreibe eine Funktion, die drei Variablen des Aufrufers so umordnet, dass sie aufsteigend sortiert sind. Verwende die Referenzfunktion <code>swap</code> aus Abschnitt 5. <code>main</code> liest drei Zahlen ein, ruft <code>sort3</code> auf und gibt sie aus.</p>
+<div class="need"><span class="label">Dazu brauchst du</span><p>Tausch mit Referenzen (<a class="xl" href="#s5-references">Abschnitt 5</a>) und die <code>if</code>-Anweisung aus <a class="xl" href="inf-03.html">Lektion 3</a>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> drei <code>int</code> Variablen des Aufrufers als Referenzen.</li>
+  <li><strong>Am Ende muss gelten:</strong> a ≤ b ≤ c, und die drei enthalten dieselben Werte wie zuvor, nur umgeordnet.</li>
+  <li><strong>Die Lücke:</strong> Welche Paare werden in welcher Reihenfolge verglichen, sodass höchstens drei Vertauschungen genügen?</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe beide Rümpfe, dann drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3 1 2&quot;,&quot;out&quot;:&quot;1 2 3&quot;},{&quot;in&quot;:&quot;1 2 3&quot;,&quot;out&quot;:&quot;1 2 3&quot;},{&quot;in&quot;:&quot;3 2 1&quot;,&quot;out&quot;:&quot;1 2 3&quot;},{&quot;in&quot;:&quot;5 5 1&quot;,&quot;out&quot;:&quot;1 5 5&quot;},{&quot;in&quot;:&quot;-1 7 -4&quot;,&quot;out&quot;:&quot;-4 -1 7&quot;},{&quot;in&quot;:&quot;2 3 1&quot;,&quot;out&quot;:&quot;1 2 3&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: values of x and y are exchanged</span>
+<span class="tk-k">void</span> swap(<span class="tk-k">int</span>&amp; x, <span class="tk-k">int</span>&amp; y) {
+  <span class="tk-c">// your code</span>
+}
+
+<span class="tk-c">// POST: a, b, c are rearranged so that a &lt;= b &lt;= c</span>
+<span class="tk-k">void</span> sort3(<span class="tk-k">int</span>&amp; a, <span class="tk-k">int</span>&amp; b, <span class="tk-k">int</span>&amp; c) {
+  <span class="tk-c">// your code</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> a, b, c;
+  <span class="tk-k">std</span>::cin &gt;&gt; a &gt;&gt; b &gt;&gt; c;
+  sort3(a, b, c);
+  <span class="tk-k">std</span>::cout &lt;&lt; a &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; b &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; c &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was geht hinein, was kommt heraus?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Es wird kein Wert zurückgegeben (<code>void</code>). Der Effekt betrifft die drei Variablen des Aufrufers, daher sind alle Parameter <code>int&amp;</code>. POST sagt umgeordnet: dieselben drei Werte in Reihenfolge.</p></div></details></li>
+  <li><strong>Von Hand: 3 1 2.</strong> Welche Vergleiche sortieren sie?
+  <details><summary>Meine Antwort</summary><div><p>Vergleiche a und b: 3 &gt; 1, tausche → 1 3 2. Vergleiche b und c: 3 &gt; 2, tausche → 1 2 3. Jetzt ist das grösste Element sicher in c. Vergleiche nochmals a und b: 1 &lt; 2, nichts zu tun. Fertig.</p></div></details></li>
+  <li><strong>Warum der dritte Vergleich?</strong> Finde eine Eingabe, bei der er nötig ist.
+  <details><summary>Meine Antwort</summary><div><p><code>2 3 1</code>: a, b sind geordnet; b &gt; c, tausche → 2 1 3. Nun ist 1 in b, aber a = 2 ist grösser: Der dritte Vergleich tauscht → 1 2 3. Nach den ersten beiden Schritten ist nur das Maximum sicher an seinem Platz; der dritte ordnet die beiden anderen.</p></div></details></li>
+  <li><strong>Schreibe es.</strong>
+  <details><summary>Antwort (von StudyHub)</summary><div>
+<p><em>Rahmen:</em> drei Vergleichs- und Tauschschritte: (a, b), (b, c), (a, b). Jeder Tausch geschieht über Referenzen auf die Variablen von main.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Der Tauschzauber: Speichere x in einer Hilfsvariablen, giesse y in x und die Hilfsvariable in y. x und y sind Schilder auf den Schachteln des Aufrufers.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> t = x;
+x = y;
+y = t;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Schiebe das Maximum nach rechts: Vergleiche a, b, dann b, c.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (a &gt; b) swap(a, b);
+<span class="tk-k">if</span> (b &gt; c) swap(b, c);</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Jetzt ist c das Maximum. Ordne die anderen beiden.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (a &gt; b) swap(a, b);</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="2 3 1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// POST: values of x and y are exchanged</span>
+<span class="tk-k">void</span> swap(<span class="tk-k">int</span>&amp; x, <span class="tk-k">int</span>&amp; y) {
+  <span class="tk-k">int</span> t = x;
+  x = y;
+  y = t;
+}
+
+<span class="tk-c">// POST: a, b, c are rearranged so that a &lt;= b &lt;= c</span>
+<span class="tk-k">void</span> sort3(<span class="tk-k">int</span>&amp; a, <span class="tk-k">int</span>&amp; b, <span class="tk-k">int</span>&amp; c) {
+  <span class="tk-k">if</span> (a &gt; b) swap(a, b);   <span class="tk-c">// a, b, c are main's variables;</span>
+  <span class="tk-k">if</span> (b &gt; c) swap(b, c);   <span class="tk-c">// now c is the largest</span>
+  <span class="tk-k">if</span> (a &gt; b) swap(a, b);   <span class="tk-c">// order the remaining two</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> a, b, c;
+  <span class="tk-k">std</span>::cin &gt;&gt; a &gt;&gt; b &gt;&gt; c;
+  sort3(a, b, c);
+  <span class="tk-k">std</span>::cout &lt;&lt; a &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; b &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; c &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1 2 3</code></pre>
+</div></details>
+<p class="small">Innerhalb von <code>sort3</code> ist a bereits eine Referenz auf a in main. Die Weitergabe an <code>swap</code> macht x in swap zu einem weiteren Namen derselben Schachtel: Referenzen auf Referenzen sind einfach weitere Schilder an einer Schachtel.</p></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Alle 6 Reihenfolgen dreier verschiedener Zahlen (nur <code>2 3 1</code> und <code>3 2 1</code> benötigen den dritten Schritt), zwei gleiche Zahlen (<code>5 5 1</code>), negative Zahlen.</p></div></details></li>
+  <li><strong>Könnte <code>sort3</code> stattdessen <code>std::swap</code> verwenden?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Ja: <code>std::swap</code> aus <code>&lt;utility&gt;</code> tut dasselbe. Es selbst zu schreiben ist der Sinn dieser Übung; verwende in der Prüfung die Standardfunktion, ausser die Aufgabe verbietet sie.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-swap">Tausch mit Hilfsvariable</a> <a class="mvl" href="inf-method.html#p-ref">die Variable des Aufrufers ändern</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>„Umgeordnet“, „vertauscht“, „sortiert“ in POST</strong> bedeutet Referenzparameter.</li>
+  <li><strong>Vergleiche und tausche</strong> benachbarte Werte: (a, b), (b, c), (a, b).</li>
+  <li><strong>Prüfe die beiden schwierigen Reihenfolgen</strong> <code>2 3 1</code> und <code>3 2 1</code> von Hand.</li>
+</ol>
+<p>Kurz: Referenzen hinein, drei Vergleiche mit möglichem Tausch.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 min).</strong> Welches einzelne Zeichen lässt <code>void swap(int x, int y)</code> beim Aufrufer wirken?</p>
+  <details><summary>Antwort</summary><div><p>Ein <code>&amp;</code> nach jedem <code>int</code>: <code>void swap(int&amp; x, int&amp; y)</code>. Genau genommen zwei Zeichen.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 min).</strong> Ändere <code>sort3</code> so, dass in <em>absteigender</em> Reihenfolge sortiert wird.</p>
+  <details><summary>Antwort</summary><div><p>Ersetze jedes <code>&gt;</code> durch <code>&lt;</code>.</p></div></details></li>
+  <li><p><strong>Stufe 3 (5 min).</strong> Schliesse die Antworten, schreibe beide Rümpfe im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-3"><h3 id="ct-3">Programmieraufgabe 3: Ist eine Matrix symmetrisch? (Skript Abschnitt 7.3, S. 103–105)</h3>
+<p>Eine quadratische Matrix m ist <strong>symmetrisch</strong>, wenn $m_{ij} = m_{ji}$ für alle i, j gilt: Sie gleicht ihrem Spiegelbild an der Diagonalen. Lies n und dann die n·n Einträge zeilenweise ein und gib <code>symmetric</code> oder <code>not symmetric</code>.</p>
+<div class="need"><span class="label">Dazu brauchst du</span><p>Das Erstellen und Indizieren eines Vektors von Vektoren sowie die innere Schleife aus <code>lower_triangle_sum</code> (<a class="xl" href="#s4-nested">Abschnitt 4</a>); das Zurückgeben der Bedingung aus <a class="xl" href="inf-04.html#s5-void-and-return">Lektion 4</a>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> n, dann n·n ganze Zahlen. <code>read_matrix</code> muss eine n×n-Tabelle aufbauen und zurückgeben; <code>is_symmetric</code> erhält die Tabelle nur zum Lesen, also <code>const imatrix&amp;</code>.</li>
+  <li><strong>Am Ende muss gelten:</strong> <code>is_symmetric</code> gibt genau dann true zurück, wenn kein Paar $m_{ij} \ne m_{ji}$ existiert.</li>
+  <li><strong>Die Lücke:</strong> Welche Paare (i, j) müssen verglichen werden, und wann dürfen wir frühzeitig aufhören?</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe beide Rümpfe (die Stubs kompilieren), dann drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;2\n1 2\n2 1&quot;,&quot;out&quot;:&quot;symmetric&quot;},{&quot;in&quot;:&quot;2\n1 2\n3 1&quot;,&quot;out&quot;:&quot;not symmetric&quot;},{&quot;in&quot;:&quot;1\n5&quot;,&quot;out&quot;:&quot;symmetric&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;symmetric&quot;},{&quot;in&quot;:&quot;3\n1 2 3\n2 5 6\n3 6 9&quot;,&quot;out&quot;:&quot;symmetric&quot;},{&quot;in&quot;:&quot;3\n1 2 3\n2 5 6\n3 7 9&quot;,&quot;out&quot;:&quot;not symmetric&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-k">using</span> imatrix = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&gt;;
+
+<span class="tk-c">// PRE:  n &gt;= 0</span>
+<span class="tk-c">// POST: reads n*n integers row by row and returns them as an n-by-n matrix</span>
+imatrix read_matrix(<span class="tk-k">int</span> n) {
+  <span class="tk-k">return</span> imatrix(); <span class="tk-c">// todo</span>
+}
+
+<span class="tk-c">// PRE:  m is square: every row has std::ssize(m) entries</span>
+<span class="tk-c">// POST: returns true if and only if m[i][j] == m[j][i] for all i, j</span>
+<span class="tk-k">bool</span> is_symmetric(<span class="tk-k">const</span> imatrix&amp; m) {
+  <span class="tk-k">return</span> <span class="tk-k">false</span>; <span class="tk-c">// todo</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  imatrix m = read_matrix(n);
+  <span class="tk-k">if</span> (is_symmetric(m))
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"symmetric\n"</span>;
+  <span class="tk-k">else</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"not symmetric\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was geht hinein, was kommt heraus?</strong>
+  <details><summary>Meine Antwort</summary><div><p><code>read_matrix</code>: Eingabe n, Ausgabe eine neue Matrix (Rückgabe per Wert: Sie entsteht in der Funktion, daher wäre eine Referenz darauf nach der Rückgabe ungültig, Abschnitt 7). <code>is_symmetric</code>: Eingabe eine Matrix zum Lesen, Ausgabe ein <code>bool</code>.</p></div></details></li>
+  <li><strong>Von Hand, das nicht symmetrische 3×3-Beispiel.</strong> Welche Paare vergleichst du?
+  <details><summary>Meine Antwort</summary><div><p>$m_{10} = 2$ mit $m_{01} = 2$: gleich. $m_{20} = 3$ mit $m_{02} = 3$: gleich. $m_{21} = 7$ mit $m_{12} = 6$: verschieden, also <code>not symmetric</code>. Die Diagonale braucht keine Prüfung ($m_{ii} = m_{ii}$), und jedes Paar braucht eine Prüfung, nicht zwei: nur j &lt; i, das untere Dreieck.</p></div></details></li>
+  <li><strong>Schritte.</strong> Wie liest du in eine Matrix ein?
+  <details><summary>Meine Antwort</summary><div><p>Erstelle sie zuerst in der richtigen Grösse: <code>imatrix m = imatrix(n, std::vector&lt;int&gt;(n, 0));</code>. Dann zwei verschachtelte Schleifen mit <code>std::cin &gt;&gt; m[i][j];</code>. Das Schreiben von <code>m[i][j]</code> in eine leere Matrix läge ausserhalb der Grenzen.</p></div></details></li>
+  <li><strong>Schreibe es.</strong>
+  <details><summary>Antwort (von StudyHub)</summary><div>
+<p><em>Rahmen:</em> „Für alle Paare“ entspricht der Suche nach einem Gegenbeispiel: Durchlaufe das untere Dreieck; gib beim ersten unterschiedlichen Paar false zurück; nach den Schleifen true.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Baue n Regale mit je n Gefässen, alle 0, und fülle sie dann zeilenweise aus der Eingabe.</p></div><div class="sp-formal">
+<pre class="code"><code>imatrix m = imatrix(n, <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;(n, 0));
+<span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i)
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> j = 0; j &lt; n; ++j)
+    <span class="tk-k">std</span>::cin &gt;&gt; m[i][j];
+<span class="tk-k">return</span> m;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Besuche jedes Gefäss unter der Diagonalen und vergleiche es mit seinem Spiegelgefäss. Ein Unterschied genügt für die Antwort.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(m); ++i)
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> j = 0; j &lt; i; ++j)
+    <span class="tk-k">if</span> (m[i][j] != m[j][i])
+      <span class="tk-k">return</span> <span class="tk-k">false</span>;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Nirgends ein Unterschied: symmetrisch.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> <span class="tk-k">true</span>;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="3\n1 2 3\n2 5 6\n3 7 9"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-k">using</span> imatrix = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&gt;;
+
+<span class="tk-c">// PRE:  n &gt;= 0</span>
+<span class="tk-c">// POST: reads n*n integers row by row and returns them as an n-by-n matrix</span>
+imatrix read_matrix(<span class="tk-k">int</span> n) {
+  imatrix m = imatrix(n, <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;(n, 0));   <span class="tk-c">// right size first</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> j = 0; j &lt; n; ++j) {
+      <span class="tk-k">std</span>::cin &gt;&gt; m[i][j];
+    }
+  }
+  <span class="tk-k">return</span> m;                    <span class="tk-c">// a copy goes back; m itself dies here</span>
+}
+
+<span class="tk-c">// PRE:  m is square: every row has std::ssize(m) entries</span>
+<span class="tk-c">// POST: returns true if and only if m[i][j] == m[j][i] for all i, j</span>
+<span class="tk-k">bool</span> is_symmetric(<span class="tk-k">const</span> imatrix&amp; m) {
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(m); ++i) {
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> j = 0; j &lt; i; ++j) {        <span class="tk-c">// lower triangle only</span>
+      <span class="tk-k">if</span> (m[i][j] != m[j][i]) {
+        <span class="tk-k">return</span> <span class="tk-k">false</span>;                    <span class="tk-c">// counterexample found</span>
+      }
+    }
+  }
+  <span class="tk-k">return</span> <span class="tk-k">true</span>;                           <span class="tk-c">// none found</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  imatrix m = read_matrix(n);
+  <span class="tk-k">if</span> (is_symmetric(m))
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"symmetric\n"</span>;
+  <span class="tk-k">else</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"not symmetric\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>not symmetric</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>n = 0 (keine Paare: symmetrisch, „für alle“ über einer leeren Menge ist wahr), n = 1, eine 2×2-Matrix mit ja und eine mit nein, eine 3×3-Matrix, bei der nur das letzte Paar verschieden ist (damit ein zu früher Abbruch oder zu wenige Vergleiche auffallen).</p></div></details></li>
+  <li><strong>Was geht schief, wenn die innere Schleife bis <code>j &lt; std::ssize(m)</code>?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Nichts; jedes Paar wird nur zweimal verglichen und die Diagonale einmal zusätzlich. Die Antwort bleibt richtig. Das untere Dreieck ist die übersichtliche Variante, dieselbe Idee wie bei <code>lower_triangle_sum</code>.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-grid">eine Matrix durchlaufen</a> <a class="mvl" href="inf-method.html#p-search">Suche, bis du fündig wirst</a> <a class="mvl" href="inf-method.html#p-cref">lesen ohne zu kopieren</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Zuerst die Grösse:</strong> Erstelle die Matrix mit <code>imatrix(n, std::vector&lt;int&gt;(n, 0))</code>, bevor du in sie schreibst.</li>
+  <li><strong>„Für alle“ = Suche nach einem Gegenbeispiel:</strong> <code>return false</code> innen, <code>return true</code> nach den Schleifen.</li>
+  <li><strong>Grenze der inneren Schleife</strong> <code>j &lt; i</code> für das untere Dreieck.</li>
+  <li><strong>Teste n = 0.</strong></li>
+</ol>
+<p>Kurz: zuerst die Grösse, Gegenbeispiel suchen, am Ende true.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 min).</strong> Schreibe die Zeile, die eine n×n-Nullmatrix erstellt.</p>
+  <details><summary>Antwort</summary><div><p><code>imatrix m = imatrix(n, std::vector&lt;int&gt;(n, 0));</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 min).</strong> Schreibe <code>bool is_diagonal(const imatrix&amp; m)</code>: true, falls jeder Eintrag ausserhalb der Diagonalen 0 ist.</p>
+  <details><summary>Antwort</summary><div><p>Dieselben zwei Schleifen über alle j (nicht nur j &lt; i), mit <code>if (i != j &amp;&amp; m[i][j] != 0) return false;</code>, dann <code>return true;</code>.</p></div></details></li>
+  <li><p><strong>Stufe 3 (8 min).</strong> Schliesse die Antworten, schreibe beide Rümpfe im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-4"><h3 id="ct-4">Programmieraufgabe 4: zwei Folgen verzahnen (angepasst nach IFMP Januar 2016, Aufgabe 7, Originalprüfung, 6 Punkte)</h3>
+<p>Für $x = (x_1, \dots, x_n)$ und $y = (y_1, \dots, y_m)$ ist die <strong>Verzahnung (zip)</strong> gleich $(x_1, y_1, x_2, y_2, \dots, x_k, y_k)$ mit $k = \min(n, m)$. Beispiel aus der Prüfung: $x = (1, 3, 5, 7, 9, 11)$, $y = (2, 4, 6, 8)$ ergibt $(1, 2, 3, 4, 5, 6, 7, 8)$. In der Prüfung wurden die Folgen als Zeigerbereiche übergeben (Lektion 12), und neun Lücken waren zu füllen; hier kommen sie als Vektoren, und die Funktion gibt die Verzahnung als neuen Vektor zurück. Die Idee der offiziellen Lösung bleibt dieselbe.</p>
+<div class="need"><span class="label">Dazu brauchst du</span><p>Einen Vektor wachsen lassen mit <code>push_back</code> (<a class="xl" href="#s3-bounds">Abschnitt 3</a>), und <code>&amp;&amp;</code> in einer Schleifenbedingung (<a class="xl" href="inf-02.html#short-circuit">Lektion 2</a>).</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> zwei Vektoren nur zum Lesen (<code>const std::vector&lt;int&gt;&amp;</code>), möglicherweise unterschiedlich lang oder leer.</li>
+  <li><strong>Am Ende muss gelten:</strong> der zurückgegebene Vektor enthält $2k$ Elemente, abwechselnd aus x und y, und kein Element ausserhalb eines Vektors wurde gelesen.</li>
+  <li><strong>Die Lücke:</strong> ein Index für beide Vektoren und die Bedingung, unter der er noch für <em>beide</em>.</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe den Rumpf von <code>zip</code>, dann drücke <em>Check</em>. Die Eingabe besteht aus der Länge von x, seinen Elementen, der Länge von y und seinen Elementen.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;6\n1 3 5 7 9 11\n4\n2 4 6 8&quot;,&quot;out&quot;:&quot;1 2 3 4 5 6 7 8&quot;},{&quot;in&quot;:&quot;0\n3\n1 2 3&quot;,&quot;out&quot;:&quot;&quot;},{&quot;in&quot;:&quot;2\n10 20\n2\n1 2&quot;,&quot;out&quot;:&quot;10 1 20 2&quot;},{&quot;in&quot;:&quot;1\n5\n3\n6 7 8&quot;,&quot;out&quot;:&quot;5 6&quot;},{&quot;in&quot;:&quot;3\n4 5 6\n0&quot;,&quot;out&quot;:&quot;&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-c">// POST: returns zip(x, y) = (x[0], y[0], x[1], y[1], ...),</span>
+<span class="tk-c">//       up to the length of the shorter vector</span>
+<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; zip(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; x, <span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; y) {
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; z;
+  <span class="tk-c">// your code</span>
+  <span class="tk-k">return</span> z;
+}
+
+<span class="tk-c">// POST: reads a length n &gt;= 0 and then n integers; returns them as a vector</span>
+<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; read_vector() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; v = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;(n);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
+    <span class="tk-k">std</span>::cin &gt;&gt; v[i];
+  }
+  <span class="tk-k">return</span> v;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; x = read_vector();
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; y = read_vector();
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; z = zip(x, y);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(z); ++i) {
+    <span class="tk-k">std</span>::cout &lt;&lt; z[i] &lt;&lt; <span class="tk-s">" "</span>;
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was geht hinein, was kommt heraus?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Eingabe: zwei Vektoren nur zum Lesen. Ausgabe: ein neuer Vektor, innen aufgebaut und per Wert zurückgegeben. Seine Länge ist $2\min(n, m)$, die wir nie berechnen: <code>push_back</code> lässt ihn wachsen.</p></div></details></li>
+  <li><strong>Von Hand, x = (10, 20, 30), y = (1, 2).</strong> Welche Indizes werden verwendet?
+  <details><summary>Meine Antwort</summary><div><p>i = 0: Hänge 10, 1 an. i = 1: Hänge 20, 2 an. i = 2: x[2] existiert, aber y[2] nicht: Stopp. Ergebnis (10, 1, 20, 2).</p></div></details></li>
+  <li><strong>Die Bedingung.</strong> In Worten und in C++?
+  <details><summary>Meine Antwort</summary><div><p>„i ist ein gültiger Index von x <em>und</em> von y“: <code>i &lt; std::ssize(x) &amp;&amp; i &lt; std::ssize(y)</code>. Die offizielle Lösung mit Zeigern hat dieselbe Form: <code>xp != xend &amp;&amp; yp != yend</code> (Lücke C, 2 von 6 Punkten). Mit <code>||</code> stattdessen würde die Schleife über das Ende des kürzeren Vektors hinaus lesen.</p></div></details></li>
+  <li><strong>Schreibe es.</strong>
+  <details><summary>Antwort (unsere Vektorversion der offiziellen Lösung)</summary><div>
+<p><em>Rahmen:</em> ein Index durchläuft beide Vektoren, solange er für beide gültig ist; jeder Durchlauf hängt ein Element von x und danach eines von y an.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Durchlaufe beide Regale nebeneinander, solange beide noch ein Gefäss an dieser Position haben.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(x) &amp;&amp; i &lt; <span class="tk-k">std</span>::ssize(y); ++i)</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Stelle das Gefäss von x ins neue Regal, dann das von y.</p></div><div class="sp-formal">
+<pre class="code"><code>{
+  z.push_back(x[i]);
+  z.push_back(y[i]);
+}</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="6\n1 3 5 7 9 11\n4\n2 4 6 8"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-c">// POST: returns zip(x, y) = (x[0], y[0], x[1], y[1], ...),</span>
+<span class="tk-c">//       up to the length of the shorter vector</span>
+<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; zip(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; x, <span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; y) {
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; z;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(x) &amp;&amp; i &lt; <span class="tk-k">std</span>::ssize(y); ++i) {   <span class="tk-c">// valid for both</span>
+    z.push_back(x[i]);
+    z.push_back(y[i]);
+  }
+  <span class="tk-k">return</span> z;
+}
+
+<span class="tk-c">// POST: reads a length n &gt;= 0 and then n integers; returns them as a vector</span>
+<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; read_vector() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; v = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;(n);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
+    <span class="tk-k">std</span>::cin &gt;&gt; v[i];
+  }
+  <span class="tk-k">return</span> v;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; x = read_vector();
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; y = read_vector();
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; z = zip(x, y);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(z); ++i) {
+    <span class="tk-k">std</span>::cout &lt;&lt; z[i] &lt;&lt; <span class="tk-s">" "</span>;
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1 2 3 4 5 6 7 8 </code></pre>
+</div></details>
+<p class="small">Die offiziellen Lücken zum Vergleich: A <code>xbegin</code>, B <code>ybegin</code> (am Anfang beginnen), C <code>xp != xend &amp;&amp; yp != yend</code>, D <code>*xp</code>, E <code>*yp</code> (die aktuellen Elemente), F <code>++xp</code>, G <code>++yp</code> (weitergehen), H <code>x+6</code>, I <code>y+4</code> (die Enden). Lektion 12 erklärt die Zeigernotation; die Struktur entspricht der obigen Schleife.</p></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>x länger, y länger, gleich lang, x leer, y leer. Beide leeren Fälle müssen eine leere Zeile ergeben, ohne etwas zu lesen.</p></div></details></li>
+  <li><strong>Warum per Wert zurückgeben und nicht <code>std::vector&lt;int&gt;&amp;</code>?</strong>
+  <details><summary>Meine Antwort</summary><div><p>z ist eine lokale Variable von <code>zip</code>; sie endet beim return. Eine Referenz darauf wäre der ungültige „Zombie“ aus <a class="xl" href="#s7-return-by-reference">Abschnitt 7</a>.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-walk">einen Vektor durchlaufen</a> <a class="mvl" href="inf-method.html#p-guard">Schutz durch Kurzschlussauswertung</a> <a class="mvl" href="inf-method.html#p-grow">mit push_back wachsen</a> <a class="mvl" href="inf-method.html#p-cref">lesen ohne zu kopieren</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Zwei Folgen, ein Index:</strong> Die Bedingung braucht „gültig für x <strong>und</strong> gültig für y“.</li>
+  <li><strong>Unbekannte Ergebnislänge:</strong> leerer Vektor plus <code>push_back</code>.</li>
+  <li><strong>Gib den neuen Vektor per Wert zurück.</strong></li>
+  <li><strong>Teste eine leere Eingabe</strong> auf jeder Seite.</li>
+</ol>
+<p>Kurz: ein Index, beide Grenzen mit &amp;&amp;, push_back, Rückgabe per Wert.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 min).</strong> Schreibe die Schleifenbedingung.</p>
+  <details><summary>Antwort</summary><div><p><code>i &lt; std::ssize(x) &amp;&amp; i &lt; std::ssize(y)</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 min).</strong> Ändere <code>zip</code> so, dass der Rest des längeren Vektors am Ende angehängt wird: x = (1, 3, 5, 7), y = (2) ergibt (1, 2, 3, 5, 7).</p>
+  <details><summary>Antwort</summary><div><p>Deklariere <code>int i = 0;</code> vor der Schleife, sodass er danach noch existiert. Nach der Schleife: <code>for (int j = i; j &lt; std::ssize(x); ++j) z.push_back(x[j]);</code> und dasselbe für y. Nur eine der beiden Schleifen läuft.</p></div></details></li>
+  <li><p><strong>Stufe 3 (5 min).</strong> Schliesse die Antworten, schreibe den Rumpf im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<h3 id="why-it-s-cool">Warum das spannend ist</h3>
+<p>Das Lesen von <code>v[i]</code> dauert gleich kurz, ob <code>i</code> 3 oder 3 Millionen ist. Die Elemente eines Vektors liegen im Speicher nebeneinander, also findet der Computer Element <code>i</code> mit einer Multiplikation und einer Addition: Startadresse plus <code>i</code> mal die Grösse eines Elements. Das ermöglicht unter anderem effiziente Siebverfahren und ist ein Grund, warum viele schnelle Programme ihre Daten in Arrays speichern. Referenzen ergänzen das: Eine Funktion kann mit einem Vektor von einer Million Elementen arbeiten, ohne ein einziges zu kopieren.</p>
+
+<h2 id="worked-examples">Gemischte Beispiele vor den Übungen</h2>
+<div class="box"><h3 id="we-4">Beispiel 4: IFMP Januar 2015, Aufgabe 9 (Originalprüfung, 8 Punkte)</h3>
+<p>In diesem Programm wird jeder Platzhalter A, B und H unabhängig ersetzt durch <code>int</code> oder <code>int&amp;</code>. Das ergibt 8 Kombinationen. Was ist jeweils die Ausgabe?</p>
+<pre class="code"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">void</span> foo (A a, B b)
+{
+  H h = a;
+  a = b;
+  b = h;
+}
+
+<span class="tk-k">int</span> main()
+{
+  <span class="tk-k">int</span> a = 2;
+  <span class="tk-k">int</span> b = 3;
+  foo (a, b);
+  <span class="tk-k">std</span>::cout &lt;&lt; a &lt;&lt; b;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li>Bevor du etwas nachvollziehst: Was entscheiden A, B und H jeweils?
+  <details><summary>Antwort</summary><div><p>A: Ist a in foo dasselbe a wie in main (dann ändert <code>a = b</code> a in main) oder eine Kopie? B: Dasselbe für b und <code>b = h</code>. H: Ist h eine neue Schachtel mit einer Kopie des aktuellen Werts von a oder ein zweiter Name für a in foo? Im letzten Fall <em>folgt</em> h dem a: Nach <code>a = b</code> hat auch h den neuen Wert.</p></div></details></li>
+  <li>Nimm A = <code>int</code>, B = <code>int</code>. Welches H liefert welche Ausgabe?
+  <details><summary>Antwort</summary><div><p>Beide Parameter sind Kopien: Nichts, was foo tut, erreicht main, unabhängig von H. Beide Fälle geben <strong>23</strong>.</p></div></details></li>
+  <li>Nimm A = <code>int&amp;</code>, B = <code>int&amp;</code>, H = <code>int</code>. Verfolge es.
+  <details><summary>Antwort</summary><div><p>a und b sind die Variablen von main. h = 2 (eine Kopie). a = b: a in main wird 3. b = h: b in main wird 2. Ein echter Tausch: <strong>32</strong>.</p></div></details></li>
+  <li>Jetzt dasselbe mit H = <code>int&amp;</code>. Was ändert sich?
+  <details><summary>Antwort</summary><div><p>h ist ein zweiter Name für a, also a in main. a = b: a in main wird 3, daher ist auch h nun 3. b = h: b in main wird 3. Ausgabe <strong>33</strong>: Die Hilfsvariable war keine Hilfe, weil sie keine eigene Schachtel war.</p></div></details></li>
+  <li>Fülle die Tabelle für alle 8 Fälle. Verwende die fünf Schritte aus <a class="xl" href="#ref-trace-method">Abschnitt 6</a>: Eine Referenz ist ein Schild an einer vorhandenen Schachtel.
+  <details><summary>Antwort</summary><div>
+  <div class="table-wrap"><table class="trace" data-fill="3"><thead><tr><th>A</th><th>B</th><th>H</th><th>Ausgabe</th></tr></thead><tbody>
+  <tr><td>int</td><td>int</td><td>int</td><td>23</td></tr>
+  <tr><td>int</td><td>int</td><td>int&amp;</td><td>23</td></tr>
+  <tr><td>int</td><td>int&amp;</td><td>int</td><td>22</td></tr>
+  <tr><td>int</td><td>int&amp;</td><td>int&amp;</td><td>23</td></tr>
+  <tr><td>int&amp;</td><td>int</td><td>int</td><td>33</td></tr>
+  <tr><td>int&amp;</td><td>int</td><td>int&amp;</td><td>33</td></tr>
+  <tr><td>int&amp;</td><td>int&amp;</td><td>int</td><td>32</td></tr>
+  <tr><td>int&amp;</td><td>int&amp;</td><td>int&amp;</td><td>33</td></tr>
+  </tbody></table></div>
+  <p>Warum, Zeile für Zeile: Zeilen 1–2, nur Kopien ändern sich. Zeile 3: h = 2, dann b in main = h = 2. Zeile 4: h folgt der Kopie a, die 3 wird, also b in main = 3. Zeilen 5–6: a in main = b = 3, und b ist eine Kopie. Zeile 7: echter Tausch. Zeile 8: h folgt a, daher werden beide 3.</p>
+  <p>Alle acht stimmen mit der offiziellen Lösung überein (23, 23, 22, 23, 33, 33, 32, 33). Nur eine Kombination tauscht.</p></div></details></li>
+</ol></div>
+
+<div class="box"><h3 id="we-5">Beispiel 5: ein Vektor per Wert, Referenz und Const-Referenz (von StudyHub geschrieben)</h3>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-k">void</span> add_one_copy(<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; v) {        <span class="tk-c">// v is a copy</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(v); ++i) ++v[i];
+}
+
+<span class="tk-k">void</span> add_one(<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; v) {            <span class="tk-c">// v is the caller's vector</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(v); ++i) ++v[i];
+}
+
+<span class="tk-k">int</span> sum(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; v) {           <span class="tk-c">// read only, no copy</span>
+  <span class="tk-k">int</span> s = 0;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(v); ++i) s += v[i];
+  <span class="tk-k">return</span> s;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; a = {1, 2, 3};
+  add_one_copy(a);
+  <span class="tk-k">std</span>::cout &lt;&lt; sum(a) &lt;&lt; <span class="tk-s">" "</span>;
+  add_one(a);
+  add_one(a);
+  <span class="tk-k">std</span>::cout &lt;&lt; sum(a) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li>Was ändert <code>add_one_copy(a)</code> in main?
+  <details><summary>Antwort</summary><div><p>Nichts. Ein Vektorparameter ohne <code>&amp;</code> ist eine vollständige Kopie (drei Elemente kopiert), und die Kopie wird geändert und endet danach. Vektoren werden wie <code>int</code>-Werte per Wert übergeben, ausser du schreibst <code>&amp;</code>.</p></div></details></li>
+  <li>Was wird ausgegeben?
+  <details><summary>Antwort</summary><div><p>Erste Summe: 1 + 2 + 3 = 6. Dann zwei Aufrufe von <code>add_one</code> auf dem Vektor von main: {3, 4, 5}, Summe 12. Ausgabe <code>6 12</code>.</p></div></details></li>
+  <li>Welche der drei Funktionen könntest du mit einem <code>const std::vector&lt;int&gt;</code>?
+  <details><summary>Antwort</summary><div><p><code>add_one_copy</code> (eine Kopie eines Const-Vektors ist zulässig) und <code>sum</code>. Nicht <code>add_one</code>: Eine gewöhnliche Referenz auf ein konstantes Objekt wird abgewiesen, denn sie würde Änderungen erlauben.</p></div></details></li>
+</ol></div>
+
+<h2 id="exercises">Übungen</h2>
+<p>Antworten aus den offiziellen Lösungen, wo gekennzeichnet, sonst von StudyHub.</p>
+<div class="check">
+  <p><strong>Deine Punktzahl:</strong> Verwende die angegebenen Punkte; die Übungen 1–6 ergeben 34 Punkte. <strong>27 von 34 Punkten, wobei Übung 6 alle Tests bestehen muss, und du bist fertig</strong> mit Lektion 5. Übung 6 ist die Prüfungsaufgabe am Computer: Ohne sie reichen Multiple Choice und Ablauftabellen allein nicht zum Abschluss.</p>
+</div>
+
+<h3 id="ex-1">Übung 1 (IFMP August 2015, Aufgabe 9, Originalprüfung) · 6 Punkte</h3>
+<p>Betrachte dieses Programm, das eine Funktion <code>foo</code> aufruft. Was gibt es für jede der drei Varianten von <code>foo</code> aus (je 2 Punkte)?</p>
+<pre class="code"><code><span class="tk-k">int</span> main()
+{
+  <span class="tk-k">int</span> a = 0;
+  <span class="tk-k">int</span> b = 1;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i=0; i&lt;5; ++i) {
+    b = foo (a, b);
+    <span class="tk-k">std</span>::cout &lt;&lt; b &lt;&lt; <span class="tk-s">" "</span>;
+  }
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="code"><code><span class="tk-c">// (a)</span>
+<span class="tk-k">int</span> foo (<span class="tk-k">int</span>&amp; a, <span class="tk-k">int</span> b) { a += b; <span class="tk-k">return</span> a; }
+<span class="tk-c">// (b)</span>
+<span class="tk-k">int</span> foo (<span class="tk-k">int</span> a, <span class="tk-k">int</span> b)  { a += b; <span class="tk-k">return</span> a; }
+<span class="tk-c">// (c)</span>
+<span class="tk-k">int</span> foo (<span class="tk-k">int</span> a, <span class="tk-k">int</span>&amp; b) { a += b; <span class="tk-k">return</span> a; }</code></pre>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> die fünf Schritte aus <a class="xl" href="#ref-trace-method">Abschnitt 6</a>, fünfmal; frage für jede Variante zuerst, welche Variablen von main foo ändern kann.</p>
+<p><strong>(a)</strong> a in foo ist a in main. Durchlauf 1: a = 0 + 1 = 1, b = 1. Durchlauf 2: a = 1 + 1 = 2, b = 2. Durchlauf 3: a = 4, b = 4. Dann 8, 16. Ausgabe <strong><code>1 2 4 8 16</code></strong> (offiziell).</p>
+<p><strong>(b)</strong> Beide sind Kopien: a in main bleibt 0, also gibt foo jedes Mal 0 + b = b = 1 zurück. Ausgabe <strong><code>1 1 1 1 1</code></strong> (offiziell).</p>
+<p><strong>(c)</strong> b in foo ist b in main, aber foo liest es nur. a ist eine Kopie von a in main = 0, also gibt foo 0 + 1 = 1 zurück, und main speichert 1 in b. Ausgabe <strong><code>1 1 1 1 1</code></strong> (offiziell). Nur der <em>beschriebene</em> Parameter spielt eine Rolle: In (c) wird nie über die Referenz geschrieben.</p>
+<div class="table-wrap"><table class="trace" data-fill="1"><thead><tr><th>Durchlauf</th><th>(a) a, b</th><th>(b) a, b</th><th>(c) a, b</th></tr></thead><tbody>
+<tr><td>1</td><td>1, 1</td><td>0, 1</td><td>0, 1</td></tr>
+<tr><td>2</td><td>2, 2</td><td>0, 1</td><td>0, 1</td></tr>
+<tr><td>3</td><td>4, 4</td><td>0, 1</td><td>0, 1</td></tr>
+<tr><td>4</td><td>8, 8</td><td>0, 1</td><td>0, 1</td></tr>
+<tr><td>5</td><td>16, 16</td><td>0, 1</td><td>0, 1</td></tr>
+</tbody></table></div>
+<p class="small">a und b in main nach jedem Durchlauf.</p></div></details>
+
+<h3 id="ex-2">Übung 2 (Argumenttypen; (a) und (d) aus IFMP Januar 2016, Aufgabe 8, Originalprüfung) · 8 Punkte</h3>
+<p>Gib die passenden Argumenttypen an (je 2 Punkte). POST entscheidet.</p>
+<pre class="code"><code><span class="tk-c">// (a) POST: increases the value of the variable balance by amount and</span>
+<span class="tk-c">//           returns the new value of balance</span>
+<span class="tk-k">float</span> top_up (____ balance, ____ amount);
+
+<span class="tk-c">// (b) POST: returns the average of all values in the nonempty vector v</span>
+<span class="tk-k">double</span> average (____ v);
+
+<span class="tk-c">// (c) POST: the vector v of integers is sorted in increasing order</span>
+<span class="tk-k">void</span> sort (____ v);
+
+<span class="tk-c">// (d) POST: returns whether the natural number n is prime. If not,</span>
+<span class="tk-c">//           factor is set to a proper divisor of n</span>
+<span class="tk-k">bool</span> is_prime (____ n, ____ factor);</code></pre>
+<p class="small">(b) und (c) sind unsere Vektorvarianten; die Prüfung verwendete dort Zeigerbereiche (Lektion 12).</p>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> die drei Fragen aus <a class="xl" href="#param-choice">Abschnitt 8</a>: Ändert POST das Argument? Ist es ein fundamentaler Typ?</p>
+<p><strong>(a)</strong> <code>float top_up (float&amp; balance, float amount);</code> (offiziell). Der Wert der Variablen balance wird erhöht: Die Variable des Aufrufers ändert sich, also eine Referenz; amount wird nur gelesen und ist fundamental, also Wertübergabe.</p>
+<p><strong>(b)</strong> <code>double average (const std::vector&lt;double&gt;&amp; v);</code> Nur gelesen und nicht fundamental. (Ein gewöhnlicher <code>std::vector&lt;double&gt;</code> funktioniert auch, kopiert aber; 1 Punkt.)</p>
+<p><strong>(c)</strong> <code>void sort (std::vector&lt;int&gt;&amp; v);</code> „Wird sortiert“: Der Vektor des Aufrufers ändert sich.</p>
+<p><strong>(d)</strong> <code>bool is_prime (unsigned int n, unsigned int&amp; factor);</code> (offiziell). „Natürliche Zahl“: <code>unsigned int</code>. factor wird gesetzt: eine Referenz, damit die Funktion neben dem <code>bool</code>.</p></div></details>
+
+<h3 id="ex-3">Übung 3 (Const- und Referenztypen, im Stil von Code Expert Exercise 6, Task 1) · 5 Punkte</h3>
+<p>Für jede Funktion: Kompiliert sie? Falls ja, ist ihr Verhalten wohldefiniert? Falls ja, gib ihre Nachbedingung an. 1 Punkt pro Funktion. Von StudyHub geschrieben.</p>
+<pre class="code"><code><span class="tk-k">int</span> f1(<span class="tk-k">const</span> <span class="tk-k">int</span>&amp; i) { <span class="tk-k">return</span> i + 1; }
+
+<span class="tk-k">int</span> f2(<span class="tk-k">const</span> <span class="tk-k">int</span>&amp; i) { <span class="tk-k">return</span> ++i; }
+
+<span class="tk-k">int</span> f3(<span class="tk-k">int</span>&amp; i) { i = 2 * i; <span class="tk-k">return</span> i; }
+
+<span class="tk-k">int</span>&amp; f4() { <span class="tk-k">int</span> x = 5; <span class="tk-k">return</span> x; }
+
+<span class="tk-c">// PRE: v is not empty</span>
+<span class="tk-k">int</span>&amp; f5(<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; v) { <span class="tk-k">return</span> v[<span class="tk-k">std</span>::ssize(v) - 1]; }</code></pre>
+<details class="hint"><summary>Hinweis 1</summary><div><p>Stelle für jede Funktion zwei Fragen: Schreibt der Rumpf in etwas, das deklariert wurde als <code>const</code>? Verweist eine zurückgegebene Referenz auf etwas, das beim return endet?</p></div></details>
+<details class="hint"><summary>Hinweis 2</summary><div><p>Genau eine Funktion kompiliert nicht, und genau eine ist bei Benutzung des Rückgabewerts undefiniert. Abschnitt 7 enthält den „Zombie“.</p></div></details>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Const-Referenzen weisen Schreibzugriffe ab (Abschnitt 8); das Objekt einer zurückgegebenen Referenz muss den Aufruf überleben (Abschnitt 7); lies ansonsten den Rumpf für POST.</p>
+<p><strong>f1:</strong> kompiliert, wohldefiniert unter der Annahme darstellbarer Arithmetik. POST: gibt i + 1 zurück (i bleibt unverändert).</p>
+<p><strong>f2:</strong> kompiliert <strong>nicht</strong>: <code>++i</code>, schreibt in einen <code>const int&amp;</code> („increment of read-only reference“).</p>
+<p><strong>f3:</strong> kompiliert, wohldefiniert unter der Annahme darstellbarer Arithmetik. POST: verdoppelt i und gibt den neuen Wert zurück.</p>
+<p><strong>f4:</strong> kompiliert (mit Warnung), aber die Benutzung ist <strong>undefiniert</strong>: Es wird eine Referenz auf die lokale Variable x zurückgegeben, die beim return endet.</p>
+<p><strong>f5:</strong> kompiliert, wohldefiniert unter PRE. POST: gibt eine Referenz auf das letzte Element von v zurück (also setzt <code>f5(v) = 0;</code> es auf 0). Zulässig, weil v der Vektor des Aufrufers ist und den Aufruf überlebt.</p></div></details>
+
+<h3 id="ex-4">Übung 4 (drei Vektorfehler) · 3 Punkte</h3>
+<p>Jedes Fragment enthält einen Fehler. Sage, was schiefgeht, und korrigiere es (je 1 Punkt). Von StudyHub geschrieben.</p>
+<pre class="code"><code><span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; v = {4, 8, 15, 16, 23, 42};
+
+<span class="tk-c">// (1) print all elements</span>
+<span class="tk-k">for</span> (<span class="tk-k">int</span> i = 1; i &lt;= <span class="tk-k">std</span>::ssize(v); ++i) <span class="tk-k">std</span>::cout &lt;&lt; v[i] &lt;&lt; <span class="tk-s">" "</span>;
+
+<span class="tk-c">// (2) sum of all elements except the last one; v may be empty</span>
+<span class="tk-k">int</span> s = 0;
+<span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; v.size() - 1; ++i) s += v[i];
+
+<span class="tk-c">// (3) a vector holding 7</span>
+<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; w;
+w[0] = 7;</code></pre>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> die drei Prüfungen der <a class="xl" href="#ssize-rule">Regel aus Abschnitt 3</a>: bei 0 beginnen, <code>&lt;</code> verwenden, jeder Index zwischen 0 und size − 1.</p>
+<p><strong>(1)</strong> Es überspringt <code>v[0]</code> und liest <code>v[6]</code> ausserhalb der Grenzen: undefiniertes Verhalten. Korrektur: <code>for (int i = 0; i &lt; std::ssize(v); ++i)</code>.</p>
+<p><strong>(2)</strong> Für einen leeren Vektor v ist <code>v.size() - 1</code> vorzeichenlos und läuft zu einer riesigen Zahl um: Die Schleife liest weit ausserhalb von v. Korrektur: <code>i &lt; std::ssize(v) - 1</code>, was für einen leeren Vektor −1 ergibt.</p>
+<p><strong>(3)</strong> w ist leer, also existiert <code>w[0]</code> nicht: undefiniertes Verhalten. Korrektur: <code>w.push_back(7);</code> oder <code>std::vector&lt;int&gt; w = {7};</code>.</p></div></details>
+
+<h3 id="ex-5">Übung 5 (wahr oder falsch) · 4 Punkte</h3>
+<ol>
+  <li><code>int&amp; r = 5;</code> kompiliert.</li>
+  <li>Nach <code>int a = 1, b = 2; int&amp; r = a; r = b;</code>, r ist ein Alias von b.</li>
+  <li>Eine Funktion mit einem <code>const std::vector&lt;int&gt;&amp;</code>-Parameter kann mit einem <code>const std::vector&lt;int&gt;</code>.</li>
+  <li><code>v.at(i)</code> mit einem Index ausserhalb des Vektors ist undefiniertes Verhalten.</li>
+</ol>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Jede Aussage betrifft eine Regel aus Abschnitt 3, 5 oder 8; finde sie, dann entscheide.</p><p>1. <strong>Falsch:</strong> eine solche nicht-konstante Referenz muss hier mit einem passenden L-Wert initialisiert werden; das Literal 5 ist kein solcher (S. 108). 2. <strong>Falsch:</strong> eine Referenz lässt sich nicht auf ein anderes Objekt umbinden; <code>r = b</code> weist a den Wert von b zu. Nun ist a = 2, und r bleibt ein Alias von a. 3. <strong>Wahr</strong> (S. 113). 4. <strong>Falsch:</strong> <code>at</code> prüft den Index und löst bei ungültigem Index eine Ausnahme aus (S. 100). <code>v[i]</code> ist bei ungültigem Index undefiniert.</p></div></details>
+
+<h3 id="ex-6">Übung 6 (Prüfungsaufgabe am Computer: Inversionen einer Permutation, Informatikprüfung Sommer 2013, Aufgabe 4, angepasst) · 8 Punkte</h3>
+<p class="small"><strong>Prüfungsbedingungen:</strong> keine Hinweise und keine geführten Fragen. So sieht eine Aufgabe am Computer in der Prüfung aus. Schreibe sie im Editor und drücke <em>Check</em>. Sie zählt nur, wenn alle Tests bestehen und du sie vor dem Öffnen der Lösung geschrieben hast. Die echte Prüfung bewertet auch mit Tests, die du nicht siehst. Prüfe daher zuerst einen eigenen Randfall.</p>
+<p>A <strong>Permutation</strong> von $\{1, \dots, n\}$ ist eine bijektive Abbildung $\pi$ dieser Menge auf sich selbst. Eine <strong>Inversion</strong> ist ein Paar $(i, j)$ mit $1 \le i &lt; j \le n$ und $\pi(i) &gt; \pi(j)$. Beispiel: $\pi = (5, 3, 2, 4, 1)$, also $\pi(1) = 5$, $\pi(2) = 3$ usw. Hier ist $(1, 2)$ eine Inversion, denn $5 &gt; 3$, und $(3, 4)$ nicht, denn $2 &lt; 4$. Diese Permutation hat 8 Inversionen. Schreibe die Funktion <code>inversions</code> unten. Der Vektor enthält $\pi(1), \dots, \pi(n)$ an den Indizes $0, \dots, n - 1$. <strong>Einschränkung wie in der Prüfung:</strong> höchstens 6 Anweisungen im Rumpf.</p>
+<p class="small">Quelle: Informatikprüfung Sommer 2013, Aufgabe 4 (25 von 120 Punkten). In der Prüfung wurde die Permutation als Zeigerbereich übergeben <code>(const int* begin, const int* end)</code>, was in Lektion 14 behandelt wird. Hier kommt sie als <code>const</code>-Referenz auf einen Vektor. Die Idee bleibt dieselbe.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;5\n5 3 2 4 1&quot;,&quot;out&quot;:&quot;8&quot;},{&quot;in&quot;:&quot;1\n1&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;3\n1 2 3&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;3\n3 2 1&quot;,&quot;out&quot;:&quot;3&quot;},{&quot;in&quot;:&quot;4\n2 1 4 3&quot;,&quot;out&quot;:&quot;2&quot;},{&quot;in&quot;:&quot;6\n6 5 4 3 2 1&quot;,&quot;out&quot;:&quot;15&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;0&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-c">// PRE: pi stores a permutation of {1, ..., n}, n = pi.size(),</span>
+<span class="tk-c">//      with pi(i) at index i-1</span>
+<span class="tk-c">// POST: returns the number of inversions of pi</span>
+<span class="tk-k">int</span> inversions(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; pi) {
+  <span class="tk-c">// at most 6 statements</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; pi = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;(n);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
+    <span class="tk-k">std</span>::cin &gt;&gt; pi[i];
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; inversions(pi) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details><summary>Lösung (StudyHub)</summary><div>
+<p><em>Rahmen:</em> Betrachte jedes Indexpaar $i &lt; j$ einmal und zähle die mit <code>pi[i] &gt; pi[j]</code>. Zwei verschachtelte Schleifen tun dies: Die innere beginnt bei $j = i + 1$, sodass kein Paar zweimal gezählt und kein Element mit sich selbst verglichen wird. Handprüfung mit (3, 2, 1): (3, 2), (3, 1) und (2, 1) sind alles Inversionen, also 3. Allgemein hat die umgekehrte Permutation die meisten Inversionen: jedes der $\binom{n}{2}$ Paare, also 15 für $n = 6$.</p>
+<pre class="code" data-run="1" data-stdin="5\n5 3 2 4 1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;vector&gt;</span>
+
+<span class="tk-c">// PRE: pi stores a permutation of {1, ..., n}, n = pi.size(),</span>
+<span class="tk-c">//      with pi(i) at index i-1</span>
+<span class="tk-c">// POST: returns the number of inversions of pi</span>
+<span class="tk-k">int</span> inversions(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; pi) {
+  <span class="tk-k">int</span> count = 0;                                    <span class="tk-c">// 1</span>
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; <span class="tk-k">std</span>::ssize(pi); ++i) {        <span class="tk-c">// 2</span>
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> j = i + 1; j &lt; <span class="tk-k">std</span>::ssize(pi); ++j) {  <span class="tk-c">//   every pair i &lt; j once</span>
+      <span class="tk-k">if</span> (pi[i] &gt; pi[j]) {
+        ++count;
+      }
+    }
+  }
+  <span class="tk-k">return</span> count;                                     <span class="tk-c">// 3</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; pi = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;(n);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
+    <span class="tk-k">std</span>::cin &gt;&gt; pi[i];
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; inversions(pi) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>8</code></pre>
+<p><strong>Bewertung (8 Punkte):</strong> 2 für das Durchlaufen aller Paare mit $i &lt; j$ (bei einer inneren Schleife ab 0 werden beide Reihenfolgen und die Paare $(i, i)$ betrachtet), 2 für den Vergleich in der richtigen Richtung, 2 für das Einhalten der Vektorgrenzen, mit <code>std::ssize</code> oder einer <code>int</code>-Konversion (<a class="xl" href="#s3-bounds">Abschnitt 3</a>), 1 für die Anweisungsgrenze, 1 für $n = 0$ und $n = 1$ ohne Sonderfall. Eine Schleife wie <code>i &lt; pi.size() - 1</code> ist hier die Falle: Für $n = 0$ läuft <code>pi.size() - 1</code> zu einer riesigen vorzeichenlosen Zahl um, und der Test mit $n = 0$ entdeckt dies.</p>
+</div></details>
+
+<h2 id="exam-challenge">Prüfungs-Challenge (optional)</h2>
+<p>Selbstständige Aufgaben im Prüfungsstil, von StudyHub geschrieben. Diese Punkte zählen nicht zur Punktzahl oder zum Abschluss der Lektion. Versuche jede Aufgabe ohne Hilfe und öffne danach ihre Lösung.</p>
+<h3 id="exam-challenge-1">Aufgabe 1: Aliase und Kopien · 6 Punkte</h3>
+<p>Gib den endgültigen Vektor v und Wert k an und erkläre, welche Änderungen beim Aufrufer sichtbar sind.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>void change(std::vector&lt;int&gt;&amp; a,
+            std::vector&lt;int&gt; b, int&amp; x) {
+  b[0] += x;
+  a[1] = b[0];
+  x = a[0] - a[1];
+}
+// in main:
+std::vector&lt;int&gt; v{3, 5, 7};
+int k = 2;
+change(v, v, k);</code></pre>
+<details><summary>Lösung (6 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Verfolge die unabhängige Kopie b, den Alias a und den Alias x.</p>
+<p>b wird [5,5,7], dann wird a[1] gleich 5, dann x gleich -2. Also v=[3,5,7], k=-2. Das erste Element von v bleibt unverändert, da b per Wert übergeben wird. (2 Punkte b; 2 v; 2 k und Erklärung.)</p>
+<p class="small">Von StudyHub geschrieben.</p>
+</div></details>
+<h3 id="exam-challenge-2">Aufgabe 2: Stabiles Kompaktieren per Referenz · 7 Punkte</h3>
+<p>Schreibe void compact(std::vector&lt;int&gt;&amp; v), das jede Null aus v entfernt, die relative Reihenfolge aller anderen Einträge beibehält und konstanten zusätzlichen Speicher sowie lineare Laufzeit benötigt. Verwende weder erase innerhalb einer Schleife noch einen weiteren Vektor. Begründe die Korrektheit, auch beim leeren Vektor.</p>
+<details><summary>Lösung (7 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Das Präfix vor w besteht genau aus den bisher gesehenen Nichtnull-Elementen in ihrer Reihenfolge.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>void compact(std::vector&lt;int&gt;&amp; v) {
+  std::size_t w = 0;
+  for (std::size_t r = 0; r &lt; v.size(); ++r)
+    if (v[r] != 0) v[w++] = v[r];
+  v.resize(w);
+}</code></pre>
+<p>Jedes behaltene Element wird einmal nach w&lt;=r kopiert; ungelesene Elemente werden nie überschrieben. Verkleinern verwirft den ungenutzten Rest. Leere und ausschliesslich mit Nullen gefüllte Vektoren werden leer; [0,4,0,-2,4] wird [4,-2,4]. (2 Punkte Invariante/Reihenfolge; 2 Schreibindex; 1 Verkleinern; 2 Komplexität und Grenzen.)</p>
+<p class="small">Von StudyHub geschrieben.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Aufgabe 3: Zwei sortierte Bestände vergleichen · 11 Punkte</h3>
+<p>Schreibe void compare(const std::vector&lt;int&gt;&amp; a, const std::vector&lt;int&gt;&amp; b, std::size_t&amp; onlyA, std::size_t&amp; onlyB, std::size_t&amp; both). PRE: a,b sind nicht absteigend sortiert; die drei Ausgabereferenzen bezeichnen verschiedene Objekte. Ordne gleiche Einträge paarweise einander zu, einschliesslich Duplikaten. Gib über die Referenzen die Anzahlen nicht zugeordneter Einträge von a, nicht zugeordneter Einträge von b und zugeordneter Paare zurück. Gefordert sind lineare Laufzeit und konstanter zusätzlicher Speicher; keiner der Vektoren darf geändert werden. Begründe die Korrektheit und berechne die Ausgaben für a=[1,1,3,5], b=[1,2,3,3].</p>
+<details><summary>Lösung (11 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Die beiden Indizes teilen jeden Vektor in ein bereits klassifiziertes Präfix und ein unbearbeitetes Suffix.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>void compare(const std::vector&lt;int&gt;&amp; a,
+             const std::vector&lt;int&gt;&amp; b,
+             std::size_t&amp; onlyA,
+             std::size_t&amp; onlyB,
+             std::size_t&amp; both) {
+  std::size_t i=0,j=0;
+  onlyA=onlyB=both=0;
+  while (i&lt;a.size() &amp;&amp; j&lt;b.size()) {
+    if (a[i]==b[j]) {
+      ++both; ++i; ++j;
+    } else if (a[i]&lt;b[j]) {
+      ++onlyA; ++i;
+    } else {
+      ++onlyB; ++j;
+    }
+  }
+  onlyA += a.size()-i;
+  onlyB += b.size()-j;
+}</code></pre>
+<p>Stimmen die ersten unbearbeiteten Einträge überein, ordne sie einander zu und erhöhe beide Indizes. Falls a[i]&lt;b[j], kann kein späterer Eintrag von b zu a[i] passen; zähle ihn daher und erhöhe i; symmetrisch für b. Die verbleibenden Suffixe sind nicht zugeordnet. Jede Iteration erhöht mindestens einen Index, also O(a.size()+b.size()) Laufzeit und O(1) Speicher. Das Beispiel ergibt onlyA=2, onlyB=2, both=2. Leere Eingaben werden durch die Restanzahlen behandelt. (2 Punkte Initialisierung/Signatur; 4 Zusammenführungsfälle; 2 Reste; 2 Beweis/Komplexität; 1 Beispiel.)</p>
+<p class="small">StudyHub-Aufgabe mit Bezug zur Informatikprüfung Sommer 2019, Aufgabe 9.</p>
+</div></details>
+
+<h2 id="summary">Zusammenfassung: Das Wichtigste aus Lektion 5</h2>
+<div class="box"><ul>
+  <li><code>std::vector&lt;T&gt;</code>: <code>(n)</code>, <code>(n, e)</code>, <code>{…}</code>, leer. <code>v[i]</code> ist ein L-Wert, i von 0 bis size − 1. Alles andere ist <strong>undefiniertes Verhalten</strong>; <code>v.at(i)</code> prüft.</li>
+  <li><code>v.push_back(x)</code> hängt an, <code>v.size()</code> ist vorzeichenlos: Durchlaufe mit <code>std::ssize(v)</code>.</li>
+  <li>Eine Matrix ist ein Vektor von Zeilen: <code>std::vector&lt;std::vector&lt;int&gt;&gt;(rows, std::vector&lt;int&gt;(cols, 0))</code>, <code>m[i][j]</code>, zwei verschachtelte Schleifen. <code>using</code> verleiht einen kurzen Namen.</li>
+  <li><code>T&amp;</code> ist ein zweiter Name für einen bestehenden L-Wert. Eine Zuweisung darüber ändert das Objekt; sie lässt sich nicht auf ein anderes Objekt umbinden.</li>
+  <li><strong>Referenzübergabe</strong> erlaubt einer Funktion, die Variable des Aufrufers zu ändern; <strong>return by reference</strong> macht den Aufruf zu einem L-Wert. Gib nie eine Referenz auf eine lokale Variable zurück.</li>
+  <li><code>const T&amp;</code> liest ohne Kopieren und wird vom Compiler geprüft: Verwende sie für Vektoren, die du nur liest.</li>
+  <li><strong>Methoden:</strong> die ssize-Regel; ein Aufruf mit Referenzen in fünf Schritten; welcher Parametertyp in drei Fragen.</li>
+</ul></div>
+
+<h2 id="for-wonder">Zum Staunen: der Mann, der die Erde vermass <span class="small">(optional, 5 min)</span></h2>
+<p>Eratosthenes von Kyrene, dessen Sieb diese Lektion eröffnet hat, leitete um 240 v. Chr. die grosse Bibliothek von Alexandria. Er hörte, dass die Sonne am Mittag der Sommersonnenwende in Syene weit im Süden senkrecht in einen tiefen Brunnen schien. In Alexandria warf zur selben Zeit ein senkrechter Stab einen kurzen Schatten: Die Sonne stand etwa 7,2 Grad, ein Fünfzigstel eines Vollkreises, vom Zenit entfernt. Also musste die Entfernung von Alexandria nach Syene ein Fünfzigstel des Erdumfangs betragen. Sein Ergebnis von rund 250 000 Stadien liegt, je nach verwendeter Stadienlänge, wenige Prozent von den tatsächlichen rund 40 000 km entfernt. Er zeichnete auch eine frühe Karte mit Breitengraden und prägte den Begriff Geographie. Das Sieb ist über 2200 Jahre alt und noch immer eine effiziente Methode, alle Primzahlen bis zu einigen Millionen aufzulisten.</p>
+
+<h2 id="what-we-skipped">Was wir ausgelassen haben</h2>
+<p>Auch auf der <a class="xl" href="skipped.html#informatik">Liste der ausgelassenen Themen</a>.</p>
+<ul>
+  <li><strong>Sortieren durch Vertauschen</strong> (Code Expert Exercise 6, Task 3, verdeckte Tests). Priorität: hoch. Bubble Sort auf einem per Referenz übergebenen Vektor: genau Abschnitte 3 und 6 dieser Lektion sowie Programmieraufgabe 2, auf einem ganzen Vektor. Löse sie auf Code Expert.</li>
+  <li><strong>Vektor- und Matrixoperationen</strong> (Code Expert Exercise 6, Task 4). Priorität: mittel. Skalar- und Matrixprodukte mit verschachtelten Vektoren; Übung für Abschnitt 4.</li>
+  <li><strong>Grenzprüfungen für <code>[]</code> mittels Compileroptionen</strong> (<code>-D_GLIBCXX_DEBUG</code>, Skript S. 100). Priorität: niedrig. Beim Debuggen zu Hause nützlich; Code Expert legt eigene Optionen fest.</li>
+  <li><strong>Vektoren mit mehr als zwei Dimensionen</strong> (S. 105). Priorität: niedrig. Sie funktionieren analog zu zweidimensionalen Vektoren.</li>
+</ul>
+<p><strong>Als Nächstes:</strong> <a class="xl" href="inf-06.html">Lektion 6</a>, Zeichen und Texte: Wie der Golem Buchstaben speichert, wie ein Text ein Vektor von Zeichen ist und wie du ihn mit der Caesar-Verschlüsselung verschlüsselst.</p>
+
+<link rel="stylesheet" href="../assets/inf-ide.css?v=inf1123f">
+<script src="../assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="../assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lektionsnavigation">
+<a href="inf-04.html">← Lektion 4: Das Zauberbuch des Golems</a>
+<a href="informatik.html">Informatik-Übersicht</a>
+<a href="inf-06.html">Lektion 6: Der Golem lernt lesen →</a>
+<span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="feedback.html">Feedback geben</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>
