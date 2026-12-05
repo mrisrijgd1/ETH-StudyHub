@@ -286,17 +286,37 @@ function sh_rpc(PDO $pdo, ?array $u, string $name, array $a) {
             if ($content === null) { return sh_run($pdo, $u, ['t' => 'my_items', 'op' => 'delete', 'f' => [['key', 'eq', $v['key']]]]); }
             return sh_run($pdo, $u, ['t' => 'my_items', 'op' => 'upsert', 'v' => ['key' => $v['key'], 'content' => $content, 'source' => 'restore', 'updated_at' => 'now']]);
         }
-        // ---- Feedback inbox (team only). Conversations are anonymous: the team sees no name, only the text.
+        // ---- Feedback: an account sees only its own conversations; the team sees the inbox.
+        case 'feedback_claim': {
+            if (!$u) { throw new ShError('Please sign in first.'); }
+            fb_ready($pdo);
+            $token = (string)($a['p_token'] ?? '');
+            if (!fb_valid_token($token)) { throw new ShError('Invalid private link.'); }
+            $pdo->prepare('UPDATE fb_threads SET user_id = ? WHERE token = ? AND user_id IS NULL')->execute([$uid, $token]);
+            $s = $pdo->prepare('SELECT id, user_id FROM fb_threads WHERE token = ?');
+            $s->execute([$token]); $thread = $s->fetch();
+            if (!$thread || $thread['user_id'] !== $uid) { throw new ShError('This conversation belongs to another account.'); }
+            return ['id' => (int)$thread['id']];
+        }
+        case 'feedback_my_list': {
+            if (!$u) { throw new ShError('Please sign in first.'); }
+            fb_ready($pdo);
+            $s = $pdo->prepare('SELECT id, token, kind, status, last_from, created_at, updated_at FROM fb_threads WHERE user_id = ? ORDER BY updated_at DESC LIMIT 300');
+            $s->execute([$uid]);
+            return array_map(fn($r) => ['id' => (int)$r['id'], 'token' => $r['token'], 'kind' => $r['kind'], 'status' => $r['status'],
+                'last_from' => $r['last_from'], 'created_at' => sh_ts_out($r['created_at']), 'updated_at' => sh_ts_out($r['updated_at'])], $s->fetchAll());
+        }
+        // The team sees only a profile nickname, never a student's e-mail address.
         case 'feedback_admin_list': {
             if (!sh_is_admin($pdo, $u)) { return []; }
             fb_ready($pdo);
             $args = []; $where = '';
             if (in_array($a['p_status'] ?? null, ['open', 'done'], true)) { $where = ' WHERE t.status = ?'; $args[] = $a['p_status']; }
-            $s = $pdo->prepare("SELECT t.id, t.kind, t.page, t.lang, (t.email IS NOT NULL) AS has_email, t.status, t.last_from, t.created_at, t.updated_at,
+            $s = $pdo->prepare("SELECT t.id, t.kind, t.page, t.lang, p.nickname AS author_name, (t.email IS NOT NULL) AS has_email, t.status, t.last_from, t.created_at, t.updated_at,
                     (SELECT COUNT(*) FROM fb_messages m WHERE m.thread_id = t.id) AS n
-                FROM fb_threads t$where ORDER BY (t.status = 'open' AND t.last_from = 'student') DESC, t.updated_at DESC LIMIT 300");
+                FROM fb_threads t LEFT JOIN profiles p ON p.id = t.user_id$where ORDER BY (t.status = 'open' AND t.last_from = 'student') DESC, t.updated_at DESC LIMIT 300");
             $s->execute($args);
-            return array_map(function ($r) { return ['id' => (int)$r['id'], 'kind' => $r['kind'], 'page' => $r['page'], 'lang' => $r['lang'], 'has_email' => (bool)$r['has_email'],
+            return array_map(function ($r) { return ['id' => (int)$r['id'], 'kind' => $r['kind'], 'page' => $r['page'], 'lang' => $r['lang'], 'author_name' => $r['author_name'], 'has_email' => (bool)$r['has_email'],
                 'status' => $r['status'], 'last_from' => $r['last_from'], 'n' => (int)$r['n'], 'created_at' => sh_ts_out($r['created_at']), 'updated_at' => sh_ts_out($r['updated_at'])]; }, $s->fetchAll());
         }
         case 'feedback_admin_thread': {
@@ -313,7 +333,9 @@ function sh_rpc(PDO $pdo, ?array $u, string $name, array $a) {
             $s->execute([(int)($a['p_id'] ?? 0)]);
             $t = $s->fetch();
             if (!$t) { throw new ShError('Conversation not found.'); }
-            fb_add($pdo, (int)$t['id'], 'team', $msg);
+            $replyTo = (int)($a['p_reply_to'] ?? 0);
+            if ($replyTo <= 0) { throw new ShError('Choose a student message to reply to.'); }
+            fb_add($pdo, (int)$t['id'], 'team', $msg, $replyTo);
             return ['emailed' => fb_notify_student($t)];
         }
         case 'feedback_admin_set': {
@@ -354,6 +376,9 @@ function sh_rpc(PDO $pdo, ?array $u, string $name, array $a) {
 function sh_delete_user(PDO $pdo, string $uid): void {
     require_once __DIR__ . '/upload-lib.php';
     up_delete_all($uid);   // the student's own PDFs (Focus area)
+    fb_ready($pdo);
+    $pdo->prepare('DELETE FROM fb_messages WHERE thread_id IN (SELECT id FROM fb_threads WHERE user_id = ?)')->execute([$uid]);
+    $pdo->prepare('DELETE FROM fb_threads WHERE user_id = ?')->execute([$uid]);
     $pdo->prepare('DELETE FROM forum_posts WHERE thread_id IN (SELECT id FROM forum_threads WHERE user_id = ?)')->execute([$uid]);
     foreach (SH_TABLES as $name => $t) {
         if ($name === 'admins') { continue; }
@@ -394,6 +419,9 @@ function sh_import_to_eduid(PDO $pdo, array $old, string $targetToken): array {
     foreach (['forum_threads', 'forum_posts', 'my_versions', 'attempts', 'results', 'mocks', 'suggestions', 'dive_runs'] as $t) {
         $s = $pdo->prepare("UPDATE `$t` SET user_id = ? WHERE user_id = ?"); $s->execute([$n, $o]); $moved += $s->rowCount();
     }
+    // Feedback conversations follow the student when moving to the new login.
+    fb_ready($pdo);
+    $s = $pdo->prepare('UPDATE fb_threads SET user_id = ? WHERE user_id = ?'); $s->execute([$n, $o]); $moved += $s->rowCount();
     // Team members keep their team rights.
     $s = $pdo->prepare('SELECT 1 FROM admins WHERE user_id = ?'); $s->execute([$o]);
     if ($s->fetchColumn()) { $pdo->prepare('INSERT IGNORE INTO admins (user_id) VALUES (?)')->execute([$n]); }

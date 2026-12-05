@@ -1,8 +1,8 @@
 <?php
 // StudyHub feedback conversations (shared by api/feedback.php, api/feedback-chat.php and the team inbox in lib/query.php).
-// A student sends feedback without a name. They get a private link (feedback-chat.html#<token>) where the team's
-// reply appears and they can answer back. The token is 32 random hex characters: whoever has the link can read
-// that one conversation, nobody else can. An e-mail address is optional and only used to say "you have a reply".
+// A student gets a private link (feedback-chat.html#<token>) where the team's reply appears.
+// Anonymous conversations use the 32-character token as their key. Once linked to a StudyHub account,
+// the token alone is no longer enough: the owner must be signed in. An e-mail address is optional and only used to say "you have a reply".
 // Tables live in the same MariaDB as the rest of StudyHub but are NOT in SH_TABLES, so the general data API
 // (db.php) cannot reach them. Only these functions touch them.
 declare(strict_types=1);
@@ -16,18 +16,36 @@ const FB_KINDS  = ['idea' => 'Idea', 'mistake' => 'Something is wrong', 'questio
 
 function fb_ready(PDO $pdo): void {
     $marker = sh_data_dir() . '/.feedback-v1';
-    if (is_file($marker)) { return; }
+    if (!is_file($marker)) {
     $pdo->exec('CREATE TABLE IF NOT EXISTS fb_threads (
-        id BIGINT NOT NULL AUTO_INCREMENT, token CHAR(32) NOT NULL, kind VARCHAR(40) NULL, page VARCHAR(200) NULL,
+        id BIGINT NOT NULL AUTO_INCREMENT, token CHAR(32) NOT NULL, user_id CHAR(36) NULL, kind VARCHAR(40) NULL, page VARCHAR(200) NULL,
         lang VARCHAR(5) NULL, email VARCHAR(200) NULL, status VARCHAR(10) NOT NULL DEFAULT \'open\', last_from VARCHAR(10) NULL,
         created_at DATETIME(3) NULL, updated_at DATETIME(3) NULL,
-        PRIMARY KEY (id), UNIQUE KEY by_token (token), KEY by_updated (updated_at)
+        PRIMARY KEY (id), UNIQUE KEY by_token (token), KEY by_updated (updated_at), KEY by_user (user_id, updated_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin');
     $pdo->exec('CREATE TABLE IF NOT EXISTS fb_messages (
         id BIGINT NOT NULL AUTO_INCREMENT, thread_id BIGINT NOT NULL, author VARCHAR(10) NOT NULL, body MEDIUMTEXT NULL,
-        created_at DATETIME(3) NULL, PRIMARY KEY (id), KEY by_thread (thread_id, id)
+        reply_to_id BIGINT NULL, created_at DATETIME(3) NULL, PRIMARY KEY (id), KEY by_thread (thread_id, id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin');
     @file_put_contents($marker, date('c'));
+    }
+    // Existing conversations keep their messages. A nullable parent points to one message in the same thread.
+    $replyMarker = sh_data_dir() . '/.feedback-v2';
+    if (!is_file($replyMarker)) {
+        foreach ([
+            ['fb_threads', 'user_id', 'CHAR(36) NULL'],
+            ['fb_messages', 'reply_to_id', 'BIGINT NULL']
+        ] as [$table, $column, $type]) {
+            $exists = $pdo->query("SHOW COLUMNS FROM $table LIKE '$column'")->fetch();
+            if (!$exists) {
+                try { $pdo->exec("ALTER TABLE $table ADD COLUMN $column $type"); }
+                catch (PDOException $e) {
+                    if (($e->errorInfo[1] ?? 0) !== 1060) { throw $e; }
+                }
+            }
+        }
+        @file_put_contents($replyMarker, date('c'));
+    }
 }
 
 function fb_clean_text(string $s): string {
@@ -64,9 +82,15 @@ function fb_create(PDO $pdo, string $kind, string $page, string $lang, string $e
     return $token;
 }
 
-function fb_add(PDO $pdo, int $threadId, string $author, string $body): void {
-    $pdo->prepare('INSERT INTO fb_messages (thread_id, author, body, created_at) VALUES (?, ?, ?, UTC_TIMESTAMP(3))')
-        ->execute([$threadId, $author, $body]);
+function fb_add(PDO $pdo, int $threadId, string $author, string $body, ?int $replyToId = null): void {
+    if ($replyToId !== null) {
+        $targetAuthor = $author === 'team' ? 'student' : 'team';
+        $target = $pdo->prepare('SELECT id FROM fb_messages WHERE id = ? AND thread_id = ? AND author = ?');
+        $target->execute([$replyToId, $threadId, $targetAuthor]);
+        if (!$target->fetch()) { throw new ShError('Reply target not found in this conversation.'); }
+    }
+    $pdo->prepare('INSERT INTO fb_messages (thread_id, author, body, reply_to_id, created_at) VALUES (?, ?, ?, ?, UTC_TIMESTAMP(3))')
+        ->execute([$threadId, $author, $body, $replyToId]);
     // A new message from the student reopens a conversation the team had marked done.
     $pdo->prepare('UPDATE fb_threads SET updated_at = UTC_TIMESTAMP(3), last_from = ?' . ($author === 'student' ? ', status = \'open\'' : '') . ' WHERE id = ?')
         ->execute([$author, $threadId]);
@@ -81,9 +105,9 @@ function fb_thread_by_token(PDO $pdo, string $token): ?array {
 }
 
 function fb_messages(PDO $pdo, int $threadId): array {
-    $s = $pdo->prepare('SELECT author, body, created_at FROM fb_messages WHERE thread_id = ? ORDER BY id');
+    $s = $pdo->prepare('SELECT id, author, body, reply_to_id, created_at FROM fb_messages WHERE thread_id = ? ORDER BY id');
     $s->execute([$threadId]);
-    return array_map(fn($r) => ['from' => $r['author'], 'body' => $r['body'], 'at' => sh_ts_out($r['created_at'])], $s->fetchAll());
+    return array_map(fn($r) => ['id' => (int)$r['id'], 'from' => $r['author'], 'body' => $r['body'], 'reply_to_id' => $r['reply_to_id'] === null ? null : (int)$r['reply_to_id'], 'at' => sh_ts_out($r['created_at'])], $s->fetchAll());
 }
 
 // ---------------------------------------------------------------- e-mail
