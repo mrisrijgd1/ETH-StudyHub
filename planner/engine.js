@@ -18,9 +18,9 @@
      - at most 2 full mocks a day (1 unless more are needed), never more than the stock minus mocks done
      - the day before an exam: light review only, at most 3 h */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.PlannerEngine = factory();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./review-schedule.js'));
+  else root.PlannerEngine = factory(root.PlannerReview);
+})(typeof self !== 'undefined' ? self : this, function (reviewScheduler) {
   'use strict';
 
   var VERSION = 'rule-1';
@@ -180,7 +180,26 @@
       return { t: x.replace(u, '').replace(/[\s:–-]+$/, '').trim() || u, href: safeUrl(u), min: min };
     });
   }
-  function priority(ch) { return ch.w * ch.gap * (ch.struggle ? 1.25 : 1) * (1 - ch.done / Math.max(1, ch.need)); }
+  function prepCheckins(a, chs, day) {
+    // Only exact ISO dates, supported confidence values and known official chapter IDs/URLs count.
+    // A check-in never changes completion or the student's self-rating.
+    var known = {};
+    chs.forEach(function (c) { if (!c.mat) { known[c.id] = c; known[c.href] = c; } });
+    var out = {};
+    (Array.isArray(a.PREP_CHECKINS) ? a.PREP_CHECKINS : []).slice(0, 200).forEach(function (x) {
+      if (!x || typeof x.date !== 'string' || !validIsoDate(x.date) || x.date > day || !Array.isArray(x.topics)) return;
+      var factor = x.confidence === 'confident' ? 0.4 : x.confidence === 'covered' || x.confidence == null ? 0.65 : null;
+      if (factor == null) return;
+      x.topics.slice(0, 100).forEach(function (id) { if (typeof id === 'string' && known[id]) out[known[id].id] = Math.min(out[known[id].id] || 1, factor); });
+    });
+    return out;
+  }
+  function validIsoDate(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var d = new Date(s + 'T00:00:00Z');
+    return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+  }
+  function priority(ch) { return ch.w * ch.gap * (ch.struggle ? 1.25 : 1) * (ch.prepFactor || 1) * (1 - ch.done / Math.max(1, ch.need)); }
 
   /* ---------- what to do in one block ---------- */
   function taskFor(ch, kind, prog, len) {
@@ -233,6 +252,11 @@
     var examOn = {};
     Object.keys(exams).forEach(function (k) { (examOn[exams[k]] = examOn[exams[k]] || []).push(k); });
     var lastExam = Object.keys(exams).map(function (k) { return exams[k]; }).sort().pop();
+    var practiceWindow = null;
+    if (validIsoDate(a.B5_inf) && validIsoDate(a.B5_phy) && validIsoDate(a.B5_ana)) {
+      var infEnd = a.B5_inf, otherStart = a.B5_phy < a.B5_ana ? a.B5_phy : a.B5_ana;
+      if (infEnd < otherStart) { var start = addDays(infEnd, 1), end = addDays(start, 6); if (end >= otherStart) end = addDays(otherStart, -1); practiceWindow = { from: start, to: end }; }
+    }
     var firstExam = Object.keys(exams).map(function (k) { return exams[k]; }).sort()[0];
     var today = o.today || iso(new Date());
     var warnings = [];
@@ -245,6 +269,7 @@
     var days = [];
     for (var d = today; d <= lastExam; d = addDays(d, 1)) {
       var day = { date: d, phase: phaseOf(prog, d, firstExam), kind: 'study', sessions: [], free: [], budget: 0 };
+      if (practiceWindow && d >= practiceWindow.from && d <= practiceWindow.to) day.practiceWindow = true;
       if (examOn[d]) { day.kind = 'exam'; day.exams = examOn[d].map(function (k) { return subj[k].name; }); }
       else if (cal.rest && cal.rest[d]) day.kind = 'rest';
       else {
@@ -276,6 +301,36 @@
       });
     });
 
+    // Reserve card retrieval before mocks so a study day includes a review slot when it fits.
+    var flashcardReview = null;
+    if (reviewScheduler && o.flashcardReview) {
+      var excluded = Array.isArray(a.FC_EXCLUDE) ? a.FC_EXCLUDE : [];
+      var goal = prog.exam_session.from < firstExam ? prog.exam_session.from : firstExam;
+      var included = o.flashcardReview.cards.filter(function(c){ return excluded.indexOf(c.deck) < 0; });
+      var slots = [], reserved = {};
+      if (included.length) days.forEach(function(day) {
+        if (day.kind !== 'study' || day.budget < 10 || !included.some(function(c){return day.date < exams[c.k];})) return;
+        var len = day.practiceWindow || day.light ? 10 : Math.min(20, day.budget);
+        var free = day.free.filter(function(f){return f[1]-f[0]>=len;}).sort(function(a,b){return (a[1]-a[0])-(b[1]-b[0]);})[0];
+        if (!free) return;
+        slots.push({date:day.date,capacity:len});
+        reserved[day.date] = {day:day,from:free[1]-len,len:len};
+      });
+      var queue = reviewScheduler.allocate(o.flashcardReview, excluded, slots, goal, exams);
+      slots.forEach(function(slot) {
+        var q = queue.rows[slot.date], r = reserved[slot.date], from = r.from;
+        var links = q.length ? q.map(function(c){return {t:c.label,href:c.href};})
+          : o.flashcardReview.decks.filter(function(d){return excluded.indexOf(d.key)<0&&slot.date<exams[d.key.split(':')[0]];}).slice(0,3).map(function(d){return {t:d.title,href:d.href};});
+        r.day.sessions.push({from:hm(from),to:hm(from+r.len),min:r.len,k:q[0]?q[0].k:links.length?included.find(function(c){return slot.date<exams[c.k];}).k:included[0].k,
+          half:from<st.pmStart?'am':'pm',kind:'flashcards',title:q.length?'Review '+q.length+' cards':'Flashcard review check',
+          tasks:[q.length?'Try to recall each answer before looking. Rate your recall to update the next review.':'Check due cards before optional recall. Do not add cards from excluded chapters.'],
+          links:links});
+      });
+      flashcardReview = {goal:queue.goal,total:queue.total,readiness:queue.readiness,leftBeforeGoal:queue.leftBeforeGoal,unsupported:queue.unsupported,
+        message:queue.leftBeforeGoal?queue.leftBeforeGoal+' unseen cards do not fit before the exam phase on the current calendar.':'Full coverage is a goal; recall depends on your reviews.'};
+      if(queue.leftBeforeGoal) warnings.push(flashcardReview.message);
+    }
+
     /* 3. mock exams: placed first, in the last weeks before each exam, at most one a day (two only if needed) */
     var mocksPlanned = {};
     var order = ['ana', 'phy'].concat(prog.subjects.map(function (s) { return s.k; }).filter(function (k) { return k !== 'ana' && k !== 'phy'; }));
@@ -292,18 +347,26 @@
       var cands = days.filter(function (day) {
         return day.kind === 'study' && !day.light && day.date >= from && day.date <= to && (day.phase === 'lernphase' || day.phase === 'session') && fitsMock(day, len, st);
       });
+      // Use the Informatik-to-first-exam window first for remaining Physics/Analysis mocks.
+      if (practiceWindow && (k === 'phy' || k === 'ana')) {
+        var inWindow = cands.filter(function (day) { return day.practiceWindow; });
+        cands = inWindow.concat(cands.filter(function (day) { return !day.practiceWindow; }));
+      }
       var placed = 0;
       [1, 2].forEach(function (perDay) {
         if (placed >= want || (perDay === 2 && placed >= min)) return;
+        var target = perDay === 2 ? min : want;
         var free = cands.filter(function (day) { return countMocks(day) < perDay && fitsMock(day, len, st); });
-        var n = Math.min(want - placed, free.length);
-        for (var j = 0; j < n; j++) {
-          var idx = n === 1 ? free.length - 1 : Math.round(j * (free.length - 1) / (n - 1));   // spread out, the last one close to the exam
-          var day = free[idx];
-          if (!day || countMocks(day) >= perDay || !fitsMock(day, len, st)) continue;
-          placeMock(day, s, len, st, placed + 1);
-          placed++;
-        }
+        var groups = practiceWindow && (k === 'phy' || k === 'ana')
+          ? [free.filter(function(day){return day.practiceWindow;}),free.filter(function(day){return !day.practiceWindow;})] : [free];
+        groups.forEach(function(group){
+          var n = Math.min(target-placed,group.length);
+          for (var j=0;j<n;j++){
+            var idx = n===1?group.length-1:Math.round(j*(group.length-1)/(n-1));
+            var day=group[idx];
+            if (day&&countMocks(day)<perDay&&fitsMock(day,len,st)) {placeMock(day,s,len,st,placed+1);placed++;}
+          }
+        });
       });
       mocksPlanned[k] = placed;
       if (placed < min) warnings.push(s.name + ': only ' + placed + ' of ' + min + ' mock exams fit into your free time before the exam. Free up a few long afternoons in the last weeks, or accept fewer mocks.');
@@ -316,6 +379,9 @@
       var blocks = cutBlocks(day, st);
       var used = day.sessions.reduce(function (t, x) { return t + x.min; }, 0);
       var subjectsToday = allowedSubjects(day, st, prog, minutesBy, exams);
+      var checked = prepCheckins(a, chs, day.date);
+      var weakUsed = false, practices = {};
+      chs.forEach(function (c) { c.prepFactor = checked[c.id] || 1; });
       blocks.forEach(function (bl, bi) {
         if (used + bl.len > day.budget || used + bl.len > st.cap) return;
         var light = day.light || inPeriod(bl.from, st.low);
@@ -329,14 +395,42 @@
           if (day.examTomorrow) here = here.filter(function (k) { return day.examTomorrow.indexOf(k) >= 0; });
           if (!here.length) here = subjectsToday;
         }
-        var pick = pickWork(day, chs, here, minutesBy, st, light, hard, exams, prog);
-        if (!pick) return;
-        var t = taskFor(pick.ch, pick.kind, prog, bl.len);
-        day.sessions.push({ from: hm(bl.from), to: hm(bl.from + bl.len), min: bl.len, k: pick.ch.k, ch: pick.ch.id, half: bl.from < st.pmStart ? 'am' : 'pm',
+        var pick, blockLen = bl.len, t;
+        if (day.practiceWindow) {
+          var pool = chs.filter(function(c){return (c.k==='ana'||c.k==='phy')&&here.indexOf(c.k)>=0&&!c.mat;});
+          pool.sort(function(x,y){return (practices[x.id]||0)-(practices[y.id]||0)||priority(y)-priority(x);});
+          if (!pool.length) return;
+          var weak = pool.find(function(c){return c.rating<=2&&c.prepFactor===1&&c.done<c.need;});
+          var brief = !!weak && !weakUsed && !day.light && !day.examTomorrow && bi===1 && diffDays(practiceWindow.from,day.date)%2===0;
+          pick={ch:brief?weak:pool[0],kind:brief?'targeted-learning':day.light||day.examTomorrow?'concept-review':'exam-questions'};
+          if (brief) {blockLen=Math.min(blockLen,30);weakUsed=true;}
+          practices[pick.ch.id]=(practices[pick.ch.id]||0)+1;
+          if (pick.kind==='targeted-learning') {
+            t=taskFor(pick.ch,'theory',prog,blockLen);
+            t.kind='targeted-learning';
+          } else if (pick.kind==='concept-review') {
+            t=taskFor(pick.ch,'review',prog,blockLen);
+            t.kind='concept-review';
+            t.tasks=['Recall the key definitions and results without notes; check them afterwards.', 'Redo a short mistake from a mock or solve one focused practice question.'];
+            t.links=t.links.filter(function(l){return l.t!=='Flashcards';});
+          } else {
+            t=taskFor(pick.ch,'exam-questions',prog,blockLen);
+            t.tasks.unshift('First correct an error from your latest mock, or choose an extra exercise on this topic.');
+          }
+        } else {
+          pick=pickWork(day,chs,here,minutesBy,st,light,hard,exams,prog);
+          if (!pick) return;
+          t=taskFor(pick.ch,pick.kind,prog,blockLen);
+        }
+        if (t.kind==='review' && flashcardReview) {
+          t.links=t.links.filter(function(l){return l.t!=='Flashcards';});
+          t.tasks[1]='Solve one exercise from this chapter without notes.';
+        }
+        day.sessions.push({ from: hm(bl.from), to: hm(bl.from + blockLen), min: blockLen, k: pick.ch.k, ch: pick.ch.id, half: bl.from < st.pmStart ? 'am' : 'pm',
           kind: t.kind, title: t.title, tasks: t.tasks, links: t.links });
-        used += bl.len;
-        minutesBy[pick.ch.k] += bl.len;
-        pick.ch.done += bl.len;
+        used += blockLen;
+        minutesBy[pick.ch.k] += blockLen;
+        pick.ch.done += blockLen;
         if (t.finished) pick.ch.done = Math.max(pick.ch.done, pick.ch.need);
         if (pick.ch.mat) return;
         if (!pick.ch.firstDay) { pick.ch.firstDay = day.date; pick.ch.reviews = REVIEW_GAPS.map(function (g) { return addDays(day.date, g); }); }
@@ -355,6 +449,7 @@
       var x = { date: day.date, phase: day.phase, kind: day.kind, minutes: day.sessions.reduce(function (t, s) { return t + s.min; }, 0), sessions: day.sessions };
       if (day.exams) x.exams = day.exams;
       if (day.light) x.light = day.light;
+      if (day.practiceWindow) x.practiceWindow = true;
       if (day.examTomorrow) x.examTomorrow = day.examTomorrow.map(function (k) { return subj[k].name; });
       return x;
     });
@@ -365,7 +460,7 @@
       settings: { cap: st.cap, weekly: st.weekly, block: st.block, brk: st.brk, shares: st.shares,
         half: { am: [hm(st.dayStart), hm(st.lunch)], pm: [hm(st.pmStart), hm(st.dayEnd)] } },
       totals: { minutes: minutesBy, mocks: mocksPlanned },
-      coverage: coverage, warnings: warnings, days: outDays
+      coverage: coverage, warnings: warnings, days: outDays, flashcardReview: flashcardReview
     };
   }
 
@@ -486,5 +581,6 @@
   }
 
   return { VERSION: VERSION, LLM_ENABLED: false, makePlan: makePlan, check: check,
-    _: { addDays: addDays, dow: dow, freeTime: freeTime, settings: settings, subtract: subtract, toMin: toMin, hm: hm } };
+    _: { addDays: addDays, dow: dow, freeTime: freeTime, settings: settings, subtract: subtract, toMin: toMin, hm: hm, prepCheckins: prepCheckins, priority: priority } };
 });
+
