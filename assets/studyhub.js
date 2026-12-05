@@ -560,6 +560,17 @@
   const moreGrid = document.createElement('div'); moreGrid.className = 'design-colours';
   more.append(moreSummary, moreGrid);
   more.open = !featured.includes(appearance.palette);
+  // Compact names keep the existing palette grid; the full label remains available.
+  const compactPaletteNames = {
+    storybook: ['Mokka & Kiefer', 'Mocha & pine'],
+    'sb-coffee': ['Kaffee', 'Coffee paper'],
+    'sb-starlit': ['Sternindigo', 'Indigo'],
+    stone: ['Schiefer', 'Slate'],
+    sunset: ['Abendrot', 'Sunset sky'],
+    cinnamon: ['Zimt', 'Cinnamon'],
+    marine: ['Marine', 'Navy & coral'],
+    clear: ['Farbsicher', 'Colour-safe']
+  };
   let lastGroup = '';
   featured.concat(Object.keys(palettes).filter(id => !featured.includes(id))).forEach(id => {
     const value = palettes[id], target = featured.includes(id) ? colourOptions : moreGrid;
@@ -567,7 +578,14 @@
     const button = document.createElement('button'); button.type = 'button'; button.className = 'design-tile'; button.dataset.palette = id;
     const swatch = document.createElement('span'); swatch.className = 'design-swatch'; swatch.setAttribute('aria-hidden', 'true');
     swatch.style.setProperty('--sw-bg', value.light.bg); swatch.style.setProperty('--sw-a', value.swatches[0]); swatch.style.setProperty('--sw-b', value.swatches[1]);
-    const name = document.createElement('span'); name.className = 'design-tile-name'; name.textContent = value.label[de ? 0 : 1];
+    const fullName = value.label[de ? 0 : 1];
+    const compactName = compactPaletteNames[id]?.[de ? 0 : 1] || fullName;
+    const name = document.createElement('span'); name.className = 'design-tile-name'; name.textContent = compactName;
+    if (fullName !== compactName) {
+      button.title = fullName;
+      button.setAttribute('aria-label', fullName.toLocaleLowerCase().includes(compactName.toLocaleLowerCase())
+        ? fullName : compactName + ' · ' + fullName);
+    }
     button.append(swatch, name); button.addEventListener('click', () => window.SHAppearance.setPalette(id)); target.append(button);
   });
   colourOptions.append(more);
