@@ -541,7 +541,7 @@ und lässt sich eins zu eins übersetzen:</p>
     <span class="tk-k">return</span> v[from] + sum(v, from + 1);      <span class="tk-c">// first + sum of the rest</span>
 }
 <span class="tk-c">// call: sum(v, 0)</span></code></pre>
-<p><strong>Teile und Herrsche:</strong> Teile das Problem in zwei Hälften, löse beide rekursiv und kombiniere (S. 129–130):</p>
+<p><strong>Teile und Herrsche:</strong> Teile das Problem in zwei Hälften, löse beide rekursiv und kombiniere (S. 129–130). Subtrahiere bei nichtnegativen, geordneten Indizes zuerst. So kann die Mitte auch dann nicht überlaufen, wenn <code>from + to</code> überlaufen würde. Für die Summe brauchst du weiterhin gültige Indizes und darstellbare Teilsummen (S. 37–39):</p>
 <pre class="code"><code><span class="tk-c">// POST: returns the sum of v[from], ..., v[to] (0 if from &gt; to)</span>
 <span class="tk-k">int</span> sum(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; v, <span class="tk-k">int</span> from, <span class="tk-k">int</span> to) {
   <span class="tk-k">if</span> (from &gt; to)
@@ -549,7 +549,7 @@ und lässt sich eins zu eins übersetzen:</p>
   <span class="tk-k">else</span> <span class="tk-k">if</span> (from == to)
     <span class="tk-k">return</span> v.at(from);                      <span class="tk-c">// one element</span>
   <span class="tk-k">else</span> {
-    <span class="tk-k">int</span> middle = (from + to) / 2;
+    <span class="tk-k">int</span> middle = from + (to - from) / 2;
     <span class="tk-k">return</span> sum(v, from, middle) + sum(v, middle + 1, to);
   }
 }
@@ -612,7 +612,7 @@ und lässt sich eins zu eins übersetzen:</p>
 <tbody>
 <tr><td>zuerst der Basisfall</td><td><code>if (trivial) return answer;</code> als erste Zeile, danach der Rekursionsfall</td></tr>
 <tr><td>Verkleinern und Herrschen</td><td><code>return first + f(v, from + 1);</code> mit einem Index statt einer Kopie</td></tr>
-<tr><td>Teile und Herrsche</td><td><code>middle = (from + to) / 2;</code> dann <code>f(from, middle)</code> und <code>f(middle + 1, to)</code></td></tr>
+<tr><td>Teile und Herrsche</td><td><code>middle = from + (to - from) / 2;</code> dann <code>f(from, middle)</code> und <code>f(middle + 1, to)</code></td></tr>
 <tr><td>Präfix erweitern</td><td><code>f(n, prefix + "0"); f(n, prefix + "1");</code>, ausgeben, wenn das Präfix vollständig ist</td></tr>
 </tbody></table></div>
 
@@ -855,7 +855,7 @@ und lässt sich eins zu eins übersetzen:</p>
 }</code></pre>
 <ol class="gq">
   <li><strong>Die vier Fragen.</strong>
-  <details><summary>Meine Antwort</summary><div><p>(1) Teilprobleme: die Maxima der beiden Hälften. (2) Trivial: ein Element (from == to), es ist das Maximum. (3) Fortschritt: Beide Hälften sind echt kürzer und nie leer, denn middle = (from + to) / 2 liegt in [from, to). (4) Kombination: das grössere der beiden Maxima.</p></div></details></li>
+  <details><summary>Meine Antwort</summary><div><p>(1) Teilprobleme: die Maxima der beiden Hälften. (2) Trivial: ein Element (from == to), es ist das Maximum. (3) Fortschritt: Beide Hälften sind echt kürzer und nie leer, denn middle = from + (to - from) / 2 liegt in [from, to). (4) Kombination: das grössere der beiden Maxima.</p></div></details></li>
   <li><strong>Von Hand: {3, 9, 2, 7, 4}.</strong>
   <details><summary>Meine Antwort</summary><div><p>max_of(0, 4): Mitte 2. Links max_of(0, 2): Mitte 1, Hälften (0, 1) → max(3, 9) = 9 und (2, 2) → 2, also 9. Rechts max_of(3, 4): 7 und 4, also 7. Zusammen: 9.</p></div></details></li>
   <li><strong>Schreibe es.</strong>
@@ -867,7 +867,7 @@ und lässt sich eins zu eins übersetzen:</p>
 <pre class="code"><code><span class="tk-k">if</span> (from == to) <span class="tk-k">return</span> v[from];</code></pre>
 </div></div>
 <div class="sp-row"><div class="sp-story"><p>Sonst: Teile die Gefässreihe in der Mitte und frage zwei neue Werkbänke.</p></div><div class="sp-formal">
-<pre class="code"><code><span class="tk-k">int</span> middle = (from + to) / 2;
+<pre class="code"><code><span class="tk-k">int</span> middle = from + (to - from) / 2;
 <span class="tk-k">int</span> left = max_of(v, from, middle);
 <span class="tk-k">int</span> right = max_of(v, middle + 1, to);</code></pre>
 </div></div>
@@ -884,7 +884,7 @@ und lässt sich eins zu eins übersetzen:</p>
 <span class="tk-c">// POST: returns the largest of v[from], ..., v[to]</span>
 <span class="tk-k">int</span> max_of(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; v, <span class="tk-k">int</span> from, <span class="tk-k">int</span> to) {
   <span class="tk-k">if</span> (from == to) <span class="tk-k">return</span> v[from];            <span class="tk-c">// one element</span>
-  <span class="tk-k">int</span> middle = (from + to) / 2;              <span class="tk-c">// from &lt;= middle &lt; to</span>
+  <span class="tk-k">int</span> middle = from + (to - from) / 2;              <span class="tk-c">// from &lt;= middle &lt; to</span>
   <span class="tk-k">int</span> left = max_of(v, from, middle);
   <span class="tk-k">int</span> right = max_of(v, middle + 1, to);
   <span class="tk-k">if</span> (left &gt; right) <span class="tk-k">return</span> left;
@@ -911,14 +911,14 @@ und lässt sich eins zu eins übersetzen:</p>
 <ol>
   <li><strong>Indizes, keine Kopien:</strong> Parameter <code>from</code> und <code>to</code>.</li>
   <li><strong>Basisfall:</strong> der kleinste Abschnitt, der eine Antwort besitzt (hier ein Element).</li>
-  <li><strong>Teile</strong> bei <code>(from + to) / 2</code> in <code>[from, middle]</code> und <code>[middle + 1, to]</code>.</li>
+  <li><strong>Teile</strong> bei <code>from + (to - from) / 2</code> in <code>[from, middle]</code> und <code>[middle + 1, to]</code>.</li>
   <li><strong>Prüfe, dass beide Hälften nichtleer sind</strong> für einen Abschnitt mit zwei Elementen.</li>
 </ol>
 <p>Kurz: „ein Element, teilen, das grössere von zwei“.</p></div>
 <div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
 <ol>
   <li><p><strong>Stufe 1 (1 Min.).</strong> Schreibe die Teilung.</p>
-  <details><summary>Antwort</summary><div><p><code>int middle = (from + to) / 2;</code> dann <code>max_of(v, from, middle)</code> und <code>max_of(v, middle + 1, to)</code>.</p></div></details></li>
+  <details><summary>Antwort</summary><div><p><code>int middle = from + (to - from) / 2;</code> dann <code>max_of(v, from, middle)</code> und <code>max_of(v, middle + 1, to)</code>.</p></div></details></li>
   <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe die Verkleinern-und-herrschen-Variante.</p>
   <details><summary>Antwort</summary><div><p><code>if (from == to) return v[from]; int rest = max_of(v, from + 1, to); if (v[from] &gt; rest) return v[from]; return rest;</code></p></div></details></li>
   <li><p><strong>Stufe 3 (5 Min.).</strong> Schliesse die Antworten, schreibe den Rumpf im Editor oben und drücke Check.</p>
