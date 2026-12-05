@@ -1,0 +1,6 @@
+# Informatik Lektion 13 – Übersetzung / review
+
+- Complete Swiss German translation of the published English lesson, including editor comments, solutions, optional challenges and bilingual glossary. English changed only for hreflang. Same ordered IDs, maths, pre/code blocks (except translated comments), 47 pre blocks, 63 details, 14 h2, 20 h3, five editor test sets with 26 cases unchanged.
+- Static check: reciprocal alternate URLs, 13 cross-page anchors and all local links, 14 offline dependencies, registration and sitemap. Next lesson retains explicit EN fallback until translated.
+- Native Git checkout blocked by DNS; no browser execution or 390px visual review claimed. Original authorized source attribution and academic review outstanding; no private originals copied. Editor cases preserved, not claimed executed here.
+- Separate audit candidates: rule of three concerns ownership rather than all pointer members; implicit copying and copy elision; copy constructor can leak on allocation failure, cleanup-then-copy assignment exception safety; shared ownership/control blocks and cycles; tree exercise should forbid copying or implement it. Address in separate bilingual audit corrections.

@@ -1,0 +1,6 @@
+# Informatik Lektion 12 – Übersetzung / review
+
+- Complete Swiss German translation of the English lesson including editor comments, solutions, optional challenges and bilingual glossary. English changed only for hreflang. Same ordered IDs, maths, pre/code blocks (except translated comments), 43 pre blocks, 65 details, 13 h2, 21 h3, five editor test sets with 31 cases unchanged.
+- Static check: reciprocal alternate URLs, 11 cross-page anchors and all local links, 14 offline dependencies, registration and sitemap. Next lesson retains explicit EN fallback until translated.
+- Native Git checkout blocked by DNS; no browser execution or 390px visual review claimed. Original authorized source attribution and academic review outstanding; no private originals copied. Editor cases preserved, not claimed executed here.
+- Separate audit candidates: dereference of nullptr is UB not necessarily a crash; distinguish pointer cv-qualification and actual const objects; local pointer lifetime versus allocated object; intentional teaching leaks should be identified as such; iterator requirements vary by algorithm; insertion is constant only given position. Address in separate bilingual audit corrections.

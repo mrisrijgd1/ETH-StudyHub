@@ -57,15 +57,32 @@
       light: { 'bg': '#f7f8fa', 'surface': '#ffffff', 'raised': '#ffffff', 'ink': '#1d2129', 'muted': '#565d69', 'line': '#dfe3e9', 'border': '#868e9a', 'soft': '#edf3f8', 'accent': '#0072b2', 'on-accent': '#ffffff', 'accent-text': '#0068a3', 'accent-bright': '#0072b2', 'accent-soft': '#e1eef7', 'secondary': '#9a5a00', 'highlight': '#e69f00', 'on-highlight': '#1d2129', 'highlight-soft': '#fdf1d8', 'story': '#fdf4dc', 'story-edge': '#a36b00', 'exam': '#e8f3fa', 'exam-edge': '#0072b2', 'success': '#00745a', 'warning': '#8a6400', 'danger': '#b8460c', 'focus': '#0072b2' },
       dark: { 'bg': '#121519', 'surface': '#1a1e24', 'raised': '#21262e', 'ink': '#eef1f5', 'muted': '#b2b9c4', 'line': '#2e3540', 'border': '#76808e', 'soft': '#1d2530', 'accent': '#56b4e9', 'on-accent': '#0b1a26', 'accent-text': '#56b4e9', 'accent-bright': '#56b4e9', 'accent-soft': '#163246', 'secondary': '#f0b53d', 'highlight': '#f0b53d', 'on-highlight': '#121519', 'highlight-soft': '#3a2e14', 'story': '#2c2716', 'story-edge': '#f0c25a', 'exam': '#152836', 'exam-edge': '#56b4e9', 'success': '#3fd0a6', 'warning': '#f0e442', 'danger': '#ff8a50', 'focus': '#56b4e9' } },
   };
+  // Whole design styles (Design menu, Dec 2026): type, shapes and texture. Colours stay a separate choice, so every style works with every palette.
+  const styles = {
+    standard: { label: ['Standard', 'Standard'], note: ['Klar und modern', 'Clear and modern'] },
+    script: { label: ['Skript', 'Script'], note: ['Wie ein gedrucktes Skript', 'Like a printed lecture script'] },
+    storybook: { label: ['Märchenbuch', 'Storybook'], note: ['Garamond und Laternenlicht', 'Garamond and lantern glow'] },
+    easy: { label: ['Leicht lesbar', 'Easy reading'], note: ['Grössere, klare Schrift', 'Larger, clearer type'] }
+  };
+  const STYLE_FONTS = new URL('fonts/styles.css?v=s1204', document.currentScript ? document.currentScript.src : location.href).href;
   const appearanceKey = 'sh-appearance';
   const defaultPalette = 'skymint';
   // Palettes before Nov 2026 (green, violet, blue, orange) map to their nearest new palette.
   const legacyPalettes = { green: 'skymint', blue: 'skymint', violet: 'bubblegum', orange: 'sunshine' };
   const knownPalette = id => palettes[id] ? id : (legacyPalettes[id] || defaultPalette);
-  let appearance = { theme: 'light', palette: defaultPalette };
-  try { const saved = JSON.parse(localStorage.getItem(appearanceKey) || '{}'); if (['light','dark'].includes(saved.theme)) appearance.theme = saved.theme; if (saved.palette) appearance.palette = knownPalette(saved.palette); } catch (_) {}
+  // Before Dec 2026 the Storybook look came with the storybook palettes: those keep it until the student picks another style.
+  const knownStyle = (id, palette) => styles[id] ? id : (palettes[palette] && palettes[palette].group === 'story' ? 'storybook' : 'standard');
+  let appearance = { theme: 'light', palette: defaultPalette, style: 'standard' };
+  try { const saved = JSON.parse(localStorage.getItem(appearanceKey) || '{}'); if (['light','dark'].includes(saved.theme)) appearance.theme = saved.theme; if (saved.palette) appearance.palette = knownPalette(saved.palette); appearance.style = knownStyle(saved.style, appearance.palette); } catch (_) {}
+  function loadFonts(id, href) {
+    if (document.getElementById(id)) return;
+    const l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l);
+  }
   function applyAppearance(persist) {
     const values = palettes[appearance.palette][appearance.theme];
+    // Clear the previous palette first: a token that only some palettes define (glow, spark, story) must not linger.
+    const rootStyle = document.documentElement.style;
+    for (let i = rootStyle.length - 1; i >= 0; i--) if (rootStyle[i].startsWith('--design-')) rootStyle.removeProperty(rootStyle[i]);
     Object.entries(values).forEach(([name, value]) => document.documentElement.style.setProperty('--design-' + name, value));
     palettes[appearance.palette].tints.forEach((value, i) => document.documentElement.style.setProperty('--design-tint-' + (i + 1), value));
     const strength = palettes[appearance.palette].strength, iconMix = palettes[appearance.palette].iconMix;
@@ -79,35 +96,41 @@
     document.documentElement.style.setProperty('--design-shadow-button', dark ? '0 1px 2px rgb(0 0 0 / .4)' : '0 1px 2px rgb(33 36 44 / .12), 0 4px 10px color-mix(in srgb, ' + values.accent + ' 28%, transparent)');
     document.documentElement.dataset.appearanceTheme = appearance.theme;
     document.documentElement.dataset.appearancePalette = appearance.palette;
+    document.documentElement.dataset.appearanceStyle = appearance.style;
+    if (appearance.style === 'storybook') {
+      // Storybook with any palette: palettes without their own lantern tokens borrow them from the accent.
+      if (!values.head) rootStyle.setProperty('--design-head', values.ink);
+      if (!values.glow) rootStyle.setProperty('--design-glow', 'color-mix(in srgb, ' + values.accent + ' ' + (dark ? '22%' : '14%') + ', transparent)');
+      if (!values.spark) rootStyle.setProperty('--design-spark', dark ? '#f0d48a' : '#c99a3c');   // a warm lantern gold, not the palette's highlight
+    }
+    if (appearance.style === 'script' || appearance.style === 'easy') loadFonts('sh-style-fonts', STYLE_FONTS);
     document.documentElement.dataset.theme = appearance.theme;
     if (typeof storyMagic === 'function') storyMagic();
     if (typeof syncPickers === 'function') syncPickers();
-    try { dispatchEvent(new CustomEvent('sh-appearance', { detail: { theme: appearance.theme, palette: appearance.palette } })); } catch (_) {}
+    try { dispatchEvent(new CustomEvent('sh-appearance', { detail: { theme: appearance.theme, palette: appearance.palette, style: appearance.style } })); } catch (_) {}
     // Remember the exact tokens so the inline script in every page <head> can apply them before the first paint (no colour flash).
     try { localStorage.setItem('sh-appearance-css', JSON.stringify({ t: appearance.theme, p: appearance.palette, css: document.documentElement.getAttribute('style') || '' })); } catch (_) {}
     if (persist) {
       try { localStorage.setItem(appearanceKey, JSON.stringify(appearance)); localStorage.setItem('sh-theme', appearance.theme); } catch (_) {}
-      if (window.SHDesign) window.SHDesign.save({ ...window.SHDesign.get(), theme: appearance.theme, palette: appearance.palette, accent: values.accent, background: values.bg, text: values.ink, box: values.surface }).catch(() => {});
+      if (window.SHDesign) window.SHDesign.save({ ...window.SHDesign.get(), theme: appearance.theme, palette: appearance.palette, style: appearance.style, accent: values.accent, background: values.bg, text: values.ink, box: values.surface }).catch(() => {});
     }
   }
   // Storybook schemes: Garamond fonts, lantern glow and fireflies. The layer is part of the page and scrolls with it:
   // hub pages get it over the whole page height (behind the content), reading pages only inside the header.
   const hubPages = /(^|\/)(index|analysis|physics|linalg|practice|more|path|tips|help|download|account|community|credits|contribute|guest|realm|connect)\.html$|\/$/;
   function storyMagic() {
-    const on = palettes[appearance.palette].group === 'story';
+    const on = appearance.style === 'storybook';
     const root = document.documentElement;
     const hub = hubPages.test(location.pathname);
     root.classList.toggle('sh-hub', on && hub);
-    if (on && !document.getElementById('sh-sb-fonts')) {
-      const l = document.createElement('link'); l.id = 'sh-sb-fonts'; l.rel = 'stylesheet';
-      l.href = SH_FONTS;
-      document.head.appendChild(l);
-    }
+    if (on) loadFonts('sh-sb-fonts', SH_FONTS);
     const put = () => {
       const host = hub ? document.body : document.querySelector('header.study-shell');
       let ff = document.querySelector('.sh-ff');
       if (ff && (!on || ff.parentElement !== host)) { ff.remove(); ff = null; }
       if (!on || !host) return;
+      // Reading pages: fireflies in the header only with the parchment palettes; elsewhere they sat on the menu words.
+      if (!hub && palettes[appearance.palette].group !== 'story') return;
       ff = document.createElement('div'); ff.className = 'sh-ff' + (hub ? '' : ' sh-ff--head'); ff.setAttribute('aria-hidden', 'true');
       // A small swarm: about ten fireflies per screen height on hubs (four or five on phones), each at a fixed spot of the page,
       // and a dozen in the header of reading pages (Mridul, 23 Nov: "very few fireflies").
@@ -132,6 +155,7 @@
   }
   // Every Design picker on the page shows the current choice, at once and without a reload.
   function syncPickers() {
+    document.querySelectorAll('[data-style-choice]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.styleChoice === appearance.style)));
     document.querySelectorAll('[data-palette]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.palette === appearance.palette)));
     document.querySelectorAll('[data-theme-choice]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === appearance.theme)));
     document.querySelectorAll('input[name="study-design-theme"]').forEach(input => { input.checked = input.value === appearance.theme; });
@@ -140,8 +164,9 @@
   function reloadAppearance() {
     try {
       const next = JSON.parse(localStorage.getItem(appearanceKey) || 'null');
-      if (next && ['light','dark'].includes(next.theme) && (next.theme !== appearance.theme || knownPalette(next.palette) !== appearance.palette)) {
-        appearance = { theme: next.theme, palette: knownPalette(next.palette) }; applyAppearance(false);
+      const nextStyle = next ? knownStyle(next.style, knownPalette(next.palette)) : '';
+      if (next && ['light','dark'].includes(next.theme) && (next.theme !== appearance.theme || knownPalette(next.palette) !== appearance.palette || nextStyle !== appearance.style)) {
+        appearance = { theme: next.theme, palette: knownPalette(next.palette), style: nextStyle }; applyAppearance(false);
       }
     } catch (_) {}
     syncPickers();
@@ -153,6 +178,8 @@
     palettes: Object.keys(palettes),
     setTheme(theme) { if (!['light', 'dark'].includes(theme)) return; appearance.theme = theme; applyAppearance(true); },
     setPalette(id) { appearance.palette = knownPalette(id); applyAppearance(true); },
+    styles: Object.keys(styles),
+    setStyle(id) { if (!styles[id]) return; appearance.style = id; applyAppearance(true); },
     reload: () => reloadAppearance()   // apply the saved choice again without saving (used when the account's design arrives)
   };
   addEventListener('storage', event => { if (event.key === appearanceKey) reloadAppearance(); });
@@ -179,7 +206,7 @@
   // Every other top-level page is English only: in German mode it stays the same page with ?lang=de, so the header and the
   // links stay German and the EN / DE switch never lands on a missing de/ page (Rachel, 30 Nov).
   const range = (stem, n) => Array.from({ length: n }, (_, i) => stem + String(i + 1).padStart(2, '0') + '.html');
-  const dePages = new Set('about account analysis chemie community connect contribute credits docs download exam-map feedback flashcards focus guest help index informatik linalg linalg-plan linalg-script mock more moves my path phys-board phys-docs phys-moves phys-plan phys-script physics practice privacy realm script serie-l00 skipped start tips toolbox tree'
+  const dePages = new Set('about account analysis chemie community connect contribute credits docs download exam-map feedback flashcards focus guest help index inf-01 inf-02 inf-03 inf-04 inf-05 inf-06 inf-07 inf-08 inf-09 inf-10 inf-11 inf-12 inf-13 inf-14 inf-method informatik linalg linalg-10 linalg-11 linalg-12 linalg-13 linalg-14 linalg-15 linalg-16 linalg-17 linalg-18 linalg-19 linalg-20 linalg-21 linalg-plan linalg-script mock more moves my path phys-board phys-docs phys-moves phys-plan phys-script physics practice privacy signin realm script serie-l00 skipped start tips toolbox tree'
     .split(' ').map(f => f + '.html').concat(range('lesson-', 22), range('phys-', 16), range('serie-a', 6), range('serie-p', 7), range('serie-l', 6), range('inf-refresher-', 4), range('linalg-refresher-', 6), range('phys-refresher-', 6), range('refresher-', 12)));
   const topLevel = !path.includes('/') || /^de\/[^/]+$/.test(path);
   const sharedPages = { has: f => /^[\w.-]+\.html$/.test(f) && !dePages.has(f) };
@@ -301,6 +328,9 @@
     if (file === hub) return location.hash === '#lessons' ? 'lessons' : location.hash === '#tools' ? 'practice' : location.hash === '#refresher' ? 'resources' : 'overview';
     if (/^(lesson|phys|linalg|inf)-\d+\.html$/.test(file)) return 'lessons';
     if (/script\.html$|docs\.html$|plan\.html$|board\.html$|exam-map\.html$|skipped\.html$/.test(file)) return 'resources';
+    // Refreshers, moves and recipes sit under Resources in the course tabs (as the hub's #refresher link does), so the tab and the
+    // top "Review" item point at the same place (design check, Dec 2026).
+    if (/^(?:refresher-|linalg-refresher-|phys-refresher-|inf-refresher-)|^(?:moves|linalg-moves|phys-moves|linalg-recipes|tree)\.html$/.test(file)) return 'resources';
     return 'practice';
   }
   function link(text, href, className) {
@@ -321,19 +351,59 @@
     chevron: icon('<path d="m7 10 5 5 5-5"/>'),
     palette: icon('<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.1-1.6-1.1-2.8 0-1 .8-1.8 1.9-1.8h2.1a3.8 3.8 0 0 0 3.8-3.8C20.5 6.6 16.7 3.5 12 3.5Z"/><circle cx="7.6" cy="11" r="1.1"/><circle cx="10.4" cy="7.4" r="1.1"/><circle cx="14.8" cy="7.6" r="1.1"/>')
   };
+  // Pinned Lucide SVG geometry: 2f44fd7ca3943a86f73de4416ab316c8261eb232. See assets/lucide-navigation-LICENSE.txt.
+  const NAV_ICONS = {
+  "book-open": "<path d=\"M12 5v16\" /><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />",
+  "layers": "<path d=\"M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z\" /><path d=\"M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12\" /><path d=\"M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17\" />",
+  "pencil-line": "<path d=\"M13 21h8\" /><path d=\"m15 5 4 4\" /><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" />",
+  "chevron-down": "<path d=\"m6 9 6 6 6-6\" />",
+  "chart-spline": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /><path d=\"M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7\" />",
+  "grid-2x2": "<path d=\"M12 3v18\" /><path d=\"M3 12h18\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" />",
+  "atom": "<circle cx=\"12\" cy=\"12\" r=\"1\" /><path d=\"M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5\" /><path d=\"M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5\" />",
+  "code-xml": "<path d=\"m18 16 4-4-4-4\" /><path d=\"m6 8-4 4 4 4\" /><path d=\"m14.5 4-5 16\" />",
+  "flask-conical": "<path d=\"M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2\" /><path d=\"M6.453 15h11.094\" /><path d=\"M8.5 2h7\" />",
+  "signpost": "<path d=\"M12 13v8\" /><path d=\"M12 3v3\" /><path d=\"M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z\" />",
+  "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\" /><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\" />",
+  "refresh-ccw": "<path d=\"M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" /><path d=\"M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16\" /><path d=\"M16 16h5v5\" />",
+  "network": "<rect x=\"16\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /><rect x=\"2\" y=\"16\" width=\"6\" height=\"6\" rx=\"1\" /><rect x=\"9\" y=\"2\" width=\"6\" height=\"6\" rx=\"1\" /><path d=\"M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3\" /><path d=\"M12 12V8\" />",
+  "list-checks": "<path d=\"M13 5h8\" /><path d=\"M13 12h8\" /><path d=\"M13 19h8\" /><path d=\"m3 17 2 2 4-4\" /><path d=\"m3 7 2 2 4-4\" />",
+  "list-ordered": "<path d=\"M11 5h10\" /><path d=\"M11 12h10\" /><path d=\"M11 19h10\" /><path d=\"M4 4h1v5\" /><path d=\"M4 9h2\" /><path d=\"M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02\" />",
+  "calendar-days": "<path d=\"M8 2v3\" /><path d=\"M16 2v3\" /><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /><path d=\"M3 9h18\" /><path d=\"M8 13h.01\" /><path d=\"M12 13h.01\" /><path d=\"M16 13h.01\" /><path d=\"M8 17h.01\" /><path d=\"M12 17h.01\" /><path d=\"M16 17h.01\" />",
+  "layout-dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" /><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />",
+  "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /><circle cx=\"12\" cy=\"12\" r=\"3\" />",
+  "info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />",
+  "users-round": "<path d=\"M18 21a8 8 0 0 0-16 0\" /><circle cx=\"10\" cy=\"8\" r=\"5\" /><path d=\"M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3\" />",
+  "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />",
+  "bot": "<path d=\"M12 8V4H8\" /><rect width=\"16\" height=\"12\" x=\"4\" y=\"8\" rx=\"2\" /><path d=\"M2 14h2\" /><path d=\"M20 14h2\" /><path d=\"M15 13v2\" /><path d=\"M9 13v2\" />",
+  "layout-grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\" /><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\" />",
+  "user-round-cog": "<path d=\"m14.305 19.53.923-.382\" /><path d=\"m15.228 16.852-.923-.383\" /><path d=\"m16.852 15.228-.383-.923\" /><path d=\"m16.852 20.772-.383.924\" /><path d=\"m19.148 15.228.383-.923\" /><path d=\"m19.53 21.696-.382-.924\" /><path d=\"M2 21a8 8 0 0 1 10.434-7.62\" /><path d=\"m20.772 16.852.924-.383\" /><path d=\"m20.772 19.148.924.383\" /><circle cx=\"10\" cy=\"8\" r=\"5\" /><circle cx=\"18\" cy=\"18\" r=\"3\" />",
+  "log-out": "<path d=\"m16 17 5-5-5-5\" /><path d=\"M21 12H9\" /><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />",
+  "log-in": "<path d=\"m10 17 5-5-5-5\" /><path d=\"M15 12H3\" /><path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\" />",
+  "circle-question-mark": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /><path d=\"M12 17h.01\" />"
+};
+  const navIcon = (name, kind = 'row') => '<svg class="study-' + kind + '-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + NAV_ICONS[name] + '</svg>';
+  const subjectIcons = {analysis:'chart-spline',linalg:'grid-2x2',physics:'atom',informatik:'code-xml',chemie:'flask-conical'};
+  function decorateRow(el, name) {
+    const content = document.createElement('span'); content.className = 'study-row-copy';
+    content.append(...el.childNodes);
+    el.classList.add('study-icon-row');
+    el.innerHTML = navIcon(name); el.append(content);
+    return el;
+  }
   const nav = document.createElement('nav'); nav.className = 'study-nav'; nav.setAttribute('aria-label', L('Hauptmenü', 'Main'));
   const pops = [];
-  function popover(id, label, current) {
+  function popover(id, label, current, symbol) {
     const wrap = document.createElement('div'); wrap.className = 'study-pop';
     const button = document.createElement('button'); button.type = 'button'; button.className = 'study-nav-item study-pop-button';
     button.id = 'study-' + id + '-button'; button.setAttribute('aria-expanded', 'false'); button.setAttribute('aria-controls', 'study-' + id + '-panel');
-    button.innerHTML = '<span></span>' + ICONS.chevron; button.firstChild.textContent = label;
+    button.innerHTML = '<span></span>' + navIcon('chevron-down', 'chevron'); button.firstChild.textContent = label;
+    if (symbol) button.insertAdjacentHTML('afterbegin', navIcon(symbol, 'nav'));
     if (current) button.setAttribute('aria-current', 'true');
     const panelEl = document.createElement('div'); panelEl.className = 'study-pop-panel'; panelEl.id = 'study-' + id + '-panel'; panelEl.hidden = true;
     panelEl.setAttribute('role', 'region'); panelEl.setAttribute('aria-labelledby', button.id);
     wrap.append(button, panelEl);
     const set = open => { button.setAttribute('aria-expanded', String(open)); panelEl.hidden = !open; wrap.classList.toggle('study-pop-open', open); };
-    button.addEventListener('click', () => { const open = button.getAttribute('aria-expanded') !== 'true'; pops.forEach(p => p.set(false)); if (design.open) design.open = false; set(open); if (open) panelEl.querySelector('a')?.focus({ preventScroll: true }); });
+    button.addEventListener('click', () => { const open = button.getAttribute('aria-expanded') !== 'true'; pops.forEach(p => p.set(false)); if (design.open) design.open = false; set(open); if (open) panelEl.querySelector('a, summary, button')?.focus({ preventScroll: true }); });
     pops.push({ wrap, button, panel: panelEl, set });
     return { wrap, panel: panelEl };
   }
@@ -351,63 +421,91 @@
   }
   // Subjects: the learner's own subjects first (from the path picked on the home page), then everything else.
   const subjectNotes = { analysis: L('22 Lektionen', '22 lessons'), linalg: L('21 Lektionen', '21 lessons'), physics: L('16 Lektionen', '16 lessons'), chemie: L('27 Lektionen, auf Deutsch', '27 lessons, in German'), informatik: L('14 Lektionen, auf Englisch', '14 lessons') };
-  const subjectsPop = popover('subjects', L('Lernen', 'Learn'), false);
+  const subjectsPop = popover('subjects', L('Lernen', 'Learn'), false, 'book-open');
   function renderSubjects(p) {
     const mine = savedSubjects(p);
     const others = subjects.filter(s => !mine.includes(s.id));
-    const item = s => { const a = richLink(s.label, s.href, subjectNotes[s.id]); if (subject === s.id) a.setAttribute('aria-current', 'true'); if (s.id === 'chemie') a.dataset.subj = 'chemie'; return a; };
+    const item = s => { const a = decorateRow(richLink(s.label, s.href, subjectNotes[s.id]), subjectIcons[s.id]); if (subject === s.id) a.setAttribute('aria-current', 'true'); if (s.id === 'chemie') a.dataset.subj = 'chemie'; return a; };
     const ordered = mine.map(id => subjects.find(s => s.id === id));
     subjectsPop.panel.replaceChildren(
       group(p ? L('Deine Fächer', 'Your subjects') : L('Fächer im ersten Jahr', 'First-year subjects'), ordered.map(item)),
       group(L('Alle Fächer entdecken', 'Explore all subjects'), others.map(item).concat([
-        richLink(L('Deinen Weg wählen', 'Choose your path'), prefix + 'index.html#' + (p || 'math'), L('Mathematik, Physik oder Interdisziplinär', 'Mathematics, Physics or Interdisciplinary'))
+        decorateRow(richLink(L('Deinen Weg wählen', 'Choose your path'), prefix + 'index.html#' + (p || 'math'), L('Mathematik, Physik oder Interdisziplinär', 'Mathematics, Physics or Interdisciplinary')), 'signpost')
       ]))
     );
   }
   renderSubjects(studyPath);
   nav.append(subjectsPop.wrap);
-  // Review follows the current subject; without context it opens the all-subject card hub.
-  const cardsLink = link(L('Wiederholen', 'Review'), destinations(subject).review, 'study-nav-item');
-  nav.append(cardsLink);
-  const practiceLink = link(L('Üben', 'Practise'), destinations(subject).practice, 'study-nav-item');
+  // Review offers only consolidation tools already available for this subject.
+  const reviewPop = popover('review', L('Wiederholen', 'Review'), false, 'layers');
+  const cardsLink = reviewPop.wrap.querySelector('button');
+  const reviewTools = [
+    [L('Lernkarten', 'Flashcards'), 'copy'], [L('Lernkarten (auf Englisch)', 'Flashcards'), 'copy'],
+    [L('Repetition', 'Refresher'), 'refresh-ccw'], [L('Stammbaum der Sätze', 'Theorem tree'), 'network'],
+    [L('Beweiskniffe', 'Proof moves'), 'list-checks'], [L('Beweistechnik', 'Proof techniques'), 'list-checks'],
+    [L('Rezepte', 'Recipes'), 'list-ordered']
+  ];
+  let renderedReviewSubject;
+  function renderReview() {
+    if (renderedReviewSubject === subject) return;
+    renderedReviewSubject = subject;
+    const groups = [];
+    if (subject) {
+      const tools = courseTabs[subject].resources[0][1];
+      const items = [];
+      for (const symbol of ['copy','refresh-ccw','network','list-checks','list-ordered']) {
+        const item = tools.find(([label]) => reviewTools.some(([name, icon]) => name === label && icon === symbol));
+        if (item) items.push(decorateRow(richLink(item[0], item[1], item[2]), symbol));
+      }
+      groups.push(group(subjects.find(s => s.id === subject).label, items));
+    } else {
+      groups.push(group(L('Alle Fächer', 'All subjects'), subjects.map(s => decorateRow(richLink(s.label, destinations(s.id).review), subjectIcons[s.id]))));
+    }
+    groups.push(group('', [decorateRow(richLink(L('Alle Lernkarten', 'All flashcards'), destinations(null).review), 'copy')]));
+    reviewPop.panel.replaceChildren(...groups);
+  }
+  renderReview();
+  nav.append(reviewPop.wrap);
+  const practiceLink = link(L('Üben', 'Practice'), destinations(subject).practice, 'study-nav-item');
+  practiceLink.insertAdjacentHTML('afterbegin', navIcon('pencil-line', 'nav'));
   nav.append(practiceLink);
   const aboutPop = popover('about', L('Mehr', 'More'), false);
   aboutPop.panel.append(
     group(L('Planen und Fortschritt', 'Plan and progress'), [
-      richLink(L('Lernplaner', 'Study planner'), 'plan.html'),
-      richLink(L('Mein StudyHub', 'My StudyHub'), prefix + 'account.html')
+      decorateRow(richLink(L('Lernplaner', 'Study planner'), 'plan.html'), 'calendar-days'),
+      decorateRow(richLink(L('Mein StudyHub', 'My StudyHub'), prefix + 'account.html'), 'layout-dashboard')
     ]),
     group(L('Über StudyHub', 'About StudyHub'), [
-      richLink(L('Über diesen Hub', 'About this hub'), prefix + 'about.html'),
-      richLink(L('Team und Dank', 'Team and credits'), 'credits.html'),
-      richLink(L('Datenschutz', 'Privacy'), 'privacy.html')
+      decorateRow(richLink(L('Über diesen Hub', 'About this hub'), prefix + 'about.html'), 'info'),
+      decorateRow(richLink(L('Team und Dank', 'Team and credits'), 'credits.html'), 'users-round'),
+      decorateRow(richLink(L('Datenschutz', 'Privacy'), 'privacy.html'), 'shield-check')
     ]),
     group(L('Hilfe', 'Help'), [
-      richLink(L('Brauchst du Hilfe?', 'Need help?'), prefix + 'help.html'),
-      richLink(L('Mit deiner KI lernen', 'Study with your AI'), prefix + 'connect.html')
+      decorateRow(richLink(L('Brauchst du Hilfe?', 'Need help?'), prefix + 'help.html'), 'circle-question-mark'),
+      decorateRow(richLink(L('Mit deiner KI lernen', 'Study with your AI'), prefix + 'connect.html'), 'bot')
     ]),
     // Community, contributing and the rest live on the one full list (Mridul 1 Dec: More is the one list).
-    group('', [richLink(L('Alle Seiten', 'All pages'), prefix + 'more.html')])
+    group('', [decorateRow(richLink(L('Alle Seiten', 'All pages'), prefix + 'more.html'), 'layout-grid')])
   );
   nav.append(aboutPop.wrap);
   upper.append(nav);
   brand.setAttribute('aria-label', L('StudyHub – Heute', 'StudyHub – Today'));
   function updateIntent() {
     const route = location.hash.slice(1).split('/')[0];
-    const review = fcApp || physCards || (chemistry && route === 'review');
+    const review = fcApp || physCards || (chemistry && route === 'review') || /^(?:refresher-|linalg-refresher-|phys-refresher-|inf-refresher-|tree\.html$|moves\.html$|linalg-moves\.html$|linalg-recipes\.html$)/.test(file) || location.hash === '#refresher';
     const practise = file === 'practice.html' || file === 'mock.html' || /^serie-/.test(file) || (chemistry && ['exams','training'].includes(route));
     const current = review ? cardsLink : practise ? practiceLink : subject ? subjectsPop.wrap.querySelector('button') : null;
     for (const el of [cardsLink, practiceLink, subjectsPop.wrap.querySelector('button')]) {
       if (el === current) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current');
     }
     if (file === 'index.html' && topLevel) brand.setAttribute('aria-current','page');
-    cardsLink.href = url(destinations(subject).review);
+    renderReview();
     practiceLink.href = url(destinations(subject).practice);
     const title = subjects.find(s => s.id === subject)?.label;
-    cardsLink.title = (title ? title + ' · ' : '') + L('Lernkarten','Flashcards') + (de && subject === 'informatik' ? ' (auf Englisch)' : '');
-    practiceLink.title = (title ? title + ' · ' : '') + L('Üben','Practise');
-    cardsLink.setAttribute('aria-label', L('Wiederholen','Review') + ' – ' + cardsLink.title);
-    practiceLink.setAttribute('aria-label', L('Üben','Practise') + (title ? ' – ' + title : ''));
+    cardsLink.title = (title ? title + ' · ' : '') + L('Wiederholen','Review');
+    practiceLink.title = (title ? title + ' · ' : '') + L('Üben','Practice');
+    cardsLink.setAttribute('aria-label', L('Wiederholen','Review') + (title ? ' – ' + title : ''));
+    practiceLink.setAttribute('aria-label', L('Üben','Practice') + (title ? ' – ' + title : ''));
   }
   updateIntent();
   // Picking a path on the home page updates the Subjects panel at once (no reload needed); also follows other open tabs.
@@ -470,9 +568,24 @@
   const guestSignIn = link(L('Mit SWITCH edu-ID anmelden', 'Sign in with SWITCH edu-ID'), prefix + 'account.html', 'study-login');
   const guestDesignHint = document.createElement('p'); guestDesignHint.textContent = L('Melde dich mit SWITCH edu-ID an, um das Design zu ändern.', 'Sign in with SWITCH edu-ID to change the design.');
   const guestPlanner = link(L('Lernplaner (auch ohne Anmeldung)', 'Study planner (also without signing in)'), 'plan.html', 'study-guest-planner');
+  decorateRow(guestSignIn, 'log-in'); decorateRow(guestPlanner, 'calendar-days');
   guestOptions.append(guestSignIn, guestDesignHint, guestPlanner); panel.append(guestOptions);
   // The Design chooser is always open (no dropdown inside the panel): two theme tiles, then one tile per palette.
   const chooser = document.createElement('section'); chooser.className = 'design-chooser'; chooser.setAttribute('aria-label', 'Design');
+  // Style first (the whole look), then light or dark, then colours. Each style tile previews its own type.
+  const styleTitle = document.createElement('p'); styleTitle.className = 'design-group'; styleTitle.textContent = L('Stil', 'Style');
+  const styleOptions = document.createElement('div'); styleOptions.className = 'design-style-options';
+  Object.entries(styles).forEach(([id, value]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'design-style-tile'; b.dataset.styleChoice = id;
+    const sample = document.createElement('span'); sample.className = 'design-style-sample'; sample.setAttribute('aria-hidden', 'true'); sample.textContent = 'Aa ∫';
+    const name = document.createElement('span'); name.className = 'design-style-name'; name.textContent = value.label[de ? 0 : 1];
+    const note = document.createElement('span'); note.className = 'design-style-note'; note.textContent = value.note[de ? 0 : 1];
+    b.append(sample, name, note);
+    b.addEventListener('click', () => window.SHAppearance.setStyle(id));
+    styleOptions.append(b);
+  });
+  chooser.append(styleTitle, styleOptions);
+  loadFonts('sh-sb-fonts', SH_FONTS); loadFonts('sh-style-fonts', STYLE_FONTS);   // tile samples; fonts only download once the menu is shown
   const themeTitle = document.createElement('p'); themeTitle.className = 'design-group'; themeTitle.textContent = L('Hell oder dunkel', 'Light or dark');
   const themeOptions = document.createElement('div'); themeOptions.className = 'design-theme-options';
   [['light', L('Hell', 'Light')], ['dark', L('Dunkel', 'Dark')]].forEach(([value, text]) => {
@@ -483,14 +596,25 @@
   });
   chooser.append(themeTitle, themeOptions);
   const colourOptions = document.createElement('div'); colourOptions.className = 'design-colours';
-  const groups = { story: L('Märchenbuch', 'Storybook'), fun: L('Bunt', 'Bright'), classic: L('Klassisch', 'Classic'), calm: L('Ruhig', 'Calm'), picked: L('Deine Auswahl', 'Your picks'), access: L('Barrierearm', 'Accessible') };
+  const groups = { story: L('Pergament', 'Parchment'), fun: L('Bunt', 'Bright'), classic: L('Klassisch', 'Classic'), calm: L('Ruhig', 'Calm'), picked: L('Deine Auswahl', 'Your picks'), access: L('Barrierearm', 'Accessible') };
   // Five designs up front, the rest folded (Mridul 30 Nov: never too much choice).
   const featured = ['skymint', 'storybook', 'stone', 'sage', 'clear'];
   const more = document.createElement('details'); more.className = 'design-more';
-  const moreSummary = document.createElement('summary'); moreSummary.textContent = L('Mehr Designs', 'More designs') + ' (' + (Object.keys(palettes).length - featured.length) + ')';
+  const moreSummary = document.createElement('summary'); moreSummary.textContent = L('Mehr Farben', 'More colours') + ' (' + (Object.keys(palettes).length - featured.length) + ')';
   const moreGrid = document.createElement('div'); moreGrid.className = 'design-colours';
   more.append(moreSummary, moreGrid);
   more.open = !featured.includes(appearance.palette);
+  // Compact names keep the existing palette grid; the full label remains available.
+  const compactPaletteNames = {
+    storybook: ['Mokka & Kiefer', 'Mocha & pine'],
+    'sb-coffee': ['Kaffee', 'Coffee paper'],
+    'sb-starlit': ['Sternindigo', 'Indigo'],
+    stone: ['Schiefer', 'Slate'],
+    sunset: ['Abendrot', 'Sunset sky'],
+    cinnamon: ['Zimt', 'Cinnamon'],
+    marine: ['Marine', 'Navy & coral'],
+    clear: ['Farbsicher', 'Colour-safe']
+  };
   let lastGroup = '';
   featured.concat(Object.keys(palettes).filter(id => !featured.includes(id))).forEach(id => {
     const value = palettes[id], target = featured.includes(id) ? colourOptions : moreGrid;
@@ -498,15 +622,30 @@
     const button = document.createElement('button'); button.type = 'button'; button.className = 'design-tile'; button.dataset.palette = id;
     const swatch = document.createElement('span'); swatch.className = 'design-swatch'; swatch.setAttribute('aria-hidden', 'true');
     swatch.style.setProperty('--sw-bg', value.light.bg); swatch.style.setProperty('--sw-a', value.swatches[0]); swatch.style.setProperty('--sw-b', value.swatches[1]);
-    const name = document.createElement('span'); name.className = 'design-tile-name'; name.textContent = value.label[de ? 0 : 1];
+    const fullName = value.label[de ? 0 : 1];
+    const compactName = compactPaletteNames[id]?.[de ? 0 : 1] || fullName;
+    const name = document.createElement('span'); name.className = 'design-tile-name'; name.textContent = compactName;
+    if (fullName !== compactName) {
+      button.title = fullName;
+      button.setAttribute('aria-label', fullName.toLocaleLowerCase().includes(compactName.toLocaleLowerCase())
+        ? fullName : compactName + ' · ' + fullName);
+    }
     button.append(swatch, name); button.addEventListener('click', () => window.SHAppearance.setPalette(id)); target.append(button);
   });
   colourOptions.append(more);
-  chooser.append(colourOptions);
+  const colourTitle = document.createElement('p'); colourTitle.className = 'design-group'; colourTitle.textContent = L('Farben', 'Colours');
+  chooser.append(colourTitle, colourOptions);
   const hint = document.createElement('p'); hint.className = 'design-save-hint'; hint.textContent = L('Wird für alle Fächer in diesem Browser gespeichert.', 'Saved for all subjects in this browser.'); chooser.append(hint);
   const appearanceDetails = document.createElement('details'); appearanceDetails.className = 'study-profile-appearance';
-  const appearanceSummary = document.createElement('summary'); appearanceSummary.innerHTML = '<strong>' + L('Farbgebung', 'Appearance') + '</strong><span>' + L('Hell, dunkel und Farben', 'Light, dark and colours') + '</span>';
-  appearanceDetails.append(appearanceSummary, chooser); panel.append(appearanceDetails);
+  const appearanceSummary = document.createElement('summary'); appearanceSummary.innerHTML = '<strong>Design</strong><span class="study-pop-note">' + L('Stil, hell oder dunkel, Farben', 'Style, light or dark, colours') + '</span>';
+  decorateRow(appearanceSummary, 'settings');
+  appearanceDetails.append(appearanceSummary, chooser);
+  const guestDesignLink = decorateRow(richLink('Design', prefix + 'account.html', L('Zum Ändern des Designs anmelden', 'Sign in to change the design')), 'settings');
+  guestDesignLink.classList.add('study-design-guest');
+  appearanceDetails.hidden = true;
+  const appearanceGroup = group(L('Einstellungen', 'Preferences'), [appearanceDetails, guestDesignLink]);
+  appearanceGroup.classList.add('study-design-entry');
+  aboutPop.panel.insertBefore(appearanceGroup, aboutPop.panel.children[1]);
   const profileActions = document.createElement('div'); profileActions.className = 'study-profile-actions';
   const editStudySetup = document.createElement('button'); editStudySetup.type = 'button'; editStudySetup.className = 'study-profile-action';
   editStudySetup.innerHTML = '<strong>' + L('Nutzer', 'User') + '</strong><span>' + L('Fächer und Lernzeit ändern', 'Change subjects and study time') + '</span>';
@@ -532,6 +671,7 @@
       signOutButton.disabled = false;
     }
   });
+  decorateRow(editStudySetup, 'user-round-cog'); decorateRow(progressLink, 'layout-dashboard'); decorateRow(plannerLink, 'calendar-days'); decorateRow(signOutButton, 'log-out');
   profileActions.append(editStudySetup, progressLink, plannerLink, signOutButton, signOutStatus);
   panel.append(profileActions);
   design.append(panel); utilities.append(design);
@@ -657,6 +797,7 @@
   // Generated pages already contain this header (make_github.py writes the same markup); swap in the live one without a layout jump.
   const prebuilt = document.querySelector('header.study-shell');
   if (prebuilt) prebuilt.replaceWith(shell); else document.body.prepend(shell);
+  syncPickers();
   shell.addEventListener('click', event => { if (event.target.closest('.study-pop-panel a')) pops.forEach(p => p.set(false)); });
   // Storybook fireflies on reading pages live inside the header, so they scroll away with it.
   if (typeof storyMagic === 'function') storyMagic();
@@ -977,12 +1118,12 @@
     profileActions.hidden = !signedIn;
     signOutButton.disabled = !signedIn || !account?.signOut;
     if (!signedIn) signOutStatus.textContent = '';
-    appearanceDetails.classList.toggle('study-profile-appearance-guest', !signedIn);
-    appearanceDetails.open = false;
+    // Appearance is in More; authentication still controls whether it can be changed.
+    if (!signedIn) appearanceDetails.open = false;
     heading.textContent = signedIn ? L('Profil', 'Profile') : L('Anmelden', 'Sign in');
     toggle.classList.toggle('study-profile-toggle', signedIn);
     toggle.style.cssText = signedIn ? '' : 'min-width:min(88px,22vw)!important;width:auto!important;padding-inline:clamp(8px,3vw,12px)!important';
-    toggle.setAttribute('aria-label', signedIn ? L('Nutzerprofil öffnen', 'Open user profile') : L('Anmelden und Sprache', 'Sign in and language'));
+    toggle.setAttribute('aria-label', signedIn ? L('Nutzerprofil öffnen', 'Open user profile') : L('Anmelden', 'Sign in'));
     toggle.innerHTML = signedIn ? '<span class="study-profile-icon" aria-hidden="true"></span>' : '<span>' + L('Anmelden', 'Sign in') + '</span>';
     login.hidden = true;
     languageLink.hidden = false;   // EN / DE switch stays in the header for everyone (Rachel, 30 Nov)

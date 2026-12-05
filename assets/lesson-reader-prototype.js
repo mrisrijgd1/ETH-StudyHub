@@ -1,8 +1,23 @@
 /* Analysis reading layout: preserve existing lesson content and anchors. */
 (function(){
- const main=document.querySelector('main'), toc=main?.querySelector(':scope > details.toc'), list=toc?.querySelector(':scope > ol'), header=main?.querySelector(':scope > header');
- if(!main||!toc||!list||!header||main.classList.contains('reader-prototype'))return;
+ /* Shared reader for every lesson-type page since Dec 2026: lessons, refreshers, Serien and method pages of all subjects. */
+ const main=document.querySelector('main'), header=main?.querySelector(':scope > header');
+ let toc=main?.querySelector(':scope > details.toc'), list=toc?.querySelector(':scope > ol');
  const de=document.documentElement.lang==='de', L=(en,ger)=>de?ger:en;
+ // Pages without a contents list (most Serien, some refreshers): build one from the section headings.
+ if(main&&header&&!toc){
+  const hs=Array.from(main.querySelectorAll('h2[id]')).filter(h=>!h.closest('aside,.sh-progress,nav'));
+  if(hs.length>=2){
+   toc=document.createElement('details');toc.className='toc';
+   const s=document.createElement('summary');s.textContent=L('Contents','Inhalt');
+   list=document.createElement('ol');
+   hs.forEach(h=>{const li=document.createElement('li'),a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent.replace(/\s+/g,' ').trim();li.append(a);list.append(li);});
+   toc.append(s,list);header.after(toc);
+  }
+ }
+ if(!main||!toc||!list||!header||main.classList.contains('reader-prototype'))return;
+ const page=(location.pathname.split('/').pop()||'');
+ const railTitle=/^serie-/.test(page)?L('On this sheet','Auf diesem Blatt'):/refresher/.test(page)?L('In this unit','In dieser Einheit'):/method/.test(page)?L('On this page','Auf dieser Seite'):L('In this lesson','In dieser Lektion');
  main.classList.add('reader-prototype');
  const summary=toc.querySelector(':scope > summary'); if(!summary)return;
  toc.classList.add('reader-toc');toc.open=false;
@@ -22,9 +37,9 @@
  wrap.classList.add('reader-wrap');document.documentElement.classList.add('sh-has-rail');
  wrap.querySelector(':scope > .sh-rail')?.remove();
  const rail=document.createElement('nav');rail.className='sh-rail reader-rail';rail.setAttribute('aria-label',L('Lesson outline','Lektionsübersicht'));
- const label=document.createElement('p');label.className='reader-rail-title';label.textContent=L('In this lesson','In dieser Lektion');
+ const label=document.createElement('p');label.className='reader-rail-title';label.textContent=railTitle;
  const outline=list.cloneNode(true);const all=document.createElement('button');all.type='button';all.className='reader-all';all.textContent=L('Show all subsections','Alle Unterabschnitte anzeigen');all.setAttribute('aria-pressed','false');
- rail.append(label,outline,all);wrap.insertBefore(rail,main);
+ rail.append(label,outline,all);if(!outline.querySelector('ol'))all.hidden=true;wrap.insertBefore(rail,main);
  all.onclick=()=>{const open=rail.classList.toggle('reader-all-open');all.setAttribute('aria-pressed',String(open));all.textContent=open?L('Show current chapter only','Nur aktuellen Abschnitt anzeigen'):L('Show all subsections','Alle Unterabschnitte anzeigen');};
  // Fold script citations only. The full objectives and story stay visible.
  const meta=main.querySelector(':scope > dl.meta');
@@ -35,6 +50,18 @@
  // The current location follows scrolling, not a fabricated completion percentage.
  let previous=null,queued=false;
  maps[0].forEach(item=>item.target.classList.add('reader-anchor'));
+ // Move only the desktop rail, after its active branch has expanded.
+ // Avoid scrollIntoView here: it can scroll the lesson itself or steal the
+ // reader's chosen position. Leave manual rail scrolling alone until the
+ // active section changes.
+ function revealRailLink(link){
+  if(!link||!rail.clientHeight||!link.getClientRects().length)return;
+  const rr=rail.getBoundingClientRect(), ar=link.getBoundingClientRect();
+  const top=rr.top+rail.clientTop, bottom=top+rail.clientHeight;
+  if(ar.top<top||ar.height>rail.clientHeight){
+   if(ar.top<top||ar.bottom>bottom)rail.scrollTop+=ar.top-top;
+  }else if(ar.bottom>bottom)rail.scrollTop+=ar.bottom-bottom;
+ }
  function mark(){queued=false;let active=null;
   const mobile=innerWidth<1200;
   const control=mobile?summary.getBoundingClientRect().height:0;
@@ -44,6 +71,7 @@
     const match=items.find(x=>x.id===active);if(!match)return;
     match.a.setAttribute('aria-current','location');for(let li=match.a.closest('li');li&&li.closest('ol');li=li.parentElement?.closest('li'))li.classList.add('reader-active-branch');
   });
+  if(!mobile)revealRailLink(maps[1].find(x=>x.id===active)?.a);
   const item=maps[0].find(x=>x.id===active);let top=item?.a.closest('li');while(top?.parentElement?.closest('li'))top=top.parentElement.closest('li');
   current.textContent=top?.querySelector(':scope > a')?.textContent?.trim()||L('Overview','Übersicht');
  }

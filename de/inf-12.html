@@ -1,0 +1,1557 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Der Golem baut einen Zug">
+<script defer src="../assets/tips.js?v=sa1201"></script>
+<script defer src="../assets/listen.js?v=427792c7"></script>
+<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p);var s=a&&a.style||(/^(storybook|sb-)/.test(p)?"storybook":"");if(/^[a-z]{1,20}$/.test(s))r.setAttribute("data-appearance-style",s)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Golem baut einen Zug</title>
+<meta name="description" content="Informatik Lektion 12: Zeiger, dynamischer Speicher und verkettete Listen. Kostenlose Lernhilfe für das erste Studienjahr an der ETH Zürich.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="../assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Ausgabe"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="../assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="../assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="../assets/studyhub.css?v=dw1201">
+<script defer src="../assets/studyhub.js?v=deinfo1201"></script>
+<link rel="canonical" href="https://study-hub.ch/de/inf-12.html">
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-12.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-12.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-12.html">
+<link rel="stylesheet" href="../assets/lesson-reader-prototype.css?v=reader1202r4">
+<script defer src="../assets/lesson-reader-prototype.js?v=reader1202r4"></script>
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="de"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span><a class="study-nav-item" href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=de">Lernkarten</a><a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Bereiche im Fach"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lektionen</a><a href="inf-method.html" data-mode="practice">Aufgabenmethode</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">Informatik · Lektion 12 von 14</span>
+<h1>Der Golem baut einen Zug</h1>
+<p class="lesson-chapter-subtitle"><strong>Zeiger, dynamischer Speicher und verkettete Listen</strong></p>
+<p class="lead">Zeiger und dynamischer Speicher: Adressen mit &, Dereferenzieren mit * und ->, nullptr, const und Zeiger; zur Laufzeit mit new erzeugte Objekte; dann die selbst gebaute verkettete Liste: print, push_front, push_back, size und ein eigener Iterator.</p>
+</header>
+<details class="toc" open><summary>Inhalt</summary><ol>
+<ol>
+<li><a href="#recap">Rückblick auf Lektion 11 und Lektion 5 (5 Minuten)</a></li>
+</ol></li>
+<li><a href="#words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</a>
+</li>
+<li><a href="#s1-the-story">1. Die Geschichte: Der Golem baut einen Zug</a>
+</li>
+<li><a href="#s2-pointers">2. Zeiger (Skript 15.1)</a>
+<ol>
+<li><a href="#we-1">Durchgerechnetes Beispiel 1: Zeiger und Referenzen in einer Ablaufverfolgung</a></li>
+</ol></li>
+<li><a href="#s3-new">3. Dynamischer Speicher mit new (Skript 15.2)</a>
+</li>
+<li><a href="#s4-lists">4. Verkettete Listen (Skript 16.1)</a>
+<ol>
+<li><a href="#the-list-method">Listencode in vier Fragen</a></li>
+<li><a href="#we-2">Durchgerechnetes Beispiel 2: push_front Schritt für Schritt</a></li>
+</ol></li>
+<li><a href="#s5-iterator">5. Ein Listeniterator (Skript 16.2)</a>
+<ol>
+<li><a href="#we-3">Durchgerechnetes Beispiel 3: Wohin zeigt end()?</a></li>
+</ol></li>
+<li><a href="#s6-coding-tasks">6. Listen bauen: Programmieraufgaben</a>
+<ol>
+<li><a href="#ct-1">Programmieraufgabe 1: Ein Zug beliebiger Länge (Skript Beispiel 15.18)</a></li>
+<li><a href="#ct-2">Programmieraufgabe 2: push_back und size (Skript Beispiele 16.2 und 16.3, S. 193)</a></li>
+<li><a href="#ct-3">Programmieraufgabe 3: Eine sortierte Liste mit Wächter (IFMP-Prüfung Januar 2017, Aufgabe 8, 8 Punkte)</a></li>
+<li><a href="#ct-4">Programmieraufgabe 4: Ein Iterator für unsere Liste (Skript Beispiele 16.7 bis 16.13)</a></li>
+<li><a href="#why-it-s-cool">Was daran spannend ist</a></li>
+</ol></li>
+<li><a href="#worked-examples">Gemischte Beispiele vor den Übungen</a>
+<ol>
+<li><a href="#we-4">Durchgerechnetes Beispiel 4: Punkt oder Pfeil?</a></li>
+<li><a href="#we-5">Durchgerechnetes Beispiel 5: operator[] mit einer Assertion (Skript S. 190)</a></li>
+</ol></li>
+<li><a href="#exercises">Übungen</a>
+<ol>
+<li><a href="#ex-1">Übung 1 (Informatikprüfung Sommer 2019, Aufgabe 2, Teile (a), (b), (e), (f), alte Prüfung) · 6 Punkte</a></li>
+<li><a href="#ex-2">Übung 2 (const und Zeiger, nach Skript S. 185) · 4 Punkte</a></li>
+<li><a href="#ex-3">Übung 3 (Zeichne es: Skript Beispiel 15.18) · 3 Punkte</a></li>
+<li><a href="#ex-4">Übung 4 (Informatikprüfung Winter 2018/19, Aufgabe 9, Teil insert, alte Prüfung) · unsere Bewertung: 4 Punkte</a></li>
+<li><a href="#ex-5">Übung 5 (richtig oder falsch) · 4 Punkte</a></li>
+<li><a href="#ex-6">Übung 6 (Prüfungsaufgabe am Computer: Sind zwei Listen gleich? Informatikprüfung Sommer 2013, Aufgabe 5, angepasst) · 8 Punkte</a></li>
+</ol></li>
+<li><a href="#exam-challenge">Prüfungsaufgaben (optional)</a><ol><li><a href="#exam-challenge-1">Aufgabe 1: Zeiger-Aliase und Lebensdauer</a></li><li><a href="#exam-challenge-2">Aufgabe 2: Verknüpfungen ohne Speicherallokation umkehren</a></li><li><a href="#exam-challenge-3">Aufgabe 3: Einen Knoten zwischen sortierten Listen verschieben</a></li></ol></li>
+<li><a href="#summary">Zusammenfassung: Was aus Lektion 12 bleiben soll</a>
+</li>
+<li><a href="#for-wonder">Zum Staunen: Der Milliardenfehler <span class="small">(optional, 5 Min.)</span></a>
+</li>
+<li><a href="#what-we-skipped">Was wir ausgelassen haben</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Schlechter Tag?</strong> Mache nur Abschnitte 2 und 4: Lies, was ein Zeiger ist und wie du mit der <a href="#list-method">Listenmethode</a> eine verkettete Liste durchläufst, und bearbeite <a href="#we-2">durchgerechnetes Beispiel 2</a>. Das zählt. Morgen machst du einfach hier weiter: Ein verpasster oder leichter Tag ist kein Neustart.</div></aside>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<dl class="meta">
+  <div><dt>Du bist fertig, wenn du</dt><dd><ol>
+    <li>einen Zeiger deklarieren, mit <code>&amp;</code> eine Adresse nehmen, mit <code>*</code> dereferenzieren und erklären, was <code style="white-space:nowrap">p-&gt;n</code> bedeutet;</li>
+    <li>eine Deklaration wie <code>int const* p</code> oder <code>int* const p</code> von rechts nach links lesen;</li>
+    <li>ein Objekt mit <code>new</code> erzeugen und erklären, wie lange es lebt;</li>
+    <li>eine verkettete Liste mit <code>for (lnode* n = head; n != nullptr; n = n-&gt;next)</code> durchlaufen und <code>push_front</code>, <code>push_back</code> (mit leerem Fall) und <code>size</code> schreiben;</li>
+    <li>die vier Teile eines Listeniterators schreiben: <code>++</code>, <code>*</code>, <code>!=</code> und <code>begin()</code>/<code>end()</code>;</li>
+    <li><strong>23 von 29 Punkten</strong> in den Übungen erreichen, wobei Übung 6, die Prüfungsaufgabe am Computer, <strong>jeden Test bestehen muss</strong>.</li>
+  </ol></dd></div>
+  <div><dt>Zeit</dt><dd>Etwa 90 Minuten. Ein grosser Schritt: Zum ersten Mal baust du selbst eine Datenstruktur. Zeichne jede Liste auf Papier als Kästchen und Pfeile; so sollst du auch in der Prüfung denken.</dd></div>
+  <div><dt>Skript (englisches Vorlesungsskript, gedruckte Seitenzahlen)</dt><dd>
+    <ul>
+      <li><strong>Kapitel 15, Zeiger und dynamischer Speicher, S. 178–186:</strong> Wagenbeispiel, Zeiger, Adress- und Dereferenzierungsoperatoren, Nullzeiger, Zeiger auf Klassen und <code style="white-space:nowrap">-&gt;</code>, const und Zeiger (15.1), dynamischer Speicher mit <code>new</code> (15.2).</li>
+      <li><strong>Kapitel 16, Dynamische Datenstrukturen, S. 187–196:</strong> Verkettete Listen: <code>lnode</code>, <code>our_list</code>, print, operator[], push_front, push_back, size (16.1); der Listeniterator (16.2).</li>
+    </ul></dd></div>
+  <div><dt>In der Vorlesung</dt><dd>Vorlesung 11 (Folienkapitel 18 „Dynamic Memory and Pointers“, das beide Skriptkapitel abdeckt). Code Expert: das Übungsblatt nach Vorlesung 11.</dd></div>
+</dl>
+
+<div class="exam"><span class="label">Warum das für die Prüfung wichtig ist</span>
+<p>Jede jüngere Prüfung enthält eine Aufgabe „Zeiger und Referenzen“ (Sommer 2019, Aufgabe 2, 9 Punkte; Winter 2018/19, Aufgabe 2, 8 Punkte): Einige Zeilen mit <code>*</code>, <code>&amp;</code> und <code>new</code> lesen und die Ausgabe angeben. Verkettete Strukturen erscheinen erneut als zu vervollständigender Code: Eine sortierte Liste mit Wächter (IFMP Januar 2017, Aufgabe 8, 8 Punkte), eine Hashtabelle aus Kontaktketten (Winter 2018/19, Aufgabe 9, 16 Punkte). Programmieraufgabe 3 ist die Aufgabe von 2017 mit ihrer offiziellen Lösung.</p></div>
+
+<div class="box"><h3 id="recap">Rückblick auf <a class="xl" href="inf-11.html">Lektion 11</a> und <a class="xl" href="inf-05.html">Lektion 5</a> (5 Minuten)</h3>
+<p>Eine Referenz ist ein zweiter Name für ein vorhandenes Objekt; ein Iterator markiert eine Position in einem Container, und <code>*it</code> liefert das dortige Element. Prüfe dich selbst:</p>
+<ol class="gq">
+  <li>Was ist x nach <code>int x = 5; int&amp; r = x; r = 7;</code>? Kann r später eine andere Variable referenzieren?
+  <details><summary>Antwort</summary><div><p>x ist 7. Nein: Eine Referenz wird bei ihrer Deklaration einmal gebunden und bleibt gebunden. Abschnitt 1 zeigt, warum das für einen Zug ein Problem ist.</p></div></details></li>
+  <li>Welche drei Dinge muss ein Iterator in der Schleife <code>for (auto it = c.begin(); it != c.end(); ++it)</code> können?
+  <details><summary>Antwort</summary><div><p>Verglichen werden (<code>!=</code>), sein Element liefern (<code>*it</code>), weitergehen (<code>++it</code>). In Abschnitt 6 baust du genau diese drei Operationen für deine eigene Liste.</p></div></details></li>
+</ol></div>
+
+<h2 id="words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Englisch</th><th>Deutsch</th></tr></thead>
+  <tbody>
+    <tr><td>pointer, pointer to T</td><td>Zeiger, Zeiger auf T</td></tr>
+    <tr><td>address, address operator</td><td>Adresse, Adressoperator</td></tr>
+    <tr><td>dereference operator</td><td>Dereferenzierungsoperator</td></tr>
+    <tr><td>null pointer</td><td>Nullzeiger</td></tr>
+    <tr><td>dynamic memory, to allocate</td><td>dynamischer Speicher, allozieren</td></tr>
+    <tr><td>linked list, node</td><td>verkettete Liste, Knoten</td></tr>
+    <tr><td>head, tail</td><td>Kopf, Ende (Schwanz)</td></tr>
+    <tr><td>sentinel</td><td>Wächter</td></tr>
+    <tr><td>random access</td><td>wahlfreier Zugriff</td></tr>
+    <tr><td>inner class</td><td>innere Klasse</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s1-the-story">1. Die Geschichte: Der Golem baut einen Zug</h2>
+<div class="story">
+<p>Der Golem möchte einen Zug bauen. Jeder Wagen trägt ein Nummernschild und hinten eine Kupplung. Erste Idee: Jeder Wagen <em>enthält</em> den nächsten Wagen. Aber dann enthält dieser den nächsten, dieser wieder den nächsten, ohne Ende: Kein Wagen könnte je fertig werden.</p>
+<p>Zweite Idee: Jeder Wagen wird bei seiner Herstellung mit dem nächsten <em>verschweisst</em>. Der Golem möchte aber jetzt den ersten Wagen bauen und später weitere anhängen; eine Schweissnaht kann nicht warten und nicht versetzt werden.</p>
+<p>Die dritte Idee funktioniert: Jeder Wagen hat einen Kupplungshaken, der frei hängen oder an einem anderen Wagen eingehängt, wieder gelöst und neu eingehängt werden kann. Der Golem lernt auch, jederzeit mitten in der Arbeit neue Wagen herzustellen, nicht nur die am Anfang geplanten.</p>
+</div>
+<p>In C++: „enthält einen Wagen“ ist ein Member vom Typ <code>wagon</code> (kompiliert nicht); „verschweisst“ ist eine Referenz <code>wagon&amp;</code> (muss sofort gebunden werden und lässt sich nicht ändern); der Kupplungshaken ist ein <strong>Zeiger</strong> <code>wagon*</code>, der auf nichts zeigen (<code>nullptr</code>) und verändert werden kann. Wagen während der Laufzeit herzustellen bedeutet <strong>dynamischer Speicher</strong>: <code>new wagon(4)</code> (S. 178–186).</p>
+
+<h2 id="s2-pointers">2. Zeiger (Skript 15.1)</h2>
+<div class="box">
+<p>Für einen Typ T ist <code>T*</code> der Typ <strong>Zeiger auf T</strong>. Ein Zeiger auf ein lebendes Objekt enthält dessen <strong>Adresse</strong>; ein Zeiger kann auch null sein. Siehe S. 179–182 zu Zeigerwerten und Dereferenzierung. Drei Operatoren gehören zusammen (S. 180–181):</p>
+<ul>
+  <li><code>&amp;x</code>, der <strong>Adressoperator</strong>: die Adresse des Objekts x; Typ <code>T*</code>.</li>
+  <li><code>*p</code>, der <strong>Dereferenzierungsoperator</strong>: das Objekt an der Adresse in p; ein Lvalue vom Typ T. Eine Zuweisung ist nur möglich, wenn er veränderbar ist.</li>
+  <li><code>nullptr</code>, der <strong>Nullzeiger</strong>: Zeigt auf kein Objekt. Ihn zu dereferenzieren ist undefiniertes Verhalten: Ein Absturz ist nicht garantiert (S. 182).</li>
+</ul>
+<p>Ein Zeiger auf T muss auf ein T zeigen: <code>std::string* q = p;</code> mit <code>int* p</code> ist ein Compilerfehler (S. 180). Die Merkhilfe von S. 182: Lies <code>T *p</code> als „<code>*p</code> ist ein T“. In einer Deklaration <code>T *a, *b</code> braucht jeder Name seinen eigenen Stern.</p>
+</div>
+<p>Beachte die zwei Bedeutungen von <code>&amp;</code> und <code>*</code>: In einer <em>Deklaration</em> ist <code>int&amp; r</code> eine Referenz und <code>int* p</code> ein Zeiger; in einem <em>Ausdruck</em> nimmt <code>&amp;x</code> eine Adresse und <code>*p</code> dereferenziert.</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> x = 5;
+  <span class="tk-k">int</span>* p = &amp;x;       <span class="tk-c">// p zeigt auf x</span>
+  <span class="tk-k">int</span> y = *p;        <span class="tk-c">// y = 5, eine Kopie</span>
+  *p = 8;            <span class="tk-c">// ändert x über p</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; x &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; y &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">int</span> z = 1;
+  p = &amp;z;            <span class="tk-c">// anders als eine Referenz kann ein Zeiger umgeleitet werden</span>
+  *p += 10;
+  <span class="tk-k">std</span>::cout &lt;&lt; x &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; z &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">int</span>* q = <span class="tk-k">nullptr</span>;  <span class="tk-c">// zeigt ausdrücklich nirgends hin</span>
+  <span class="tk-k">if</span> (q == <span class="tk-k">nullptr</span>)
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"q points into the void\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>8 5
+8 11
+q points into the void</code></pre>
+<p><strong>Zeiger auf Klassen und der Pfeil</strong> (S. 182–183). Für <code>rational* p = &amp;r;</code> sind die Member von r <code>(*p).n</code> und <code>(*p).d</code>. Die Klammern sind wichtig: <code>*p.n</code> bedeutet <code>*(p.n)</code>, und ein Zeiger hat keine Member. Weil das so häufig ist, gibt es eine Kurzform: <strong><code style="white-space:nowrap">p-&gt;n</code> ist <code>(*p).n</code></strong>. Jetzt weisst du auch, was <code>this</code> ist (Lektion 10): ein Zeiger auf das Objekt, auf dem die Memberfunktion aufgerufen wurde, also ist <code style="white-space:nowrap">this-&gt;n</code> sein Member n.</p>
+<p><strong>Die Wagen mit Zeigern</strong> (Beispiele 15.10 und 15.11):</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> wagon {
+  <span class="tk-k">int</span> id;
+  wagon* next;
+  <span class="tk-c">// anfangs ist kein Wagen angehängt</span>
+  wagon(<span class="tk-k">int</span> i) : id(i), next(<span class="tk-k">nullptr</span>) {}
+};
+
+<span class="tk-k">int</span> main() {
+  wagon w1 = wagon(1);
+  wagon w2 = wagon(2);
+  wagon w3 = wagon(3);
+  w1.next = &amp;w2;
+  w2.next = &amp;w3;
+  <span class="tk-k">std</span>::cout &lt;&lt; w1.next-&gt;next-&gt;id &lt;&lt; <span class="tk-s">"\n"</span>;   <span class="tk-c">// gibt 3 aus</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>3</code></pre>
+<p>Lies <code style="white-space:nowrap">w1.next-&gt;next-&gt;id</code> von links nach rechts: Der Haken von w1 führt zu w2, der Haken von w2 führt zu w3, und die id von w3 ist 3. w1 selbst ist ein Objekt (Punkt), jeder Haken ist ein Zeiger (Pfeil).</p>
+<div class="box">
+<p><strong>Const und Zeiger</strong> (S. 184–185). Zwei Regeln: <code>const T</code> ist dasselbe wie <code>T const</code>; und eine Deklaration wird <strong>von rechts nach links</strong> gelesen:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Deklaration</th><th>von rechts nach links lesen</th><th>was geschützt ist</th></tr></thead>
+<tbody>
+<tr><td><code>int const p1</code></td><td>p1 ist ein konstanter int</td><td>p1</td></tr>
+<tr><td><code>int const* p2</code></td><td>p2 ist ein Zeiger auf einen konstanten int</td><td>der int (nur lesender Zeiger)</td></tr>
+<tr><td><code>int* const p3</code></td><td>p3 ist ein konstanter Zeiger auf einen int</td><td>der Zeiger (nicht umleitbar)</td></tr>
+<tr><td><code>int const* const p4</code></td><td>p4 ist ein konstanter Zeiger auf einen konstanten int</td><td>beides</td></tr>
+</tbody></table></div>
+<p>In <code>void print(const wagon* w)</code> ist also der Wagen geschützt; die Funktion kann ihre eigene Kopie des Zeigers weiterhin ändern, ohne den Aufrufer zu beeinflussen (S. 185). Und const ist ein Versprechen des Zeigers, nicht des Objekts: Über einen anderen, nicht-konstanten Zeiger auf denselben int kann sich der int ändern (Beispiel 15.16).</p>
+</div>
+<div class="box"><h3 id="we-1">Durchgerechnetes Beispiel 1: Zeiger und Referenzen in einer Ablaufverfolgung</h3>
+<pre class="code"><code><span class="tk-k">int</span> a = 2;      <span class="tk-c">// Zeile 1</span>
+<span class="tk-k">int</span>* p = &amp;a;    <span class="tk-c">// Zeile 2</span>
+<span class="tk-k">int</span>&amp; r = a;     <span class="tk-c">// Zeile 3</span>
+*p += 3;        <span class="tk-c">// Zeile 4</span>
+r *= 2;         <span class="tk-c">// Zeile 5</span>
+<span class="tk-k">int</span> b = 7;      <span class="tk-c">// Zeile 6</span>
+p = &amp;b;         <span class="tk-c">// Zeile 7</span>
+*p = r;         <span class="tk-c">// Zeile 8</span></code></pre>
+<ol class="gq">
+  <li>Fülle die Tabelle aus: die Werte von a und b nach jeder Zeile ab Zeile 4.
+  <details><summary>Antwort</summary><div>
+  <div class="table-wrap"><table class="trace" data-fill="1"><thead><tr><th>nach Zeile</th><th>a</th><th>b</th></tr></thead><tbody>
+  <tr><td>4</td><td>5</td><td></td></tr>
+  <tr><td>5</td><td>10</td><td></td></tr>
+  <tr><td>6</td><td>10</td><td>7</td></tr>
+  <tr><td>7</td><td>10</td><td>7</td></tr>
+  <tr><td>8</td><td>10</td><td>10</td></tr>
+  </tbody></table></div>
+  <p>Vor Zeile 6 gibt es kein b (leere Zellen). r und *p (vor Zeile 7) sind beide andere Namen für a. <code>*p = r</code> kopiert den Wert von a nach b.</p></div></details></li>
+  <li>Wohin zeigt p nach Zeile 6 und nach Zeile 7?
+  <details><summary>Antwort</summary><div><p>Nach Zeile 6 weiterhin auf a; nach Zeile 7 auf b. <code>p = &amp;b</code> leitet den Zeiger um; kein Wert wird kopiert.</p></div></details></li>
+  <li>Warum könnte Zeile 7 nicht mit r als <code>r = b;</code> geschrieben werden, damit r auf b verweist?
+  <details><summary>Antwort</summary><div><p><code>r = b</code> bindet r nicht neu: Es weist a den Wert von b zu. Eine Referenz kann nie umgeleitet werden; ein Zeiger schon. Genau deshalb brauchen wir Zeiger in diesem Kapitel.</p></div></details></li>
+</ol></div>
+
+<h2 id="s3-new">3. Dynamischer Speicher mit new (Skript 15.2)</h2>
+<p>Mit n Variablen vom Typ wagon hast du n Wagen. Um während des Programmlaufs mehr zu erzeugen, allozierst du selbst Speicher (S. 185–186):</p>
+<div class="box">
+<p><code>new T(...)</code> erzeugt ein neues Objekt vom Typ T, initialisiert es mit dem passenden Konstruktor und gibt seine Adresse vom Typ <code>T*</code> zurück. Zeigervariable und alloziertes Objekt haben getrennte Lebensdauern: Das Ende der Zeigervariablen gibt das Objekt nicht frei. Ein Besitzer muss es genau einmal freigeben. Lektion 13 zeigt, wie <code>new</code> und <code>delete</code> zusammengehören (S. 199–201).</p>
+</div>
+<p>Beispiel 15.18, beliebig viele Wagen. Der Zeiger <code>last</code> zeigt immer auf den letzten Wagen, sodass ein neuer direkt angehängt werden kann:</p>
+<pre class="code" data-run="1" data-stdin="4"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> wagon {
+  <span class="tk-k">int</span> id;
+  wagon* next;
+  wagon(<span class="tk-k">int</span> i) : id(i), next(<span class="tk-k">nullptr</span>) {}
+};
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;                 <span class="tk-c">// Anzahl Wagen</span>
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  assert(n &gt;= 1);
+  wagon first = wagon(1);
+  wagon* last = &amp;first;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 2; i &lt;= n; ++i) {
+    wagon* new_wagon = <span class="tk-k">new</span> wagon(i);
+    last-&gt;next = new_wagon;
+    last = new_wagon;
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; first.next-&gt;id &lt;&lt; <span class="tk-s">"\n"</span>;         <span class="tk-c">// gibt 2 aus</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; first.next-&gt;next-&gt;id &lt;&lt; <span class="tk-s">"\n"</span>;   <span class="tk-c">// gibt 3 aus</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>2
+3</code></pre>
+<p>Befolge den Rat des Skripts und zeichne es für n = 4: Vier Kästchen 1 → 2 → 3 → 4, der letzte Haken frei, und <code>last</code> am Ende auf Wagen 4. Die Variable <code>new_wagon</code> verschwindet nach jedem Schleifendurchlauf, aber ihr Wagen bleibt: Das bedeutet <code>new</code>.</p>
+
+<h2 id="s4-lists">4. Verkettete Listen (Skript 16.1)</h2>
+<p>Entfernst du einen Stein aus der Mitte einer Lego-Mauer, müssen sich alle Steine danach verschieben (S. 187). Eine Kette eingehängter Elemente hat dieses Problem nicht. Eine <strong>verkettete Liste</strong> braucht keinen zusammenhängenden Speicher, Einfügen und Löschen sind einfach und schnell, aber es gibt keinen schnellen wahlfreien Zugriff (S. 188). <code>std::list</code> ist so aufgebaut. Der Zug war bereits eine verkettete Liste; jetzt heisst jedes Element Knoten:</p>
+<pre class="code"><code><span class="tk-k">struct</span> lnode {
+  <span class="tk-k">int</span> value;     <span class="tk-c">// Nutzdaten</span>
+  lnode* next;   <span class="tk-c">// Zeiger auf das nächste Element</span>
+  <span class="tk-c">// Konstruktor mit Wert und Zeiger auf das nächste Element</span>
+  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) {}
+};
+
+<span class="tk-k">class</span> our_list {
+  lnode* head;   <span class="tk-c">// Zeiger auf das erste Listenelement</span>
+<span class="tk-k">public</span>:
+  <span class="tk-k">void</span> print() <span class="tk-k">const</span>;
+  <span class="tk-k">int</span> size() <span class="tk-k">const</span>;
+  <span class="tk-k">void</span> push_front(<span class="tk-k">int</span> element);
+  <span class="tk-k">void</span> push_back(<span class="tk-k">int</span> element);
+  ...
+};</code></pre>
+<p>Die Liste selbst ist einfach ein Zeiger auf ihren ersten Knoten, verpackt in einer Klasse (Lektion 10): Der Benutzer sieht die Schnittstelle, nicht die Knoten (S. 189). Eine leere Liste hat <code>head == nullptr</code>; der letzte Knoten hat <code>next == nullptr</code>.</p>
+<div class="box">
+<p><strong>Die Liste durchlaufen</strong> (S. 189–190): n beginnt bei head; solange n nicht der Nullzeiger ist, verwende <code style="white-space:nowrap">n-&gt;value</code> und gehe dann zu <code style="white-space:nowrap">n-&gt;next</code>.</p>
+<pre class="code"><code><span class="tk-c">// POST: Werte der Elemente der verketteten Liste ausgeben</span>
+<span class="tk-k">void</span> our_list::print() <span class="tk-k">const</span> {
+  <span class="tk-k">for</span> (lnode* n = head; n != <span class="tk-k">nullptr</span>; n = n-&gt;next)
+    <span class="tk-k">std</span>::cout &lt;&lt; n-&gt;value &lt;&lt; <span class="tk-s">' '</span>;
+}</code></pre>
+<p>Jede Listenfunktion ist eine Variante dieser Schleife: <code>size</code> zählt (S. 193), <code>operator[](i)</code> geht i Schritte und gibt <code style="white-space:nowrap">n-&gt;value</code> zurück (S. 190; bei zu grossem i wird n zu nullptr und der Zugriff ist undefiniertes Verhalten).</p>
+</div>
+<p><strong>push_front</strong> besteht aus einer Zeile (S. 190):</p>
+<pre class="code"><code><span class="tk-k">void</span> our_list::push_front(<span class="tk-k">int</span> e) {
+  head = <span class="tk-k">new</span> lnode(e, head);
+}</code></pre>
+<p>Lies von innen nach aussen: Der neue Knoten erhält den Wert e und als next den <em>alten</em> head; dann zeigt head auf den neuen Knoten. Das funktioniert auch bei der leeren Liste (next des neuen Knotens ist nullptr). Der Knoten muss von <code>new</code> kommen: Ein lokaler lnode würde beim Ende von push_front verschwinden, und die Liste würde ins Leere zeigen (Bemerkung 16.1).</p>
+<div class="method" id="list-method">
+<h3 id="the-list-method">Listencode in vier Fragen</h3>
+<ol>
+  <li><span class="q">Zeichne es.</span> Kästchen für die Knoten, Pfeile für die Zeiger, head links, ein Kreuz für nullptr. Zeichne vorher und nachher.</li>
+  <li><span class="q">Welche Schleife?</span> Jeden Knoten besuchen: <code>for (lnode* n = head; n != nullptr; n = n-&gt;next)</code>. <em>Am</em> letzten Knoten anhalten (zum Anhängen): <code>n-&gt;next != nullptr</code>.</li>
+  <li><span class="q">Welcher Zeiger ändert sich?</span> Nenne genau die ein oder zwei Zeiger, die einen neuen Wert erhalten (head oder irgendein <code style="white-space:nowrap">n-&gt;next</code>), und weise sie in einer Reihenfolge zu, die nichts verliert.</li>
+  <li><span class="q">Die Randfälle?</span> Die leere Liste (head == nullptr), eine Liste mit einem Knoten, die erste und letzte Position. Jedes <code style="white-space:nowrap">n-&gt;</code> benötigt n != nullptr.</li>
+</ol></div>
+<div class="box"><h3 id="we-2">Durchgerechnetes Beispiel 2: push_front Schritt für Schritt</h3>
+<p>Die Liste ist head → 1 → 5 → 6. Wir rufen <code>push_front(4)</code> auf (S. 190).</p>
+<ol class="gq">
+  <li>Was erzeugt <code>new lnode(4, head)</code> vor der Zuweisung?
+  <details><summary>Antwort</summary><div><p>Einen Knoten mit Wert 4, dessen next auf Knoten 1 zeigt, auf den head zeigt. Für einen Moment führen zwei Zeiger zu Knoten 1: head und next des neuen Knotens.</p></div></details></li>
+  <li>Und nach <code>head = …</code>?
+  <details><summary>Antwort</summary><div><p>head → 4 → 1 → 5 → 6. Nichts wurde verschoben; ein Knoten wurde erzeugt und ein Zeiger geändert.</p></div></details></li>
+  <li>Der Konstruktor <code>our_list(int size)</code> ruft <code>push_front(0)</code> size-mal auf, beginnend mit head = nullptr (S. 191). Was gibt <code>our_list(3).print()</code> aus, und wie sehen die Zeiger aus?
+  <details><summary>Antwort</summary><div><p><code>0 0 0</code>. head → 0 → 0 → 0 → nullptr; der zuerst erzeugte Knoten ist jetzt der letzte.</p></div></details></li>
+</ol></div>
+<p><strong>push_back</strong> hat die Fallstricke (S. 191–192). Der erste Versuch läuft zum letzten Knoten und hängt einen neuen an:</p>
+<pre class="code"><code><span class="tk-k">void</span> our_list::push_back(<span class="tk-k">int</span> e) {       <span class="tk-c">// fehlerhaft (Beispiel 16.2)</span>
+  lnode* n = head;                                <span class="tk-c">// Listenanfang</span>
+  <span class="tk-k">for</span> (; n-&gt;next != <span class="tk-k">nullptr</span>; n = n-&gt;next);        <span class="tk-c">// bis zum Ende laufen</span>
+  n-&gt;next = <span class="tk-k">new</span> lnode(e, <span class="tk-k">nullptr</span>);                <span class="tk-c">// neues Element anhängen</span>
+}</code></pre>
+<p>Bei der leeren Liste ist head nullptr, und schon das erste <code style="white-space:nowrap">n-&gt;next</code> ist undefiniertes Verhalten. Die Lösung ist, den leeren Fall zuerst zu behandeln; das ist Programmieraufgabe 2. Die Lehre des Skripts daraus: Bei dynamischen Datenstrukturen <em>alle</em> Fälle berücksichtigen. (Beispiel 16.4 hat eine kürzere Version mit einem Zeiger auf einen Zeiger, <code>lnode**</code>. Das Skript zeigt sie als Kuriosität und sagt klar, dass es kein guter Code ist: „Besonders clever sein zu wollen ist beim Programmieren sehr oft besonders ungeschickt.“)</p>
+<p><strong>Schnellere Varianten</strong> (S. 192–193): push_back durchläuft jedes Mal die ganze Liste. Ein zweiter Member <code>tail</code>, der auf den letzten Knoten zeigt, macht es direkt möglich, wie <code>last</code> beim Zug; ein Member <code>count</code> macht size() direkt möglich. Beide müssen dann von jeder Funktion, die die Liste ändert, korrekt gehalten werden.</p>
+
+<h2 id="s5-iterator">5. Ein Listeniterator (Skript 16.2)</h2>
+<p>Unsere Liste ist ein Container, aber sie lässt sich noch nicht mit der Iterator-Schleife aus Lektion 11 verwenden. Dazu brauchen wir eine Iteratorklasse mit <code>operator*</code>, <code>operator++</code> und <code>operator!=</code> sowie die Listenfunktionen <code>begin()</code> und <code>end()</code> (S. 193). Der Iterator gehört zu unserer Liste, also wird er <em>in</em> ihr als innere Klasse definiert: Sein vollständiger Name ist <code>our_list::iterator</code> (S. 193–194).</p>
+<div class="box">
+<p>Sein Zustand ist ein Knotenzeiger (Beispiel 16.7):</p>
+<ul>
+  <li>Konstruktor: <code>iterator(lnode* n) : node(n) {}</code>;</li>
+  <li><code>++</code>: <code>node = node-&gt;next; return *this;</code> (zuerst mit <code>assert(node != nullptr)</code>);</li>
+  <li><code>*</code>: <code>return node-&gt;value;</code>, als <code>int&amp;</code>, sodass <code>*it = 5</code> das Element ändert;</li>
+  <li><code>!=</code>: <code>return node != other.node;</code>: Zwei Iteratoren sind gleich, wenn sie auf denselben Knoten zeigen;</li>
+  <li>in der Liste: <code>begin()</code> ist <code>iterator(head)</code>, <code>end()</code> ist <code>iterator(nullptr)</code>, der „Platz hinter dem letzten Knoten“.</li>
+</ul>
+</div>
+<p>Jetzt ist das Geheimnis aus Lektion 11 gelüftet: Ein Iterator ist ein kleines Objekt, das einen Zeiger verpackt, und <code>*it</code> und <code>++it</code> sind Memberfunktionen, die ihm folgen. Damit funktioniert unsere Liste mit der bereichsbasierten <code>for</code>-Schleife (S. 196). Dereferenzieren und Inkrementieren setzen einen lebenden aktuellen Knoten voraus. Vergleiche mit <code>end()</code>, um anzuhalten; dereferenziere und erhöhe <code>end()</code> nie. Die Schleife allein bedeutet nicht, dass der Iterator die stärkeren Anforderungen aller Standardalgorithmen erfüllt. Programmieraufgabe 4 baut ihn.</p>
+<div class="box"><h3 id="we-3">Durchgerechnetes Beispiel 3: Wohin zeigt end()?</h3>
+<ol class="gq">
+  <li>Wie oft läuft für die Liste head → 3 → 9 der Rumpf von <code>for (auto it = l.begin(); it != l.end(); ++it)</code>, und welche Knoten besucht it.node?
+  <details><summary>Antwort</summary><div><p>Zweimal: Knoten 3, Knoten 9, dann nullptr, was end() entspricht: Stopp. Die Iterator-Schleife ist genau der verkleidete Durchlauf <code>for (lnode* n = head; n != nullptr; n = n-&gt;next)</code>.</p></div></details></li>
+  <li>Bei der leeren Liste?
+  <details><summary>Antwort</summary><div><p>begin() ist iterator(head) = iterator(nullptr) = end(): Der Rumpf läuft nie, wie bei jedem leeren Container.</p></div></details></li>
+</ol></div>
+
+<h2 id="s6-coding-tasks">6. Listen bauen: Programmieraufgaben</h2>
+<p>Jede Aufgabe gibt dir einen Vertrag; du schreibst den Rumpf mit den sechs Fragen der <a class="xl" href="inf-method.html">Aufgabenmethode</a> und den <a class="xl" href="#list-method">Listenfragen</a>. Neue Muster in dieser Lektion:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Muster</th><th>Form</th></tr></thead>
+<tbody>
+<tr><td>die Knoten durchlaufen</td><td><code>for (lnode* n = head; n != nullptr; n = n-&gt;next) … n-&gt;value …</code></td></tr>
+<tr><td>einen Zeiger auf den letzten Knoten behalten</td><td><code>last-&gt;next = new node(…); last = last-&gt;next;</code></td></tr>
+<tr><td>leeren Fall zuerst</td><td><code>if (head == nullptr) { … } else { … n-&gt;next … }</code></td></tr>
+<tr><td>ein Wächter beseitigt den Sonderfall</td><td>ein künstlicher erster Knoten; mit <code style="white-space:nowrap">p-&gt;next</code> durchlaufen, nach p einfügen</td></tr>
+<tr><td>ein eigener Iterator</td><td>innere Klasse mit Knotenzeiger; <code>++</code>, <code>*</code>, <code>!=</code>; <code>begin()</code>, <code>end()</code></td></tr>
+</tbody></table></div>
+
+<div class="task" id="task-1"><h3 id="ct-1">Programmieraufgabe 1: Ein Zug beliebiger Länge (Skript Beispiel 15.18)</h3>
+<p>Lies n ≥ 1 und dann n Wagennummern. Baue den Zug in dieser Reihenfolge, jeden Wagen mit <code>new</code> erzeugt, durchlaufe ihn dann vom ersten Wagen an und gib die Nummern mit Leerzeichen getrennt aus.</p>
+<div class="need"><span class="label">Das brauchst du</span><p><code>new wagon(id)</code> (<a class="xl" href="#s3-new">Abschnitt 3</a>), den Pfeil <code style="white-space:nowrap">-&gt;</code> (<a class="xl" href="#s2-pointers">Abschnitt 2</a>) und den Durchlauf aus <a class="xl" href="#s4-lists">Abschnitt 4</a>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> n ≥ 1 Zahlen in Reihenfolge.</li>
+  <li><strong>Muss am Ende gelten:</strong> eine Kette first → … → last, in Eingabereihenfolge, der letzte Haken nullptr; Ausgabe in derselben Reihenfolge.</li>
+  <li><strong>Die Lücke:</strong> hinten anhängen, ohne die Kette jedes Mal zu durchlaufen.</li>
+</ul></div>
+<p><strong>Versuche es selbst:</strong> Schreibe die Aufbauschleife und die Ausgabeschleife und drücke dann <em>Prüfen</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;4 1 2 3 4&quot;,&quot;out&quot;:&quot;1 2 3 4&quot;},{&quot;in&quot;:&quot;1 7&quot;,&quot;out&quot;:&quot;7&quot;},{&quot;in&quot;:&quot;3 30 10 20&quot;,&quot;out&quot;:&quot;30 10 20&quot;},{&quot;in&quot;:&quot;2 -5 -5&quot;,&quot;out&quot;:&quot;-5 -5&quot;},{&quot;in&quot;:&quot;6 6 5 4 3 2 1&quot;,&quot;out&quot;:&quot;6 5 4 3 2 1&quot;}]"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> wagon {
+  <span class="tk-k">int</span> id;
+  wagon* next;
+  <span class="tk-c">// anfangs ist kein Wagen angehängt</span>
+  wagon(<span class="tk-k">int</span> i) : id(i), next(<span class="tk-k">nullptr</span>) {}
+};
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  assert(n &gt;= 1);
+  <span class="tk-k">int</span> id;
+  <span class="tk-k">std</span>::cin &gt;&gt; id;
+  wagon* first = <span class="tk-k">new</span> wagon(id);
+  wagon* last = first;
+  <span class="tk-c">// TODO: übrige n - 1 Zahlen lesen und je einen Wagen anhängen</span>
+  <span class="tk-c">// TODO: ab first durchlaufen und jede id ausgeben</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Wohin zeigt <code>last</code> vor und nach jedem Durchlauf?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Vorher: auf den aktuellen letzten Wagen. Im Durchlauf wird ein neuer Wagen an ihn gehängt (<code>last-&gt;next = …</code>), dann rückt last zum neuen vor. Die Aussage „last zeigt auf den letzten Wagen“ gilt also nach jedem Durchlauf: eine Invariante.</p></div></details></li>
+  <li><strong>In welcher Reihenfolge müssen die beiden Zuweisungen kommen?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Zuerst <code>last-&gt;next = w;</code>, dann <code>last = w;</code>. Umgekehrt wäre last bereits w, und w würde an sich selbst angehängt; der alte letzte Wagen bekäme nie seinen Haken gesetzt.</p></div></details></li>
+  <li><strong>Woher weiss die Ausgabeschleife, wann sie anhalten muss?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Der Haken des letzten Wagens ist vom Konstruktor noch nullptr. Der Durchlauf endet, wenn w nullptr wird.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (von StudyHub nach Skript S. 186, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> eine Schleife, die Wagen erzeugt und anhängt und last aktuell hält; dann der Durchlauf.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Für jede weitere Nummer: Erzeuge einen neuen Wagen mit diesem Schild, hänge ihn hinter den aktuellen letzten Wagen und nenne den neuen ab jetzt „last“.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">int</span> i = 2; i &lt;= n; ++i) {
+  <span class="tk-k">std</span>::cin &gt;&gt; id;
+  wagon* new_wagon = <span class="tk-k">new</span> wagon(id);
+  last-&gt;next = new_wagon;
+  last = new_wagon;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Beginne beim ersten Wagen und lies sein Schild; folge seinem Haken zum nächsten; halte an, wenn ein Haken frei hängt.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">for</span> (wagon* w = first; w != <span class="tk-k">nullptr</span>; w = w-&gt;next)
+  <span class="tk-k">std</span>::cout &lt;&lt; w-&gt;id &lt;&lt; <span class="tk-s">" "</span>;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="4 1 2 3 4"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> wagon {
+  <span class="tk-k">int</span> id;
+  wagon* next;
+  <span class="tk-c">// anfangs ist kein Wagen angehängt</span>
+  wagon(<span class="tk-k">int</span> i) : id(i), next(<span class="tk-k">nullptr</span>) {}
+};
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  assert(n &gt;= 1);
+  <span class="tk-k">int</span> id;
+  <span class="tk-k">std</span>::cin &gt;&gt; id;
+  wagon* first = <span class="tk-k">new</span> wagon(id);
+  wagon* last = first;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 2; i &lt;= n; ++i) {
+    <span class="tk-k">std</span>::cin &gt;&gt; id;
+    wagon* new_wagon = <span class="tk-k">new</span> wagon(id);
+    last-&gt;next = new_wagon;
+    last = new_wagon;
+  }
+  <span class="tk-k">for</span> (wagon* w = first; w != <span class="tk-k">nullptr</span>; w = w-&gt;next)
+    <span class="tk-k">std</span>::cout &lt;&lt; w-&gt;id &lt;&lt; <span class="tk-s">" "</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1 2 3 4</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Die 1 bis 4 des Skripts; ein einzelner Wagen (die Aufbauschleife läuft nicht); Zahlen nicht sortiert (der Zug behält die Eingabereihenfolge); gleiche Zahlen; ein längerer Zug in absteigender Reihenfolge.</p></div></details></li>
+  <li><strong>Der Speicher der Wagen wird nie freigegeben. Ist das hier ein Problem?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Ja. Diese Lehrversion gibt die allozierten Knoten absichtlich nicht frei. Bei einem kurzen Prozess fällt das vielleicht nicht auf, aber im Programm bleibt es ein Speicherleck. Lektion 13 zeigt, wie der Besitzer jeden Knoten freigibt (S. 199–201).</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-tail">einen Zeiger auf den letzten Knoten behalten</a> <a class="mvl" href="inf-method.html#p-nodewalk">die Knoten durchlaufen</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Zeichne drei Wagen</strong> und den Zeiger last, vor und nach einem Durchlauf.</li>
+  <li><strong>Zuerst anhängen, dann last verschieben.</strong></li>
+  <li><strong>Der Durchlauf:</strong> bei first starten, auf nullptr prüfen, mit <code style="white-space:nowrap">-&gt;next</code> weitergehen.</li>
+</ol>
+<p>Kurz: „anhängen, weitergehen“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Was ist beim Zug 1 → 2 → 3 der Wert von <code style="white-space:nowrap">first-&gt;next-&gt;next-&gt;next</code>?</p>
+  <details><summary>Antwort</summary><div><p>nullptr: Der Haken von Wagen 3 hängt frei. Ein weiteres <code style="white-space:nowrap">-&gt;id</code> würde einen Nullzeiger dereferenzieren. Das ist undefiniertes Verhalten (S. 182).</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Den Zug rückwärts ausgeben? (Tipp: Baue ihn anders.)</p>
+  <details><summary>Antwort</summary><div><p>Setze jeden neuen Wagen vorne hin: <code>wagon* w = new wagon(id); w-&gt;next = first; first = w;</code>. Dann gibt der normale Durchlauf in umgekehrter Eingabereihenfolge aus. Das ist push_front.</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe beide Schleifen bei geschlossenen Antworten im Editor oben und drücke auf Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-2"><h3 id="ct-2">Programmieraufgabe 2: push_back und size (Skript Beispiele 16.2 und 16.3, S. 193)</h3>
+<p>Vervollständige <code>our_list</code>: <code>push_back(e)</code> hängt e am Ende an, auch bei leerer Liste, und <code>size()</code> gibt die Anzahl Elemente zurück. Das Programm liest m Zahlen, hängt jede an und gibt dann Liste und Grösse aus.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Den Durchlauf und das fehlerhafte push_back aus <a class="xl" href="#s4-lists">Abschnitt 4</a>, und die <a class="xl" href="#list-method">Listenmethode</a>, Frage 4.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> eine Liste in beliebigem Zustand, auch leer.</li>
+  <li><strong>Muss am Ende gelten:</strong> push_back: e ist das neue letzte Element, die übrigen unverändert; size: die Anzahl, Liste unverändert (const).</li>
+  <li><strong>Die Lücke:</strong> Welcher Zeiger ändert sich bei leerer und welcher bei nicht-leerer Liste?</li>
+</ul></div>
+<p><strong>Versuch es selbst:</strong> Schreibe die beiden Funktionsrümpfe und drücke dann <em>Prüfen</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3 1 5 6&quot;,&quot;out&quot;:&quot;1 5 6 size 3&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;size 0&quot;},{&quot;in&quot;:&quot;1 -4&quot;,&quot;out&quot;:&quot;-4 size 1&quot;},{&quot;in&quot;:&quot;5 9 8 7 6 5&quot;,&quot;out&quot;:&quot;9 8 7 6 5 size 5&quot;},{&quot;in&quot;:&quot;2 0 0&quot;,&quot;out&quot;:&quot;0 0 size 2&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> lnode {
+  <span class="tk-k">int</span> value;     <span class="tk-c">// Nutzdaten</span>
+  lnode* next;   <span class="tk-c">// Zeiger auf das nächste Element</span>
+  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) {}
+};
+
+<span class="tk-k">class</span> our_list {
+  lnode* head;   <span class="tk-c">// Zeiger auf das erste Listenelement</span>
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: eine leere Liste</span>
+  our_list() : head(<span class="tk-k">nullptr</span>) {}
+
+  <span class="tk-c">// POST: Elementwerte wurden mit Leerzeichen getrennt ausgegeben</span>
+  <span class="tk-k">void</span> print() <span class="tk-k">const</span> {
+    <span class="tk-k">for</span> (lnode* n = head; n != <span class="tk-k">nullptr</span>; n = n-&gt;next)
+      <span class="tk-k">std</span>::cout &lt;&lt; n-&gt;value &lt;&lt; <span class="tk-s">" "</span>;
+  }
+
+  <span class="tk-c">// POST: e wurde vorne hinzugefügt</span>
+  <span class="tk-k">void</span> push_front(<span class="tk-k">int</span> e) {
+    head = <span class="tk-k">new</span> lnode(e, head);
+  }
+
+  <span class="tk-c">// POST: e wurde hinten hinzugefügt</span>
+  <span class="tk-k">void</span> push_back(<span class="tk-k">int</span> e) {
+    <span class="tk-c">// TODO</span>
+  }
+
+  <span class="tk-c">// POST: Gibt die Anzahl Elemente zurück</span>
+  <span class="tk-k">int</span> size() <span class="tk-k">const</span> {
+    <span class="tk-c">// TODO</span>
+    <span class="tk-k">return</span> 0;
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  our_list l;
+  <span class="tk-k">int</span> m;
+  <span class="tk-k">std</span>::cin &gt;&gt; m;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; m; ++i) {
+    <span class="tk-k">int</span> x;
+    <span class="tk-k">std</span>::cin &gt;&gt; x;
+    l.push_back(x);
+  }
+  l.print();
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"size "</span> &lt;&lt; l.size() &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Welcher Zeiger erhält in jedem Fall den neuen Knoten?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Leere Liste: <code>head</code> selbst (es gibt keinen letzten Knoten). Sonst: <code>next</code> des letzten Knotens. Zwei verschiedene Zeiger, also zwei Fälle.</p></div></details></li>
+  <li><strong>Wie findest du den letzten Knoten?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Laufe solange <code>n-&gt;next != nullptr</code>: Die Schleife endet <em>am</em> letzten Knoten, nicht hinter ihm. Mit <code>n != nullptr</code> würde sie auf nullptr enden, und du könntest nichts anhängen.</p></div></details></li>
+  <li><strong>Warum darf size() const sein, push_back aber nicht?</strong>
+  <details><summary>Meine Antwort</summary><div><p>size liest die Zeiger nur; push_back ändert head oder next eines Knotens. (Streng genommen darf eine const-Funktion die Knoten ändern, da head derselbe Zeiger bleibt; aber das Versprechen „die Liste ändert sich nicht“ soll const ausdrücken.)</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (nach Skript S. 192–193, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> push_back: zuerst der leere Fall, dann bis zum letzten Knoten laufen und anhängen. size: ein Akkumulator über den Durchlauf.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Gar kein Zug? Der neue Knoten ist der Zug. Sonst laufe bis zu einem Knoten, dessen Haken frei hängt, und hänge dort den neuen Knoten an.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (head == <span class="tk-k">nullptr</span>) {         <span class="tk-c">// Fall 1: leere Liste</span>
+  head = <span class="tk-k">new</span> lnode(e, <span class="tk-k">nullptr</span>);
+} <span class="tk-k">else</span> {                       <span class="tk-c">// Fall 2: nicht-leere Liste</span>
+  lnode* n = head;
+  <span class="tk-k">for</span> (; n-&gt;next != <span class="tk-k">nullptr</span>; n = n-&gt;next);
+  n-&gt;next = <span class="tk-k">new</span> lnode(e, <span class="tk-k">nullptr</span>);
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Durchlaufe die ganze Kette und zähle die Knoten.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> c = 0;
+<span class="tk-k">for</span> (lnode* n = head; n != <span class="tk-k">nullptr</span>; n = n-&gt;next)
+  ++c;
+<span class="tk-k">return</span> c;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="3 1 5 6"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> lnode {
+  <span class="tk-k">int</span> value;     <span class="tk-c">// Nutzdaten</span>
+  lnode* next;   <span class="tk-c">// Zeiger auf das nächste Element</span>
+  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) {}
+};
+
+<span class="tk-k">class</span> our_list {
+  lnode* head;   <span class="tk-c">// Zeiger auf das erste Listenelement</span>
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: eine leere Liste</span>
+  our_list() : head(<span class="tk-k">nullptr</span>) {}
+
+  <span class="tk-c">// POST: Elementwerte wurden mit Leerzeichen getrennt ausgegeben</span>
+  <span class="tk-k">void</span> print() <span class="tk-k">const</span> {
+    <span class="tk-k">for</span> (lnode* n = head; n != <span class="tk-k">nullptr</span>; n = n-&gt;next)
+      <span class="tk-k">std</span>::cout &lt;&lt; n-&gt;value &lt;&lt; <span class="tk-s">" "</span>;
+  }
+
+  <span class="tk-c">// POST: e wurde vorne hinzugefügt</span>
+  <span class="tk-k">void</span> push_front(<span class="tk-k">int</span> e) {
+    head = <span class="tk-k">new</span> lnode(e, head);
+  }
+
+  <span class="tk-c">// POST: e wurde hinten hinzugefügt</span>
+  <span class="tk-k">void</span> push_back(<span class="tk-k">int</span> e) {
+    <span class="tk-k">if</span> (head == <span class="tk-k">nullptr</span>) {         <span class="tk-c">// Fall 1: leere Liste</span>
+      head = <span class="tk-k">new</span> lnode(e, <span class="tk-k">nullptr</span>);
+    } <span class="tk-k">else</span> {                       <span class="tk-c">// Fall 2: nicht-leere Liste</span>
+      lnode* n = head;
+      <span class="tk-k">for</span> (; n-&gt;next != <span class="tk-k">nullptr</span>; n = n-&gt;next);
+      n-&gt;next = <span class="tk-k">new</span> lnode(e, <span class="tk-k">nullptr</span>);
+    }
+  }
+
+  <span class="tk-c">// POST: Gibt die Anzahl Elemente zurück</span>
+  <span class="tk-k">int</span> size() <span class="tk-k">const</span> {
+    <span class="tk-k">int</span> c = 0;
+    <span class="tk-k">for</span> (lnode* n = head; n != <span class="tk-k">nullptr</span>; n = n-&gt;next)
+      ++c;
+    <span class="tk-k">return</span> c;
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  our_list l;
+  <span class="tk-k">int</span> m;
+  <span class="tk-k">std</span>::cin &gt;&gt; m;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; m; ++i) {
+    <span class="tk-k">int</span> x;
+    <span class="tk-k">std</span>::cin &gt;&gt; x;
+    l.push_back(x);
+  }
+  l.print();
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"size "</span> &lt;&lt; l.size() &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1 5 6 size 3</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Die Skriptliste 1 5 6; keine Zahlen (Grösse 0, nichts darf abstürzen); eine Zahl (nur Fall 1 läuft); eine längere Liste (Reihenfolge bleibt); Nullen (Werte sind für die Zeiger irrelevant).</p></div></details></li>
+  <li><strong>Das erste push_back jeder Liste nimmt Fall 1. Welcher Test hätte die fehlerhafte Version erkannt?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Jeder Test mit m ≥ 1: Schon das allererste push_back erfolgt auf einer leeren Liste und stürzt ab. Deshalb nennt das Skript die leere Liste den ersten zu bedenkenden Fall.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-emptycase">leeren Fall zuerst</a> <a class="mvl" href="inf-method.html#p-nodewalk">die Knoten durchlaufen</a> <a class="mvl" href="inf-method.html#p-acc">Akkumulator</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Vor jedem <code style="white-space:nowrap">n-&gt;</code>,</strong> frage: Kann n hier nullptr sein?</li>
+  <li><strong>Leere Liste: head ändert sich.</strong> Sonst: irgendein next ändert sich.</li>
+  <li><strong>Am letzten Knoten anhalten</strong> mit <code>n-&gt;next != nullptr</code>; alle Knoten durchlaufen mit <code>n != nullptr</code>.</li>
+</ol>
+<p>Kurz: „zuerst leer, dann laufen“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Was zeigt print bei der Liste 2 → 7 nach <code>push_front(1); push_back(9);</code>?</p>
+  <details><summary>Antwort</summary><div><p><code>1 2 7 9</code>.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe <code>int sum() const</code>.</p>
+  <details><summary>Antwort</summary><div><p><code>int s = 0; for (lnode* n = head; n != nullptr; n = n-&gt;next) s += n-&gt;value; return s;</code>. Die leere Liste ergibt 0 ohne Sonderfall.</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe push_back und size bei geschlossenen Antworten im Editor oben und drücke auf Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-3"><h3 id="ct-3">Programmieraufgabe 3: Eine sortierte Liste mit Wächter (IFMP-Prüfung Januar 2017, Aufgabe 8, 8 Punkte)</h3>
+<p>Eine sortierte Liste speichert Zeichen in aufsteigender ASCII-Reihenfolge. Sie beginnt immer mit einem künstlichen ersten Knoten mit <code>':'</code>, einem <strong>Wächter</strong>, sodass Einfügen keinen Sonderfall braucht. <code>insert(k)</code> fügt k hinzu und behält die Reihenfolge; <code>print()</code> gibt die Elemente in Reihenfolge aus, ohne den Wächter. Fügt man die Zeichen von „ifmp16“ einzeln ein, erhält man die Ausgabe <code>16fimp</code>. (Die Prüfung schreibt 0 für den Nullzeiger; das ist älteres C++ und bedeutet nullptr.)</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Den Durchlauf (<a class="xl" href="#s4-lists">Abschnitt 4</a>), die eine Zeile von push_front <code>new lnode(e, …)</code> und <code style="white-space:nowrap">p-&gt;next-&gt;key</code> von links nach rechts gelesen (<a class="xl" href="#s2-pointers">Abschnitt 2</a>).</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> eine sortierte Liste, immer mit dem Wächter vorne.</li>
+  <li><strong>Muss am Ende gelten:</strong> k ist in der Liste, und die Liste ist noch sortiert; print zeigt alles nach dem Wächter.</li>
+  <li><strong>Die Lücke:</strong> Zum Einfügen musst du am Knoten <em>vor</em> der Stelle anhalten, weil dessen next sich ändert.</li>
+</ul></div>
+<p><strong>Versuche es selbst:</strong> Vervollständige <code>insert</code> und <code>print</code>, drücke dann <em>Prüfen</em>. Eingabe: ein Wort.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;ifmp16&quot;,&quot;out&quot;:&quot;16fimp&quot;},{&quot;in&quot;:&quot;ba&quot;,&quot;out&quot;:&quot;ab&quot;},{&quot;in&quot;:&quot;a&quot;,&quot;out&quot;:&quot;a&quot;},{&quot;in&quot;:&quot;zzaa&quot;,&quot;out&quot;:&quot;aazz&quot;},{&quot;in&quot;:&quot;hello&quot;,&quot;out&quot;:&quot;ehllo&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-k">struct</span> list_node {
+  list_node(<span class="tk-k">char</span> k, list_node* n) : key(k), next(n) {}
+  <span class="tk-k">char</span> key;
+  list_node* next;   <span class="tk-c">// 0 bedeutet: kein nächstes Element</span>
+};
+
+<span class="tk-k">class</span> sorted_list {
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: Erzeugt eine leere Liste</span>
+  sorted_list() : sentinel(<span class="tk-k">new</span> list_node(<span class="tk-s">':'</span>, 0)) {}   <span class="tk-c">// Wächter</span>
+
+  <span class="tk-c">// POST: Fügt k in *this ein, sodass *this nach aufsteigendem ASCII-Code sortiert bleibt</span>
+  <span class="tk-k">void</span> insert(<span class="tk-k">char</span> k) {
+    list_node* p = sentinel;
+    <span class="tk-c">// TODO: p vorrücken, solange der nächste Schlüssel kleiner als k ist</span>
+    <span class="tk-c">// TODO: neuen Knoten mit k nach p einfügen</span>
+  }
+
+  <span class="tk-c">// POST: Gibt alle Elemente von *this nach aufsteigendem ASCII-Code sortiert aus</span>
+  <span class="tk-k">void</span> print() <span class="tk-k">const</span> {
+    <span class="tk-c">// TODO</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">'\n'</span>;
+  }
+<span class="tk-k">private</span>:
+  list_node* sentinel;
+};
+
+<span class="tk-k">int</span> main() {
+  sorted_list l;
+  <span class="tk-k">std</span>::string s;
+  <span class="tk-k">std</span>::cin &gt;&gt; s;
+  <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt; s.length(); ++i)
+    l.insert(s[i]);
+  l.print();
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Warum betrachtet der Durchlauf <code style="white-space:nowrap">p-&gt;next-&gt;key</code> statt <code style="white-space:nowrap">p-&gt;key</code>?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Der neue Knoten kommt zwischen p und p->next, also muss p einen Knoten <em>vor</em> der Stelle anhalten: am letzten Knoten, dessen Nachfolger nicht kleiner als k ist. Wäre p am ersten grösseren Knoten, könntest du den Knoten davor nicht mehr erreichen: Die Liste hat keine Rückwärtszeiger.</p></div></details></li>
+  <li><strong>Warum muss <code>p-&gt;next != 0</code> in der Bedingung zuerst kommen?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Wenn p der letzte Knoten ist, dereferenziert <code style="white-space:nowrap">p-&gt;next-&gt;key</code> den Nullzeiger. <code>&amp;&amp;</code> wertet von links nach rechts aus und stoppt beim ersten false (Lektion 3), also wird der zweite Teil nur ausgewertet, wenn ein nächster Knoten existiert.</p></div></details></li>
+  <li><strong>Was würde ohne den Wächter schiefgehen?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Einfügen vor allem anderen (wie '1' in „fimp“) würde head ändern, nicht next eines Knotens: ein Sonderfall, wie die leere Liste bei push_back. Mit dem Wächter gibt es immer einen Knoten vor der Stelle, sogar für das kleinste Zeichen. (Der Wächter ':' wird nie verglichen; der Durchlauf betrachtet zuerst den Knoten <em>nach</em> ihm.)</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (offizielle Lösung, IFMP Januar 2017; durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> p bis zum Knoten vor der Stelle laufen lassen; einen neuen Knoten mit einer Zuweisung einhängen; print läuft ab dem ersten echten Knoten.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Beginne beim Wächterwagen. Solange es einen nächsten Wagen gibt und sein Buchstabe vor k kommt, gehe weiter.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">while</span> (p-&gt;next != 0 &amp;&amp; p-&gt;next-&gt;key &lt; k)
+  p = p-&gt;next;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Erzeuge einen Wagen für k, dessen Haken hält, was der Haken von p hielt, und hänge ihn dann an p.</p></div><div class="sp-formal">
+<pre class="code"><code>p-&gt;next = <span class="tk-k">new</span> list_node(k, p-&gt;next);</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Lies jeden Buchstaben nach dem Wächterwagen vor.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">for</span> (list_node* p = sentinel-&gt;next; p != 0; p = p-&gt;next)
+  <span class="tk-k">std</span>::cout &lt;&lt; p-&gt;key;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="ifmp16"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;string&gt;</span>
+
+<span class="tk-k">struct</span> list_node {
+  list_node(<span class="tk-k">char</span> k, list_node* n) : key(k), next(n) {}
+  <span class="tk-k">char</span> key;
+  list_node* next;   <span class="tk-c">// 0 bedeutet: kein nächstes Element</span>
+};
+
+<span class="tk-k">class</span> sorted_list {
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: Erzeugt eine leere Liste</span>
+  sorted_list() : sentinel(<span class="tk-k">new</span> list_node(<span class="tk-s">':'</span>, 0)) {}   <span class="tk-c">// Wächter</span>
+
+  <span class="tk-c">// POST: Fügt k in *this ein, sodass *this nach aufsteigendem ASCII-Code sortiert bleibt</span>
+  <span class="tk-k">void</span> insert(<span class="tk-k">char</span> k) {
+    list_node* p = sentinel;
+    <span class="tk-k">while</span> (p-&gt;next != 0 &amp;&amp; p-&gt;next-&gt;key &lt; k)
+      p = p-&gt;next;
+    p-&gt;next = <span class="tk-k">new</span> list_node(k, p-&gt;next);
+  }
+
+  <span class="tk-c">// POST: Gibt alle Elemente von *this nach aufsteigendem ASCII-Code sortiert aus</span>
+  <span class="tk-k">void</span> print() <span class="tk-k">const</span> {
+    <span class="tk-k">for</span> (list_node* p = sentinel-&gt;next; p != 0; p = p-&gt;next)
+      <span class="tk-k">std</span>::cout &lt;&lt; p-&gt;key;
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">'\n'</span>;
+  }
+<span class="tk-k">private</span>:
+  list_node* sentinel;
+};
+
+<span class="tk-k">int</span> main() {
+  sorted_list l;
+  <span class="tk-k">std</span>::string s;
+  <span class="tk-k">std</span>::cin &gt;&gt; s;
+  <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt; s.length(); ++i)
+    l.insert(s[i]);
+  l.print();
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>16fimp</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Das Prüfungswort (Ziffern kommen in ASCII vor Buchstaben); zwei Buchstaben in umgekehrter Reihenfolge (jedes Einfügen geht nach vorne); ein einzelner Buchstabe (die Liste war leer); wiederholte Buchstaben (mit <code>&lt;</code> wird ein gleicher Schlüssel vor dem vorhandenen eingefügt; die Ausgabe ist gleich); ein gewöhnliches Wort.</p></div></details></li>
+  <li><strong>Verfolge das Einfügen von '6' in ':' → '1' → 'f' → 'i'.</strong>
+  <details><summary>Meine Antwort</summary><div><p>p auf ':': nächster Schlüssel '1' &lt; '6', weiter. p auf '1': nächster Schlüssel 'f' ist nicht &lt; '6', Stopp. Der neue Knoten '6' erhält next = 'f', und next von '1' wird der neue Knoten: ':' → '1' → '6' → 'f' → 'i'.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-sentinel">ein Wächter beseitigt den Sonderfall</a> <a class="mvl" href="inf-method.html#p-nodewalk">die Knoten durchlaufen</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Nach p einfügen:</strong> <code>p-&gt;next = new node(k, p-&gt;next);</code>, eine Zeile, kein Zeiger geht verloren.</li>
+  <li><strong>Bis zum Knoten vor der Stelle laufen,</strong> mit <code style="white-space:nowrap">p-&gt;next-&gt;</code> einen Knoten vorausblicken.</li>
+  <li><strong>Die Nullprüfung kommt zuerst</strong> im <code>&amp;&amp;</code>.</li>
+</ol>
+<p>Kurz: „vorausblicken, vorher anhalten, einhängen“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Welches Zeichen in „ifmp16“ steht direkt nach dem Wächter, und warum?</p>
+  <details><summary>Antwort</summary><div><p>'1': Ziffern haben kleinere ASCII-Codes als Buchstaben ('0' ist 48, 'a' ist 97).</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Ergänze <code>bool contains(char k) const</code>, das früh anhalten darf, weil die Liste sortiert ist.</p>
+  <details><summary>Antwort</summary><div><p><code>list_node* p = sentinel-&gt;next; while (p != 0 &amp;&amp; p-&gt;key &lt; k) p = p-&gt;next; return p != 0 &amp;&amp; p-&gt;key == k;</code></p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe insert und print bei geschlossenen Antworten im Editor oben und drücke auf Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-4"><h3 id="ct-4">Programmieraufgabe 4: Ein Iterator für unsere Liste (Skript Beispiele 16.7 bis 16.13)</h3>
+<p>Vervollständige die innere Klasse <code>our_list::iterator</code> und die Funktionen <code>begin()</code> und <code>end()</code>. Das Programm addiert dann mit einer Iterator-Schleife k zu jedem Element und gibt die Liste mit einer bereichsbasierten for-Schleife aus; beides funktioniert erst, wenn dein Iterator funktioniert.</p>
+<div class="need"><span class="label">Das brauchst du</span><p><a class="xl" href="#s5-iterator">Abschnitt 5</a>, die Operatorfunktionen aus <a class="xl" href="inf-09.html">Lektion 9</a> (hier als Memberfunktionen) und <code>return *this;</code> für <code>++</code>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> eine Liste von Knoten; ein Iterator enthält einen Knotenzeiger.</li>
+  <li><strong>Muss am Ende gelten:</strong> begin() auf dem ersten Knoten, end() „hinter dem letzten“ (nullptr); ++ rückt zum nächsten Knoten vor; * liefert eine Referenz auf den Wert; != vergleicht Positionen.</li>
+  <li><strong>Die Lücke:</strong> fünf einzeilige Rümpfe, jeder eine Zeigeroperation.</li>
+</ul></div>
+<p><strong>Versuche es selbst:</strong> Fülle die fünf Rümpfe aus, drücke dann <em>Prüfen</em>. Eingabe: n, n Zahlen, dann k.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3 1 5 6 10&quot;,&quot;out&quot;:&quot;11 15 16&quot;},{&quot;in&quot;:&quot;0 5&quot;,&quot;out&quot;:&quot;&quot;},{&quot;in&quot;:&quot;2 -1 -2 1&quot;,&quot;out&quot;:&quot;0 -1&quot;},{&quot;in&quot;:&quot;1 7 0&quot;,&quot;out&quot;:&quot;7&quot;},{&quot;in&quot;:&quot;4 1 2 3 4 -1&quot;,&quot;out&quot;:&quot;0 1 2 3&quot;}]"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> lnode {
+  <span class="tk-k">int</span> value;
+  lnode* next;
+  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) {}
+};
+
+<span class="tk-k">class</span> our_list {
+  lnode* head;
+<span class="tk-k">public</span>:
+  our_list() : head(<span class="tk-k">nullptr</span>) {}
+
+  <span class="tk-k">void</span> push_back(<span class="tk-k">int</span> e) {
+    <span class="tk-k">if</span> (head == <span class="tk-k">nullptr</span>) {
+      head = <span class="tk-k">new</span> lnode(e, <span class="tk-k">nullptr</span>);
+    } <span class="tk-k">else</span> {
+      lnode* n = head;
+      <span class="tk-k">for</span> (; n-&gt;next != <span class="tk-k">nullptr</span>; n = n-&gt;next);
+      n-&gt;next = <span class="tk-k">new</span> lnode(e, <span class="tk-k">nullptr</span>);
+    }
+  }
+
+  <span class="tk-k">class</span> iterator {
+    lnode* node;   <span class="tk-c">// Zustand: der aktuell referenzierte Knoten</span>
+  <span class="tk-k">public</span>:
+    iterator(lnode* n) : node(n) {}
+
+    <span class="tk-c">// PRE:  node != nullptr</span>
+    <span class="tk-c">// POST: Iterator zeigt auf das nächste Element</span>
+    iterator&amp; <span class="tk-k">operator</span>++() {
+      assert(node != <span class="tk-k">nullptr</span>);
+      <span class="tk-c">// TODO</span>
+    }
+
+    <span class="tk-c">// POST: Gibt eine Referenz auf das aktuelle Element zurück</span>
+    <span class="tk-k">int</span>&amp; <span class="tk-k">operator</span>*() <span class="tk-k">const</span> {
+      <span class="tk-c">// TODO</span>
+    }
+
+    <span class="tk-c">// POST: true, wenn die Iteratoren auf verschiedene Knoten zeigen</span>
+    <span class="tk-k">bool</span> <span class="tk-k">operator</span>!=(<span class="tk-k">const</span> iterator&amp; other) <span class="tk-k">const</span> {
+      <span class="tk-c">// TODO</span>
+    }
+  };
+
+  <span class="tk-c">// POST: Iterator auf das erste Element</span>
+  iterator begin() {
+    <span class="tk-c">// TODO</span>
+  }
+
+  <span class="tk-c">// POST: Iterator hinter dem letzten Element</span>
+  iterator end() {
+    <span class="tk-c">// TODO</span>
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  our_list l;
+  <span class="tk-k">int</span> n, k;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
+    <span class="tk-k">int</span> x;
+    <span class="tk-k">std</span>::cin &gt;&gt; x;
+    l.push_back(x);
+  }
+  <span class="tk-k">std</span>::cin &gt;&gt; k;
+  <span class="tk-k">for</span> (our_list::iterator it = l.begin(); it != l.end(); ++it)
+    *it += k;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> x : l)
+    <span class="tk-k">std</span>::cout &lt;&lt; x &lt;&lt; <span class="tk-s">" "</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Warum gibt <code>operator*</code> den Typ <code>int&amp;</code> zurück, nicht <code>int</code>?</strong>
+  <details><summary>Meine Antwort</summary><div><p><code>*it += k</code> muss den Wert im Knoten ändern. Mit <code>int</code> würde es eine Kopie ändern (Lektion 9, „eine Referenz zurückgeben“).</p></div></details></li>
+  <li><strong>Warum darf <code>operator*</code> const sein, obwohl es Änderungen des Elements erlaubt?</strong>
+  <details><summary>Meine Antwort</summary><div><p>const schützt den <em>Iterator</em>: Sein Member node wird nicht geändert. Der Knoten, auf den er zeigt, ist nicht Teil des Iterators. (Dasselbe wie <code>int* const p</code>: Der Zeiger ist fest, der int nicht.)</p></div></details></li>
+  <li><strong>Warum kann end() einfach <code>iterator(nullptr)</code> sein?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Mit ++ vom letzten Knoten weitergehen ergibt node = last->next = nullptr. Also ist „hinter dem letzten Element“ genau der Nullzeiger, und der Vergleich damit ist die Stoppprüfung des Durchlaufs.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (nach Skript S. 194–195, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Jede Operation ist eine Anweisung auf dem Knotenzeiger.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Weitergehen: Die Markierung folgt dem Haken zum nächsten Knoten und gibt sich selbst zurück.</p></div><div class="sp-formal">
+<pre class="code"><code>node = node-&gt;next;   <span class="tk-c">// vorrücken</span>
+<span class="tk-k">return</span> *<span class="tk-k">this</span>;        <span class="tk-c">// Verhalten von Präinkrement</span></code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Gegenstand zeigen: den Wert im Knoten selbst, keine Kopie.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> node-&gt;value;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Zwei Markierungen unterscheiden sich, wenn sie auf verschiedenen Knoten stehen.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">return</span> node != other.node;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Die erste Markierung steht auf dem ersten Knoten; die Stoppmarkierung steht nirgends.</p></div><div class="sp-formal">
+<pre class="code"><code>iterator begin() { <span class="tk-k">return</span> iterator(head); }
+iterator end()   { <span class="tk-k">return</span> iterator(<span class="tk-k">nullptr</span>); }</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="3 1 5 6 10"><code><span class="tk-p">#include &lt;cassert&gt;</span>
+<span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> lnode {
+  <span class="tk-k">int</span> value;
+  lnode* next;
+  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) {}
+};
+
+<span class="tk-k">class</span> our_list {
+  lnode* head;
+<span class="tk-k">public</span>:
+  our_list() : head(<span class="tk-k">nullptr</span>) {}
+
+  <span class="tk-k">void</span> push_back(<span class="tk-k">int</span> e) {
+    <span class="tk-k">if</span> (head == <span class="tk-k">nullptr</span>) {
+      head = <span class="tk-k">new</span> lnode(e, <span class="tk-k">nullptr</span>);
+    } <span class="tk-k">else</span> {
+      lnode* n = head;
+      <span class="tk-k">for</span> (; n-&gt;next != <span class="tk-k">nullptr</span>; n = n-&gt;next);
+      n-&gt;next = <span class="tk-k">new</span> lnode(e, <span class="tk-k">nullptr</span>);
+    }
+  }
+
+  <span class="tk-k">class</span> iterator {
+    lnode* node;   <span class="tk-c">// Zustand: der aktuell referenzierte Knoten</span>
+  <span class="tk-k">public</span>:
+    iterator(lnode* n) : node(n) {}
+
+    <span class="tk-c">// PRE:  node != nullptr</span>
+    <span class="tk-c">// POST: Iterator zeigt auf das nächste Element</span>
+    iterator&amp; <span class="tk-k">operator</span>++() {
+      assert(node != <span class="tk-k">nullptr</span>);
+      node = node-&gt;next;   <span class="tk-c">// vorrücken</span>
+      <span class="tk-k">return</span> *<span class="tk-k">this</span>;        <span class="tk-c">// Verhalten von Präinkrement</span>
+    }
+
+    <span class="tk-c">// POST: Gibt eine Referenz auf das aktuelle Element zurück</span>
+    <span class="tk-k">int</span>&amp; <span class="tk-k">operator</span>*() <span class="tk-k">const</span> {
+      <span class="tk-k">return</span> node-&gt;value;
+    }
+
+    <span class="tk-c">// POST: true, wenn die Iteratoren auf verschiedene Knoten zeigen</span>
+    <span class="tk-k">bool</span> <span class="tk-k">operator</span>!=(<span class="tk-k">const</span> iterator&amp; other) <span class="tk-k">const</span> {
+      <span class="tk-k">return</span> node != other.node;
+    }
+  };
+
+  <span class="tk-c">// POST: Iterator auf das erste Element</span>
+  iterator begin() {
+    <span class="tk-k">return</span> iterator(head);
+  }
+
+  <span class="tk-c">// POST: Iterator hinter dem letzten Element</span>
+  iterator end() {
+    <span class="tk-k">return</span> iterator(<span class="tk-k">nullptr</span>);
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  our_list l;
+  <span class="tk-k">int</span> n, k;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
+    <span class="tk-k">int</span> x;
+    <span class="tk-k">std</span>::cin &gt;&gt; x;
+    l.push_back(x);
+  }
+  <span class="tk-k">std</span>::cin &gt;&gt; k;
+  <span class="tk-k">for</span> (our_list::iterator it = l.begin(); it != l.end(); ++it)
+    *it += k;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> x : l)
+    <span class="tk-k">std</span>::cout &lt;&lt; x &lt;&lt; <span class="tk-s">" "</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>11 15 16</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Eine normale Liste; die leere Liste (begin() == end(), keine Ausgabe, kein Absturz); negative Zahlen und k; k = 0 (unverändert); ein negatives k auf einer längeren Liste.</p></div></details></li>
+  <li><strong>Das Skript sagt, unsere Liste funktioniere nun mit Standardalgorithmen, z.B. <code>std::min_element(l.begin(), l.end())</code>. Tut sie das genau so, wie sie geschrieben ist?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Nicht ganz: Wir haben es versucht, und die Bibliothek des Compilers braucht zusätzlich <code>operator==</code>. Ergänze <code>bool operator==(const iterator&amp; other) const { return node == other.node; }</code>, dann kompiliert es. Das Skript selbst sagt, der Iterator brauche „operator!= oder operator==“ (S. 193); die Algorithmen wollen beide. Die bereichsbasierte for-Schleife braucht nur die drei dieser Aufgabe.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-myiter">ein eigener Iterator</a> <a class="mvl" href="inf-method.html#p-opref">eine Referenz zurückgeben, um Änderungen zu erlauben</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Zustand: ein Knotenzeiger.</strong> Alles andere folgt daraus.</li>
+  <li><strong>++ gibt <code>*this</code></strong> als Referenz zurück; <strong>*</strong> gibt <code>int&amp;</code> zurück.</li>
+  <li><strong>end() ist nullptr,</strong> denn dort endet der Durchlauf.</li>
+</ol>
+<p>Kurz: „Ein Iterator ist ein Zeiger im Anzug“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Welche Iteratoroperation verwendet <code>it != l.end()</code>, und welche Knotenzeiger werden verglichen?</p>
+  <details><summary>Antwort</summary><div><p><code>operator!=</code>, wobei it.node mit nullptr verglichen wird.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe eine freie Funktion <code>int count(our_list&amp; l, int e)</code> nur mit dem Iterator.</p>
+  <details><summary>Antwort</summary><div><p><code>int c = 0; for (our_list::iterator it = l.begin(); it != l.end(); ++it) if (*it == e) ++c; return c;</code>. Sie weiss überhaupt nichts über Knoten: Das ist Information Hiding.</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe die fünf Rümpfe bei geschlossenen Antworten im Editor oben und drücke auf Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<h3 id="why-it-s-cool">Was daran spannend ist</h3>
+<p>Ein Zeiger macht aus dem Speicher von einer Reihe Kästchen eine Karte mit Pfeilen. Sobald ein Objekt auf ein anderes zeigen kann, kannst du jede Form bauen: einen Zug (eine Liste), einen Stammbaum, ein Strassennetz, die Ordner auf deiner Festplatte, die Links zwischen Webseiten. All das sind Knoten mit Zeigern, nichts weiter. Die Liste kann auch etwas, was ein Vektor nicht kann: <code>push_front</code> braucht dieselben wenigen Schritte, ob die Liste 3 oder 3 Millionen Elemente hat, weil nichts verschoben werden muss. Nur eine feste Anzahl Pfeile wird gezeichnet: Der neue Knoten zeigt auf den alten ersten, und head zeigt auf den neuen Knoten.</p>
+
+<h2 id="worked-examples">Gemischte Beispiele vor den Übungen</h2>
+<div class="box"><h3 id="we-4">Durchgerechnetes Beispiel 4: Punkt oder Pfeil?</h3>
+<p>Mit <code>wagon w = wagon(1); wagon* p = &amp;w;</code>, welche Ausdrücke für die id von w sind korrekt?</p>
+<ol class="gq">
+  <li><code>w.id</code>, <code>p.id</code>, <code style="white-space:nowrap">p-&gt;id</code>, <code>(*p).id</code>, <code>*p.id</code>?
+  <details><summary>Antwort</summary><div><p>Korrekt: <code>w.id</code> (ein Objekt: Punkt), <code style="white-space:nowrap">p-&gt;id</code> und <code>(*p).id</code> (ein Zeiger: Pfeil, oder dereferenzieren, dann Punkt). Falsch: <code>p.id</code> (ein Zeiger hat keine Member) und <code>*p.id</code> (bedeutet <code>*(p.id)</code>).</p></div></details></li>
+  <li>Warum steht im Listencode immer <code style="white-space:nowrap">n-&gt;next</code> und nie <code>n.next</code>?
+  <details><summary>Antwort</summary><div><p>n ist ein <code>lnode*</code>. Im Listencode hältst du fast nie einen Knoten selbst, nur Zeiger auf Knoten; also überall Pfeile.</p></div></details></li>
+</ol></div>
+
+<div class="box"><h3 id="we-5">Durchgerechnetes Beispiel 5: operator[] mit einer Assertion (Skript S. 190)</h3>
+<p>Das Skript schlägt als Übung vor, <code>operator[]</code> so zu ändern, dass eine Assertion fehlschlägt, wenn i zu gross ist.</p>
+<ol class="gq">
+  <li>Wohin kommt die Assertion?
+  <details><summary>Antwort</summary><div><p>In die Schleife vor jeden Schritt: <code>for (int j = 0; j &lt; i; ++j) { assert(n != nullptr); n = n-&gt;next; }</code>, und nochmals nach der Schleife, <code>assert(n != nullptr);</code>, vor <code>return n-&gt;value;</code>. Die zweite erkennt i == size, was die erste nicht erkennt.</p></div></details></li>
+  <li>Warum ist <code>l[i]</code> in einer Schleife über alle i eine schlechte Idee bei einer Liste?
+  <details><summary>Antwort</summary><div><p>Jedes <code>l[i]</code> läuft i Schritte ab head. Bei n Elementen sind das 0 + 1 + … + (n − 1), etwa n²/2 Schritte, gegenüber n beim Durchlauf oder mit dem Iterator. Das ist der „kein effizienter wahlfreier Zugriff“ von S. 188.</p></div></details></li>
+</ol></div>
+
+<h2 id="exercises">Übungen</h2>
+<p>Antworten von StudyHub, falls keine offizielle Lösung vorliegt; aller Code durch Kompilieren geprüft.</p>
+<div class="check">
+  <p><strong>Selbstbewertung:</strong> Verwende die angegebenen Punkte; die Übungen 1–6 ergeben 29 Punkte. <strong>23 von 29, wobei Übung 6 jeden Test bestehen muss, und du bist fertig</strong> mit Lektion 12. Übung 6 ist die Prüfungsaufgabe am Computer: Ohne sie reichen Multiple Choice und Ablaufverfolgung nie für „fertig“.</p>
+</div>
+
+<h3 id="ex-1">Übung 1 (Informatikprüfung Sommer 2019, Aufgabe 2, Teile (a), (b), (e), (f), alte Prüfung) · 6 Punkte</h3>
+<p>Schreibe die Ausgaben (a), (b), (e) und (f). (Teile (c) und (d) verwenden ein Array, das mit <code>new int[2]</code> erzeugt wird; sie kommen in Lektion 14.)</p>
+<pre class="code"><code><span class="tk-k">int</span>* j = <span class="tk-k">new</span> <span class="tk-k">int</span>;
+*j = 2;
+<span class="tk-k">int</span>&amp; m = *j;
+m += 1;
+<span class="tk-k">std</span>::cout &lt;&lt; m &lt;&lt; <span class="tk-k">std</span>::endl;      <span class="tk-c">// Ausgabe (a)</span>
+<span class="tk-k">std</span>::cout &lt;&lt; *j &lt;&lt; <span class="tk-k">std</span>::endl;     <span class="tk-c">// Ausgabe (b)</span>
+
+<span class="tk-k">int</span> h = 9;
+<span class="tk-k">int</span>* o = &amp;h;
+<span class="tk-k">std</span>::cout &lt;&lt; h &lt;&lt; <span class="tk-k">std</span>::endl;      <span class="tk-c">// Ausgabe (e)</span>
+<span class="tk-k">std</span>::cout &lt;&lt; ++(*o) &lt;&lt; <span class="tk-k">std</span>::endl; <span class="tk-c">// Ausgabe (f)</span></code></pre>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> m ist ein zweiter Name für den int, auf den j zeigt; o zeigt auf h. (Je 1,5 Punkte, wie in der Prüfung.)</p>
+<p>(a) <strong>3</strong>: m ist der neue int, 2 + 1. (b) <strong>3</strong>: derselbe int über den Zeiger. (e) <strong>9</strong>. (f) <strong>10</strong>: <code>++(*o)</code> inkrementiert h über o und liefert den neuen Wert. (In der Prüfung war o früher deklariert; wir deklarieren es hier, damit das Fragment alleine kompiliert.)</p></div></details>
+
+<h3 id="ex-2">Übung 2 (const und Zeiger, nach Skript S. 185) · 4 Punkte</h3>
+<p><code>int a = 1; int b = 2;</code> Welche Zeilen kompilieren? (Je 1 Punkt.)</p>
+<p>(a) <code>int const* p = &amp;a; p = &amp;b;</code><br>(b) <code>int const* p = &amp;a; *p = 5;</code><br>(c) <code>int* const p = &amp;a; *p = 5;</code><br>(d) <code>int* const p = &amp;a; p = &amp;b;</code></p>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Lies von rechts nach links; das const direkt neben dem Namen schützt den Zeiger, das const neben int schützt den int.</p>
+<p>(a) <strong>Kompiliert</strong>: Zeiger auf const int; der Zeiger selbst darf sich bewegen. (b) <strong>Fehler</strong>: Der int ist über p nur lesbar. (c) <strong>Kompiliert</strong>: konstanter Zeiger auf einen (veränderbaren) int. (d) <strong>Fehler</strong>: Der Zeiger lässt sich nicht umleiten.</p></div></details>
+
+<h3 id="ex-3">Übung 3 (Zeichne es: Skript Beispiel 15.18) · 3 Punkte</h3>
+<p>Führe Beispiel 15.18 (Abschnitt 3) im Kopf für n = 3 aus. Zeichne die Wagen und Zeiger am Ende. Was liefern <code style="white-space:nowrap">first.next-&gt;next-&gt;id</code> und <code style="white-space:nowrap">last-&gt;next</code>? Wie viele Wagen wurden mit <code>new</code> erzeugt?</p>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> die Invariante „last zeigt auf den letzten Wagen“.</p>
+<p>first(1) → 2 → 3 → nullptr, mit last auf Wagen 3 (1 Punkt). <code style="white-space:nowrap">first.next-&gt;next-&gt;id</code> ist <strong>3</strong>, <code style="white-space:nowrap">last-&gt;next</code> ist <strong>nullptr</strong> (1 Punkt). <strong>Zwei</strong> Wagen stammen von <code>new</code> (2 und 3); Wagen 1 ist die gewöhnliche Variable first (1 Punkt).</p></div></details>
+
+<h3 id="ex-4">Übung 4 (Informatikprüfung Winter 2018/19, Aufgabe 9, Teil insert, alte Prüfung) · unsere Bewertung: 4 Punkte</h3>
+<p>Eves Kontaktliste speichert <code>contact</code>-Structs in einer Hashtabelle: ein Vektor <code>contacts</code> aus n Zeigern, alle anfangs nullptr. Ein Kontakt kommt zum Index „Telefonnummer modulo n“; Kontakte mit demselben Index bilden eine verkettete Liste ab diesem Vektoreintrag. Vervollständige <code>insert</code>, das den neuen Kontakt an seinem Index <em>vorne anfügt</em>.</p>
+<pre class="code"><code><span class="tk-k">struct</span> contact {
+  <span class="tk-k">std</span>::string name;      <span class="tk-c">// Name des Kontakts</span>
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> number;   <span class="tk-c">// Telefonnummer des Kontakts</span>
+  contact* next;         <span class="tk-c">// Weiterer Kontakt (oder nullptr)</span>
+};
+
+<span class="tk-k">class</span> contact_list {
+  <span class="tk-k">std</span>::vector&lt;contact*&gt; contacts;
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: Initialisiert Vektor 'contacts' mit 'size' Nullzeigern</span>
+  contact_list(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> size)
+    : contacts(<span class="tk-k">std</span>::vector&lt;contact*&gt;(size, <span class="tk-k">nullptr</span>)) {}
+
+  <span class="tk-c">// POST: Der neue Kontakt wurde vorne an die Kontaktliste angefügt</span>
+  <span class="tk-k">void</span> insert(<span class="tk-k">std</span>::string&amp; name, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> number) {
+    ...  = number % contacts.size();
+    ...
+  }
+};</code></pre>
+<details class="hint"><summary>Hinweis</summary><div><p>contacts[idx] spielt die Rolle von head; vorne anfügen ist push_front. contact hat keinen Konstruktor, erzeuge es also mit geschweiften Klammern: <code>new contact{name, number, …}</code>.</p></div></details>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> push_front, mit <code>contacts[idx]</code> als head-Zeiger. (Von StudyHub geschrieben; keine offizielle Lösung vorhanden; durch Kompilieren geprüft.)</p>
+<pre class="code"><code><span class="tk-k">unsigned</span> <span class="tk-k">int</span> idx = number % contacts.size();
+contacts[idx] = <span class="tk-k">new</span> contact{name, number, contacts[idx]};</code></pre>
+<p>Der Index (1 Punkt); ein neuer Kontakt mit new (1 Punkt), dessen next der alte erste Kontakt an diesem Index ist (1 Punkt); der Vektoreintrag zeigt nun darauf (1 Punkt). Die Reihenfolge ist dieselbe wie bei push_front: Der alte head wird gelesen, bevor er überschrieben wird. Der zweite Prüfungsteil, <code>remove</code>, braucht <code>delete</code>: Er ist in Lektion 13.</p></div></details>
+
+<h3 id="ex-5">Übung 5 (richtig oder falsch) · 4 Punkte</h3>
+<ol>
+  <li>Ein mit <code>new</code> innerhalb einer Funktion erzeugtes Objekt wird beim Ende der Funktion freigegeben.</li>
+  <li><code>head = new lnode(e, head);</code> ist auch bei einer leeren Liste korrekt.</li>
+  <li>Eine verkettete Liste bietet schnellen Zugriff auf ihr i-tes Element.</li>
+  <li><code style="white-space:nowrap">p-&gt;value</code> ist dasselbe wie <code>(*p).value</code>.</li>
+</ol>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Abschnitte 2 bis 4, je eine Regel.</p>
+<p>1. <strong>Falsch</strong>: Es lebt, bis es gelöscht wird; nur die Zeigervariable verschwindet. 2. <strong>Richtig</strong>: next des neuen Knotens wird nullptr. 3. <strong>Falsch</strong>: Du läufst i Schritte ab head. 4. <strong>Richtig</strong>: Genau das bedeutet der Pfeil.</p></div></details>
+
+<h3 id="ex-6">Übung 6 (Prüfungsaufgabe am Computer: Sind zwei Listen gleich? Informatikprüfung Sommer 2013, Aufgabe 5, angepasst) · 8 Punkte</h3>
+<p class="small"><strong>Prüfungsbedingungen:</strong> Keine Hinweise und keine Leitfragen. So ist die Aufgabe am Computer gestellt. Schreibe sie im Editor und drücke <em>Prüfen</em>. Sie zählt nur, wenn jeder Test besteht und du sie vor dem Öffnen der Lösung geschrieben hast. Die echte Prüfung bewertet auch mit Tests, die du nicht siehst. Probiere daher zuerst einen eigenen Randfall.</p>
+<p>Zwei Listen sind <strong>gleich</strong>, wenn sie dieselbe Wertfolge speichern: dieselbe Länge und denselben Wert an jeder Position. Schreibe die Gleichheitsprüfung als globale Funktion <code>operator==</code>. Die Liste liefert dir ihren ersten Knoten über <code>get_head()</code>, wie in der Prüfung. Du darfst die Klasse nicht ändern.</p>
+<p class="small">Quelle: Informatikprüfung Sommer 2013, Aufgabe 5 (30 von 120 Punkten). Die Knoten der Prüfung waren eine Klasse mit <code>get_key()</code> und <code>get_next()</code>. Hier sind sie die <code>lnode</code> dieser Lektion mit <code>value</code> und <code>next</code>. Die Aufgabe ist dieselbe.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3 1 2 3\n3 1 2 3&quot;,&quot;out&quot;:&quot;equal&quot;},{&quot;in&quot;:&quot;3 1 2 3\n2 1 2&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;2 1 2\n3 1 2 3&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;0\n0&quot;,&quot;out&quot;:&quot;equal&quot;},{&quot;in&quot;:&quot;1 5\n1 6&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;0\n1 0&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;4 7 7 7 7\n4 7 7 7 7&quot;,&quot;out&quot;:&quot;equal&quot;},{&quot;in&quot;:&quot;3 1 2 3\n3 1 9 3&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;3 1 2 3\n3 1 2 4&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;1 0\n0&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;3 9 2 3\n3 1 2 3&quot;,&quot;out&quot;:&quot;different&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> lnode {
+  <span class="tk-k">int</span> value;
+  lnode* next;
+  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) {}
+};
+
+<span class="tk-k">class</span> our_list {
+  lnode* head;
+<span class="tk-k">public</span>:
+  our_list() : head(<span class="tk-k">nullptr</span>) {}
+  <span class="tk-c">// POST: Gibt einen Zeiger auf den ersten Knoten zurück (nullptr falls leer)</span>
+  <span class="tk-k">const</span> lnode* get_head() <span class="tk-k">const</span> { <span class="tk-k">return</span> head; }
+  <span class="tk-c">// POST: Element wurde am Ende angehängt</span>
+  <span class="tk-k">void</span> push_back(<span class="tk-k">int</span> element) {
+    <span class="tk-k">if</span> (head == <span class="tk-k">nullptr</span>) { head = <span class="tk-k">new</span> lnode(element, <span class="tk-k">nullptr</span>); <span class="tk-k">return</span>; }
+    lnode* n = head;
+    <span class="tk-k">while</span> (n-&gt;next != <span class="tk-k">nullptr</span>) n = n-&gt;next;
+    n-&gt;next = <span class="tk-k">new</span> lnode(element, <span class="tk-k">nullptr</span>);
+  }
+};  <span class="tk-c">// (die Knoten werden hier nie gelöscht: das kommt in Lektion 13)</span>
+
+<span class="tk-c">// POST: Gibt genau dann true zurück, wenn l1 und l2</span>
+<span class="tk-c">//       dieselbe Wertfolge speichern</span>
+<span class="tk-k">bool</span> <span class="tk-k">operator</span>==(<span class="tk-k">const</span> our_list&amp; l1, <span class="tk-k">const</span> our_list&amp; l2) {
+  <span class="tk-c">// dein Code</span>
+}
+
+our_list read_list() {
+  our_list l;
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
+    <span class="tk-k">int</span> x;
+    <span class="tk-k">std</span>::cin &gt;&gt; x;
+    l.push_back(x);
+  }
+  <span class="tk-k">return</span> l;
+}
+
+<span class="tk-k">int</span> main() {
+  our_list a = read_list();
+  our_list b = read_list();
+  <span class="tk-k">if</span> (a == b) {
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"equal\n"</span>;
+  } <span class="tk-k">else</span> {
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"different\n"</span>;
+  }
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details><summary>Lösung (StudyHub, kompiliert und getestet)</summary><div>
+<p><em>Rahmen:</em> Durchlaufe beide Listen nebeneinander mit zwei Zeigern, die Listenschleife aus <a class="xl" href="#s4-lists">Abschnitt 4</a> zweimal. Solange beide Zeiger nicht <code>nullptr</code> sind: Wenn die Werte verschieden sind, sind die Listen verschieden; sonst gehen beide weiter. Wenn die Schleife endet, ist mindestens eine Liste beendet. Sie sind nur gleich, wenn <em>beide</em> beendet sind. Beachte den Fall, in dem eine Liste der Anfang der anderen ist, wie (1, 2) und (1, 2, 3): Jeder verglichene Wert stimmt überein, und nur die letzte Prüfung erkennt den Unterschied.</p>
+<pre class="code" data-run="1" data-stdin="3 1 2 3\n2 1 2"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">struct</span> lnode {
+  <span class="tk-k">int</span> value;
+  lnode* next;
+  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) {}
+};
+
+<span class="tk-k">class</span> our_list {
+  lnode* head;
+<span class="tk-k">public</span>:
+  our_list() : head(<span class="tk-k">nullptr</span>) {}
+  <span class="tk-c">// POST: Gibt einen Zeiger auf den ersten Knoten zurück (nullptr falls leer)</span>
+  <span class="tk-k">const</span> lnode* get_head() <span class="tk-k">const</span> { <span class="tk-k">return</span> head; }
+  <span class="tk-c">// POST: Element wurde am Ende angehängt</span>
+  <span class="tk-k">void</span> push_back(<span class="tk-k">int</span> element) {
+    <span class="tk-k">if</span> (head == <span class="tk-k">nullptr</span>) { head = <span class="tk-k">new</span> lnode(element, <span class="tk-k">nullptr</span>); <span class="tk-k">return</span>; }
+    lnode* n = head;
+    <span class="tk-k">while</span> (n-&gt;next != <span class="tk-k">nullptr</span>) n = n-&gt;next;
+    n-&gt;next = <span class="tk-k">new</span> lnode(element, <span class="tk-k">nullptr</span>);
+  }
+};  <span class="tk-c">// (die Knoten werden hier nie gelöscht: das kommt in Lektion 13)</span>
+
+<span class="tk-c">// POST: Gibt genau dann true zurück, wenn l1 und l2</span>
+<span class="tk-c">//       dieselbe Wertfolge speichern</span>
+<span class="tk-k">bool</span> <span class="tk-k">operator</span>==(<span class="tk-k">const</span> our_list&amp; l1, <span class="tk-k">const</span> our_list&amp; l2) {
+  <span class="tk-k">const</span> lnode* p = l1.get_head();
+  <span class="tk-k">const</span> lnode* q = l2.get_head();
+  <span class="tk-k">while</span> (p != <span class="tk-k">nullptr</span> &amp;&amp; q != <span class="tk-k">nullptr</span>) {
+    <span class="tk-k">if</span> (p-&gt;value != q-&gt;value) {
+      <span class="tk-k">return</span> <span class="tk-k">false</span>;           <span class="tk-c">// eine Position, an der sie sich unterscheiden</span>
+    }
+    p = p-&gt;next;
+    q = q-&gt;next;
+  }
+  <span class="tk-k">return</span> p == <span class="tk-k">nullptr</span> &amp;&amp; q == <span class="tk-k">nullptr</span>;   <span class="tk-c">// nur gleich, wenn beide beendet sind</span>
+}
+
+our_list read_list() {
+  our_list l;
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
+    <span class="tk-k">int</span> x;
+    <span class="tk-k">std</span>::cin &gt;&gt; x;
+    l.push_back(x);
+  }
+  <span class="tk-k">return</span> l;
+}
+
+<span class="tk-k">int</span> main() {
+  our_list a = read_list();
+  our_list b = read_list();
+  <span class="tk-k">if</span> (a == b) {
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"equal\n"</span>;
+  } <span class="tk-k">else</span> {
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"different\n"</span>;
+  }
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>different</code></pre>
+<p><strong>Bewertung (8 Punkte):</strong> 2 für zwei Zeiger beginnend an den Köpfen, 2 für die Schleifenbedingung mit <code>&amp;&amp;</code>, sodass nie ein <code>nullptr</code> dereferenziert wird, 2 für Wertevergleich und Vorrücken beider Zeiger, 2 für die letzte Prüfung, dass beide Listen beendet sind. Die Zeiger müssen <code>const lnode*</code> sein, weil <code>get_head()</code> einen solchen zurückgibt: <code>lnode* p = l1.get_head();</code> kompiliert nicht.</p>
+</div></details>
+
+<h2 id="exam-challenge">Prüfungsaufgaben (optional)</h2>
+<p>Selbstständige Übungen im Prüfungsstil, von StudyHub erstellt. Diese Punkte zählen nicht zur Punktzahl oder zum Abschluss der Lektion. Versuche jede Aufgabe ohne Hilfe und öffne dann ihre Lösung.</p>
+<h3 id="exam-challenge-1">Aufgabe 1: Zeiger-Aliase und Lebensdauer · 6 Punkte</h3>
+<p>Verfolge die Werte von x, y und *q direkt bevor p auf nullptr gesetzt wird. Bestimme am Ende, ob *p oder *q sicher ausgewertet werden kann, und erkläre warum.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int x = 2, y = 8;
+int* p = &amp;x;
+int* q = p;
+*p += 3;
+p = &amp;y;
+*q = *p - 1;
+p = nullptr;</code></pre>
+<details><summary>Lösung (6 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Zeigerzuweisung ändert die im Zeiger gespeicherte Adresse; Zuweisung durch Dereferenzieren ändert das Objekt, auf das gezeigt wird.</p>
+<p>Anfangs zeigen beide auf x; *p += 3 setzt x=5. p auf y zu verschieben ändert q nicht. *q = *p - 1 setzt x=7. Direkt vor der letzten Zuweisung x=7,y=8,*q=7. Am Ende zeigt q noch auf das lebende x, während p null ist und nicht dereferenziert werden kann. (3 Punkte Werte; 3 Aliase/Lebensdauer.)</p>
+<p class="small">Von StudyHub erstellt.</p>
+</div></details>
+<h3 id="exam-challenge-2">Aufgabe 2: Verknüpfungen ohne Speicherallokation umkehren · 8 Punkte</h3>
+<p>Gegeben struct Node { int value; Node* next; }; schreibe Node* reverse(Node* head). PRE: head ist null oder Kopf einer endlichen azyklischen Liste, die bei nullptr endet. POST: Gib den Kopf derselben Knoten in umgekehrter Reihenfolge zurück, ohne new/delete und mit O(1) Zusatzspeicher. Beweise die Korrektheit und berücksichtige die leere Liste.</p>
+<details><summary>Lösung (8 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> prev ist Kopf des umgekehrten verarbeiteten Präfixes; head ist Kopf des unberührten Suffixes, disjunkt zu prev.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>Node* reverse(Node* head) {
+  Node* prev = nullptr;
+  while (head != nullptr) {
+    Node* next = head-&gt;next;
+    head-&gt;next = prev;
+    prev = head;
+    head = next;
+  }
+  return prev;
+}</code></pre>
+<p>Speichere next vor dem Umleiten der aktuellen Verknüpfung und rücke dann beide Zeiger vor. Die Invariante gilt anfangs und nach jeder Iteration; das Suffix verliert einen Knoten, also folgt Terminierung. Am Ende ist die gesamte Liste umgekehrt und endet bei nullptr. Null ergibt null; ein einzelner Knoten bleibt unverändert. (2 Punkte next speichern; 2 neu verknüpfen; 2 Invariante/Terminierung; 2 Rückgabe und Randfälle.)</p>
+<p class="small">Von StudyHub erstellt.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Aufgabe 3: Einen Knoten zwischen sortierten Listen verschieben · 10 Punkte</h3>
+<p>Gegeben struct Node { int value; Node* next; }; schreibe bool transfer(Node*&amp; src, Node*&amp; dst, int key). PRE: src und dst referenzieren verschiedene Kopfzeigervariablen für disjunkte, endliche, azyklische Listen, beide nicht absteigend sortiert. Verschiebe den ersten Knoten mit Wert key von src nach dst vor den ersten Zielknoten mit Wert &gt;=key, oder ans Ende. Gib false zurück, ohne eine Liste zu ändern, falls kein solcher Quellknoten existiert. Keine Knoten allozieren, löschen oder kopieren. Erkläre Kopf- und Leerlistenfälle; verfolge src=[1,3,3,7], dst=[2,3,6], key=3.</p>
+<details><summary>Lösung (10 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Finde den Vorgänger in der Quelle (falls vorhanden), hänge einen Knoten aus, finde und aktualisiere dann den Vorgänger im Ziel oder den Kopf.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>bool transfer(Node*&amp; src,Node*&amp; dst,
+              int key) {
+  Node* before=nullptr;
+  Node* p=src;
+  while (p &amp;&amp; p-&gt;value&lt;key) {
+    before=p; p=p-&gt;next;
+  }
+  if (!p || p-&gt;value!=key) return false;
+  if (before) before-&gt;next=p-&gt;next;
+  else src=p-&gt;next;
+  Node* prev=nullptr;
+  Node* q=dst;
+  while (q &amp;&amp; q-&gt;value&lt;key) {
+    prev=q; q=q-&gt;next;
+  }
+  p-&gt;next=q;
+  if (prev) prev-&gt;next=p;
+  else dst=p;
+  return true;
+}</code></pre>
+<p>Die Suche stoppt beim ersten Kandidaten &gt;=key oder null. Wenn keine Übereinstimmung, Rückgabe vor der Änderung. Sonst umgehe den ausgewählten Knoten in src und hänge ihn vor dem ersten Zielwert &gt;=key ein. Ein Nullvorgänger bedeutet, dass sich der Kopfzeiger ändern muss. Listen bleiben sortiert und disjunkt, und kein Knoten geht verloren, weil der verschobene Knoten bis zum Einfügen über p erreichbar bleibt. Beispiel: src=[1,3,7], dst=[2,3,3,6], true. Lineare Laufzeit und konstanter Zusatzspeicher. (3 Punkte Suche/Fehlen; 2 aushängen; 3 einfügen; 2 Beweis/Beispiel.)</p>
+<p class="small">StudyHub-Aufgabe, angelehnt an IFMP Januar 2017, Aufgabe 8.</p>
+</div></details>
+
+<h2 id="summary">Zusammenfassung: Was aus Lektion 12 bleiben soll</h2>
+<div class="box"><ul>
+  <li><strong>Zeiger</strong>: <code>T* p = &amp;x;</code> enthält die Adresse von x; <code>*p</code> ist x; <code style="white-space:nowrap">p-&gt;m</code> ist <code>(*p).m</code>; <code>nullptr</code> zeigt nirgends hin und darf nie dereferenziert werden. Anders als eine Referenz kann ein Zeiger umgeleitet werden.</li>
+  <li><strong>Const</strong>: von rechts nach links lesen. <code>int const* p</code>: Der int ist nur lesbar. <code>int* const p</code>: Der Zeiger ist fest.</li>
+  <li><strong>new</strong>: <code>new T(...)</code> erzeugt zur Laufzeit ein Objekt und liefert seine Adresse; es lebt, bis es gelöscht wird.</li>
+  <li><strong>Verkettete Liste</strong>: Knoten mit value und next; die Liste hält head. Durchlauf: <code>for (lnode* n = head; n != nullptr; n = n-&gt;next)</code>. push_front: <code>head = new lnode(e, head);</code>. push_back: leeren Fall zuerst. Wächter: Ein künstlicher erster Knoten beseitigt Sonderfälle.</li>
+  <li><strong>Iterator</strong>: eine innere Klasse mit Knotenzeiger; <code>++</code> folgt next, <code>*</code> liefert <code style="white-space:nowrap">node-&gt;value</code> als Referenz, <code>!=</code> vergleicht Knoten; begin() ist head, end() ist nullptr.</li>
+</ul></div>
+
+<h2 id="for-wonder">Zum Staunen: Der Milliardenfehler <span class="small">(optional, 5 Min.)</span></h2>
+<p>Der Nullzeiger wurde 1965 von Tony Hoare für die Sprache ALGOL W erfunden, „einfach weil er so leicht zu implementieren war“. 2009 nannte er ihn seinen „Milliardenfehler“: Ein versehentlich dereferenzierter Nullzeiger hat seitdem unzählige Programme zum Absturz gebracht und zahllose Sicherheitslücken verursacht. C++ behielt ihn und gab ihm 2011 den klareren Namen <code>nullptr</code> (vorher schrieb man 0 oder NULL, wie in der Prüfung 2017). Neuere Sprachen versuchen, den Fehler unmöglich zu machen: In Rust oder Swift hat ein möglicherweise fehlender Wert seinen eigenen Typ, und der Compiler lässt ihn nicht verwenden, bevor du ihn geprüft hast. In C++ ist die Prüfung deine Aufgabe, deshalb fragt die Listenmethode vor jedem <code style="white-space:nowrap">n-&gt;</code>: Kann n hier nullptr sein?</p>
+
+<h2 id="what-we-skipped">Was wir ausgelassen haben</h2>
+<p>Auch auf der <a class="xl" href="skipped.html#informatik">Auslassungsliste</a>.</p>
+<ul>
+  <li><strong>Das Code-Expert-Blatt nach Vorlesung 11.</strong> Priorität: hoch. Übe mit versteckten Tests; zeichne jede Listenoperation, bevor du sie programmierst.</li>
+  <li><strong>push_back mit einem Zeiger auf einen Zeiger</strong> (Beispiel 16.4, S. 192). Priorität: niedrig. Das Skript sagt, du darfst es verstehen, musst aber nicht, und es ist kein guter Code.</li>
+  <li><strong>Doppelt verkettete Listen und Listen mit Wächtern im Allgemeinen</strong> (S. 193). Priorität: niedrig. Nur erwähnt; die Wächteridee ist in Programmieraufgabe 3.</li>
+</ul>
+<p><strong>Weiter:</strong> <a class="xl" href="inf-13.html">Lektion 13</a>, Speicherverwaltung: delete, Destruktoren, eine Liste richtig kopieren und die Dreierregel.</p>
+
+<link rel="stylesheet" href="../assets/inf-ide.css?v=inf1123f">
+<script src="../assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="../assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lektionsnavigation">
+<a href="inf-11.html">← Lektion 11: Der Golem geht jedes Regal ab</a> <a href="informatik.html">Informatik-Übersicht</a> <a href="inf-13.html">Lektion 13: Der Golem gibt Geliehenes zurück →</a> <span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="feedback.html">Feedback geben</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>

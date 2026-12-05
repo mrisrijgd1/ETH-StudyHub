@@ -10,7 +10,7 @@
 <script defer src="assets/tips.js?v=sa1201"></script>
 <script defer src="assets/listen.js?v=427792c7"></script>
 <script src="assets/move.js"></script><script defer src="assets/account.js?v=eid1201"></script>
-<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p);var s=a&&a.style||(/^(storybook|sb-)/.test(p)?"storybook":"");if(/^[a-z]{1,20}$/.test(s))r.setAttribute("data-appearance-style",s)})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Golem&#x27;s Book of Spells</title>
 <link rel="canonical" href="https://study-hub.ch/inf-04.html">
@@ -230,6 +230,11 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <link rel="stylesheet" href="assets/appearance.css?v=prh1123">
 <link rel="stylesheet" href="assets/studyhub.css?v=dw1201">
 <script defer src="assets/studyhub.js?v=deinfo1201"></script>
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-04.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-04.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-04.html">
+<link rel="stylesheet" href="assets/lesson-reader-prototype.css?v=reader1202r4">
+<script defer src="assets/lesson-reader-prototype.js?v=reader1202r4"></script>
 </head>
 <body class="studyhub-app sh-unified" data-subject="informatik">
 <header class="study-shell" data-lang="en"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Main"><span class="study-nav-item">Subjects</span><a class="study-nav-item" href="FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=en">Flashcards</a><a class="study-nav-item" href="practice.html">Practice</a><span class="study-nav-item">About</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Subject modes"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lessons</a><a href="inf-method.html" data-mode="practice">Task method</a></nav></header>
@@ -242,9 +247,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <p class="lead">Functions: how to give a piece of code a name, parameters and a return value; what happens, step by step, when a function is called; how pre- and postconditions say what a function does; how stepwise refinement turns one big task into small ones; and how libraries, headers and namespaces organise code.</p>
 </header>
 <details class="toc" open><summary>Contents</summary><ol>
-<ol>
 <li><a href="#recap">Recap of lesson 3 (5 minutes)</a></li>
-</ol></li>
 <li><a href="#words-for-this-lesson-fachbegriffe">Words for this lesson · Fachbegriffe</a>
 </li>
 <li><a href="#s1-the-story">1. The story: the golem's book of spells</a>
@@ -853,7 +856,7 @@ overlap!</code></pre>
 }</code></pre>
 <div class="frame"><span class="label">What the contract forces (before any idea)</span>
 <ul>
-  <li><strong>Given:</strong> an <code>unsigned int</code> n (so n ≥ 0 holds by its type), and the frame: an accumulator <code>s</code> and a power <code>c</code>.</li>
+  <li><strong>Given:</strong> an <code>unsigned int</code> n (so n ≥ 0 holds by its type), and the frame: an accumulator <code>s</code> and a power <code>c</code>. For the shown implementation, assume 32-bit <code>unsigned int</code> and n ≤ 31 so every divisor used is nonzero (integer ranges, pp. 37–39; contracts, pp. 80–82).</li>
   <li><strong>Must hold at the end:</strong> <code>s</code> is $\sum_{i=0}^{n} 2^{-i}$ and is returned.</li>
   <li><strong>The gap to fill:</strong> the loop header, and what one round does to <code>s</code> and to <code>c</code>.</li>
 </ul></div>
@@ -861,10 +864,10 @@ overlap!</code></pre>
 <pre class="code" data-tests="[{&quot;in&quot;:&quot;3&quot;,&quot;out&quot;:&quot;1.875&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;1.5&quot;},{&quot;in&quot;:&quot;10&quot;,&quot;out&quot;:&quot;1.99902&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
 <span class="tk-p">#include &lt;cassert&gt;</span>
 
-<span class="tk-c">// PRE:  n &gt;= 0</span>
+<span class="tk-c">// Local PRE: n &lt;= 31 on 32-bit unsigned int</span>
 <span class="tk-c">// POST: returns the sum 1/(2^0) + ... + 1/(2^n)</span>
 <span class="tk-k">double</span> sum (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n) {
-  assert(n &gt;= 0);
+  assert(n &lt;= 31);
   <span class="tk-k">double</span> s = 0;
   <span class="tk-k">unsigned</span> <span class="tk-k">int</span> c = 1;
   <span class="tk-k">for</span> ( <span class="tk-c">/* (1) replace this whole header */</span> ; <span class="tk-k">false</span> ; ) {
@@ -907,10 +910,10 @@ overlap!</code></pre>
 <pre class="code" data-run="1" data-stdin="3"><code><span class="tk-p">#include &lt;iostream&gt;</span>
 <span class="tk-p">#include &lt;cassert&gt;</span>
 
-<span class="tk-c">// PRE:  n &gt;= 0</span>
+<span class="tk-c">// Local PRE: n &lt;= 31 on 32-bit unsigned int</span>
 <span class="tk-c">// POST: returns the sum 1/(2^0) + ... + 1/(2^n)</span>
 <span class="tk-k">double</span> sum (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n) {
-  assert(n &gt;= 0);              <span class="tk-c">// always true for unsigned; harmless</span>
+  assert(n &lt;= 31);              <span class="tk-c">// check the upper bound when assertions are enabled</span>
   <span class="tk-k">double</span> s = 0;                <span class="tk-c">// accumulator</span>
   <span class="tk-k">unsigned</span> <span class="tk-k">int</span> c = 1;          <span class="tk-c">// c = 2^i in round i</span>
   <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt;= n; ++i) {
@@ -928,9 +931,9 @@ overlap!</code></pre>
 }</code></pre>
 <pre class="out"><code>1.875</code></pre>
 </div></details>
-  <p class="small">We wrote <code>unsigned int i</code> where the official solution has <code>int i</code>: both are accepted, but comparing an <code>int</code> with an <code>unsigned int</code> makes the compiler warn (sign compare, lesson 2). Note also <code>assert(n &gt;= 0)</code> is always true for an <code>unsigned int</code>: the type already guarantees the PRE.</p></div></details></li>
+  <p class="small">We wrote <code>unsigned int i</code> where the official solution has <code>int i</code>: both are accepted, but comparing an <code>int</code> with an <code>unsigned int</code> makes the compiler warn (sign compare, lesson 2). The original <code>assert(n &gt;= 0)</code> is always true for this type. The StudyHub version checks the upper bound with <code>assert(n &lt;= 31)</code> when assertions are enabled.</p></div></details></li>
   <li><strong>Tests.</strong>
-  <details><summary>My answer</summary><div><p>n = 0 → 1 (one round); n = 1 → 1.5; n = 3 → 1.875. For large n the sum approaches 2, and from n = 32 on, <code>c</code> overflows: <code>unsigned int</code> wraps around to 0 and <code>1.0 / c</code> becomes infinity. The PRE ignores that, as the script allows (p. 81); a <code>double c</code> would avoid it.</p></div></details></li>
+  <details><summary>My answer</summary><div><p>n = 0 → 1 (one round); n = 1 → 1.5; n = 3 → 1.875. The mathematical sum tends to 2. With a 32-bit <code>unsigned int</code>, <code>c</code> wraps to 0 after the n = 31 term; at n = 32 the program would use that zero as a divisor. The contract above excludes it (pp. 37–39, 80–82).</p></div></details></li>
 </ol>
 <p class="moves">Patterns used: <a class="mvl" href="inf-method.html#p-acc">accumulator</a> <a class="mvl" href="inf-method.html#p-contract">contract first</a></p>
 <div class="exam"><span class="label">How to write this under exam pressure</span>

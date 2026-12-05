@@ -10,7 +10,7 @@
 <script defer src="assets/tips.js?v=sa1201"></script>
 <script defer src="assets/listen.js?v=427792c7"></script>
 <script src="assets/move.js"></script><script defer src="assets/account.js?v=eid1201"></script>
-<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p)})()</script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p);var s=a&&a.style||(/^(storybook|sb-)/.test(p)?"storybook":"");if(/^[a-z]{1,20}$/.test(s))r.setAttribute("data-appearance-style",s)})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Spell That Casts Itself</title>
 <link rel="canonical" href="https://study-hub.ch/inf-07.html">
@@ -230,6 +230,11 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <link rel="stylesheet" href="assets/appearance.css?v=prh1123">
 <link rel="stylesheet" href="assets/studyhub.css?v=dw1201">
 <script defer src="assets/studyhub.js?v=deinfo1201"></script>
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-07.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-07.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-07.html">
+<link rel="stylesheet" href="assets/lesson-reader-prototype.css?v=reader1202r4">
+<script defer src="assets/lesson-reader-prototype.js?v=reader1202r4"></script>
 </head>
 <body class="studyhub-app sh-unified" data-subject="informatik">
 <header class="study-shell" data-lang="en"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Main"><span class="study-nav-item">Subjects</span><a class="study-nav-item" href="FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=en">Flashcards</a><a class="study-nav-item" href="practice.html">Practice</a><span class="study-nav-item">About</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Subject modes"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lessons</a><a href="inf-method.html" data-mode="practice">Task method</a></nav></header>
@@ -242,9 +247,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <p class="lead">Recursion: functions that call themselves; base case and progress, so that the recursion ends; what the call stack holds during a recursive call; Euclid's algorithm and all bit strings of length n; decrease and conquer, divide and conquer, recursion depth; and why the recursive Fibonacci function is so slow.</p>
 </header>
 <details class="toc" open><summary>Contents</summary><ol>
-<ol>
 <li><a href="#recap">Recap of lesson 6 (5 minutes)</a></li>
-</ol></li>
 <li><a href="#words-for-this-lesson-fachbegriffe">Words for this lesson · Fachbegriffe</a>
 </li>
 <li><a href="#s1-the-story">1. The story: the spell that casts itself</a>
@@ -538,7 +541,7 @@ and translates one to one:</p>
     <span class="tk-k">return</span> v[from] + sum(v, from + 1);      <span class="tk-c">// first + sum of the rest</span>
 }
 <span class="tk-c">// call: sum(v, 0)</span></code></pre>
-<p><strong>Divide and conquer:</strong> split the problem into two halves, solve both recursively, and combine (p. 129–130):</p>
+<p><strong>Divide and conquer:</strong> split the problem into two halves, solve both recursively, and combine (pp. 129–130). For nonnegative, ordered indices, subtract first so the midpoint calculation cannot overflow even where <code>from + to</code> would. For the sum, valid indices and representable partial sums are still required (pp. 37–39):</p>
 <pre class="code"><code><span class="tk-c">// POST: returns the sum of v[from], ..., v[to] (0 if from &gt; to)</span>
 <span class="tk-k">int</span> sum(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; v, <span class="tk-k">int</span> from, <span class="tk-k">int</span> to) {
   <span class="tk-k">if</span> (from &gt; to)
@@ -546,7 +549,7 @@ and translates one to one:</p>
   <span class="tk-k">else</span> <span class="tk-k">if</span> (from == to)
     <span class="tk-k">return</span> v.at(from);                      <span class="tk-c">// one element</span>
   <span class="tk-k">else</span> {
-    <span class="tk-k">int</span> middle = (from + to) / 2;
+    <span class="tk-k">int</span> middle = from + (to - from) / 2;
     <span class="tk-k">return</span> sum(v, from, middle) + sum(v, middle + 1, to);
   }
 }
@@ -609,7 +612,7 @@ and translates one to one:</p>
 <tbody>
 <tr><td>base case first</td><td><code>if (trivial) return answer;</code> as the first line, then the recursive case</td></tr>
 <tr><td>decrease and conquer</td><td><code>return first + f(v, from + 1);</code> with an index instead of a copy</td></tr>
-<tr><td>divide and conquer</td><td><code>middle = (from + to) / 2;</code> then <code>f(from, middle)</code> and <code>f(middle + 1, to)</code></td></tr>
+<tr><td>divide and conquer</td><td><code>middle = from + (to - from) / 2;</code> then <code>f(from, middle)</code> and <code>f(middle + 1, to)</code></td></tr>
 <tr><td>extend the prefix</td><td><code>f(n, prefix + "0"); f(n, prefix + "1");</code>, print when the prefix is complete</td></tr>
 </tbody></table></div>
 
@@ -852,7 +855,7 @@ and translates one to one:</p>
 }</code></pre>
 <ol class="gq">
   <li><strong>The four questions.</strong>
-  <details><summary>My answer</summary><div><p>(1) Subproblems: the maxima of the two halves. (2) Trivial: one element (from == to): it is the maximum. (3) Progress: both halves are strictly shorter and never empty, because middle = (from + to) / 2 lies in [from, to). (4) Combine: the larger of the two.</p></div></details></li>
+  <details><summary>My answer</summary><div><p>(1) Subproblems: the maxima of the two halves. (2) Trivial: one element (from == to): it is the maximum. (3) Progress: both halves are strictly shorter and never empty, because middle = from + (to - from) / 2 lies in [from, to). (4) Combine: the larger of the two.</p></div></details></li>
   <li><strong>By hand: {3, 9, 2, 7, 4}.</strong>
   <details><summary>My answer</summary><div><p>max_of(0, 4): middle 2. Left max_of(0, 2): middle 1, halves (0, 1) → max(3, 9) = 9 and (2, 2) → 2, so 9. Right max_of(3, 4): 7 and 4, so 7. Combined: 9.</p></div></details></li>
   <li><strong>Write it.</strong>
@@ -864,7 +867,7 @@ and translates one to one:</p>
 <pre class="code"><code><span class="tk-k">if</span> (from == to) <span class="tk-k">return</span> v[from];</code></pre>
 </div></div>
 <div class="sp-row"><div class="sp-story"><p>Otherwise, split the row of jars in the middle and ask two fresh benches.</p></div><div class="sp-formal">
-<pre class="code"><code><span class="tk-k">int</span> middle = (from + to) / 2;
+<pre class="code"><code><span class="tk-k">int</span> middle = from + (to - from) / 2;
 <span class="tk-k">int</span> left = max_of(v, from, middle);
 <span class="tk-k">int</span> right = max_of(v, middle + 1, to);</code></pre>
 </div></div>
@@ -881,7 +884,7 @@ and translates one to one:</p>
 <span class="tk-c">// POST: returns the largest of v[from], ..., v[to]</span>
 <span class="tk-k">int</span> max_of(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; v, <span class="tk-k">int</span> from, <span class="tk-k">int</span> to) {
   <span class="tk-k">if</span> (from == to) <span class="tk-k">return</span> v[from];            <span class="tk-c">// one element</span>
-  <span class="tk-k">int</span> middle = (from + to) / 2;              <span class="tk-c">// from &lt;= middle &lt; to</span>
+  <span class="tk-k">int</span> middle = from + (to - from) / 2;              <span class="tk-c">// from &lt;= middle &lt; to</span>
   <span class="tk-k">int</span> left = max_of(v, from, middle);
   <span class="tk-k">int</span> right = max_of(v, middle + 1, to);
   <span class="tk-k">if</span> (left &gt; right) <span class="tk-k">return</span> left;
@@ -908,14 +911,14 @@ and translates one to one:</p>
 <ol>
   <li><strong>Indices, not copies:</strong> parameters <code>from</code> and <code>to</code>.</li>
   <li><strong>Base case:</strong> the smallest part that has an answer (here one element).</li>
-  <li><strong>Split</strong> at <code>(from + to) / 2</code> into <code>[from, middle]</code> and <code>[middle + 1, to]</code>.</li>
+  <li><strong>Split</strong> at <code>from + (to - from) / 2</code> into <code>[from, middle]</code> and <code>[middle + 1, to]</code>.</li>
   <li><strong>Check that both halves are non-empty</strong> for a part of two elements.</li>
 </ol>
 <p>In short: "one element, split, the larger of two".</p></div>
 <div class="ladder"><span class="label">Your turn: the coding ladder</span>
 <ol>
   <li><p><strong>Rung 1 (1 min).</strong> Write the split.</p>
-  <details><summary>Answer</summary><div><p><code>int middle = (from + to) / 2;</code> then <code>max_of(v, from, middle)</code> and <code>max_of(v, middle + 1, to)</code>.</p></div></details></li>
+  <details><summary>Answer</summary><div><p><code>int middle = from + (to - from) / 2;</code> then <code>max_of(v, from, middle)</code> and <code>max_of(v, middle + 1, to)</code>.</p></div></details></li>
   <li><p><strong>Rung 2 (3 min).</strong> Write the decrease-and-conquer version.</p>
   <details><summary>Answer</summary><div><p><code>if (from == to) return v[from]; int rest = max_of(v, from + 1, to); if (v[from] &gt; rest) return v[from]; return rest;</code></p></div></details></li>
   <li><p><strong>Rung 3 (5 min).</strong> With the answers closed, write the body in the editor above and press Check.</p>
