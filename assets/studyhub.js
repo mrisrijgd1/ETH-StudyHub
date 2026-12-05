@@ -328,6 +328,9 @@
     if (file === hub) return location.hash === '#lessons' ? 'lessons' : location.hash === '#tools' ? 'practice' : location.hash === '#refresher' ? 'resources' : 'overview';
     if (/^(lesson|phys|linalg|inf)-\d+\.html$/.test(file)) return 'lessons';
     if (/script\.html$|docs\.html$|plan\.html$|board\.html$|exam-map\.html$|skipped\.html$/.test(file)) return 'resources';
+    // Refreshers, moves and recipes sit under Resources in the course tabs (as the hub's #refresher link does), so the tab and the
+    // top "Review" item point at the same place (design check, Dec 2026).
+    if (/^(?:refresher-|linalg-refresher-|phys-refresher-|inf-refresher-)|^(?:moves|linalg-moves|phys-moves|linalg-recipes|tree)\.html$/.test(file)) return 'resources';
     return 'practice';
   }
   function link(text, href, className) {

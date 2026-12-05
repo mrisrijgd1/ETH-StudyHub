@@ -191,14 +191,17 @@
     }
     var pill = document.createElement('button'); pill.type = 'button'; pill.className = 'sh-low-pill';
     var note = document.createElement('p'); note.className = 'sh-low-note'; note.setAttribute('role', 'status');
-    actions.appendChild(pill); actions.insertAdjacentElement('afterend', note);
+    // The switch lives inside the "Bad day?" box it belongs to (one bad-day entry, not a link plus a box: design check, Dec 2026).
+    var bdText = document.querySelector('main .badday > div');
+    if (bdText) { var bdRow = document.createElement('p'); bdRow.className = 'sh-low-row'; bdRow.appendChild(pill); bdText.appendChild(bdRow); bdText.closest('.badday').insertAdjacentElement('afterend', note); }
+    else { actions.appendChild(pill); actions.insertAdjacentElement('afterend', note); }
     var opened = {};
     function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
     function stored() { try { return localStorage.getItem('sh-low') === today(); } catch (e) { return false; } }
     function paint(on) {
       document.documentElement.classList.toggle('sh-low', on);
       pill.setAttribute('aria-pressed', on ? 'true' : 'false');
-      pill.innerHTML = ICO.leaf + '<span>' + (on ? T('Low-energy view: on', 'Wenig-Energie-Ansicht: an') : T('Low-energy today?', 'Wenig Energie heute?')) + '</span>';
+      pill.innerHTML = ICO.leaf + '<span>' + (on ? T('Low-energy view: on', 'Wenig-Energie-Ansicht: an') : bdText ? T('Show only this today', 'Heute nur das zeigen') : T('Low-energy today?', 'Wenig Energie heute?')) + '</span>';
       note.innerHTML = on ? T('Only the bad-day minimum is open. Everything else is still here, folded under its heading. ', 'Nur das Minimum für schlechte Tage ist offen. Alles andere ist noch da, eingeklappt unter seiner Überschrift. ') +
         '<button type="button" class="btn-link sh-low-all">' + T('Show everything', 'Alles zeigen') + '</button>' : '';
       var all = note.querySelector('.sh-low-all'); if (all) all.onclick = function () { set(false); pill.focus(); };

@@ -87,9 +87,9 @@ const rows=[
     "account.html#account-appearance",
     "button[data-account-profile='appearance']",
     "Make reading comfortable",
-    "More → Design or My StudyHub → Settings opens reading preferences. Sign in to change theme and palette; the tour leaves settings alone.",
+    "More → Design changes the whole look: a style (Standard, Script, Storybook or Easy reading), light or dark, and colours. My StudyHub → Settings has more reading options. Sign in to change them; the tour leaves settings alone.",
     "Passe das Lesen an",
-    "Mehr → Design oder Mein StudyHub → Einstellungen führt zu den Leseeinstellungen. Melde dich an, um Farbschema und Design zu ändern; die Tour lässt deine Einstellungen unverändert."
+    "Mehr → Design ändert das ganze Aussehen: einen Stil (Standard, Skript, Märchenbuch oder Leicht lesbar), hell oder dunkel und die Farben. Mein StudyHub → Einstellungen hat weitere Leseoptionen. Melde dich dafür an; die Tour lässt deine Einstellungen unverändert."
   ],
   [
     "forum",
