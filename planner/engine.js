@@ -101,7 +101,7 @@
       peak: (Array.isArray(a.F3) && a.F3.length ? a.F3 : ['late morning']).map(function (p) { return PERIODS[p]; }).filter(Boolean),
       low: PERIODS[a.F4] || null,
       ties: ties, attendance: a, friction:friction, secondPass:(a.C6||[]).includes('all material seen twice'),
-      recovery: a.A2_sleep && Number(a.F7) <= 2 && Number(a.F7)>0, ways: ways, mix: a.H2 || (ways.includes('fewer choices per day') ? 'one per day' : ways.includes('more variety') ? 'mixed' : 'two per day'), hardFirst: a.H3 === 'the hardest task', split: a.H4 === 'split when needed',
+      ways: ways, mix: a.H2 || (ways.includes('fewer choices per day') ? 'one per day' : ways.includes('more variety') ? 'mixed' : 'two per day'), hardFirst: a.H3 === 'the hardest task', split: a.H4 === 'split when needed',
       proofLevel: a.D3 || '', completion: completion
     };
   }
@@ -462,7 +462,7 @@
       var left = Math.min(target*span/7,Math.max(0,target-sameWeek));
       // A shorter historical completion rate reserves slack; the cap and intake target stay upper limits.
       if (['under 50 %','50 to 75 %','75 to 90 %','almost all'].includes(a.G7)) left *= st.completion;
-      if (st.recovery || st.friction.includes('one task taking too long')) left *= 0.9;
+      if (st.friction.includes('one task taking too long')) left *= 0.9;
       if (st.ways.includes('extra buffer days')) left *= 6/7;   // a partial first or last week gets its share of the weekly target
       var share = left / ds.length;
       ds.forEach(function (day, i) {

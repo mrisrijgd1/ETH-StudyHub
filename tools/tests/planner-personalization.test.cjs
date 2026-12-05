@@ -60,7 +60,7 @@ test('calendar and voluntary sleep outrank concentration; unsupported or disable
  assert.equal(make({...wake,A2_sleep:false}).settings.half.am[0],'08:20');
  less(make({G7:'under 50 %'}),make({G7:'almost all'}));
  less(make({A2_ways:true,I1:['extra buffer days']}),base);
- less(make({A2_sleep:true,F7:1}),base);
+ for(const rating of [1,2,3,4,5])assert.deepEqual(picked(make({A2_sleep:true,F7:rating})),picked(base));
  assert.deepEqual(picked(make({A2_sleep:false,F7:1})),picked(base));
  assert.ok(sessions(make({F5_s:'18:00',F5_e:'08:00'})).length===0);
 });
