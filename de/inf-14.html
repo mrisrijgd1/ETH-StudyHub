@@ -242,7 +242,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <span class="eyebrow">Informatik · Lektion 14 von 14</span>
 <h1>Der Golem legt eine Reihe aus</h1>
 <p class="lesson-chapter-subtitle"><strong>Dynamische Arrays und Vektorimplementierung</strong></p>
-<p class="lead">Dynamische Arrays: new T[n] und delete[]; Zeigerarithmetik, der Indexoperator und Zeigerbereiche; ein Array-basierter Vektor mit der Dreierregel; und wie ein Vektor durch Verdoppeln seines Speichers wächst.</p>
+<p class="lead">Dynamische Arrays: new T[n] und delete[]; Zeigerarithmetik, der Indexoperator und Zeigerbereiche; ein Array-basierter Vektor mit der Dreierregel; und wie dieser Lehrvektor durch Verdoppeln seiner Kapazität wächst.</p>
 </header>
 <details class="toc" open><summary>Inhalt</summary><ol>
 <ol>
@@ -305,7 +305,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
     <li>berechnen, wohin <code>p + i</code>, <code>p - i</code> und <code>p1 - p2</code> zeigen oder was sie sind;</li>
     <li>eine Funktion auf einem Zeigerbereich <code>[begin, end)</code> schreiben und auf einem Teil eines Arrays aufrufen;</li>
     <li>einem Array-basierten Vektor einen Destruktor, einen Kopierkonstruktor und einen Zuweisungsoperator geben;</li>
-    <li>erklären, warum ein Vektor seinen Speicher verdoppelt, wenn er voll ist, und dieses push_back schreiben;</li>
+    <li>erklären, warum unser Lehrvektor seine Kapazität verdoppelt, wenn er voll ist, und dieses push_back schreiben;</li>
     <li><strong>25 von 31 Punkten</strong> in den Übungen erreichen, wobei Übung 5, die Prüfungsaufgabe am Computer, <strong>jeden Test bestehen muss</strong>.</li>
   </ol></dd></div>
   <div><dt>Zeit</dt><dd>Etwa 90 Minuten. Das letzte Kapitel schliesst den Kreis: <code>std::vector</code> aus Lektion 5, Iteratoren aus Lektion 11, Zeiger aus Lektion 12 und die Dreierregel aus Lektion 13 treffen in einer Klasse zusammen.</dd></div>
@@ -340,7 +340,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
     <tr><td>sequential access, random access</td><td>sequentieller Zugriff, wahlfreier Zugriff</td></tr>
     <tr><td>range, subarray</td><td>Bereich, Teilfeld</td></tr>
     <tr><td>to resize, to double</td><td>vergrössern, verdoppeln</td></tr>
-    <tr><td>capacity (maximum size)</td><td>Kapazität (maximale Grösse)</td></tr>
+    <tr><td>capacity (allocated slots before growth)</td><td>Kapazität (allozierte Plätze bis zum nächsten Wachstum)</td></tr>
   </tbody>
 </table></div>
 
@@ -485,7 +485,7 @@ our_vector&amp; our_vector::<span class="tk-k">operator</span>=(<span class="tk-
 <p>Ein Vektor muss wachsen und schrumpfen: <code>push_back</code>, <code>push_front</code>, <code>remove(i)</code> (S. 227). Aber ein allozierter Block lässt sich nicht vergrössern. Eine Idee: Mehr allozieren als nötig und die Elemente in der Mitte halten, mit Zeigern auf das erste und letzte Element, sodass sie in beide Richtungen wachsen können (Abb. 18.8). Irgendwann ist der Block ohnehin voll, und dann führt kein Weg daran vorbei: Einen grösseren Block allozieren, jedes Element hinüberkopieren, alten Block freigeben (S. 228). Das ist teuer, also sollte es selten geschehen.</p>
 <p>Entfernen oder Einfügen in der Mitte ist ebenfalls teuer: Jedes Element hinter der Lücke muss um eins verschoben werden, damit das Array zusammenhängend bleibt (Abb. 18.10). Dort gewinnt eine verkettete Liste. Insgesamt (S. 228) sind Vektoren normalerweise schneller, ausser beim Einfügen und Entfernen vorne, und sie benötigen viel weniger Speicher: etwa n int für n Elemente, gegenüber etwa 3n für unsere Liste (jeder Knoten hält auch einen Zeiger von 8 Bytes).</p>
 <div class="box">
-<p><strong>Verdoppeln.</strong> Wie viel grösser sollte der neue Block sein? Jeweils um ein Element zu wachsen bedeutet, 1, dann 2, dann 3, … Elemente zu kopieren: Für n push_backs etwa n²/2 Kopien. Auf die <strong>doppelte</strong> Grösse zu wachsen bedeutet, dass nur bei Grössen 1, 2, 4, 8, … kopiert wird, und alle Kopien zusammen sind weniger als 2n. Im Durchschnitt kostet jedes push_back konstant viel Arbeit. Die Winterprüfung 2018/19 (Aufgabe 6) verlangt genau dieses push_back: Programmieraufgabe 4.</p>
+<p><strong>Verdoppeln.</strong> Wie viel grösser sollte der neue Block sein? Jeweils um ein Element zu wachsen bedeutet, 1, dann 2, dann 3, … Elemente zu kopieren: Für n push_backs etwa n²/2 Kopien. Auf die <strong>doppelte</strong> Grösse zu wachsen bedeutet, dass nur bei Grössen 1, 2, 4, 8, … kopiert wird, und alle Kopien zusammen sind weniger als 2n. Eine Folge von n Anhängeoperationen kostet in diesem Modell O(n), also amortisiert O(1) pro Operation. Eine einzelne Neuallokation kostet weiterhin proportional zur aktuellen Grösse (S. 227–229). Die Winterprüfung 2018/19 (Aufgabe 6) verlangt genau dieses push_back: Programmieraufgabe 4.</p>
 </div>
 <div class="box"><h3 id="we-2">Durchgerechnetes Beispiel 2: Die Kopien zählen</h3>
 <p>Ein Vektor beginnt mit Platz für 1 Element. Wir fügen mit push_back 9 Elemente ein.</p>
@@ -948,7 +948,7 @@ our_vector&amp; our_vector::<span class="tk-k">operator</span>=(<span class="tk-
 <div class="need"><span class="label">Das brauchst du</span><p><code>new int[…]</code> und <code>delete[]</code> (<a class="xl" href="#s5-memory">Abschnitt 5</a>), ein Zeigerdurchlauf mit zwei Zeigern gleichzeitig und Verdoppeln (<a class="xl" href="#s6-growing">Abschnitt 6</a>).</p></div>
 <div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
 <ul>
-  <li><strong>Gegeben:</strong> size ≤ max_size; die Elemente in elements[0 .. size − 1].</li>
+  <li><strong>Gegeben:</strong> 0 ≤ size ≤ max_size, wobei max_size positiv ist; die Elemente in elements[0 .. size − 1]. Die Aufgabe setzt voraus, dass die Allokationen gelingen und dass das Verdoppeln von max_size, das Erhöhen von size und die ausgegebene Summe als <code>int</code> darstellbar sind. In einer allgemeinen Version prüfst du diese Grenzen vor der Rechnung (Ganzzahlbereiche, S. 37–39; Array-Wachstum, S. 227–229).</li>
   <li><strong>Muss am Ende gelten:</strong> Die alten Elemente in Reihenfolge, new_element danach, size um eins grösser; max_size genau dann verdoppelt, wenn es voll war; kein altes Array bleibt zurück.</li>
   <li><strong>Die Lücke:</strong> Die Reihenfolge von Kopieren, Freigeben und Wechseln, damit kein Element und kein Array verloren geht.</li>
 </ul></div>
@@ -1352,7 +1352,7 @@ our_vector&amp; our_vector::<span class="tk-k">operator</span>=(<span class="tk-
 </ul></div>
 
 <h2 id="for-wonder">Zum Staunen: Warum gerade verdoppeln? <span class="small">(optional, 5 Min.)</span></h2>
-<p>Verdoppeln lässt jedes push_back im Durchschnitt konstant viel Arbeit kosten: in „amortisiert konstanter Zeit“, wie die Algorithmenveranstaltung es nennen wird. Aber warum 2? Jeder Faktor grösser als 1 ergibt denselben Durchschnitt im asymptotischen Sinn; der Faktor tauscht nur Speicher gegen Kopieren. Beim Faktor 2 gibt es eine Besonderheit: Der neue Block ist immer grösser als alle alten Blöcke zusammen (1 + 2 + 4 = 7 &lt; 8), sodass der zuvor freigegebene Speicher nie für den nächsten Block wiederverwendet werden kann. Deshalb wachsen einige Bibliotheken stattdessen um den Faktor 1,5: Nach einigen Schritten ergeben die freigegebenen Blöcke zusammen genug Platz für den nächsten. Der C++-Standard legt den Faktor nicht fest; die GCC-Bibliothek verdoppelt, die von Microsoft wächst um den Faktor 1,5. Beobachte deine eigene: Gib <code>v.capacity()</code> nach jedem <code>push_back</code> aus.</p>
+<p>Im Modell mit Verdopplung (S. 227–229) wächst der gesamte Aufwand vieler Anhängeoperationen linear. Nicht jede einzelne Operation kostet konstant viel: in „amortisiert konstanter Zeit“, wie die Algorithmenveranstaltung es nennen wird. Aber warum 2? Jeder Faktor grösser als 1 ergibt denselben Durchschnitt im asymptotischen Sinn; der Faktor tauscht nur Speicher gegen Kopieren. Beim Faktor 2 gibt es eine Besonderheit: Der neue Block ist immer grösser als alle alten Blöcke zusammen (1 + 2 + 4 = 7 &lt; 8), sodass der zuvor freigegebene Speicher nie für den nächsten Block wiederverwendet werden kann. Ein kleinerer fester Faktor kann die Wiederverwendung in diesem vereinfachten Modell ermöglichen, aber freie Blöcke können verstreut liegen, und Speicherverwaltungen verhalten sich unterschiedlich. Der C++-Standard legt für <code>std::vector</code> keinen Wachstumsfaktor fest. Die Verdopplung ist eine Wahl dieses Beispiels, keine Garantie. Beobachte deine eigene: Gib <code>v.capacity()</code> nach jedem <code>push_back</code> aus.</p>
 
 <h2 id="what-we-skipped">Was wir ausgelassen haben</h2>
 <p>Auch auf der <a class="xl" href="skipped.html#informatik">Auslassungsliste</a>.</p>
