@@ -14,7 +14,7 @@ SUBJECTS = {
     'linalg': ('linalg.html', FC+'linalg/index.html', 'linalg-moves.html'),
     'physics': ('physics.html', FC+'physik/index.html', 'phys-moves.html'),
     'informatik': ('informatik.html', 'flashcards.html', 'inf-method.html'),
-    'chemie': ('chemie/', 'chemie/', 'chemie/'),
+    'chemie': ('chemie.html', 'chemie/', 'chemie/'),  # course home since Dec 2026; the app keeps cards, exams, library
 }
 
 MATRIX = r"""async () => {
@@ -153,7 +153,7 @@ def audit_navigation(browser, root):
                             page.locator('#study-resources-'+subject+'-button').click()
                             panel=page.locator('#study-resources-'+subject+'-panel')
                             check(panel.is_visible(),'resource disclosure not visible')
-                            resource_link=panel.locator('a').filter(has_text='Library' if subject=='chemie' and not de else 'Materialien' if subject=='chemie' else 'Proof moves' if subject=='analysis' and not de else 'Beweiskniffe' if subject=='analysis' else 'Proof techniques' if subject=='linalg' and not de else 'Beweistechnik' if subject=='linalg' else 'Script' if subject=='physics' and not de else 'Skript' if subject=='physics' else 'Task method' if not de else 'Aufgabenmethode').first
+                            resource_link=panel.locator('a').filter(has_text='Library' if subject=='chemie' and not de else 'Bibliothek' if subject=='chemie' else 'Proof moves' if subject=='analysis' and not de else 'Beweiskniffe' if subject=='analysis' else 'Proof techniques' if subject=='linalg' and not de else 'Beweistechnik' if subject=='linalg' else 'Script' if subject=='physics' and not de else 'Skript' if subject=='physics' else 'Task method' if not de else 'Aufgabenmethode').first
                             # Physics has a script resource, not a fabricated moves link.
                             resource_href=resource_link.get_attribute('href')
                             check(resource_href is not None and resource_href.startswith(origin+'/'),'resource not local')
