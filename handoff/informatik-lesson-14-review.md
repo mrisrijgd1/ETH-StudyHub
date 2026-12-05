@@ -1,0 +1,6 @@
+# Informatik Lektion 14 – Übersetzung / review
+
+- Swiss German translation based on #471 exact head d78458a81b3aebe003c21d3fca0c730ff5e12bf5; all existing sections, solutions and challenges retained. English changed only for hreflang. Ordered IDs, maths, pre/code (apart from translated comments) and test attributes matched exactly. 41 pre blocks, 62 details, 14 h2, 19 h3, 5 editor sets with 26 cases unchanged.
+- Static check: reciprocal alternate URLs, 13 cross-page anchors and all local link targets, 14 offline dependencies, registration and sitemap. All 14 lessons now exist on this stack.
+- Native checkout/browser tests and authorized original exam verification remain outstanding; no private sources copied. Editor tests preserved, not claimed executed. #471 infrastructure failures with no recorded steps are not addressed by content changes.
+- Separate correctness audit: raw array length is fixed after allocation; index vs pointer performance is not guaranteed; vector growth factor is implementation-dependent; one-past pointer cannot be dereferenced; ownership and capacity preconditions; check reverse loop explanation for exact pointer positions. Paired German fixes must be explicit. No merge/deploy.
