@@ -113,6 +113,9 @@ def audit(paths, read):
             if fragment and t in pages and not pages[t].redirect:
                 if t.removeprefix('de/') in ('script.html', 'phys-script.html', 'linalg-script.html', 'pdf.html') and fragment.startswith('p'):
                     continue
+                # My StudyHub sections (my-plan, my-history, my-suggestions, ...) are rendered by assets/my.js.
+                if t.removeprefix('de/') == 'account.html' and fragment.startswith('my-'):
+                    continue
                 if fragment not in pages[t].ids:
                     problems.add(f'anchor {p} -> {raw}: missing #{fragment}')
     expected = {url(p) for p in live} | {BASE + 'chemie/'}
