@@ -9,6 +9,11 @@ RewriteCond %{HTTP:Authorization} .
 RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 RewriteRule ^mcp/?$ api/mcp.php [L,QSA]
 RewriteRule ^(?:\.well-known/oauth-protected-resource/mcp|mcp/\.well-known/oauth-protected-resource)$ api/mcp.php?meta=1 [L]
+# Sign-in gate (approved by Mridul 4 Dec 2026, #177): learning content is for signed-in ETH students.
+# Public: both homepages, sign-in, privacy, about, credits, help, offline page, shared design/code files in assets/
+# (not its content data), api/ (checks its own logins), the AI connector and its consent page, service worker,
+# manifest, robots and sitemap. Everything else goes through api/gate.php, which checks the sign-in cookie.
+RewriteRule !^(?:(?:de/)?(?:index|signin|privacy|about|credits|help|offline)(?:\.html)?|de/?|api/.*|oauth/.*|mcp(?:/.*)?|\.well-known/.*|sw\.js|manifest\.webmanifest|robots\.txt|sitemap\.xml|[^/]+\.(?:png|ico|svg)|assets/(?!video/|script-deck\.js|.*\.json$).*)?$ api/gate.php [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f
