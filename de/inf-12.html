@@ -356,11 +356,11 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 
 <h2 id="s2-pointers">2. Zeiger (Skript 15.1)</h2>
 <div class="box">
-<p>Für einen Typ T ist <code>T*</code> der Typ <strong>Zeiger auf T</strong>. Sein Wert ist die <strong>Adresse</strong> eines Objekts vom Typ T (S. 179–180). Drei Operatoren gehören zusammen (S. 180–181):</p>
+<p>Für einen Typ T ist <code>T*</code> der Typ <strong>Zeiger auf T</strong>. Ein Zeiger auf ein lebendes Objekt enthält dessen <strong>Adresse</strong>; ein Zeiger kann auch null sein. Siehe S. 179–182 zu Zeigerwerten und Dereferenzierung. Drei Operatoren gehören zusammen (S. 180–181):</p>
 <ul>
   <li><code>&amp;x</code>, der <strong>Adressoperator</strong>: die Adresse des Objekts x; Typ <code>T*</code>.</li>
-  <li><code>*p</code>, der <strong>Dereferenzierungsoperator</strong>: das Objekt an der Adresse in p; Typ T und ein Lvalue, sodass du ihm etwas zuweisen kannst.</li>
-  <li><code>nullptr</code>, der <strong>Nullzeiger</strong>: Zeigt auf kein Objekt. Ihn zu dereferenzieren ist undefiniertes Verhalten, meist ein Absturz (S. 182).</li>
+  <li><code>*p</code>, der <strong>Dereferenzierungsoperator</strong>: das Objekt an der Adresse in p; ein Lvalue vom Typ T. Eine Zuweisung ist nur möglich, wenn er veränderbar ist.</li>
+  <li><code>nullptr</code>, der <strong>Nullzeiger</strong>: Zeigt auf kein Objekt. Ihn zu dereferenzieren ist undefiniertes Verhalten: Ein Absturz ist nicht garantiert (S. 182).</li>
 </ul>
 <p>Ein Zeiger auf T muss auf ein T zeigen: <code>std::string* q = p;</code> mit <code>int* p</code> ist ein Compilerfehler (S. 180). Die Merkhilfe von S. 182: Lies <code>T *p</code> als „<code>*p</code> ist ein T“. In einer Deklaration <code>T *a, *b</code> braucht jeder Name seinen eigenen Stern.</p>
 </div>
@@ -448,7 +448,7 @@ p = &amp;b;         <span class="tk-c">// Zeile 7</span>
 <h2 id="s3-new">3. Dynamischer Speicher mit new (Skript 15.2)</h2>
 <p>Mit n Variablen vom Typ wagon hast du n Wagen. Um während des Programmlaufs mehr zu erzeugen, allozierst du selbst Speicher (S. 185–186):</p>
 <div class="box">
-<p><code>new T(...)</code> erzeugt ein neues Objekt vom Typ T, initialisiert es mit dem passenden Konstruktor und gibt seine Adresse vom Typ <code>T*</code> zurück. Das Objekt <strong>lebt, bis es ausdrücklich gelöscht wird</strong>: Anders als bei allen bisherigen Objekten wird es nicht freigegeben, wenn der Zeiger darauf seinen Gültigkeitsbereich verlässt. (Jedes <code>new</code> braucht ein passendes <code>delete</code>; das kommt in Lektion 13.)</p>
+<p><code>new T(...)</code> erzeugt ein neues Objekt vom Typ T, initialisiert es mit dem passenden Konstruktor und gibt seine Adresse vom Typ <code>T*</code> zurück. Zeigervariable und alloziertes Objekt haben getrennte Lebensdauern: Das Ende der Zeigervariablen gibt das Objekt nicht frei. Ein Besitzer muss es genau einmal freigeben. Lektion 13 zeigt, wie <code>new</code> und <code>delete</code> zusammengehören (S. 199–201).</p>
 </div>
 <p>Beispiel 15.18, beliebig viele Wagen. Der Zeiger <code>last</code> zeigt immer auf den letzten Wagen, sodass ein neuer direkt angehängt werden kann:</p>
 <pre class="code" data-run="1" data-stdin="4"><code><span class="tk-p">#include &lt;cassert&gt;</span>
@@ -551,7 +551,7 @@ p = &amp;b;         <span class="tk-c">// Zeile 7</span>
   <li>in der Liste: <code>begin()</code> ist <code>iterator(head)</code>, <code>end()</code> ist <code>iterator(nullptr)</code>, der „Platz hinter dem letzten Knoten“.</li>
 </ul>
 </div>
-<p>Jetzt ist das Geheimnis aus Lektion 11 gelüftet: Ein Iterator ist ein kleines Objekt, das einen Zeiger verpackt, und <code>*it</code> und <code>++it</code> sind Memberfunktionen, die ihm folgen. Mit diesen Teilen funktioniert unsere Liste mit der bereichsbasierten for-Schleife (S. 196). Programmieraufgabe 4 baut sie.</p>
+<p>Jetzt ist das Geheimnis aus Lektion 11 gelüftet: Ein Iterator ist ein kleines Objekt, das einen Zeiger verpackt, und <code>*it</code> und <code>++it</code> sind Memberfunktionen, die ihm folgen. Damit funktioniert unsere Liste mit der bereichsbasierten <code>for</code>-Schleife (S. 196). Dereferenzieren und Inkrementieren setzen einen lebenden aktuellen Knoten voraus. Vergleiche mit <code>end()</code>, um anzuhalten; dereferenziere und erhöhe <code>end()</code> nie. Die Schleife allein bedeutet nicht, dass der Iterator die stärkeren Anforderungen aller Standardalgorithmen erfüllt. Programmieraufgabe 4 baut ihn.</p>
 <div class="box"><h3 id="we-3">Durchgerechnetes Beispiel 3: Wohin zeigt end()?</h3>
 <ol class="gq">
   <li>Wie oft läuft für die Liste head → 3 → 9 der Rumpf von <code>for (auto it = l.begin(); it != l.end(); ++it)</code>, und welche Knoten besucht it.node?
@@ -665,7 +665,7 @@ p = &amp;b;         <span class="tk-c">// Zeile 7</span>
   <li><strong>Tests.</strong>
   <details><summary>Meine Antwort</summary><div><p>Die 1 bis 4 des Skripts; ein einzelner Wagen (die Aufbauschleife läuft nicht); Zahlen nicht sortiert (der Zug behält die Eingabereihenfolge); gleiche Zahlen; ein längerer Zug in absteigender Reihenfolge.</p></div></details></li>
   <li><strong>Der Speicher der Wagen wird nie freigegeben. Ist das hier ein Problem?</strong>
-  <details><summary>Meine Antwort</summary><div><p>Nicht bei diesem kurzen Programm: Das Betriebssystem holt beim Ende alles zurück. Bei einem lange laufenden Programm wäre es ein Speicherleck. Lektion 13 ergänzt <code>delete</code>.</p></div></details></li>
+  <details><summary>Meine Antwort</summary><div><p>Ja. Diese Lehrversion gibt die allozierten Knoten absichtlich nicht frei. Bei einem kurzen Prozess fällt das vielleicht nicht auf, aber im Programm bleibt es ein Speicherleck. Lektion 13 zeigt, wie der Besitzer jeden Knoten freigibt (S. 199–201).</p></div></details></li>
 </ol>
 <p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-tail">einen Zeiger auf den letzten Knoten behalten</a> <a class="mvl" href="inf-method.html#p-nodewalk">die Knoten durchlaufen</a></p>
 <div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
@@ -678,7 +678,7 @@ p = &amp;b;         <span class="tk-c">// Zeile 7</span>
 <div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
 <ol>
   <li><p><strong>Stufe 1 (1 Min.).</strong> Was ist beim Zug 1 → 2 → 3 der Wert von <code style="white-space:nowrap">first-&gt;next-&gt;next-&gt;next</code>?</p>
-  <details><summary>Antwort</summary><div><p>nullptr: Der Haken von Wagen 3 hängt frei. Ein weiteres <code style="white-space:nowrap">-&gt;id</code> würde abstürzen.</p></div></details></li>
+  <details><summary>Antwort</summary><div><p>nullptr: Der Haken von Wagen 3 hängt frei. Ein weiteres <code style="white-space:nowrap">-&gt;id</code> würde einen Nullzeiger dereferenzieren. Das ist undefiniertes Verhalten (S. 182).</p></div></details></li>
   <li><p><strong>Stufe 2 (3 Min.).</strong> Den Zug rückwärts ausgeben? (Tipp: Baue ihn anders.)</p>
   <details><summary>Antwort</summary><div><p>Setze jeden neuen Wagen vorne hin: <code>wagon* w = new wagon(id); w-&gt;next = first; first = w;</code>. Dann gibt der normale Durchlauf in umgekehrter Eingabereihenfolge aus. Das ist push_front.</p></div></details></li>
   <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe beide Schleifen bei geschlossenen Antworten im Editor oben und drücke auf Prüfen.</p>
