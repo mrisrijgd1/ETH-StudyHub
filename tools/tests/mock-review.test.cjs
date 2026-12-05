@@ -4,9 +4,11 @@ const path = require('node:path');
 const root = path.join(__dirname, '../..');
 const js = fs.readFileSync(path.join(root, 'assets/mock.js'), 'utf8');
 const exams = JSON.parse(fs.readFileSync(path.join(root, 'assets/mock-exams.json'), 'utf8'));
+// The live list is empty since the VMP request (Dec 2026); the helpers are tested on a made-up exam record.
+const FIXTURE = [{id: 'fixture-exam', s: 'linalg', t: 'Fixture exam', tasks: [['1', 10], ['2', 16]], review: {'2': ['linalg-15.html']}}];
 function helpers(de) {
   const context = vm.createContext({DE: de, L: (en, german) => de ? german : en,
-    exam: id => exams.find(e => e.id === id),
+    exam: id => FIXTURE.find(e => e.id === id),
     esc: s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')});
   vm.runInContext(js.slice(js.indexOf('  function missedTasks('), js.indexOf('  function hist()')), context);
   return context;
@@ -18,7 +20,7 @@ test('only explicitly scored valid missed tasks', () => {
 });
 test('mapped lesson links, no fabricated mapping, old history supported', () => {
   const h = helpers(false), de = helpers(true);
-  const record = {id:'linalg-i-hs21-exam-winter-session-early-2022', s:'linalg', missed:['2','999','<script>']};
+  const record = {id:'fixture-exam', s:'linalg', missed:['2','999','<script>']};
   assert.match(h.reviewLinks(record), /linalg-15\.html/);
   assert.match(h.reviewLinks(record), /No verified lesson mapping yet/);
   assert.doesNotMatch(h.reviewLinks(record), /<script>/);

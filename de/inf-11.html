@@ -271,23 +271,19 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <ol>
 <li><a href="#ct-1">Programmieraufgabe 1: Wer hat bestanden? (Skript Beispiele 14.3 und 14.5)</a></li>
 <li><a href="#ct-2">Programmieraufgabe 2: einen Teil negieren (Skript Beispiel 14.7)</a></li>
-<li><a href="#ct-3">Programmieraufgabe 3: gemeinsame Tage effizient finden (Informatikprüfung Sommer 2019, Aufgabe 9 (b), 8 Punkte)</a></li>
 <li><a href="#ct-4">Programmieraufgabe 4: in einer Liste ersetzen (Skript S. 175, „replace(c, e1, e2)“)</a></li>
 <li><a href="#why-it-s-cool">Was daran spannend ist</a></li>
 </ol></li>
 <li><a href="#worked-examples">Gemischte Beispiele vor den Übungen</a>
 <ol>
-<li><a href="#we-3">Beispiel 3: die Textaufgabe mit einem const_iterator (Informatikprüfung Sommer 2019, Aufgabe 6)</a></li>
 <li><a href="#we-4">Beispiel 4: Kopie oder Referenz in einer bereichsbasierten for-Schleife?</a></li>
 </ol></li>
 <li><a href="#exercises">Übungen</a>
 <ol>
-<li><a href="#ex-1">Übung 1 (Informatikprüfung Sommer 2019, Aufgabe 9 (a), alte Prüfung) · 3 Punkte</a></li>
 <li><a href="#ex-2">Übung 2 (konstante Iteratoren, nach Skript S. 176–177) · 4 Punkte</a></li>
 <li><a href="#ex-3">Übung 3 (Container auswählen) · 4 Punkte</a></li>
 <li><a href="#ex-4">Übung 4 (Was wird ausgegeben?) · 4 Punkte</a></li>
 <li><a href="#ex-5">Übung 5 (richtig oder falsch) · 4 Punkte</a></li>
-<li><a href="#ex-6">Übung 6 (Prüfungsaufgabe am Computer: kleinstes gemeinsames Vielfaches eines Bereichs, Informatikprüfung Winter 2012/13, Aufgabe 4, angepasst) · 8 Punkte</a></li>
 </ol></li>
 <li><a href="#exam-challenge">Prüfungsaufgaben (optional)</a><ol><li><a href="#exam-challenge-1">Aufgabe 1: Iterator-Gültigkeit und Referenzsemantik</a></li><li><a href="#exam-challenge-2">Aufgabe 2: verschiedene sortierte Werte mit Iteratoren zählen</a></li><li><a href="#exam-challenge-3">Aufgabe 3: sortierte Iteratorbereiche ohne Duplikate zusammenführen</a></li></ol></li>
 <li><a href="#summary">Zusammenfassung: Was aus Lektion 11 bleibt</a>
@@ -716,143 +712,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 </ol></div>
 </div>
 
-<div class="task" id="task-3"><h3 id="ct-3">Programmieraufgabe 3: gemeinsame Tage effizient finden (Informatikprüfung Sommer 2019, Aufgabe 9 (b), 8 Punkte)</h3>
-<p>Bob notierte die Tage des Jahres, an denen er Programmieraufgaben bearbeitete, für 2017 und 2018. Wie viele Tage kommen in beiden Listen vor? Keine Liste enthält einen Tag zweimal. Teil (a) der Prüfung verwendete zwei verschachtelte Indexschleifen (Übung 1). Teil (b): Sortiere zuerst beide Vektoren mit <code>std::sort</code>, durchlaufe sie dann mit <strong>je einem Iterator</strong> nebeneinander, sodass jeder Vektor nur einmal durchlaufen wird. Beispiel: {1, 35, 90, 5, 27, 3} und {5, 90, 7, 27, 35, 101} haben 4 gemeinsame Elemente, {5, 27, 35, 90}.</p>
-<div class="need"><span class="label">Das brauchst du</span><p><code>std::sort(v.begin(), v.end())</code> aus <code>&lt;algorithm&gt;</code> (<a class="xl" href="#s4-algorithms">Abschnitt 4</a>), zwei Iteratoren und die Endprüfung für jeden.</p></div>
-<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
-<ul>
-  <li><strong>Gegeben:</strong> zwei Vektoren ohne Duplikate; sie dürfen geändert werden (Übergabe per Referenz, nicht const).</li>
-  <li><strong>Am Ende muss gelten:</strong> Die Grösse der Schnittmenge.</li>
-  <li><strong>Die Lücke:</strong> Welcher Iterator darf in zwei sortierten Listen sicher weitergehen, wenn sich die Elemente unterscheiden?</li>
-</ul></div>
-<p><strong>Versuch es selbst:</strong> Vervollständige die Funktion, dann drücke <em>Prüfen</em>. Eingabe: n und n Zahlen, m und m Zahlen.</p>
-<pre class="code" data-tests="[{&quot;in&quot;:&quot;6 1 35 90 5 27 3 6 5 90 7 27 35 101&quot;,&quot;out&quot;:&quot;4&quot;},{&quot;in&quot;:&quot;0 3 1 2 3&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;3 1 2 3 3 4 5 6&quot;,&quot;out&quot;:&quot;0&quot;},{&quot;in&quot;:&quot;3 3 2 1 3 1 2 3&quot;,&quot;out&quot;:&quot;3&quot;},{&quot;in&quot;:&quot;1 5 1 5&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;5 10 20 30 40 50 3 50 5 30&quot;,&quot;out&quot;:&quot;2&quot;}]"><code><span class="tk-p">#include &lt;algorithm&gt;</span>
-<span class="tk-p">#include &lt;iostream&gt;</span>
-<span class="tk-p">#include &lt;vector&gt;</span>
-
-<span class="tk-k">using</span> Iterator = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;::iterator;
-
-<span class="tk-c">// PRE:  Kein Vektor enthält ein Element zweimal</span>
-<span class="tk-c">// POST: Gibt die Anzahl der Elemente zurück, die in beiden Vektoren vorkommen;</span>
-<span class="tk-c">//       vec1 und vec2 sind danach sortiert</span>
-<span class="tk-k">int</span> efficiently_calculate_intersection(<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; vec1,
-                                       <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; vec2) {
-  <span class="tk-c">// TODO: beide Vektoren sortieren</span>
-  Iterator vec1It = vec1.begin();
-  Iterator vec2It = vec2.begin();
-  <span class="tk-k">int</span> number_matching_elements = 0;
-  <span class="tk-c">// TODO: beide Vektoren parallel durchlaufen</span>
-  <span class="tk-k">return</span> number_matching_elements;
-}
-
-<span class="tk-k">int</span> main() {
-  <span class="tk-k">int</span> n, m;
-  <span class="tk-k">std</span>::cin &gt;&gt; n;
-  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; a(n);
-  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) <span class="tk-k">std</span>::cin &gt;&gt; a[i];
-  <span class="tk-k">std</span>::cin &gt;&gt; m;
-  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; b(m);
-  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; m; ++i) <span class="tk-k">std</span>::cin &gt;&gt; b[i];
-  <span class="tk-k">std</span>::cout &lt;&lt; efficiently_calculate_intersection(a, b) &lt;&lt; <span class="tk-s">"\n"</span>;
-  <span class="tk-k">return</span> 0;
-}</code></pre>
-<ol class="gq">
-  <li><strong>Beide sortiert; <code>*vec1It &lt; *vec2It</code>. Warum darf vec1It weitergehen?</strong>
-  <details><summary>Meine Antwort</summary><div><p>Alles, was in vec2 noch vor uns liegt, ist ≥ *vec2It &gt; *vec1It. Also kann *vec1It nicht mehr in vec2 vorkommen: Überspringe es. Symmetrisch für &gt;.</p></div></details></li>
-  <li><strong>Und wenn sie gleich sind?</strong>
-  <details><summary>Meine Antwort</summary><div><p>Ein gemeinsames Element: Zähle es und setze beide weiter (keine Duplikate, also kommt keines erneut vor).</p></div></details></li>
-  <li><strong>Die Schleifenbedingung?</strong>
-  <details><summary>Meine Antwort</summary><div><p><code>vec1It != vec1.end() &amp;&amp; vec2It != vec2.end()</code>: Sobald eine Liste aufgebraucht ist, sind keine weiteren Übereinstimmungen möglich, und das Dereferenzieren eines Enditerators ist verboten.</p></div></details></li>
-  <li><strong>Schreibe die Funktion.</strong>
-  <details><summary>Antwort (von StudyHub erstellt; keine offizielle Lösung vorhanden; durch Kompilieren geprüft)</summary><div>
-<p><em>Rahmen:</em> Sortieren; dann eine Schleife mit drei Fällen, die jeweils mindestens einen Iterator weitersetzen.</p>
-<div class="sp">
-<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
-<div class="sp-row"><div class="sp-story"><p>Bringe beide Reihen in Ordnung, die kleinsten zuerst.</p></div><div class="sp-formal">
-<pre class="code"><code><span class="tk-k">std</span>::sort(vec1.begin(), vec1.end());
-<span class="tk-k">std</span>::sort(vec2.begin(), vec2.end());</code></pre>
-</div></div>
-<div class="sp-row"><div class="sp-story"><p>Eine Markierung auf jeder Reihe. Solange keine Markierung ihre Reihe verlassen hat: Die Markierung beim kleineren Element geht weiter; sind beide Elemente gleich, zähle eins und beide gehen weiter.</p></div><div class="sp-formal">
-<pre class="code"><code><span class="tk-k">while</span> (vec1It != vec1.end() &amp;&amp; vec2It != vec2.end()) {
-  <span class="tk-k">if</span> (*vec1It &lt; *vec2It) {
-    ++vec1It;
-  } <span class="tk-k">else</span> <span class="tk-k">if</span> (*vec1It &gt; *vec2It) {
-    ++vec2It;
-  } <span class="tk-k">else</span> {
-    ++number_matching_elements;
-    ++vec1It;
-    ++vec2It;
-  }
-}</code></pre>
-</div></div>
-</div>
-<details><summary>Das Programm am Stück</summary><div>
-<pre class="code" data-run="1" data-stdin="6 1 35 90 5 27 3 6 5 90 7 27 35 101"><code><span class="tk-p">#include &lt;algorithm&gt;</span>
-<span class="tk-p">#include &lt;iostream&gt;</span>
-<span class="tk-p">#include &lt;vector&gt;</span>
-
-<span class="tk-k">using</span> Iterator = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;::iterator;
-
-<span class="tk-c">// PRE:  Kein Vektor enthält ein Element zweimal</span>
-<span class="tk-c">// POST: Gibt die Anzahl der Elemente zurück, die in beiden Vektoren vorkommen;</span>
-<span class="tk-c">//       vec1 und vec2 sind danach sortiert</span>
-<span class="tk-k">int</span> efficiently_calculate_intersection(<span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; vec1,
-                                       <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; vec2) {
-  <span class="tk-k">std</span>::sort(vec1.begin(), vec1.end());
-  <span class="tk-k">std</span>::sort(vec2.begin(), vec2.end());
-  Iterator vec1It = vec1.begin();
-  Iterator vec2It = vec2.begin();
-  <span class="tk-k">int</span> number_matching_elements = 0;
-  <span class="tk-k">while</span> (vec1It != vec1.end() &amp;&amp; vec2It != vec2.end()) {
-    <span class="tk-k">if</span> (*vec1It &lt; *vec2It) {
-      ++vec1It;
-    } <span class="tk-k">else</span> <span class="tk-k">if</span> (*vec1It &gt; *vec2It) {
-      ++vec2It;
-    } <span class="tk-k">else</span> {
-      ++number_matching_elements;
-      ++vec1It;
-      ++vec2It;
-    }
-  }
-  <span class="tk-k">return</span> number_matching_elements;
-}
-
-<span class="tk-k">int</span> main() {
-  <span class="tk-k">int</span> n, m;
-  <span class="tk-k">std</span>::cin &gt;&gt; n;
-  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; a(n);
-  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) <span class="tk-k">std</span>::cin &gt;&gt; a[i];
-  <span class="tk-k">std</span>::cin &gt;&gt; m;
-  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; b(m);
-  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; m; ++i) <span class="tk-k">std</span>::cin &gt;&gt; b[i];
-  <span class="tk-k">std</span>::cout &lt;&lt; efficiently_calculate_intersection(a, b) &lt;&lt; <span class="tk-s">"\n"</span>;
-  <span class="tk-k">return</span> 0;
-}</code></pre>
-<pre class="out"><code>4</code></pre>
-</div></details></div></details></li>
-  <li><strong>Tests.</strong>
-  <details><summary>Meine Antwort</summary><div><p>Das Prüfungsbeispiel; ein leerer Vektor; kein gemeinsames Element; identische Mengen in unterschiedlicher Reihenfolge; je ein Element; verschieden lange Listen, bei denen das letzte Element übereinstimmt (50), was prüft, dass die Schleife nicht zu früh endet.</p></div></details></li>
-  <li><strong>Warum ist das schneller als Teil (a)?</strong>
-  <details><summary>Meine Antwort</summary><div><p>Verschachtelte Schleifen vergleichen jedes Paar: n · m Vergleiche. Nach dem Sortieren setzt jeder Schritt mindestens einen Iterator weiter, also braucht der Durchlauf höchstens n + m Schritte. Das Sortieren selbst kostet etwa n log n (Algorithmenvorlesung), bei langen Listen immer noch viel weniger als n · m.</p></div></details></li>
-</ol>
-<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-merge">zwei Iteratoren nebeneinander</a> <a class="mvl" href="inf-method.html#p-itloop">Iteratorschleife</a></p>
-<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
-<ol>
-  <li><strong>Zuerst sortieren,</strong> mit der gegebenen Signatur.</li>
-  <li><strong>Bedingung: Beide Iteratoren sind nicht an ihrem Ende.</strong></li>
-  <li><strong>Drei Fälle, jeder setzt etwas weiter;</strong> sonst endet die Schleife nie.</li>
-</ol>
-<p>Kurz: „Der kleinere geht weiter; bei Gleichheit zählen, beide weiter“.</p></div>
-<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
-<ol>
-  <li><p><strong>Stufe 1 (1 Min.).</strong> Verfolge den Durchlauf für {1, 4, 6} und {4, 5, 6}: Welcher Iterator bewegt sich bei jedem Schritt?</p>
-  <details><summary>Antwort</summary><div><p>1 &lt; 4: erster. 4 = 4: zählen, beide. 6 &gt; 5: zweiter. 6 = 6: zählen, beide. Erster am Ende: Stopp. Ergebnis 2.</p></div></details></li>
-  <li><p><strong>Stufe 2 (3 Min.).</strong> Ändere es so, dass die gemeinsamen Elemente in einen Vektor <code>common</code> eingefügt statt gezählt werden.</p>
-  <details><summary>Antwort</summary><div><p>Im Gleichheitsfall: <code>common.push_back(*vec1It);</code>. Das Ergebnis ist sortiert.</p></div></details></li>
-  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe bei geschlossenen Antworten die Funktion im Editor oben und drücke Prüfen.</p>
-  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
-</ol></div>
-</div>
+<div class="task" id="task-3"><!-- removed: old exam item (VMP, Dec 2026) --></div>
 
 <div class="task" id="task-4"><h3 id="ct-4">Programmieraufgabe 4: in einer Liste ersetzen (Skript S. 175, „replace(c, e1, e2)“)</h3>
 <p>Das Skript nennt replace(c, e1, e2), das jedes e1 in c durch e2 ersetzt, unter den Operationen, die Iteratoren ermöglichen. Schreibe es für eine <code>std::list&lt;int&gt;</code>, die überhaupt keinen Index hat. Das Programm liest n Zahlen mit <code>push_back</code> in eine Liste, ersetzt, setzt dann n mit <code>push_front</code> vorne an und gibt die Liste aus.</p>
@@ -971,22 +831,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <p>Dank Iteratoren funktioniert ein einziges <code>std::sort</code> für einen Vektor, ein Array und einen String. Vor der Standard Template Library brauchte jeder Container seine eigene Version jedes Algorithmus. Das sind $M \cdot N$ Code-Stücke für $M$ Algorithmen und $N$ Container. Alexander Stepanovs Idee, die 1994 in den Entwurf des C++-Standards aufgenommen wurde, war, Algorithmen nur mit Iteratoren kommunizieren zu lassen. Dann genügen $M + N$ Stücke: Jeder Container bietet <code>begin</code> und <code>end</code> an, und jeder Algorithmus läuft vom einen zum anderen. Mit einer Funktion auf einem Bereich nutzt du dieses Entwurfsprinzip.</p>
 
 <h2 id="worked-examples">Gemischte Beispiele vor den Übungen</h2>
-<div class="box"><h3 id="we-3">Durchgerechnetes Beispiel 3: die Textaufgabe mit einem const_iterator (Informatikprüfung Sommer 2019, Aufgabe 6)</h3>
-<p>In <a class="xl" href="inf-06.html#ct-4">Lektion 6</a> hast du <code>modify</code> geschrieben: alle Buchstaben grossschreiben und Folgen von Leerzeichen auf eines reduzieren. Das Prüfungsgerüst verwendete <code>using text = std::vector&lt;char&gt;;</code> und durchlief die Eingabe so:</p>
-<pre class="code"><code>text modify(<span class="tk-k">const</span> text&amp; str) {
-  text modStr;
-  <span class="tk-k">bool</span> space_seen = <span class="tk-k">false</span>;
-  <span class="tk-k">for</span> (text::const_iterator sIt = str.begin(); sIt != str.end(); ++sIt) {
-    <span class="tk-c">// ... *sIt ist das aktuelle Zeichen ...</span>
-  }
-  <span class="tk-k">return</span> modStr;
-}</code></pre>
-<ol class="gq">
-  <li>Warum ein const_iterator?
-  <details><summary>Antwort</summary><div><p>str ist eine konstante Referenz, also liefert <code>str.begin()</code> einen const_iterator; ein normaler Iterator würde nicht kompilieren (Abschnitt 5). Wir lesen str nur und bauen modStr auf.</p></div></details></li>
-  <li>Wie lässt sich die Indexversion aus Lektion 6 übertragen?
-  <details><summary>Antwort</summary><div><p>Jedes <code>str[i]</code> wird zu <code>*sIt</code>; der Schleifenkopf wird zur Iterator-Schleife. Der Rumpf (Buchstabe? Ziffer? Leerzeichen?) bleibt genau gleich.</p></div></details></li>
-</ol></div>
+<!-- removed: old exam item (VMP, Dec 2026) -->
 
 <div class="box"><h3 id="we-4">Durchgerechnetes Beispiel 4: Kopie oder Referenz in einer bereichsbasierten for-Schleife?</h3>
 <pre class="code"><code><span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt; v = {1, 2, 3};
@@ -1006,24 +851,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
   <p><strong>Selbstbewertung:</strong> Verwende die angegebenen Punkte; die Übungen 1–6 ergeben 27 Punkte. <strong>22 von 27, wobei Übung 6 jeden Test bestehen muss, und du bist fertig</strong> mit Lektion 11. Übung 6 ist die Prüfungsaufgabe am Computer: Ohne sie reichen Multiple Choice und Ablaufverfolgung nie für „fertig“.</p>
 </div>
 
-<h3 id="ex-1">Übung 1 (Informatikprüfung Sommer 2019, Aufgabe 9 (a), alte Prüfung) · 3 Punkte</h3>
-<p>Vervollständige Bobs erste Version mit zwei Indexschleifen:</p>
-<pre class="code"><code><span class="tk-c">// PRE: Erhält zwei Vektoren, die Tage verschiedener Jahre erfassen</span>
-<span class="tk-c">// POST: Berechnet die Grösse der Schnittmenge der Vektoren</span>
-<span class="tk-k">int</span> calculate_intersection(<span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; vec1,
-                           <span class="tk-k">const</span> <span class="tk-k">std</span>::vector&lt;<span class="tk-k">int</span>&gt;&amp; vec2) {
-  ...
-  <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> vec1Ind = 0; vec1Ind &lt; vec1.size(); ++vec1Ind) {
-    <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> vec2Ind = 0; vec2Ind &lt; vec2.size(); ++vec2Ind) {
-      ...
-    }
-  }
-  <span class="tk-k">return</span> matches;
-}</code></pre>
-<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Akkumulator: Vergleiche jedes Paar und zähle gleiche; keine Duplikate, also wird jedes gemeinsame Element einmal gezählt.</p>
-<p><code>int matches = 0;</code> vor den Schleifen (1 Punkt); in der inneren Schleife <code>if (vec1[vec1Ind] == vec2[vec2Ind]) ++matches;</code> (2 Punkte). Die Funktion kann nicht sortieren, weil ihre Vektoren const sind: Deshalb hat Teil (b) die Signatur auf nicht-konstante Referenzen geändert.</p></div></details>
-
-<h3 id="ex-2">Übung 2 (konstante Iteratoren, nach Skript S. 176–177) · 4 Punkte</h3>
+<!-- removed: old exam item (VMP, Dec 2026) --><h3 id="ex-2">Übung 2 (konstante Iteratoren, nach Skript S. 176–177) · 4 Punkte</h3>
 <p><code>const std::vector&lt;int&gt; x = {1, 2, 3};</code> und <code>std::vector&lt;int&gt; y = {1, 2, 3};</code>. Welche Zeilen kompilieren? (Je 1 Punkt.)</p>
 <p>(a) <code>std::vector&lt;int&gt;::iterator it = x.begin();</code><br>(b) <code>std::vector&lt;int&gt;::const_iterator it = y.begin();</code><br>(c) <code>auto it = x.begin(); *it = 5;</code><br>(d) <code>for (auto it = y.cbegin(); it != y.cend(); ++it) std::cout &lt;&lt; *it;</code></p>
 <details><summary>Lösung</summary><div><p><em>Rahmen:</em> Ein konstanter Container liefert nur const_iteratoren; ein const_iterator liest nur.</p>
@@ -1055,79 +883,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <details><summary>Lösung</summary><div><p><em>Rahmen:</em> Abschnitte 2 und 3, je eine Regel.</p>
 <p>1. <strong>Falsch</strong>: end() zeigt hinter das letzte Element; Dereferenzieren ist nicht erlaubt. 2. <strong>Richtig</strong>. 3. <strong>Falsch</strong>: kein Indexzugriff. 4. <strong>Richtig</strong>: Genau dazu dienen Iteratoren (nur der Iteratortyp unterscheidet sich; mit <code>auto</code> nicht einmal dieser).</p></div></details>
 
-<h3 id="ex-6">Übung 6 (Prüfungsaufgabe am Computer: kleinstes gemeinsames Vielfaches eines Bereichs, Informatikprüfung Winter 2012/13, Aufgabe 4, angepasst) · 8 Punkte</h3>
-<p class="small"><strong>Prüfungsbedingungen:</strong> Keine Hinweise und keine Leitfragen. So ist die Aufgabe am Computer gestellt. Schreibe sie im Editor und drücke <em>Prüfen</em>. Sie zählt nur, wenn jeder Test besteht und du sie vor dem Öffnen der Lösung geschrieben hast. Die echte Prüfung bewertet auch mit Tests, die du nicht siehst. Probiere daher zuerst einen eigenen Randfall.</p>
-<p>Das <strong>kleinste gemeinsame Vielfache</strong> (kgV) positiver ganzer Zahlen $a$ und $b$ ist die kleinste positive ganze Zahl, die durch beide teilbar ist. Das kgV einer Folge ist die kleinste positive ganze Zahl, die durch alle ihre Zahlen teilbar ist. Zwei Tatsachen helfen: $\mathrm{lcm}(a_1, a_2, \dots, a_n) = \mathrm{lcm}(a_1, \mathrm{lcm}(a_2, \dots, a_n))$, und das kgV der <strong>leeren</strong> Folge ist 1. Schreibe beide Funktionen unten. <strong>Wie in der Prüfung:</strong> keine Bibliotheksfunktionen (also kein <code>std::lcm</code> oder <code>std::gcd</code>) und höchstens 4 Anweisungen pro Rumpf. Du darfst annehmen, dass alle Resultate in einen <code>unsigned int</code> passen.</p>
-<p class="small">Quelle: Informatikprüfung Winter 2012/13, Aufgabe 4 (12 + 14 von 120 Punkten). Die Prüfung übergab die Folge als Zeigerbereich (Lektion 14). Hier ist es ein Iteratorbereich eines Vektors, der genauso funktioniert: <code>*it</code>, <code>++it</code>, <code>it != end</code>.</p>
-<pre class="code" data-tests="[{&quot;in&quot;:&quot;3\n4 6 10&quot;,&quot;out&quot;:&quot;60&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;1\n7&quot;,&quot;out&quot;:&quot;7&quot;},{&quot;in&quot;:&quot;4\n1 2 3 4&quot;,&quot;out&quot;:&quot;12&quot;},{&quot;in&quot;:&quot;2\n12 18&quot;,&quot;out&quot;:&quot;36&quot;},{&quot;in&quot;:&quot;3\n5 7 11&quot;,&quot;out&quot;:&quot;385&quot;},{&quot;in&quot;:&quot;2\n6 6&quot;,&quot;out&quot;:&quot;6&quot;},{&quot;in&quot;:&quot;1\n1&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;2\n10 4&quot;,&quot;out&quot;:&quot;20&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
-<span class="tk-p">#include &lt;vector&gt;</span>
-
-<span class="tk-k">using</span> Iterator = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">unsigned</span> <span class="tk-k">int</span>&gt;::const_iterator;
-
-<span class="tk-c">// PRE: a, b &gt; 0</span>
-<span class="tk-c">// POST: Gibt die kleinste positive ganze Zahl zurück, die durch a und b teilbar ist</span>
-<span class="tk-k">unsigned</span> <span class="tk-k">int</span> lcm(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> a, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> b) {
-  <span class="tk-c">// höchstens 4 Anweisungen</span>
-}
-
-<span class="tk-c">// PRE: [begin, end) ist ein möglicherweise leerer Bereich positiver ganzer Zahlen</span>
-<span class="tk-c">// POST: Gibt das kleinste gemeinsame Vielfache aller Zahlen zurück</span>
-<span class="tk-k">unsigned</span> <span class="tk-k">int</span> sequence_lcm(Iterator begin, Iterator end) {
-  <span class="tk-c">// höchstens 4 Anweisungen</span>
-}
-
-<span class="tk-k">int</span> main() {
-  <span class="tk-k">int</span> n;
-  <span class="tk-k">std</span>::cin &gt;&gt; n;
-  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">unsigned</span> <span class="tk-k">int</span>&gt; v = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">unsigned</span> <span class="tk-k">int</span>&gt;(n);
-  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
-    <span class="tk-k">std</span>::cin &gt;&gt; v[i];
-  }
-  <span class="tk-k">std</span>::cout &lt;&lt; sequence_lcm(v.begin(), v.end()) &lt;&lt; <span class="tk-s">"\n"</span>;
-  <span class="tk-k">return</span> 0;
-}</code></pre>
-<details><summary>Lösung (StudyHub, kompiliert und getestet)</summary><div>
-<p><em>Rahmen:</em> Für <code>lcm</code> die einfachste korrekte Idee mit höchstens 4 Anweisungen: Probiere die Vielfachen $a, 2a, 3a, \dots$, bis eines durch $b$ teilbar ist. Das braucht höchstens $b$ Schritte, denn $b \cdot a$ ist durch beide teilbar. Beginne für den Bereich mit dem kgV der leeren Folge, 1, und beziehe jeweils ein Element ein: <code>result = lcm(result, *it)</code>. Kontrolle von Hand mit (4, 6, 10): kgV(1, 4) = 4, dann kgV(4, 6) = 12, dann kgV(12, 10) = 60. Ein schnelleres <code>lcm</code> nutzt den euklidischen Algorithmus aus Lektion 7: $\mathrm{lcm}(a, b) = a / \gcd(a, b) \cdot b$. Zuerst zu dividieren hält die Zahlen klein.</p>
-<pre class="code" data-run="1" data-stdin="3\n4 6 10"><code><span class="tk-p">#include &lt;iostream&gt;</span>
-<span class="tk-p">#include &lt;vector&gt;</span>
-
-<span class="tk-k">using</span> Iterator = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">unsigned</span> <span class="tk-k">int</span>&gt;::const_iterator;
-
-<span class="tk-c">// PRE: a, b &gt; 0</span>
-<span class="tk-c">// POST: Gibt die kleinste positive ganze Zahl zurück, die durch a und b teilbar ist</span>
-<span class="tk-k">unsigned</span> <span class="tk-k">int</span> lcm(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> a, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> b) {
-  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> m = a;          <span class="tk-c">// 1: die Vielfachen a, 2a, 3a, ...</span>
-  <span class="tk-k">while</span> (m % b != 0) {         <span class="tk-c">// 2: endet spätestens bei m = a*b</span>
-    m += a;                    <span class="tk-c">// 3</span>
-  }
-  <span class="tk-k">return</span> m;                    <span class="tk-c">// 4</span>
-}
-
-<span class="tk-c">// PRE: [begin, end) ist ein möglicherweise leerer Bereich positiver ganzer Zahlen</span>
-<span class="tk-c">// POST: Gibt das kleinste gemeinsame Vielfache aller Zahlen zurück</span>
-<span class="tk-k">unsigned</span> <span class="tk-k">int</span> sequence_lcm(Iterator begin, Iterator end) {
-  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> result = 1;                    <span class="tk-c">// 1: kgV des leeren Bereichs</span>
-  <span class="tk-k">for</span> (Iterator it = begin; it != end; ++it) {  <span class="tk-c">// 2</span>
-    result = lcm(result, *it);
-  }
-  <span class="tk-k">return</span> result;                              <span class="tk-c">// 3</span>
-}
-
-<span class="tk-k">int</span> main() {
-  <span class="tk-k">int</span> n;
-  <span class="tk-k">std</span>::cin &gt;&gt; n;
-  <span class="tk-k">std</span>::vector&lt;<span class="tk-k">unsigned</span> <span class="tk-k">int</span>&gt; v = <span class="tk-k">std</span>::vector&lt;<span class="tk-k">unsigned</span> <span class="tk-k">int</span>&gt;(n);
-  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
-    <span class="tk-k">std</span>::cin &gt;&gt; v[i];
-  }
-  <span class="tk-k">std</span>::cout &lt;&lt; sequence_lcm(v.begin(), v.end()) &lt;&lt; <span class="tk-s">"\n"</span>;
-  <span class="tk-k">return</span> 0;
-}</code></pre>
-<pre class="out"><code>60</code></pre>
-<p><strong>Bewertung (8 Punkte):</strong> <code>lcm</code> 3 (eine korrekte Methode, eine terminierende Schleife, die Anweisungsgrenze), <code>sequence_lcm</code> 5: 1 für den Start bei 1, sodass der leere Bereich ohne Sonderfall 1 ergibt, 2 für das Durchlaufen mit <code>!=</code>, <code>*</code> und <code>++</code> (<a class="xl" href="#s3-iterators">Abschnitt 3</a>), 2 für das Verknüpfen mit <code>lcm</code>. Ein Start bei <code>*begin</code> statt 1 dereferenziert <code>end</code> bei einem leeren Bereich. Das ist undefiniertes Verhalten, und der Test mit $n = 0$ erkennt es.</p>
-</div></details>
-
-<h2 id="exam-challenge">Prüfungsaufgaben (optional)</h2>
+<!-- removed: old exam item (VMP, Dec 2026) --><h2 id="exam-challenge">Prüfungsaufgaben (optional)</h2>
 <p>Selbstständige Übungen im Prüfungsstil, von StudyHub erstellt. Diese Punkte zählen nicht zur Punktzahl oder zum Abschluss der Lektion. Versuche jede Aufgabe ohne Hilfe und öffne dann ihre Lösung.</p>
 <h3 id="exam-challenge-1">Aufgabe 1: Gültigkeit von Iteratoren und Referenzsemantik · 6 Punkte</h3>
 <p>Jede Operation A–D läuft unabhängig mit einem frischen Vektor und Iterator. Entscheide, ob sie kompiliert und garantiert wohldefiniert ist. Gib bei gültigen Operationen den resultierenden Vektor und, falls dereferenziert, den Wert an. Begründe Fehler.</p>

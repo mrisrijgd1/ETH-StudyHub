@@ -270,7 +270,6 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <ol>
 <li><a href="#ct-1">Coding task 1: a train of any length (script Example 15.18)</a></li>
 <li><a href="#ct-2">Coding task 2: push_back and size (script Examples 16.2 and 16.3, p. 193)</a></li>
-<li><a href="#ct-3">Coding task 3: a sorted list with a sentinel (IFMP exam January 2017, task 8, 8 points)</a></li>
 <li><a href="#ct-4">Coding task 4: an iterator for our list (script Examples 16.7 to 16.13)</a></li>
 <li><a href="#why-it-s-cool">Why it's cool</a></li>
 </ol></li>
@@ -281,12 +280,9 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 </ol></li>
 <li><a href="#exercises">Exercises</a>
 <ol>
-<li><a href="#ex-1">Exercise 1 (Informatik exam summer 2019, task 2, parts (a), (b), (e), (f), old exam) · 6 points</a></li>
 <li><a href="#ex-2">Exercise 2 (const and pointers, after script p. 185) · 4 points</a></li>
 <li><a href="#ex-3">Exercise 3 (draw it: script Example 15.18) · 3 points</a></li>
-<li><a href="#ex-4">Exercise 4 (Informatik exam winter 2018/19, task 9, insert part, old exam) · our scoring: 4 points</a></li>
 <li><a href="#ex-5">Exercise 5 (true or false) · 4 points</a></li>
-<li><a href="#ex-6">Exercise 6 (exam task at the computer: are two lists equal? Informatik exam summer 2013, task 5, adapted) · 8 points</a></li>
 </ol></li>
 <li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Pointer aliases and lifetime</a></li><li><a href="#exam-challenge-2">Problem 2: Reverse links without allocation</a></li><li><a href="#exam-challenge-3">Problem 3: Transfer a node between ordered lists</a></li></ol></li>
 <li><a href="#summary">Summary: what to keep from lesson 12</a>
@@ -858,146 +854,7 @@ p = &amp;b;         <span class="tk-c">// line 7</span>
 </ol></div>
 </div>
 
-<div class="task" id="task-3"><h3 id="ct-3">Coding task 3: a sorted list with a sentinel (IFMP exam January 2017, task 8, 8 points)</h3>
-<p>A sorted list stores characters in increasing ASCII order. It always starts with an artificial first node holding <code>':'</code>, a <strong>sentinel</strong>, so that inserting needs no special case. <code>insert(k)</code> adds k and keeps the order; <code>print()</code> outputs the elements in order, without the sentinel. Inserting the characters of "ifmp16" one by one gives the output <code>16fimp</code>. (The exam writes 0 for the null pointer; that is older C++ and means nullptr.)</p>
-<div class="need"><span class="label">You'll need these</span><p>The walk (<a class="xl" href="#s4-lists">section 4</a>), push_front's one line <code>new lnode(e, …)</code>, and <code style="white-space:nowrap">p-&gt;next-&gt;key</code> read left to right (<a class="xl" href="#s2-pointers">section 2</a>).</p></div>
-<div class="frame"><span class="label">What the contract forces (before any idea)</span>
-<ul>
-  <li><strong>Given:</strong> a sorted list, always with the sentinel in front.</li>
-  <li><strong>Must hold at the end:</strong> k is in the list and the list is still sorted; print shows everything after the sentinel.</li>
-  <li><strong>The gap to fill:</strong> to insert, you must stop at the node <em>before</em> the place, because that node's next changes.</li>
-</ul></div>
-<p><strong>Try it yourself:</strong> complete <code>insert</code> and <code>print</code>, then press <em>Check</em>. Input: one word.</p>
-<pre class="code" data-tests="[{&quot;in&quot;:&quot;ifmp16&quot;,&quot;out&quot;:&quot;16fimp&quot;},{&quot;in&quot;:&quot;ba&quot;,&quot;out&quot;:&quot;ab&quot;},{&quot;in&quot;:&quot;a&quot;,&quot;out&quot;:&quot;a&quot;},{&quot;in&quot;:&quot;zzaa&quot;,&quot;out&quot;:&quot;aazz&quot;},{&quot;in&quot;:&quot;hello&quot;,&quot;out&quot;:&quot;ehllo&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
-<span class="tk-p">#include &lt;string&gt;</span>
-
-<span class="tk-k">struct</span> list_node {
-  list_node(<span class="tk-k">char</span> k, list_node* n) : key(k), next(n) {}
-  <span class="tk-k">char</span> key;
-  list_node* next;   <span class="tk-c">// 0 means: no next element</span>
-};
-
-<span class="tk-k">class</span> sorted_list {
-<span class="tk-k">public</span>:
-  <span class="tk-c">// POST: generates an empty list</span>
-  sorted_list() : sentinel(<span class="tk-k">new</span> list_node(<span class="tk-s">':'</span>, 0)) {}   <span class="tk-c">// sentinel</span>
-
-  <span class="tk-c">// POST: inserts k into *this so that *this remains sorted by increasing ASCII code</span>
-  <span class="tk-k">void</span> insert(<span class="tk-k">char</span> k) {
-    list_node* p = sentinel;
-    <span class="tk-c">// todo: walk p forward while the next key is smaller than k</span>
-    <span class="tk-c">// todo: insert a new node with k after p</span>
-  }
-
-  <span class="tk-c">// POST: prints all elements of *this, sorted by increasing ASCII code</span>
-  <span class="tk-k">void</span> print() <span class="tk-k">const</span> {
-    <span class="tk-c">// todo</span>
-    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">'\n'</span>;
-  }
-<span class="tk-k">private</span>:
-  list_node* sentinel;
-};
-
-<span class="tk-k">int</span> main() {
-  sorted_list l;
-  <span class="tk-k">std</span>::string s;
-  <span class="tk-k">std</span>::cin &gt;&gt; s;
-  <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt; s.length(); ++i)
-    l.insert(s[i]);
-  l.print();
-  <span class="tk-k">return</span> 0;
-}</code></pre>
-<ol class="gq">
-  <li><strong>Why does the walk look at <code style="white-space:nowrap">p-&gt;next-&gt;key</code> and not at <code style="white-space:nowrap">p-&gt;key</code>?</strong>
-  <details><summary>My answer</summary><div><p>The new node goes between p and p->next, so p must stop one node <em>before</em> the place: at the last node whose successor is not smaller than k. If p were on the first larger node, you couldn't reach the node before it any more: the list has no backward pointers.</p></div></details></li>
-  <li><strong>Why must <code>p-&gt;next != 0</code> come first in the condition?</strong>
-  <details><summary>My answer</summary><div><p>If p is the last node, <code style="white-space:nowrap">p-&gt;next-&gt;key</code> dereferences the null pointer. <code>&amp;&amp;</code> evaluates left to right and stops at the first false (lesson 3), so the second part is only evaluated when there is a next node.</p></div></details></li>
-  <li><strong>What would go wrong without the sentinel?</strong>
-  <details><summary>My answer</summary><div><p>Inserting in front of everything (like '1' into "fimp") would change head, not any node's next: a special case, like push_back's empty list. With the sentinel there is always a node before the place, even for the smallest character. (The sentinel ':' is never compared; the walk starts by looking at the node <em>after</em> it.)</p></div></details></li>
-  <li><strong>Write it.</strong>
-  <details><summary>Answer (official solution, IFMP January 2017; checked by compiling)</summary><div>
-<p><em>Frame:</em> walk p to the node before the place; one new node linked in with one assignment; print walks from the first real node.</p>
-<div class="sp">
-<div class="sp-head"><span class="label">The golem's steps</span><span class="label">What you write</span></div>
-<div class="sp-row"><div class="sp-story"><p>Start at the guard wagon. While there is a next wagon and its letter comes before k, step on.</p></div><div class="sp-formal">
-<pre class="code"><code><span class="tk-k">while</span> (p-&gt;next != 0 &amp;&amp; p-&gt;next-&gt;key &lt; k)
-  p = p-&gt;next;</code></pre>
-</div></div>
-<div class="sp-row"><div class="sp-story"><p>Make a wagon for k whose hook holds what p's hook held, then clip it to p.</p></div><div class="sp-formal">
-<pre class="code"><code>p-&gt;next = <span class="tk-k">new</span> list_node(k, p-&gt;next);</code></pre>
-</div></div>
-<div class="sp-row"><div class="sp-story"><p>Read out every letter after the guard wagon.</p></div><div class="sp-formal">
-<pre class="code"><code><span class="tk-k">for</span> (list_node* p = sentinel-&gt;next; p != 0; p = p-&gt;next)
-  <span class="tk-k">std</span>::cout &lt;&lt; p-&gt;key;</code></pre>
-</div></div>
-</div>
-<details><summary>The program in one piece</summary><div>
-<pre class="code" data-run="1" data-stdin="ifmp16"><code><span class="tk-p">#include &lt;iostream&gt;</span>
-<span class="tk-p">#include &lt;string&gt;</span>
-
-<span class="tk-k">struct</span> list_node {
-  list_node(<span class="tk-k">char</span> k, list_node* n) : key(k), next(n) {}
-  <span class="tk-k">char</span> key;
-  list_node* next;   <span class="tk-c">// 0 means: no next element</span>
-};
-
-<span class="tk-k">class</span> sorted_list {
-<span class="tk-k">public</span>:
-  <span class="tk-c">// POST: generates an empty list</span>
-  sorted_list() : sentinel(<span class="tk-k">new</span> list_node(<span class="tk-s">':'</span>, 0)) {}   <span class="tk-c">// sentinel</span>
-
-  <span class="tk-c">// POST: inserts k into *this so that *this remains sorted by increasing ASCII code</span>
-  <span class="tk-k">void</span> insert(<span class="tk-k">char</span> k) {
-    list_node* p = sentinel;
-    <span class="tk-k">while</span> (p-&gt;next != 0 &amp;&amp; p-&gt;next-&gt;key &lt; k)
-      p = p-&gt;next;
-    p-&gt;next = <span class="tk-k">new</span> list_node(k, p-&gt;next);
-  }
-
-  <span class="tk-c">// POST: prints all elements of *this, sorted by increasing ASCII code</span>
-  <span class="tk-k">void</span> print() <span class="tk-k">const</span> {
-    <span class="tk-k">for</span> (list_node* p = sentinel-&gt;next; p != 0; p = p-&gt;next)
-      <span class="tk-k">std</span>::cout &lt;&lt; p-&gt;key;
-    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">'\n'</span>;
-  }
-<span class="tk-k">private</span>:
-  list_node* sentinel;
-};
-
-<span class="tk-k">int</span> main() {
-  sorted_list l;
-  <span class="tk-k">std</span>::string s;
-  <span class="tk-k">std</span>::cin &gt;&gt; s;
-  <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt; s.length(); ++i)
-    l.insert(s[i]);
-  l.print();
-  <span class="tk-k">return</span> 0;
-}</code></pre>
-<pre class="out"><code>16fimp</code></pre>
-</div></details></div></details></li>
-  <li><strong>Tests.</strong>
-  <details><summary>My answer</summary><div><p>The exam's word (digits sort before letters in ASCII); two letters in reverse order (each insert goes to the front); a single letter (the list was empty); repeated letters (with <code>&lt;</code>, an equal key is inserted before the existing one; the output is the same); an ordinary word.</p></div></details></li>
-  <li><strong>Trace inserting '6' into ':' → '1' → 'f' → 'i'.</strong>
-  <details><summary>My answer</summary><div><p>p on ':': next key '1' &lt; '6', step. p on '1': next key 'f' is not &lt; '6', stop. The new node '6' gets next = 'f', and '1''s next becomes the new node: ':' → '1' → '6' → 'f' → 'i'.</p></div></details></li>
-</ol>
-<p class="moves">Patterns used: <a class="mvl" href="inf-method.html#p-sentinel">a sentinel removes the special case</a> <a class="mvl" href="inf-method.html#p-nodewalk">walk the nodes</a></p>
-<div class="exam"><span class="label">How to write this under exam pressure</span>
-<ol>
-  <li><strong>Insert after p:</strong> <code>p-&gt;next = new node(k, p-&gt;next);</code>, one line, no pointer lost.</li>
-  <li><strong>Walk to the node before the place,</strong> looking one ahead with <code style="white-space:nowrap">p-&gt;next-&gt;</code>.</li>
-  <li><strong>The null test comes first</strong> in the <code>&amp;&amp;</code>.</li>
-</ol>
-<p>In short: "look ahead, stop before, link in".</p></div>
-<div class="ladder"><span class="label">Your turn: the coding ladder</span>
-<ol>
-  <li><p><strong>Rung 1 (1 min).</strong> Which character in "ifmp16" ends up right after the sentinel, and why?</p>
-  <details><summary>Answer</summary><div><p>'1': digits have smaller ASCII codes than letters ('0' is 48, 'a' is 97).</p></div></details></li>
-  <li><p><strong>Rung 2 (3 min).</strong> Add <code>bool contains(char k) const</code>, which may stop early because the list is sorted.</p>
-  <details><summary>Answer</summary><div><p><code>list_node* p = sentinel-&gt;next; while (p != 0 &amp;&amp; p-&gt;key &lt; k) p = p-&gt;next; return p != 0 &amp;&amp; p-&gt;key == k;</code></p></div></details></li>
-  <li><p><strong>Rung 3 (4 min).</strong> With the answers closed, write insert and print in the editor above and press Check.</p>
-  <details><summary>Answer</summary><div><p>The program in one piece above.</p></div></details></li>
-</ol></div>
-</div>
+<div class="task" id="task-3"><!-- removed: old exam item (VMP, Dec 2026) --></div>
 
 <div class="task" id="task-4"><h3 id="ct-4">Coding task 4: an iterator for our list (script Examples 16.7 to 16.13)</h3>
 <p>Complete the inner class <code>our_list::iterator</code> and the functions <code>begin()</code> and <code>end()</code>. The program then adds k to every element with an iterator loop and prints the list with a range-based for; both only work once your iterator does.</p>
@@ -1242,23 +1099,7 @@ iterator end()   { <span class="tk-k">return</span> iterator(<span class="tk-k">
   <p><strong>Scoring yourself:</strong> use the points given; exercises 1–6 make 29 points. <strong>23 of 29, with Exercise 6 passing every test, and you're done</strong> with lesson 12. Exercise 6 is the exam task at the computer: without it, multiple choice and tracing alone never make "done".</p>
 </div>
 
-<h3 id="ex-1">Exercise 1 (Informatik exam summer 2019, task 2, parts (a), (b), (e), (f), old exam) · 6 points</h3>
-<p>Write the outputs (a), (b), (e) and (f). (Parts (c) and (d) use an array made with <code>new int[2]</code>; they come in lesson 14.)</p>
-<pre class="code"><code><span class="tk-k">int</span>* j = <span class="tk-k">new</span> <span class="tk-k">int</span>;
-*j = 2;
-<span class="tk-k">int</span>&amp; m = *j;
-m += 1;
-<span class="tk-k">std</span>::cout &lt;&lt; m &lt;&lt; <span class="tk-k">std</span>::endl;      <span class="tk-c">// Output (a)</span>
-<span class="tk-k">std</span>::cout &lt;&lt; *j &lt;&lt; <span class="tk-k">std</span>::endl;     <span class="tk-c">// Output (b)</span>
-
-<span class="tk-k">int</span> h = 9;
-<span class="tk-k">int</span>* o = &amp;h;
-<span class="tk-k">std</span>::cout &lt;&lt; h &lt;&lt; <span class="tk-k">std</span>::endl;      <span class="tk-c">// Output (e)</span>
-<span class="tk-k">std</span>::cout &lt;&lt; ++(*o) &lt;&lt; <span class="tk-k">std</span>::endl; <span class="tk-c">// Output (f)</span></code></pre>
-<details><summary>Solution</summary><div><p><em>Frame:</em> m is a second name for the int that j points to; o points to h. (1.5 points each, as in the exam.)</p>
-<p>(a) <strong>3</strong>: m is the new int, 2 + 1. (b) <strong>3</strong>: the same int through the pointer. (e) <strong>9</strong>. (f) <strong>10</strong>: <code>++(*o)</code> increments h through o and gives the new value. (In the exam, o was declared earlier; we declare it here so the fragment compiles on its own.)</p></div></details>
-
-<h3 id="ex-2">Exercise 2 (const and pointers, after script p. 185) · 4 points</h3>
+<!-- removed: old exam item (VMP, Dec 2026) --><h3 id="ex-2">Exercise 2 (const and pointers, after script p. 185) · 4 points</h3>
 <p><code>int a = 1; int b = 2;</code> Which lines compile? (1 point each)</p>
 <p>(a) <code>int const* p = &amp;a; p = &amp;b;</code><br>(b) <code>int const* p = &amp;a; *p = 5;</code><br>(c) <code>int* const p = &amp;a; *p = 5;</code><br>(d) <code>int* const p = &amp;a; p = &amp;b;</code></p>
 <details><summary>Solution</summary><div><p><em>Frame:</em> read right to left; the const right next to the name protects the pointer, the const next to int protects the int.</p>
@@ -1269,34 +1110,7 @@ m += 1;
 <details><summary>Solution</summary><div><p><em>Frame:</em> the invariant "last points to the last wagon".</p>
 <p>first(1) → 2 → 3 → nullptr, with last on wagon 3 (1 point). <code style="white-space:nowrap">first.next-&gt;next-&gt;id</code> is <strong>3</strong>, <code style="white-space:nowrap">last-&gt;next</code> is <strong>nullptr</strong> (1 point). <strong>Two</strong> wagons came from <code>new</code> (2 and 3); wagon 1 is the ordinary variable first (1 point).</p></div></details>
 
-<h3 id="ex-4">Exercise 4 (Informatik exam winter 2018/19, task 9, insert part, old exam) · our scoring: 4 points</h3>
-<p>Eve's contact list stores <code>contact</code> structs in a hash table: a vector <code>contacts</code> of n pointers, all nullptr at the start. A contact goes to index "phone number modulo n"; contacts with the same index form a linked list from that vector entry. Complete <code>insert</code>, which <em>prepends</em> the new contact to the list at its index.</p>
-<pre class="code"><code><span class="tk-k">struct</span> contact {
-  <span class="tk-k">std</span>::string name;      <span class="tk-c">// Contact's name</span>
-  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> number;   <span class="tk-c">// Contact's phone number</span>
-  contact* next;         <span class="tk-c">// Another contact (or nullptr)</span>
-};
-
-<span class="tk-k">class</span> contact_list {
-  <span class="tk-k">std</span>::vector&lt;contact*&gt; contacts;
-<span class="tk-k">public</span>:
-  <span class="tk-c">// POST: Initialises vector 'contacts' with 'size' null-pointers</span>
-  contact_list(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> size)
-    : contacts(<span class="tk-k">std</span>::vector&lt;contact*&gt;(size, <span class="tk-k">nullptr</span>)) {}
-
-  <span class="tk-c">// POST: The new contact was prepended to the contact list</span>
-  <span class="tk-k">void</span> insert(<span class="tk-k">std</span>::string&amp; name, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> number) {
-    ...  = number % contacts.size();
-    ...
-  }
-};</code></pre>
-<details class="hint"><summary>Hint</summary><div><p>contacts[idx] plays the role of head; prepending is push_front. contact has no constructor, so make it with braces: <code>new contact{name, number, …}</code>.</p></div></details>
-<details><summary>Solution</summary><div><p><em>Frame:</em> push_front, with <code>contacts[idx]</code> as the head pointer. (Written by StudyHub; no official solution exists; checked by compiling.)</p>
-<pre class="code"><code><span class="tk-k">unsigned</span> <span class="tk-k">int</span> idx = number % contacts.size();
-contacts[idx] = <span class="tk-k">new</span> contact{name, number, contacts[idx]};</code></pre>
-<p>The index (1 point); a new contact made with new (1 point) whose next is the old first contact at that index (1 point); the vector entry now points to it (1 point). The order is the same as in push_front: the old head is read before it is overwritten. The exam's second part, <code>remove</code>, needs <code>delete</code>: it is in lesson 13.</p></div></details>
-
-<h3 id="ex-5">Exercise 5 (true or false) · 4 points</h3>
+<!-- removed: old exam item (VMP, Dec 2026) --><h3 id="ex-5">Exercise 5 (true or false) · 4 points</h3>
 <ol>
   <li>An object created with <code>new</code> inside a function is released when the function ends.</li>
   <li><code>head = new lnode(e, head);</code> is correct also for an empty list.</li>
@@ -1306,128 +1120,7 @@ contacts[idx] = <span class="tk-k">new</span> contact{name, number, contacts[idx
 <details><summary>Solution</summary><div><p><em>Frame:</em> sections 2 to 4, one rule each.</p>
 <p>1. <strong>False</strong>: it lives until it is deleted; only the pointer variable disappears. 2. <strong>True</strong>: the new node's next becomes nullptr. 3. <strong>False</strong>: you walk i steps from head. 4. <strong>True</strong>: that is what the arrow means.</p></div></details>
 
-<h3 id="ex-6">Exercise 6 (exam task at the computer: are two lists equal? Informatik exam summer 2013, task 5, adapted) · 8 points</h3>
-<p class="small"><strong>Exam conditions:</strong> no hints and no guided questions. This is the task as the exam at the computer sets it. Write it in the editor and press <em>Check</em>. It counts only if every test passes, and only if you wrote it before opening the solution. The real exam also grades with tests you cannot see, so try one edge case of your own first.</p>
-<p>Two lists are <strong>equal</strong> if they store the same sequence of values: the same length, and the same value at every position. Write the equality test as a global <code>operator==</code>. The list gives you its first node through <code>get_head()</code>, as in the exam. You may not change the class.</p>
-<p class="small">Source: Informatik exam summer 2013, task 5 (30 of 120 points). The exam's nodes were a class with <code>get_key()</code> and <code>get_next()</code>. Here they are this lesson's <code>lnode</code> with <code>value</code> and <code>next</code>. The task is the same.</p>
-<pre class="code" data-tests="[{&quot;in&quot;:&quot;3 1 2 3\n3 1 2 3&quot;,&quot;out&quot;:&quot;equal&quot;},{&quot;in&quot;:&quot;3 1 2 3\n2 1 2&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;2 1 2\n3 1 2 3&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;0\n0&quot;,&quot;out&quot;:&quot;equal&quot;},{&quot;in&quot;:&quot;1 5\n1 6&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;0\n1 0&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;4 7 7 7 7\n4 7 7 7 7&quot;,&quot;out&quot;:&quot;equal&quot;},{&quot;in&quot;:&quot;3 1 2 3\n3 1 9 3&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;3 1 2 3\n3 1 2 4&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;1 0\n0&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;3 9 2 3\n3 1 2 3&quot;,&quot;out&quot;:&quot;different&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
-
-<span class="tk-k">struct</span> lnode {
-  <span class="tk-k">int</span> value;
-  lnode* next;
-  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) {}
-};
-
-<span class="tk-k">class</span> our_list {
-  lnode* head;
-<span class="tk-k">public</span>:
-  our_list() : head(<span class="tk-k">nullptr</span>) {}
-  <span class="tk-c">// POST: returns a pointer to the first node (nullptr if empty)</span>
-  <span class="tk-k">const</span> lnode* get_head() <span class="tk-k">const</span> { <span class="tk-k">return</span> head; }
-  <span class="tk-c">// POST: element has been appended at the end</span>
-  <span class="tk-k">void</span> push_back(<span class="tk-k">int</span> element) {
-    <span class="tk-k">if</span> (head == <span class="tk-k">nullptr</span>) { head = <span class="tk-k">new</span> lnode(element, <span class="tk-k">nullptr</span>); <span class="tk-k">return</span>; }
-    lnode* n = head;
-    <span class="tk-k">while</span> (n-&gt;next != <span class="tk-k">nullptr</span>) n = n-&gt;next;
-    n-&gt;next = <span class="tk-k">new</span> lnode(element, <span class="tk-k">nullptr</span>);
-  }
-};  <span class="tk-c">// (the nodes are never deleted here: that is lesson 13)</span>
-
-<span class="tk-c">// POST: returns true if and only if l1 and l2</span>
-<span class="tk-c">//       store the same sequence of values</span>
-<span class="tk-k">bool</span> <span class="tk-k">operator</span>==(<span class="tk-k">const</span> our_list&amp; l1, <span class="tk-k">const</span> our_list&amp; l2) {
-  <span class="tk-c">// your code</span>
-}
-
-our_list read_list() {
-  our_list l;
-  <span class="tk-k">int</span> n;
-  <span class="tk-k">std</span>::cin &gt;&gt; n;
-  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
-    <span class="tk-k">int</span> x;
-    <span class="tk-k">std</span>::cin &gt;&gt; x;
-    l.push_back(x);
-  }
-  <span class="tk-k">return</span> l;
-}
-
-<span class="tk-k">int</span> main() {
-  our_list a = read_list();
-  our_list b = read_list();
-  <span class="tk-k">if</span> (a == b) {
-    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"equal\n"</span>;
-  } <span class="tk-k">else</span> {
-    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"different\n"</span>;
-  }
-  <span class="tk-k">return</span> 0;
-}</code></pre>
-<details><summary>Solution (StudyHub, compiled and tested)</summary><div>
-<p><em>Frame:</em> walk both lists side by side with two pointers, the list loop of <a class="xl" href="#s4-lists">section 4</a> twice. As long as both pointers are not <code>nullptr</code>: if the values differ, the lists differ; otherwise both move on. When the loop stops, at least one list has ended. They are equal only if <em>both</em> have ended. The case to watch is a list that is the beginning of the other, like (1, 2) and (1, 2, 3): every compared value agrees, and only the final check sees the difference.</p>
-<pre class="code" data-run="1" data-stdin="3 1 2 3\n2 1 2"><code><span class="tk-p">#include &lt;iostream&gt;</span>
-
-<span class="tk-k">struct</span> lnode {
-  <span class="tk-k">int</span> value;
-  lnode* next;
-  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) {}
-};
-
-<span class="tk-k">class</span> our_list {
-  lnode* head;
-<span class="tk-k">public</span>:
-  our_list() : head(<span class="tk-k">nullptr</span>) {}
-  <span class="tk-c">// POST: returns a pointer to the first node (nullptr if empty)</span>
-  <span class="tk-k">const</span> lnode* get_head() <span class="tk-k">const</span> { <span class="tk-k">return</span> head; }
-  <span class="tk-c">// POST: element has been appended at the end</span>
-  <span class="tk-k">void</span> push_back(<span class="tk-k">int</span> element) {
-    <span class="tk-k">if</span> (head == <span class="tk-k">nullptr</span>) { head = <span class="tk-k">new</span> lnode(element, <span class="tk-k">nullptr</span>); <span class="tk-k">return</span>; }
-    lnode* n = head;
-    <span class="tk-k">while</span> (n-&gt;next != <span class="tk-k">nullptr</span>) n = n-&gt;next;
-    n-&gt;next = <span class="tk-k">new</span> lnode(element, <span class="tk-k">nullptr</span>);
-  }
-};  <span class="tk-c">// (the nodes are never deleted here: that is lesson 13)</span>
-
-<span class="tk-c">// POST: returns true if and only if l1 and l2</span>
-<span class="tk-c">//       store the same sequence of values</span>
-<span class="tk-k">bool</span> <span class="tk-k">operator</span>==(<span class="tk-k">const</span> our_list&amp; l1, <span class="tk-k">const</span> our_list&amp; l2) {
-  <span class="tk-k">const</span> lnode* p = l1.get_head();
-  <span class="tk-k">const</span> lnode* q = l2.get_head();
-  <span class="tk-k">while</span> (p != <span class="tk-k">nullptr</span> &amp;&amp; q != <span class="tk-k">nullptr</span>) {
-    <span class="tk-k">if</span> (p-&gt;value != q-&gt;value) {
-      <span class="tk-k">return</span> <span class="tk-k">false</span>;           <span class="tk-c">// a position where they differ</span>
-    }
-    p = p-&gt;next;
-    q = q-&gt;next;
-  }
-  <span class="tk-k">return</span> p == <span class="tk-k">nullptr</span> &amp;&amp; q == <span class="tk-k">nullptr</span>;   <span class="tk-c">// equal only if both ended</span>
-}
-
-our_list read_list() {
-  our_list l;
-  <span class="tk-k">int</span> n;
-  <span class="tk-k">std</span>::cin &gt;&gt; n;
-  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
-    <span class="tk-k">int</span> x;
-    <span class="tk-k">std</span>::cin &gt;&gt; x;
-    l.push_back(x);
-  }
-  <span class="tk-k">return</span> l;
-}
-
-<span class="tk-k">int</span> main() {
-  our_list a = read_list();
-  our_list b = read_list();
-  <span class="tk-k">if</span> (a == b) {
-    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"equal\n"</span>;
-  } <span class="tk-k">else</span> {
-    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"different\n"</span>;
-  }
-  <span class="tk-k">return</span> 0;
-}</code></pre>
-<pre class="out"><code>different</code></pre>
-<p><strong>Marking (8 points):</strong> 2 for two pointers starting at the heads, 2 for the loop condition with <code>&amp;&amp;</code>, so no <code>nullptr</code> is ever dereferenced, 2 for comparing the values and moving both pointers, 2 for the final check that both lists have ended. The pointers must be <code>const lnode*</code>, because <code>get_head()</code> returns one: <code>lnode* p = l1.get_head();</code> does not compile.</p>
-</div></details>
-
-<h2 id="exam-challenge">Exam challenge (optional)</h2>
+<!-- removed: old exam item (VMP, Dec 2026) --><h2 id="exam-challenge">Exam challenge (optional)</h2>
 <p>Independent exam-style practice, written by StudyHub. These points do not count towards the lesson score or completion. Try each problem without help, then open its solution.</p>
 <h3 id="exam-challenge-1">Problem 1: Pointer aliases and lifetime · 6 points</h3>
 <p>Trace the values of x, y, and *q just before p is set to nullptr. At the end, identify whether *p or *q can be evaluated safely, and explain why.</p>

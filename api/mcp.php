@@ -213,6 +213,8 @@ function mcp_tool(string $name, array $a): array {
         if ($action === 'overview') { return mcp_tool('performance', []); }
         if (!in_array($action, ['get', 'set'], true)) { return mcp_err('Choose get, set or overview.'); }
     }
+    // VMP, Dec 2026: old-exam tools are switched off (handlers kept below so they are easy to bring back).
+    if (in_array($name, ['list_exams', 'start_mock', 'submit_mock'], true)) { return mcp_err("Unknown tool $name."); }
     switch ($name) {
         case 'search': {
             $hits = mcp_search(C(), (string)($a['query'] ?? ''), $a['subject'] ?? null, $a['type'] ?? null, min((int)($a['limit'] ?? 0) ?: 8, 20));
@@ -621,7 +623,6 @@ function gap_finder(int $minutes, ?string $subject): array {
         $tasks[] = ['why' => "your most common mistake type is \"{$t0['k']}\" ({$t0['n']}×)", 'do' => "Do one exam proof slowly and check only for {$t0['k']} mistakes", 'minutes' => 20, 'score' => 2 + $t0['n'] / 3];
     }
     $days = (int)ceil((strtotime(MCP_EXAM_DATE) - time()) / 86400);
-    if ($days < 40) { $tasks[] = ['why' => "$days days to the exam session", 'do' => 'Do one timed mock (start_mock) and let it be marked', 'minutes' => 180, 'score' => $days < 20 ? 6 : 3]; }
     if (!$subject) { foreach (planner_today_tasks(get_item('planner_plan')['content'] ?? null, (new DateTimeImmutable('now', new DateTimeZone('Europe/Zurich')))->format('Y-m-d')) as $t) { $tasks[] = $t; } }
     usort($tasks, fn($x, $y) => $y['score'] <=> $x['score']);
     $pick = []; $left = $minutes;

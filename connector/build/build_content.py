@@ -176,6 +176,7 @@ def inline_solutions(name): return 'with-solutions' in name
 pdfdocs = {}
 for fn in sorted(os.listdir(os.path.join(OFFICIAL, 'docs'))):
     if not fn.endswith('.pdf'): continue
+    if 'formula-sheet' not in fn: continue  # old exams, solutions and PVK material are not served (VMP, Dec 2026)
     did = fn[:-4]
     subject = 'physics' if fn.startswith('physics') else 'linalg' if fn.startswith('linalg') else 'informatik' if fn.startswith('inf') else 'analysis'
     kind = 'formula-sheet' if 'formula-sheet' in fn else 'exam' if re.search(r'exam|einsiedler|rechnungen|style-practice|ifmp', fn) else 'pvk'

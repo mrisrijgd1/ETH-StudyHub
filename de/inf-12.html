@@ -273,7 +273,6 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <ol>
 <li><a href="#ct-1">Programmieraufgabe 1: Ein Zug beliebiger Länge (Skript Beispiel 15.18)</a></li>
 <li><a href="#ct-2">Programmieraufgabe 2: push_back und size (Skript Beispiele 16.2 und 16.3, S. 193)</a></li>
-<li><a href="#ct-3">Programmieraufgabe 3: Eine sortierte Liste mit Wächter (IFMP-Prüfung Januar 2017, Aufgabe 8, 8 Punkte)</a></li>
 <li><a href="#ct-4">Programmieraufgabe 4: Ein Iterator für unsere Liste (Skript Beispiele 16.7 bis 16.13)</a></li>
 <li><a href="#why-it-s-cool">Was daran spannend ist</a></li>
 </ol></li>
@@ -284,12 +283,9 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 </ol></li>
 <li><a href="#exercises">Übungen</a>
 <ol>
-<li><a href="#ex-1">Übung 1 (Informatikprüfung Sommer 2019, Aufgabe 2, Teile (a), (b), (e), (f), alte Prüfung) · 6 Punkte</a></li>
 <li><a href="#ex-2">Übung 2 (const und Zeiger, nach Skript S. 185) · 4 Punkte</a></li>
 <li><a href="#ex-3">Übung 3 (Zeichne es: Skript Beispiel 15.18) · 3 Punkte</a></li>
-<li><a href="#ex-4">Übung 4 (Informatikprüfung Winter 2018/19, Aufgabe 9, Teil insert, alte Prüfung) · unsere Bewertung: 4 Punkte</a></li>
 <li><a href="#ex-5">Übung 5 (richtig oder falsch) · 4 Punkte</a></li>
-<li><a href="#ex-6">Übung 6 (Prüfungsaufgabe am Computer: Sind zwei Listen gleich? Informatikprüfung Sommer 2013, Aufgabe 5, angepasst) · 8 Punkte</a></li>
 </ol></li>
 <li><a href="#exam-challenge">Prüfungsaufgaben (optional)</a><ol><li><a href="#exam-challenge-1">Aufgabe 1: Zeiger-Aliase und Lebensdauer</a></li><li><a href="#exam-challenge-2">Aufgabe 2: Verknüpfungen ohne Speicherallokation umkehren</a></li><li><a href="#exam-challenge-3">Aufgabe 3: Einen Knoten zwischen sortierten Listen verschieben</a></li></ol></li>
 <li><a href="#summary">Zusammenfassung: Was aus Lektion 12 bleiben soll</a>
@@ -861,146 +857,7 @@ p = &amp;b;         <span class="tk-c">// Zeile 7</span>
 </ol></div>
 </div>
 
-<div class="task" id="task-3"><h3 id="ct-3">Programmieraufgabe 3: Eine sortierte Liste mit Wächter (IFMP-Prüfung Januar 2017, Aufgabe 8, 8 Punkte)</h3>
-<p>Eine sortierte Liste speichert Zeichen in aufsteigender ASCII-Reihenfolge. Sie beginnt immer mit einem künstlichen ersten Knoten mit <code>':'</code>, einem <strong>Wächter</strong>, sodass Einfügen keinen Sonderfall braucht. <code>insert(k)</code> fügt k hinzu und behält die Reihenfolge; <code>print()</code> gibt die Elemente in Reihenfolge aus, ohne den Wächter. Fügt man die Zeichen von „ifmp16“ einzeln ein, erhält man die Ausgabe <code>16fimp</code>. (Die Prüfung schreibt 0 für den Nullzeiger; das ist älteres C++ und bedeutet nullptr.)</p>
-<div class="need"><span class="label">Das brauchst du</span><p>Den Durchlauf (<a class="xl" href="#s4-lists">Abschnitt 4</a>), die eine Zeile von push_front <code>new lnode(e, …)</code> und <code style="white-space:nowrap">p-&gt;next-&gt;key</code> von links nach rechts gelesen (<a class="xl" href="#s2-pointers">Abschnitt 2</a>).</p></div>
-<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
-<ul>
-  <li><strong>Gegeben:</strong> eine sortierte Liste, immer mit dem Wächter vorne.</li>
-  <li><strong>Muss am Ende gelten:</strong> k ist in der Liste, und die Liste ist noch sortiert; print zeigt alles nach dem Wächter.</li>
-  <li><strong>Die Lücke:</strong> Zum Einfügen musst du am Knoten <em>vor</em> der Stelle anhalten, weil dessen next sich ändert.</li>
-</ul></div>
-<p><strong>Versuche es selbst:</strong> Vervollständige <code>insert</code> und <code>print</code>, drücke dann <em>Prüfen</em>. Eingabe: ein Wort.</p>
-<pre class="code" data-tests="[{&quot;in&quot;:&quot;ifmp16&quot;,&quot;out&quot;:&quot;16fimp&quot;},{&quot;in&quot;:&quot;ba&quot;,&quot;out&quot;:&quot;ab&quot;},{&quot;in&quot;:&quot;a&quot;,&quot;out&quot;:&quot;a&quot;},{&quot;in&quot;:&quot;zzaa&quot;,&quot;out&quot;:&quot;aazz&quot;},{&quot;in&quot;:&quot;hello&quot;,&quot;out&quot;:&quot;ehllo&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
-<span class="tk-p">#include &lt;string&gt;</span>
-
-<span class="tk-k">struct</span> list_node {
-  list_node(<span class="tk-k">char</span> k, list_node* n) : key(k), next(n) {}
-  <span class="tk-k">char</span> key;
-  list_node* next;   <span class="tk-c">// 0 bedeutet: kein nächstes Element</span>
-};
-
-<span class="tk-k">class</span> sorted_list {
-<span class="tk-k">public</span>:
-  <span class="tk-c">// POST: Erzeugt eine leere Liste</span>
-  sorted_list() : sentinel(<span class="tk-k">new</span> list_node(<span class="tk-s">':'</span>, 0)) {}   <span class="tk-c">// Wächter</span>
-
-  <span class="tk-c">// POST: Fügt k in *this ein, sodass *this nach aufsteigendem ASCII-Code sortiert bleibt</span>
-  <span class="tk-k">void</span> insert(<span class="tk-k">char</span> k) {
-    list_node* p = sentinel;
-    <span class="tk-c">// TODO: p vorrücken, solange der nächste Schlüssel kleiner als k ist</span>
-    <span class="tk-c">// TODO: neuen Knoten mit k nach p einfügen</span>
-  }
-
-  <span class="tk-c">// POST: Gibt alle Elemente von *this nach aufsteigendem ASCII-Code sortiert aus</span>
-  <span class="tk-k">void</span> print() <span class="tk-k">const</span> {
-    <span class="tk-c">// TODO</span>
-    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">'\n'</span>;
-  }
-<span class="tk-k">private</span>:
-  list_node* sentinel;
-};
-
-<span class="tk-k">int</span> main() {
-  sorted_list l;
-  <span class="tk-k">std</span>::string s;
-  <span class="tk-k">std</span>::cin &gt;&gt; s;
-  <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt; s.length(); ++i)
-    l.insert(s[i]);
-  l.print();
-  <span class="tk-k">return</span> 0;
-}</code></pre>
-<ol class="gq">
-  <li><strong>Warum betrachtet der Durchlauf <code style="white-space:nowrap">p-&gt;next-&gt;key</code> statt <code style="white-space:nowrap">p-&gt;key</code>?</strong>
-  <details><summary>Meine Antwort</summary><div><p>Der neue Knoten kommt zwischen p und p->next, also muss p einen Knoten <em>vor</em> der Stelle anhalten: am letzten Knoten, dessen Nachfolger nicht kleiner als k ist. Wäre p am ersten grösseren Knoten, könntest du den Knoten davor nicht mehr erreichen: Die Liste hat keine Rückwärtszeiger.</p></div></details></li>
-  <li><strong>Warum muss <code>p-&gt;next != 0</code> in der Bedingung zuerst kommen?</strong>
-  <details><summary>Meine Antwort</summary><div><p>Wenn p der letzte Knoten ist, dereferenziert <code style="white-space:nowrap">p-&gt;next-&gt;key</code> den Nullzeiger. <code>&amp;&amp;</code> wertet von links nach rechts aus und stoppt beim ersten false (Lektion 3), also wird der zweite Teil nur ausgewertet, wenn ein nächster Knoten existiert.</p></div></details></li>
-  <li><strong>Was würde ohne den Wächter schiefgehen?</strong>
-  <details><summary>Meine Antwort</summary><div><p>Einfügen vor allem anderen (wie '1' in „fimp“) würde head ändern, nicht next eines Knotens: ein Sonderfall, wie die leere Liste bei push_back. Mit dem Wächter gibt es immer einen Knoten vor der Stelle, sogar für das kleinste Zeichen. (Der Wächter ':' wird nie verglichen; der Durchlauf betrachtet zuerst den Knoten <em>nach</em> ihm.)</p></div></details></li>
-  <li><strong>Schreibe die Funktion.</strong>
-  <details><summary>Antwort (offizielle Lösung, IFMP Januar 2017; durch Kompilieren geprüft)</summary><div>
-<p><em>Rahmen:</em> p bis zum Knoten vor der Stelle laufen lassen; einen neuen Knoten mit einer Zuweisung einhängen; print läuft ab dem ersten echten Knoten.</p>
-<div class="sp">
-<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
-<div class="sp-row"><div class="sp-story"><p>Beginne beim Wächterwagen. Solange es einen nächsten Wagen gibt und sein Buchstabe vor k kommt, gehe weiter.</p></div><div class="sp-formal">
-<pre class="code"><code><span class="tk-k">while</span> (p-&gt;next != 0 &amp;&amp; p-&gt;next-&gt;key &lt; k)
-  p = p-&gt;next;</code></pre>
-</div></div>
-<div class="sp-row"><div class="sp-story"><p>Erzeuge einen Wagen für k, dessen Haken hält, was der Haken von p hielt, und hänge ihn dann an p.</p></div><div class="sp-formal">
-<pre class="code"><code>p-&gt;next = <span class="tk-k">new</span> list_node(k, p-&gt;next);</code></pre>
-</div></div>
-<div class="sp-row"><div class="sp-story"><p>Lies jeden Buchstaben nach dem Wächterwagen vor.</p></div><div class="sp-formal">
-<pre class="code"><code><span class="tk-k">for</span> (list_node* p = sentinel-&gt;next; p != 0; p = p-&gt;next)
-  <span class="tk-k">std</span>::cout &lt;&lt; p-&gt;key;</code></pre>
-</div></div>
-</div>
-<details><summary>Das Programm am Stück</summary><div>
-<pre class="code" data-run="1" data-stdin="ifmp16"><code><span class="tk-p">#include &lt;iostream&gt;</span>
-<span class="tk-p">#include &lt;string&gt;</span>
-
-<span class="tk-k">struct</span> list_node {
-  list_node(<span class="tk-k">char</span> k, list_node* n) : key(k), next(n) {}
-  <span class="tk-k">char</span> key;
-  list_node* next;   <span class="tk-c">// 0 bedeutet: kein nächstes Element</span>
-};
-
-<span class="tk-k">class</span> sorted_list {
-<span class="tk-k">public</span>:
-  <span class="tk-c">// POST: Erzeugt eine leere Liste</span>
-  sorted_list() : sentinel(<span class="tk-k">new</span> list_node(<span class="tk-s">':'</span>, 0)) {}   <span class="tk-c">// Wächter</span>
-
-  <span class="tk-c">// POST: Fügt k in *this ein, sodass *this nach aufsteigendem ASCII-Code sortiert bleibt</span>
-  <span class="tk-k">void</span> insert(<span class="tk-k">char</span> k) {
-    list_node* p = sentinel;
-    <span class="tk-k">while</span> (p-&gt;next != 0 &amp;&amp; p-&gt;next-&gt;key &lt; k)
-      p = p-&gt;next;
-    p-&gt;next = <span class="tk-k">new</span> list_node(k, p-&gt;next);
-  }
-
-  <span class="tk-c">// POST: Gibt alle Elemente von *this nach aufsteigendem ASCII-Code sortiert aus</span>
-  <span class="tk-k">void</span> print() <span class="tk-k">const</span> {
-    <span class="tk-k">for</span> (list_node* p = sentinel-&gt;next; p != 0; p = p-&gt;next)
-      <span class="tk-k">std</span>::cout &lt;&lt; p-&gt;key;
-    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">'\n'</span>;
-  }
-<span class="tk-k">private</span>:
-  list_node* sentinel;
-};
-
-<span class="tk-k">int</span> main() {
-  sorted_list l;
-  <span class="tk-k">std</span>::string s;
-  <span class="tk-k">std</span>::cin &gt;&gt; s;
-  <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt; s.length(); ++i)
-    l.insert(s[i]);
-  l.print();
-  <span class="tk-k">return</span> 0;
-}</code></pre>
-<pre class="out"><code>16fimp</code></pre>
-</div></details></div></details></li>
-  <li><strong>Tests.</strong>
-  <details><summary>Meine Antwort</summary><div><p>Das Prüfungswort (Ziffern kommen in ASCII vor Buchstaben); zwei Buchstaben in umgekehrter Reihenfolge (jedes Einfügen geht nach vorne); ein einzelner Buchstabe (die Liste war leer); wiederholte Buchstaben (mit <code>&lt;</code> wird ein gleicher Schlüssel vor dem vorhandenen eingefügt; die Ausgabe ist gleich); ein gewöhnliches Wort.</p></div></details></li>
-  <li><strong>Verfolge das Einfügen von '6' in ':' → '1' → 'f' → 'i'.</strong>
-  <details><summary>Meine Antwort</summary><div><p>p auf ':': nächster Schlüssel '1' &lt; '6', weiter. p auf '1': nächster Schlüssel 'f' ist nicht &lt; '6', Stopp. Der neue Knoten '6' erhält next = 'f', und next von '1' wird der neue Knoten: ':' → '1' → '6' → 'f' → 'i'.</p></div></details></li>
-</ol>
-<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-sentinel">ein Wächter beseitigt den Sonderfall</a> <a class="mvl" href="inf-method.html#p-nodewalk">die Knoten durchlaufen</a></p>
-<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
-<ol>
-  <li><strong>Nach p einfügen:</strong> <code>p-&gt;next = new node(k, p-&gt;next);</code>, eine Zeile, kein Zeiger geht verloren.</li>
-  <li><strong>Bis zum Knoten vor der Stelle laufen,</strong> mit <code style="white-space:nowrap">p-&gt;next-&gt;</code> einen Knoten vorausblicken.</li>
-  <li><strong>Die Nullprüfung kommt zuerst</strong> im <code>&amp;&amp;</code>.</li>
-</ol>
-<p>Kurz: „vorausblicken, vorher anhalten, einhängen“.</p></div>
-<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
-<ol>
-  <li><p><strong>Stufe 1 (1 Min.).</strong> Welches Zeichen in „ifmp16“ steht direkt nach dem Wächter, und warum?</p>
-  <details><summary>Antwort</summary><div><p>'1': Ziffern haben kleinere ASCII-Codes als Buchstaben ('0' ist 48, 'a' ist 97).</p></div></details></li>
-  <li><p><strong>Stufe 2 (3 Min.).</strong> Ergänze <code>bool contains(char k) const</code>, das früh anhalten darf, weil die Liste sortiert ist.</p>
-  <details><summary>Antwort</summary><div><p><code>list_node* p = sentinel-&gt;next; while (p != 0 &amp;&amp; p-&gt;key &lt; k) p = p-&gt;next; return p != 0 &amp;&amp; p-&gt;key == k;</code></p></div></details></li>
-  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe insert und print bei geschlossenen Antworten im Editor oben und drücke auf Prüfen.</p>
-  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
-</ol></div>
-</div>
+<div class="task" id="task-3"><!-- removed: old exam item (VMP, Dec 2026) --></div>
 
 <div class="task" id="task-4"><h3 id="ct-4">Programmieraufgabe 4: Ein Iterator für unsere Liste (Skript Beispiele 16.7 bis 16.13)</h3>
 <p>Vervollständige die innere Klasse <code>our_list::iterator</code> und die Funktionen <code>begin()</code> und <code>end()</code>. Das Programm addiert dann mit einer Iterator-Schleife k zu jedem Element und gibt die Liste mit einer bereichsbasierten for-Schleife aus; beides funktioniert erst, wenn dein Iterator funktioniert.</p>
@@ -1245,23 +1102,7 @@ iterator end()   { <span class="tk-k">return</span> iterator(<span class="tk-k">
   <p><strong>Selbstbewertung:</strong> Verwende die angegebenen Punkte; die Übungen 1–6 ergeben 29 Punkte. <strong>23 von 29, wobei Übung 6 jeden Test bestehen muss, und du bist fertig</strong> mit Lektion 12. Übung 6 ist die Prüfungsaufgabe am Computer: Ohne sie reichen Multiple Choice und Ablaufverfolgung nie für „fertig“.</p>
 </div>
 
-<h3 id="ex-1">Übung 1 (Informatikprüfung Sommer 2019, Aufgabe 2, Teile (a), (b), (e), (f), alte Prüfung) · 6 Punkte</h3>
-<p>Schreibe die Ausgaben (a), (b), (e) und (f). (Teile (c) und (d) verwenden ein Array, das mit <code>new int[2]</code> erzeugt wird; sie kommen in Lektion 14.)</p>
-<pre class="code"><code><span class="tk-k">int</span>* j = <span class="tk-k">new</span> <span class="tk-k">int</span>;
-*j = 2;
-<span class="tk-k">int</span>&amp; m = *j;
-m += 1;
-<span class="tk-k">std</span>::cout &lt;&lt; m &lt;&lt; <span class="tk-k">std</span>::endl;      <span class="tk-c">// Ausgabe (a)</span>
-<span class="tk-k">std</span>::cout &lt;&lt; *j &lt;&lt; <span class="tk-k">std</span>::endl;     <span class="tk-c">// Ausgabe (b)</span>
-
-<span class="tk-k">int</span> h = 9;
-<span class="tk-k">int</span>* o = &amp;h;
-<span class="tk-k">std</span>::cout &lt;&lt; h &lt;&lt; <span class="tk-k">std</span>::endl;      <span class="tk-c">// Ausgabe (e)</span>
-<span class="tk-k">std</span>::cout &lt;&lt; ++(*o) &lt;&lt; <span class="tk-k">std</span>::endl; <span class="tk-c">// Ausgabe (f)</span></code></pre>
-<details><summary>Lösung</summary><div><p><em>Rahmen:</em> m ist ein zweiter Name für den int, auf den j zeigt; o zeigt auf h. (Je 1,5 Punkte, wie in der Prüfung.)</p>
-<p>(a) <strong>3</strong>: m ist der neue int, 2 + 1. (b) <strong>3</strong>: derselbe int über den Zeiger. (e) <strong>9</strong>. (f) <strong>10</strong>: <code>++(*o)</code> inkrementiert h über o und liefert den neuen Wert. (In der Prüfung war o früher deklariert; wir deklarieren es hier, damit das Fragment alleine kompiliert.)</p></div></details>
-
-<h3 id="ex-2">Übung 2 (const und Zeiger, nach Skript S. 185) · 4 Punkte</h3>
+<!-- removed: old exam item (VMP, Dec 2026) --><h3 id="ex-2">Übung 2 (const und Zeiger, nach Skript S. 185) · 4 Punkte</h3>
 <p><code>int a = 1; int b = 2;</code> Welche Zeilen kompilieren? (Je 1 Punkt.)</p>
 <p>(a) <code>int const* p = &amp;a; p = &amp;b;</code><br>(b) <code>int const* p = &amp;a; *p = 5;</code><br>(c) <code>int* const p = &amp;a; *p = 5;</code><br>(d) <code>int* const p = &amp;a; p = &amp;b;</code></p>
 <details><summary>Lösung</summary><div><p><em>Rahmen:</em> Lies von rechts nach links; das const direkt neben dem Namen schützt den Zeiger, das const neben int schützt den int.</p>
@@ -1272,34 +1113,7 @@ m += 1;
 <details><summary>Lösung</summary><div><p><em>Rahmen:</em> die Invariante „last zeigt auf den letzten Wagen“.</p>
 <p>first(1) → 2 → 3 → nullptr, mit last auf Wagen 3 (1 Punkt). <code style="white-space:nowrap">first.next-&gt;next-&gt;id</code> ist <strong>3</strong>, <code style="white-space:nowrap">last-&gt;next</code> ist <strong>nullptr</strong> (1 Punkt). <strong>Zwei</strong> Wagen stammen von <code>new</code> (2 und 3); Wagen 1 ist die gewöhnliche Variable first (1 Punkt).</p></div></details>
 
-<h3 id="ex-4">Übung 4 (Informatikprüfung Winter 2018/19, Aufgabe 9, Teil insert, alte Prüfung) · unsere Bewertung: 4 Punkte</h3>
-<p>Eves Kontaktliste speichert <code>contact</code>-Structs in einer Hashtabelle: ein Vektor <code>contacts</code> aus n Zeigern, alle anfangs nullptr. Ein Kontakt kommt zum Index „Telefonnummer modulo n“; Kontakte mit demselben Index bilden eine verkettete Liste ab diesem Vektoreintrag. Vervollständige <code>insert</code>, das den neuen Kontakt an seinem Index <em>vorne anfügt</em>.</p>
-<pre class="code"><code><span class="tk-k">struct</span> contact {
-  <span class="tk-k">std</span>::string name;      <span class="tk-c">// Name des Kontakts</span>
-  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> number;   <span class="tk-c">// Telefonnummer des Kontakts</span>
-  contact* next;         <span class="tk-c">// Weiterer Kontakt (oder nullptr)</span>
-};
-
-<span class="tk-k">class</span> contact_list {
-  <span class="tk-k">std</span>::vector&lt;contact*&gt; contacts;
-<span class="tk-k">public</span>:
-  <span class="tk-c">// POST: Initialisiert Vektor 'contacts' mit 'size' Nullzeigern</span>
-  contact_list(<span class="tk-k">unsigned</span> <span class="tk-k">int</span> size)
-    : contacts(<span class="tk-k">std</span>::vector&lt;contact*&gt;(size, <span class="tk-k">nullptr</span>)) {}
-
-  <span class="tk-c">// POST: Der neue Kontakt wurde vorne an die Kontaktliste angefügt</span>
-  <span class="tk-k">void</span> insert(<span class="tk-k">std</span>::string&amp; name, <span class="tk-k">unsigned</span> <span class="tk-k">int</span> number) {
-    ...  = number % contacts.size();
-    ...
-  }
-};</code></pre>
-<details class="hint"><summary>Hinweis</summary><div><p>contacts[idx] spielt die Rolle von head; vorne anfügen ist push_front. contact hat keinen Konstruktor, erzeuge es also mit geschweiften Klammern: <code>new contact{name, number, …}</code>.</p></div></details>
-<details><summary>Lösung</summary><div><p><em>Rahmen:</em> push_front, mit <code>contacts[idx]</code> als head-Zeiger. (Von StudyHub geschrieben; keine offizielle Lösung vorhanden; durch Kompilieren geprüft.)</p>
-<pre class="code"><code><span class="tk-k">unsigned</span> <span class="tk-k">int</span> idx = number % contacts.size();
-contacts[idx] = <span class="tk-k">new</span> contact{name, number, contacts[idx]};</code></pre>
-<p>Der Index (1 Punkt); ein neuer Kontakt mit new (1 Punkt), dessen next der alte erste Kontakt an diesem Index ist (1 Punkt); der Vektoreintrag zeigt nun darauf (1 Punkt). Die Reihenfolge ist dieselbe wie bei push_front: Der alte head wird gelesen, bevor er überschrieben wird. Der zweite Prüfungsteil, <code>remove</code>, braucht <code>delete</code>: Er ist in Lektion 13.</p></div></details>
-
-<h3 id="ex-5">Übung 5 (richtig oder falsch) · 4 Punkte</h3>
+<!-- removed: old exam item (VMP, Dec 2026) --><h3 id="ex-5">Übung 5 (richtig oder falsch) · 4 Punkte</h3>
 <ol>
   <li>Ein mit <code>new</code> innerhalb einer Funktion erzeugtes Objekt wird beim Ende der Funktion freigegeben.</li>
   <li><code>head = new lnode(e, head);</code> ist auch bei einer leeren Liste korrekt.</li>
@@ -1309,128 +1123,7 @@ contacts[idx] = <span class="tk-k">new</span> contact{name, number, contacts[idx
 <details><summary>Lösung</summary><div><p><em>Rahmen:</em> Abschnitte 2 bis 4, je eine Regel.</p>
 <p>1. <strong>Falsch</strong>: Es lebt, bis es gelöscht wird; nur die Zeigervariable verschwindet. 2. <strong>Richtig</strong>: next des neuen Knotens wird nullptr. 3. <strong>Falsch</strong>: Du läufst i Schritte ab head. 4. <strong>Richtig</strong>: Genau das bedeutet der Pfeil.</p></div></details>
 
-<h3 id="ex-6">Übung 6 (Prüfungsaufgabe am Computer: Sind zwei Listen gleich? Informatikprüfung Sommer 2013, Aufgabe 5, angepasst) · 8 Punkte</h3>
-<p class="small"><strong>Prüfungsbedingungen:</strong> Keine Hinweise und keine Leitfragen. So ist die Aufgabe am Computer gestellt. Schreibe sie im Editor und drücke <em>Prüfen</em>. Sie zählt nur, wenn jeder Test besteht und du sie vor dem Öffnen der Lösung geschrieben hast. Die echte Prüfung bewertet auch mit Tests, die du nicht siehst. Probiere daher zuerst einen eigenen Randfall.</p>
-<p>Zwei Listen sind <strong>gleich</strong>, wenn sie dieselbe Wertfolge speichern: dieselbe Länge und denselben Wert an jeder Position. Schreibe die Gleichheitsprüfung als globale Funktion <code>operator==</code>. Die Liste liefert dir ihren ersten Knoten über <code>get_head()</code>, wie in der Prüfung. Du darfst die Klasse nicht ändern.</p>
-<p class="small">Quelle: Informatikprüfung Sommer 2013, Aufgabe 5 (30 von 120 Punkten). Die Knoten der Prüfung waren eine Klasse mit <code>get_key()</code> und <code>get_next()</code>. Hier sind sie die <code>lnode</code> dieser Lektion mit <code>value</code> und <code>next</code>. Die Aufgabe ist dieselbe.</p>
-<pre class="code" data-tests="[{&quot;in&quot;:&quot;3 1 2 3\n3 1 2 3&quot;,&quot;out&quot;:&quot;equal&quot;},{&quot;in&quot;:&quot;3 1 2 3\n2 1 2&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;2 1 2\n3 1 2 3&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;0\n0&quot;,&quot;out&quot;:&quot;equal&quot;},{&quot;in&quot;:&quot;1 5\n1 6&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;0\n1 0&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;4 7 7 7 7\n4 7 7 7 7&quot;,&quot;out&quot;:&quot;equal&quot;},{&quot;in&quot;:&quot;3 1 2 3\n3 1 9 3&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;3 1 2 3\n3 1 2 4&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;1 0\n0&quot;,&quot;out&quot;:&quot;different&quot;},{&quot;in&quot;:&quot;3 9 2 3\n3 1 2 3&quot;,&quot;out&quot;:&quot;different&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
-
-<span class="tk-k">struct</span> lnode {
-  <span class="tk-k">int</span> value;
-  lnode* next;
-  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) {}
-};
-
-<span class="tk-k">class</span> our_list {
-  lnode* head;
-<span class="tk-k">public</span>:
-  our_list() : head(<span class="tk-k">nullptr</span>) {}
-  <span class="tk-c">// POST: Gibt einen Zeiger auf den ersten Knoten zurück (nullptr falls leer)</span>
-  <span class="tk-k">const</span> lnode* get_head() <span class="tk-k">const</span> { <span class="tk-k">return</span> head; }
-  <span class="tk-c">// POST: Element wurde am Ende angehängt</span>
-  <span class="tk-k">void</span> push_back(<span class="tk-k">int</span> element) {
-    <span class="tk-k">if</span> (head == <span class="tk-k">nullptr</span>) { head = <span class="tk-k">new</span> lnode(element, <span class="tk-k">nullptr</span>); <span class="tk-k">return</span>; }
-    lnode* n = head;
-    <span class="tk-k">while</span> (n-&gt;next != <span class="tk-k">nullptr</span>) n = n-&gt;next;
-    n-&gt;next = <span class="tk-k">new</span> lnode(element, <span class="tk-k">nullptr</span>);
-  }
-};  <span class="tk-c">// (die Knoten werden hier nie gelöscht: das kommt in Lektion 13)</span>
-
-<span class="tk-c">// POST: Gibt genau dann true zurück, wenn l1 und l2</span>
-<span class="tk-c">//       dieselbe Wertfolge speichern</span>
-<span class="tk-k">bool</span> <span class="tk-k">operator</span>==(<span class="tk-k">const</span> our_list&amp; l1, <span class="tk-k">const</span> our_list&amp; l2) {
-  <span class="tk-c">// dein Code</span>
-}
-
-our_list read_list() {
-  our_list l;
-  <span class="tk-k">int</span> n;
-  <span class="tk-k">std</span>::cin &gt;&gt; n;
-  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
-    <span class="tk-k">int</span> x;
-    <span class="tk-k">std</span>::cin &gt;&gt; x;
-    l.push_back(x);
-  }
-  <span class="tk-k">return</span> l;
-}
-
-<span class="tk-k">int</span> main() {
-  our_list a = read_list();
-  our_list b = read_list();
-  <span class="tk-k">if</span> (a == b) {
-    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"equal\n"</span>;
-  } <span class="tk-k">else</span> {
-    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"different\n"</span>;
-  }
-  <span class="tk-k">return</span> 0;
-}</code></pre>
-<details><summary>Lösung (StudyHub, kompiliert und getestet)</summary><div>
-<p><em>Rahmen:</em> Durchlaufe beide Listen nebeneinander mit zwei Zeigern, die Listenschleife aus <a class="xl" href="#s4-lists">Abschnitt 4</a> zweimal. Solange beide Zeiger nicht <code>nullptr</code> sind: Wenn die Werte verschieden sind, sind die Listen verschieden; sonst gehen beide weiter. Wenn die Schleife endet, ist mindestens eine Liste beendet. Sie sind nur gleich, wenn <em>beide</em> beendet sind. Beachte den Fall, in dem eine Liste der Anfang der anderen ist, wie (1, 2) und (1, 2, 3): Jeder verglichene Wert stimmt überein, und nur die letzte Prüfung erkennt den Unterschied.</p>
-<pre class="code" data-run="1" data-stdin="3 1 2 3\n2 1 2"><code><span class="tk-p">#include &lt;iostream&gt;</span>
-
-<span class="tk-k">struct</span> lnode {
-  <span class="tk-k">int</span> value;
-  lnode* next;
-  lnode(<span class="tk-k">int</span> v, lnode* n) : value(v), next(n) {}
-};
-
-<span class="tk-k">class</span> our_list {
-  lnode* head;
-<span class="tk-k">public</span>:
-  our_list() : head(<span class="tk-k">nullptr</span>) {}
-  <span class="tk-c">// POST: Gibt einen Zeiger auf den ersten Knoten zurück (nullptr falls leer)</span>
-  <span class="tk-k">const</span> lnode* get_head() <span class="tk-k">const</span> { <span class="tk-k">return</span> head; }
-  <span class="tk-c">// POST: Element wurde am Ende angehängt</span>
-  <span class="tk-k">void</span> push_back(<span class="tk-k">int</span> element) {
-    <span class="tk-k">if</span> (head == <span class="tk-k">nullptr</span>) { head = <span class="tk-k">new</span> lnode(element, <span class="tk-k">nullptr</span>); <span class="tk-k">return</span>; }
-    lnode* n = head;
-    <span class="tk-k">while</span> (n-&gt;next != <span class="tk-k">nullptr</span>) n = n-&gt;next;
-    n-&gt;next = <span class="tk-k">new</span> lnode(element, <span class="tk-k">nullptr</span>);
-  }
-};  <span class="tk-c">// (die Knoten werden hier nie gelöscht: das kommt in Lektion 13)</span>
-
-<span class="tk-c">// POST: Gibt genau dann true zurück, wenn l1 und l2</span>
-<span class="tk-c">//       dieselbe Wertfolge speichern</span>
-<span class="tk-k">bool</span> <span class="tk-k">operator</span>==(<span class="tk-k">const</span> our_list&amp; l1, <span class="tk-k">const</span> our_list&amp; l2) {
-  <span class="tk-k">const</span> lnode* p = l1.get_head();
-  <span class="tk-k">const</span> lnode* q = l2.get_head();
-  <span class="tk-k">while</span> (p != <span class="tk-k">nullptr</span> &amp;&amp; q != <span class="tk-k">nullptr</span>) {
-    <span class="tk-k">if</span> (p-&gt;value != q-&gt;value) {
-      <span class="tk-k">return</span> <span class="tk-k">false</span>;           <span class="tk-c">// eine Position, an der sie sich unterscheiden</span>
-    }
-    p = p-&gt;next;
-    q = q-&gt;next;
-  }
-  <span class="tk-k">return</span> p == <span class="tk-k">nullptr</span> &amp;&amp; q == <span class="tk-k">nullptr</span>;   <span class="tk-c">// nur gleich, wenn beide beendet sind</span>
-}
-
-our_list read_list() {
-  our_list l;
-  <span class="tk-k">int</span> n;
-  <span class="tk-k">std</span>::cin &gt;&gt; n;
-  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i) {
-    <span class="tk-k">int</span> x;
-    <span class="tk-k">std</span>::cin &gt;&gt; x;
-    l.push_back(x);
-  }
-  <span class="tk-k">return</span> l;
-}
-
-<span class="tk-k">int</span> main() {
-  our_list a = read_list();
-  our_list b = read_list();
-  <span class="tk-k">if</span> (a == b) {
-    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"equal\n"</span>;
-  } <span class="tk-k">else</span> {
-    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"different\n"</span>;
-  }
-  <span class="tk-k">return</span> 0;
-}</code></pre>
-<pre class="out"><code>different</code></pre>
-<p><strong>Bewertung (8 Punkte):</strong> 2 für zwei Zeiger beginnend an den Köpfen, 2 für die Schleifenbedingung mit <code>&amp;&amp;</code>, sodass nie ein <code>nullptr</code> dereferenziert wird, 2 für Wertevergleich und Vorrücken beider Zeiger, 2 für die letzte Prüfung, dass beide Listen beendet sind. Die Zeiger müssen <code>const lnode*</code> sein, weil <code>get_head()</code> einen solchen zurückgibt: <code>lnode* p = l1.get_head();</code> kompiliert nicht.</p>
-</div></details>
-
-<h2 id="exam-challenge">Prüfungsaufgaben (optional)</h2>
+<!-- removed: old exam item (VMP, Dec 2026) --><h2 id="exam-challenge">Prüfungsaufgaben (optional)</h2>
 <p>Selbstständige Übungen im Prüfungsstil, von StudyHub erstellt. Diese Punkte zählen nicht zur Punktzahl oder zum Abschluss der Lektion. Versuche jede Aufgabe ohne Hilfe und öffne dann ihre Lösung.</p>
 <h3 id="exam-challenge-1">Aufgabe 1: Zeiger-Aliase und Lebensdauer · 6 Punkte</h3>
 <p>Verfolge die Werte von x, y und *q direkt bevor p auf nullptr gesetzt wird. Bestimme am Ende, ob *p oder *q sicher ausgewertet werden kann, und erkläre warum.</p>
