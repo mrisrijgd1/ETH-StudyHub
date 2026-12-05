@@ -12,7 +12,7 @@
     t = t || {}; var o = {};
     if (['light', 'dark', 'auto'].indexOf(t.theme) >= 0) o.theme = t.theme;
     if (/^[a-z0-9-]{1,40}$/.test(t.palette || '')) o.palette = t.palette;   // the Design picker's palette (studyhub.js checks the name)
-    if (['standard', 'script', 'storybook', 'easy'].indexOf(t.style) >= 0) o.style = t.style;   // the Design picker's style (Dec 2026)
+    if (['standard', 'script', 'storybook', 'easy', 'quiet', 'exam', 'compact'].indexOf(t.style) >= 0) o.style = t.style;   // the Design picker's style (Dec 2026)
     ['accent', 'background', 'text', 'box'].forEach(function (k) { if (HEX.test(t[k] || '')) o[k] = t[k]; });
     if (t.font === 'default' || FONTS[t.font]) o.font = t.font;
     var s = Number(t.size); if (s >= 80 && s <= 150) o.size = Math.round(s);
