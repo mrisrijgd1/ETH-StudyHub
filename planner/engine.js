@@ -164,7 +164,15 @@
     });
     (Array.isArray(a.SRC) ? a.SRC : []).forEach(function (source) {
       if (!source || !Array.isArray(source.items) || !prog.subjects.some(function (s) { return s.k === source.k; })) return;
-      var items = source.items.filter(function (item) { return item && Number.isFinite(item.min) && item.min >= 1; });
+      var subject = prog.subjects.find(function (s) { return s.k === source.k; });
+      var items = source.items.filter(function (item) {
+        if (!item || !Number.isFinite(item.min) || item.min < 1 || item.min > 240) return false;
+        return source.type !== 'pdf' || (Number.isInteger(item.from) && Number.isInteger(item.to) &&
+          item.from >= 1 && item.from <= item.to && item.to <= source.pages);
+      }).map(function (item) {
+        var topic = source.type === 'pdf' && subject.chapters.some(function (chapter) { return chapter.href === item.chapter; });
+        return Object.assign({}, item, { chapter: topic ? item.chapter : '' });
+      });
       if (!items.length) return;
       list.push({ id: source.id, k: source.k, name: source.name, w: 2, gap: 2, done: 0, reviews: [],
         need: items.reduce(function (sum, item) { return sum + sourceMinutes(item); }, 0),
@@ -192,18 +200,31 @@
 
   function sourceMinutes(item) { return Math.ceil(item.min * MAT_PAD); }
 
+  function nextSourceItem(ch) {
+    return ch.items.find(function (item) { return (ch.used.get(item.id) || 0) < sourceMinutes(item); });
+  }
+
+  function sourceTopic(ch, chs) {
+    var item = nextSourceItem(ch);
+    return item && item.chapter && chs.find(function (chapter) { return chapter.k === ch.k && chapter.href === item.chapter; });
+  }
+
   function sourceTask(ch, len) {
     var parts = [], room = len, source = ch.source;
+    var next = nextSourceItem(ch);
     for (var i = 0; i < ch.items.length && room > 0 && parts.length < 8; i++) {
       var item = ch.items[i], total = sourceMinutes(item), offset = ch.used.get(item.id) || 0;
       var min = Math.min(room, total - offset);
       if (min <= 0) continue;
+      // A block follows one topic at a time so a later chapter keeps its own timing.
+      if (next && item.chapter !== next.chapter) break;
       var part = { id: source.id, item: item.id, type: source.type, name: source.name, label: item.label,
         min: min, offset: offset, more: offset + min < total };
       if (source.type === 'pdf') {
         var count = item.to - item.from + 1;
         part.from = item.from + Math.floor(offset * count / total);
         part.to = item.from + Math.ceil((offset + min) * count / total) - 1;
+        if (item.chapter) { part.topic = item.chapter; part.subject = source.k; }
       }
       parts.push(part);
       ch.used.set(item.id, offset + min);
@@ -275,6 +296,12 @@
     (o.previousPlan ? o.previousPlan.days : []).forEach(function (day) {
       if (day.date < today) history.push(day);
       if (day.date === today) locked = day.sessions.filter(function (session) { return toMin(session.from) <= o.now; });
+    });
+    var studied = new Set(history.flatMap(function (day) { return day.sessions; }).concat(locked)
+      .filter(function (session) { return session.ch && !session.sources; }).map(function (session) { return session.ch; }));
+    chs.forEach(function (chapter) {
+      // This is an anchor for imported reading, not progress or mastery.
+      chapter.studiedBefore = studied.has(chapter.id);
     });
     history.flatMap(function (day) { return day.sessions; }).concat(locked).forEach(function (session) {
       (session.sources || []).forEach(function (part) {
@@ -498,8 +525,21 @@
     }
     var ks = subjects.slice().sort(function (x, y) { return deficit(y, st, minutesBy) - deficit(x, st, minutesBy); });
     for (var i = 0; i < ks.length; i++) {
-      var pool = chs.filter(function (c) { return c.k === ks[i] && c.done < c.need && (!c.source || day.date <= addDays(exams[c.k], -3)); });
+      var pool = chs.filter(function (c) {
+        if (c.k !== ks[i] || c.done >= c.need) return false;
+        if (!c.source) return true;
+        if (day.date > addDays(exams[c.k], -3)) return false;
+        var topic = sourceTopic(c, chs);
+        // Wait for the related syllabus block when possible, leaving a week to catch up.
+        return !topic || topic.firstDay || topic.studiedBefore || day.date >= addDays(exams[c.k], -7);
+      });
       if (!pool.length) continue;
+      var paired = pool.find(function (c) {
+        if (!c.source) return false;
+        var topic = sourceTopic(c, chs);
+        return topic && (topic.firstDay === day.date || topic.studiedBefore && !c.used.size);
+      });
+      if (paired) return { ch: paired, kind: 'material' };
       // own materials are a goal the student set: keep them on pace, spread evenly up to 3 days before the exam
       var behind = pool.filter(function (c) {
         if (!c.mat && !c.source) return false;

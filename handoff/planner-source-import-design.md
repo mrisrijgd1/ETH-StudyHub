@@ -1,5 +1,7 @@
 # Planner design: selected PDF pages, web sections and YouTube videos
 
+> This memo records the initial prototype. [Draft PR #495](https://github.com/mrisrijgd1/ETH-StudyHub/pull/495) contains the revised PDF design. Students explicitly upload to private Focus storage and can preview syllabus matches based on PDF outlines and selected-page text before confirming. The website design below still applies.
+
 ## Recommendation
 
 Add **PDF**, **Website** and **YouTube** to the optional “Your own materials” editor (G11 in held [PR #288](https://github.com/mrisrijgd1/ETH-StudyHub/pull/288)), with a shortcut from “Change your plan.” Let students review and confirm specific study items before generating a schedule. Keep PDF files on the device. Open website links in the student's browser and let students identify sections manually. Reuse the held public YouTube flow. The released #283 official-script path already has curated chapter-to-page mappings and continues to use those mappings.

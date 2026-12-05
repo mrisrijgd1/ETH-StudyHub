@@ -71,3 +71,40 @@ test('web section links are held separately from the generated blocks', () => {
   assert.deepEqual(selectedParts(late), []);
   assert.deepEqual(late.sourceShortfalls, [{name: 'Practice', min: 96}]);
 });
+
+test('uneven PDF sections are intersected with the selected pages only', () => {
+  const chapters=programme.subjects.find(subject=>subject.k==='ana').chapters;
+  const parts=sources.proposeSections([{from:2,to:4},{from:7,to:11}],[
+    {page:1,title:'Chapter 1 Quantifiers'},
+    {page:4,title:'Chapter 2 Taylor approximation'},
+    {page:9,title:'Kapitel 3 Differentialgleichungen'}
+  ],new Map(),chapters);
+  assert.deepEqual(parts.map(({from,to,chapter})=>[from,to,chapter]),[
+    [2,3,'lesson-01.html'],[4,4,'lesson-21.html'],[7,8,'lesson-21.html'],[9,11,'lesson-22.html']
+  ]);
+});
+
+test('rough content can match and scans or ambiguous passages stay manual', () => {
+  const chapters=programme.subjects.find(subject=>subject.k==='ana').chapters;
+  const parts=sources.proposeSections([{from:4,to:4},{from:8,to:8},{from:12,to:12}],[],new Map([
+    [4,{text:'A worked example studies Taylor approximation and estimates its remainder.'}],
+    [8,{text:'Topics include Taylor approximation and differential equations.'}]
+  ]),chapters);
+  assert.deepEqual(parts.map(({chapter,basis})=>[chapter,basis]),[['lesson-21.html','text'],['','text'],['','none']]);
+  assert.match(parts[0].excerpt,/Taylor approximation/);
+});
+
+test('approved topic reading follows regular syllabus work and remains before the exam', () => {
+  const reader={...imported,items:[{id:'first',from:1,to:2,min:30,chapter:'lesson-09.html'},
+    {id:'second',from:8,to:12,min:20,chapter:'lesson-01.html'}]};
+  const plan=planWith([reader]);
+  const schedule=plan.days.flatMap(day=>day.sessions.map(session=>({...session,date:day.date})));
+  const topic=schedule.find(session=>session.ch==='ana:8');
+  const pdf=schedule.find(session=>session.sources?.some(item=>item.topic==='lesson-09.html'));
+  assert.ok(topic&&pdf&&pdf.date+' '+pdf.from>topic.date+' '+topic.from);
+  const parts=selectedParts(plan);
+  assert.ok(parts.findIndex(part=>part.item==='second')>parts.findLastIndex(part=>part.item==='first'));
+  assert.ok(parts.every(part=>part.item==='first'?part.from>=1&&part.to<=2:part.from>=8&&part.to<=12));
+  assert.ok(schedule.filter(session=>session.sources).every(session=>session.date<'2027-01-27'));
+  assert.deepEqual(engine.check(plan,programme,answers,{}),[]);
+});
