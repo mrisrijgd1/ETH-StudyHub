@@ -3,8 +3,10 @@
    - Shared UI assets: revalidate online, saved copy offline. Other versioned files: saved copy first.
    - MathJax (jsDelivr) and Google Fonts: saved on first use.
    - Never saved: PDFs and the docs/ folder (too big), /api/ (signed-in data and official PDFs), Supabase (accounts), analytics. */
-const VERSION = 'sw-2026-12-02-ui-refresh';
-const PAGES = 'sh-pages', FILES = 'sh-files', EXT = 'sh-ext';
+const VERSION = 'sw-2026-12-05-signin-gate';
+// New cache names with the sign-in gate: activate deletes every older copy, so protected pages saved before
+// the gate are gone; new copies are only made while signed in (account.js clears them again on sign-out).
+const PAGES = 'sh-pages-g1', FILES = 'sh-files-g1', EXT = 'sh-ext-g1';
 const CORE = ['./', 'index.html', 'offline.html', 'manifest.webmanifest', 'assets/icons/icon-192.png'];
 
 self.addEventListener('install', e => {
@@ -25,7 +27,8 @@ async function netFirst(req, name, page, revalidate = false) {
   const c = await caches.open(name);
   try {
     const res = await fetch(req, revalidate ? { cache: 'no-cache' } : undefined);
-    if (res && res.ok) await c.put(req, res.clone()).catch(() => {});
+    // A redirect (e.g. to the sign-in page) is never stored under the address that was asked for.
+    if (res && res.ok && !res.redirected) await c.put(req, res.clone()).catch(() => {});
     return res;
   } catch (e) {
     const alt = new URL(req.url); alt.search = ''; if (alt.pathname.endsWith('/')) alt.pathname += 'index.html';
@@ -73,7 +76,9 @@ self.addEventListener('message', e => {
         const ext = u.origin !== location.origin;
         // The explicit offline download must obey the same URL exclusions as normal fetches.
         if (ext ? u.protocol !== 'https:' || !extOk(u) : skip(u)) throw 0;
-        const res = await fetch(u.href, ext ? { mode: 'no-cors', credentials: 'omit' } : { credentials: 'omit' });
+        // Same-origin files need the sign-in cookie; a redirect means signed out, so nothing is saved.
+        const res = await fetch(u.href, ext ? { mode: 'no-cors', credentials: 'omit' } : { credentials: 'same-origin' });
+        if (res.redirected) throw 0;
         if (/\b(?:private|no-store)\b/i.test(res.headers.get('Cache-Control') || '')) throw 0;
         if (res.url) {
           const final = new URL(res.url);
