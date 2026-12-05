@@ -124,8 +124,9 @@
         accountDataPending = !!user;
         // Clear personal catalogue immediately, before deferred auth publication.
         document.dispatchEvent(new Event('sh-addons-reset'));
-        setTimeout(function () { publishAccount(); afterAuth(); }, 0); // Supabase calls must run outside the auth callback.
+        setTimeout(function () { publishAccount(); afterAuth(); syncGate(); }, 0); // Supabase calls must run outside the auth callback.
       });
+      syncGate();
       return afterAuth();
     }).catch(function (error) {
       ready = null;
@@ -312,6 +313,33 @@
     }).catch(function (e) {
       importMsg = L('Could not bring your data over: ', 'Daten konnten nicht übernommen werden: ') + (e && e.message || '') + ' ' + L('Nothing was deleted.', 'Es wurde nichts gelöscht.');
     }).then(back, back);
+  }
+  /* Sign-in gate (api/session.php): a signed-in ETH login gets an HttpOnly access cookie, so the server
+     hands out lessons and other learning content. Refreshed when less than a day is left; removed on sign-out
+     together with this browser's offline copies. Resolves true, 'eduid' (not an ETH login) or false. */
+  var GATE_KEY = 'sh-gate-until';
+  function clearOfflineCopies() {
+    try { if (window.caches) caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }); } catch (e) {}
+  }
+  function syncGate(force) {
+    var until = 0;
+    try { until = +localStorage.getItem(GATE_KEY) || 0; } catch (e) {}
+    if (!user) {
+      if (!until) return Promise.resolve(false);
+      try { localStorage.removeItem(GATE_KEY); } catch (e) {}
+      clearOfflineCopies();
+      return fetch('/api/session.php', { method: 'DELETE', credentials: 'same-origin' }).then(function () { return false; }, function () { return false; });
+    }
+    if (!force && until > Date.now() + 864e5) return Promise.resolve(true);
+    return (sb ? sb.auth.getSession() : Promise.resolve({ data: {} })).then(function (r) {
+      var t = r.data && r.data.session && r.data.session.access_token;
+      if (!t) return false;
+      return fetch('/api/session.php', { method: 'POST', headers: { Authorization: 'Bearer ' + t }, credentials: 'same-origin' }).then(function (res) {
+        if (res.ok) { try { localStorage.setItem(GATE_KEY, String(Date.now() + 29 * 864e5)); } catch (e) {} return true; }
+        try { localStorage.removeItem(GATE_KEY); } catch (e) {}
+        return res.status === 403 ? 'eduid' : false;
+      });
+    }).catch(function () { return false; });
   }
   // Where to come back after login: this page, without any old login error or token in the address.
   function cleanReturnUrl() {
@@ -738,7 +766,7 @@
   }
   function publishAccount() {
     window.SH = { sb: sb, user: user, profile: profile, authPending: authPending, accountDataPending: accountDataPending, signIn: signIn, loginLabel: loginLabel, ethLogin: ethLogin, sdk: sdk, L: L, esc: esc,
-      updateProfile: updateProfile, signOut: function () { return sb.auth.signOut(); },
+      updateProfile: updateProfile, signOut: function () { return sb.auth.signOut(); }, syncGate: syncGate,
       studySetup: { read: readStudySetup, save: saveStudySetup, skipped: studySetupWasSkipped, skip: skipStudySetup },
       resume: { read: readResume, write: writeResume }, courseProgress: load, saveCourseProgress: function(entries) {
       var p=load(), changed=[]; Object.keys(entries).forEach(function(k){if(!/^chemie-\d+\.html$/.test(k))return;var v=entries[k];if(!p[k] || !!p[k].done!==!!v.done){p[k]=Object.assign(p[k]||{},v,{t:Date.now()});changed.push(k)}});store(p);

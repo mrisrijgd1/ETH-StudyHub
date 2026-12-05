@@ -229,6 +229,9 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <link rel="stylesheet" href="assets/studyhub.css?v=dw1201">
 <script defer src="assets/studyhub.js?v=deinfo1201"></script>
 <link rel="canonical" href="https://study-hub.ch/inf-13.html">
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-13.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-13.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-13.html">
 <link rel="stylesheet" href="assets/lesson-reader-prototype.css?v=reader1202r4">
 <script defer src="assets/lesson-reader-prototype.js?v=reader1202r4"></script>
 </head>
@@ -472,7 +475,7 @@ destroy a</code></pre>
 <p><code>stack s2 = s1;</code> looks harmless. The generated copy makes a <strong>member-wise copy</strong>: it copies topn, the address, not the nodes (p. 203). Now s1 and s2 share the same node. At the brace, s2's destructor deletes it; then s1's destructor deletes it again, through a dangling pointer: undefined behaviour. In Code 17.1 the same sharing makes <code>s1.pop()</code> delete a node that s2 still uses.</p>
 <p>There are three ways out (p. 204): make a real copy of all the data (a <strong>deep copy</strong>); forbid copies altogether; or share the data deliberately (section 6).</p>
 <div class="box">
-<p>The <strong>copy constructor</strong> of a class T is the unique constructor <code>T(const T&amp; t)</code> (p. 205). It runs whenever a T is initialised with a T: <code>T x = t;</code> or <code>T x(t);</code>, and also when a T is passed or returned by value. The generated one copies member by member; for a deep copy we write our own:</p>
+<p>The <strong>copy constructor</strong> of a class T typically has the form <code>T(const T&amp; t)</code> (p. 205). It runs when a T is copied from an existing lvalue of type T, as in <code>T x = t;</code> or <code>T x(t);</code>. Passing or returning by value can involve a copy, but moving or copy elision can avoid it. The generated one copies member by member; for a deep copy we write our own:</p>
 <pre class="code"><code><span class="tk-c">// POST: *this is initialized with a copy of s</span>
 stack::stack(<span class="tk-k">const</span> stack&amp; s) : topn(<span class="tk-k">nullptr</span>) {
   <span class="tk-k">if</span> (s.topn == <span class="tk-k">nullptr</span>) <span class="tk-k">return</span>;
@@ -484,12 +487,12 @@ stack::stack(<span class="tk-k">const</span> stack&amp; s) : topn(<span class="t
     last = copy;
   }
 }</code></pre>
-<p>This is the train of lesson 12 again: walk the nodes of s, make a new node for each, and clip it on behind <code>last</code>. The empty stack is a separate case, as in push_back.</p>
+<p>This is the train of lesson 12 again: walk the nodes of s, make a new node for each, and clip it on behind <code>last</code>. The empty stack is a separate case, as in push_back. This first version illustrates copying (pp. 204–207), but it assumes all allocations succeed. If a later allocation throws, construction fails, the stack destructor does not run, and the already-created nodes leak. A safe copy builds the chain under an owner that cleans up if anything throws, then transfers it only after the last allocation succeeds.</p>
 </div>
 
 <h2 id="s5-assignment">5. Assignment and the rule of three (script 17.6–17.7)</h2>
 <p>Now change <code>stack s2 = s1;</code> to <code>s2 = s1;</code> for a stack s2 that already exists. That is not a construction but an <strong>assignment</strong>, and it calls a different function: <code>T&amp; T::operator=(const T&amp; t)</code>, which returns a reference to its left side by convention (p. 206). The generated one again assigns member by member: s2.topn = s1.topn, shared nodes, and s2's old nodes are leaked as well.</p>
-<p>Our own assignment does almost what the copy constructor does, with three differences (p. 206): the left side already exists (no initialisation); its old nodes must be cleaned up first; and <strong>self assignment</strong> <code>s = s</code> must do nothing. That last one is not a detail: cleaning up first would delete the very nodes we are about to copy. Two helpers from the copy constructor and the destructor (p. 207) make it short:</p>
+<p>Our own assignment does almost what the copy constructor does, with three differences (p. 206): the left side already exists (no initialisation); this first version cleans up its old nodes before copying; and <strong>self assignment</strong> <code>s = s</code> must do nothing. That last one is not a detail: cleaning up first would delete the very nodes we are about to copy. Two helpers from the copy constructor and the destructor (p. 207) make it short:</p>
 <pre class="code"><code><span class="tk-c">// POST: *this (left operand) becomes a copy of s (right operand)</span>
 stack&amp; stack::<span class="tk-k">operator</span>=(<span class="tk-k">const</span> stack&amp; s) {
   <span class="tk-k">if</span> (<span class="tk-k">this</span> != &amp;s) {          <span class="tk-c">// no self assignment</span>
@@ -500,7 +503,7 @@ stack&amp; stack::<span class="tk-k">operator</span>=(<span class="tk-k">const</
 }</code></pre>
 <p><code>this != &amp;s</code> compares addresses: is the right side the very same object as the left? Never call the destructor <code>~stack()</code> here instead of clean_up_nodes: after a destructor call the object is invalid (p. 208).</p>
 <div class="box">
-<p><strong>Copy-and-swap</strong> (p. 208–209), a second way, reuses the copy constructor and the destructor instead of their code:</p>
+<p><strong>Copy-and-swap</strong> (p. 208–209), a second way, reuses the copy constructor and destructor. With a leak-safe copy constructor and a non-throwing pointer swap, a failed copy leaves the target unchanged. The earlier cleanup-first version cannot give that guarantee (pp. 206–209):</p>
 <pre class="code"><code>stack&amp; stack::<span class="tk-k">operator</span>=(<span class="tk-k">const</span> stack&amp; s) {
   <span class="tk-k">if</span> (<span class="tk-k">this</span> != &amp;s) {
     stack copy = s;                <span class="tk-c">// copy constructor</span>
@@ -521,7 +524,7 @@ stack&amp; stack::<span class="tk-k">operator</span>=(<span class="tk-k">const</
 <p>Forbidding (p. 209–210) is the second way out of section 4: <code>stack(const stack&amp; s) = delete;</code> and <code>stack&amp; operator=(const stack&amp; s) = delete;</code> make every copy a compiler error. That <code>delete</code> has nothing to do with <code>delete p</code>. The destructor can't be deleted.</p></div>
 
 <h2 id="s6-shared">6. Shared pointers and garbage collection (script 17.8–17.9)</h2>
-<p><strong>Smart pointers</strong> do the memory management for you (p. 210). A <code>std::shared_ptr&lt;T&gt;</code> (from <code>&lt;memory&gt;</code>) counts how many shared pointers point to its object, and deletes the object when the count reaches 0. Make one with <code>std::make_shared&lt;T&gt;(constructor arguments)</code>; use it like a pointer, with <code>*</code> and <code style="white-space:nowrap">-&gt;</code>; ask for the count with <code>use_count()</code>. (A <code>std::unique_ptr</code> is the sole owner of its object; the script doesn't go further.)</p>
+<p><strong>Smart pointers</strong> do the memory management for you (p. 210). A <code>std::shared_ptr&lt;T&gt;</code> (from <code>&lt;memory&gt;</code>) shares an ownership record (control block) with its copies. The managed object is destroyed when its last owning shared pointer releases it. The count tracks owners, not all raw pointers to that address; cycles of shared ownership require care. Make one with <code>std::make_shared&lt;T&gt;(constructor arguments)</code>; use it like a pointer, with <code>*</code> and <code style="white-space:nowrap">-&gt;</code>; ask for the count with <code>use_count()</code>. (A <code>std::unique_ptr</code> is the sole owner of its object; the script doesn't go further.)</p>
 <pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
 <span class="tk-p">#include &lt;memory&gt;</span>
 
@@ -1304,7 +1307,7 @@ after the block: alive 0</code></pre>
 <div class="exam"><span class="label">How to write this under exam pressure</span>
 <ol>
   <li><strong>Four lines in a fixed order:</strong> check self, clean up, copy, return *this.</li>
-  <li><strong>Rule of three:</strong> if you write one of destructor, copy constructor, assignment, write all three.</li>
+  <li><strong>Rule of three:</strong> for a class that directly owns a resource, decide explicitly how destruction, copy construction and copy assignment work. Deep-copy or forbid copying (pp. 209–210).</li>
   <li><strong>Don't want copies?</strong> <code>= delete</code> both copy functions.</li>
 </ol>
 <p>In short: "not myself? clean, copy, return me".</p></div>
@@ -1709,7 +1712,7 @@ a = <span class="tk-k">nullptr</span>;
   <span class="tk-k">return</span> 0;
 }</code></pre>
 <details><summary>Solution (StudyHub, compiled and tested)</summary><div>
-<p><em>Frame:</em> <code>insert</code> walks down from the root with one pointer, exactly as the exam's gaps did. Equal key: stop. Smaller: go left if there is a left child, otherwise hang the new node there. Larger: the same on the right. <code>number</code> is a recursion on the tree: 0 for the empty tree, otherwise 1 plus both subtrees. <code>destroy</code> is the same recursion, with one rule: delete the children <em>before</em> the node. After <code>delete nd</code>, reading <code>nd-&gt;left</code> would use a dangling pointer (<a class="xl" href="#s2-stack-delete">section 2</a>). The class also owns memory, so by the rule of three it should forbid or write its copy constructor and assignment (<a class="xl" href="#s5-assignment">section 5</a>). The task never copies a tree, so it is left out here.</p>
+<p><em>Frame:</em> <code>insert</code> walks down from the root with one pointer, exactly as the exam's gaps did. Equal key: stop. Smaller: go left if there is a left child, otherwise hang the new node there. Larger: the same on the right. <code>number</code> is a recursion on the tree: 0 for the empty tree, otherwise 1 plus both subtrees. <code>destroy</code> is the same recursion, with one rule: delete the children <em>before</em> the node. After <code>delete nd</code>, reading <code>nd-&gt;left</code> would use a dangling pointer (<a class="xl" href="#s2-stack-delete">section 2</a>). The class also owns memory, so by the rule of three it should forbid or write its copy constructor and assignment (<a class="xl" href="#s5-assignment">section 5</a>). This solution explicitly deletes both copy operations, so no second tree can accidentally acquire the same root (pp. 209–210).</p>
 <pre class="code" data-run="1" data-stdin="10 5 11 6"><code><span class="tk-p">#include &lt;iostream&gt;</span>
 
 <span class="tk-k">int</span> alive = 0;   <span class="tk-c">// number of nodes that exist right now</span>
@@ -1745,6 +1748,8 @@ a = <span class="tk-k">nullptr</span>;
 <span class="tk-k">public</span>:
   <span class="tk-c">// POST: an empty tree</span>
   binary_tree() : root(<span class="tk-k">nullptr</span>) {}
+  binary_tree(const binary_tree&amp;) = delete;
+  binary_tree&amp; operator=(const binary_tree&amp;) = delete;
 
   <span class="tk-c">// POST: all nodes are deleted</span>
   ~binary_tree() { destroy(root); }

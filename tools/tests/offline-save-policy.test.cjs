@@ -23,7 +23,8 @@ test('explicit offline saves never fetch protected paths or arbitrary external o
   ]}, ports:[{postMessage(r){report=r;}}], waitUntil(p){done=p;} });
   await done;
   assert.deepEqual(fetched.map(x=>x.url), [origin+'/lesson-01.html',origin+'/private.html']);
-  assert.ok(fetched.every(x=>x.opts.credentials==='omit'));
+  // Same-origin saves send the sign-in cookie (the server gate decides); nothing else is fetched.
+  assert.ok(fetched.every(x=>x.opts.credentials==='same-origin'));
   assert.deepEqual(stored,[origin+'/lesson-01.html']);
   assert.equal(report.failed,5);
   assert.equal(report.done,6);

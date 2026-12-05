@@ -229,6 +229,9 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <link rel="stylesheet" href="assets/studyhub.css?v=dw1201">
 <script defer src="assets/studyhub.js?v=deinfo1201"></script>
 <link rel="canonical" href="https://study-hub.ch/inf-12.html">
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-12.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-12.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-12.html">
 <link rel="stylesheet" href="assets/lesson-reader-prototype.css?v=reader1202r4">
 <script defer src="assets/lesson-reader-prototype.js?v=reader1202r4"></script>
 </head>
@@ -352,11 +355,11 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 
 <h2 id="s2-pointers">2. Pointers (script 15.1)</h2>
 <div class="box">
-<p>For a type T, <code>T*</code> is the type <strong>pointer to T</strong>. Its value is the <strong>address</strong> of an object of type T (p. 179–180). Three operators belong together (p. 180–181):</p>
+<p>For a type T, <code>T*</code> is the type <strong>pointer to T</strong>. A pointer to a live object holds its <strong>address</strong>; a pointer can also be null. See pp. 179–182 for pointer values and dereferencing. Three operators belong together (p. 180–181):</p>
 <ul>
   <li><code>&amp;x</code>, the <strong>address operator</strong>: the address of the object x; type <code>T*</code>.</li>
-  <li><code>*p</code>, the <strong>dereference operator</strong>: the object at the address in p; type T, and an l-value, so you can assign to it.</li>
-  <li><code>nullptr</code>, the <strong>null pointer</strong>: points to no object. Dereferencing it is undefined behaviour, usually a crash (p. 182).</li>
+  <li><code>*p</code>, the <strong>dereference operator</strong>: the object at the address in p; an lvalue of type T. It can be assigned to only if it is modifiable.</li>
+  <li><code>nullptr</code>, the <strong>null pointer</strong>: points to no object. Dereferencing it is undefined behaviour: a crash is not guaranteed (p. 182).</li>
 </ul>
 <p>A pointer to T must point to a T: <code>std::string* q = p;</code> with <code>int* p</code> is a compiler error (p. 180). The mnemonic of p. 182: read <code>T *p</code> as "<code>*p</code> is a T". In a declaration <code>T *a, *b</code>, each name needs its own star.</p>
 </div>
@@ -444,7 +447,7 @@ p = &amp;b;         <span class="tk-c">// line 7</span>
 <h2 id="s3-new">3. Dynamic memory with new (script 15.2)</h2>
 <p>With n variables of type wagon you have n wagons. To make more while the program runs, you allocate memory yourself (p. 185–186):</p>
 <div class="box">
-<p><code>new T(...)</code> creates a new object of type T, initialises it with the matching constructor, and returns its address, of type <code>T*</code>. The object <strong>lives until it is explicitly deleted</strong>: unlike every object so far, it is not released when the pointer to it goes out of scope. (Every <code>new</code> needs a matching <code>delete</code>; that is lesson 13.)</p>
+<p><code>new T(...)</code> creates a new object of type T, initialises it with the matching constructor, and returns its address, of type <code>T*</code>. The pointer variable and the allocated object have separate lifetimes: ending the pointer variable’s lifetime does not release the object. Keep an owner responsible for releasing it exactly once; Lesson 13 covers matching <code>new</code> with <code>delete</code> (pp. 199–201).</p>
 </div>
 <p>Example 15.18, arbitrarily many wagons. The pointer <code>last</code> always points to the last wagon, so a new one can be clipped on directly:</p>
 <pre class="code" data-run="1" data-stdin="4"><code><span class="tk-p">#include &lt;cassert&gt;</span>
@@ -547,7 +550,7 @@ p = &amp;b;         <span class="tk-c">// line 7</span>
   <li>in the list: <code>begin()</code> is <code>iterator(head)</code>, <code>end()</code> is <code>iterator(nullptr)</code>, the "place behind the last node".</li>
 </ul>
 </div>
-<p>Now the secret of lesson 11 is out: an iterator is a small object wrapping a pointer, and <code>*it</code> and <code>++it</code> are member functions that follow it. With these parts, our list works with the range-based for (p. 196). Coding task 4 builds it.</p>
+<p>Now the secret of lesson 11 is out: an iterator is a small object wrapping a pointer, and <code>*it</code> and <code>++it</code> are member functions that follow it. With these parts, our list works with range-based <code>for</code> (p. 196). Dereference and increment require a live current node; compare with <code>end()</code> to stop, but never dereference or increment it. Supporting this loop does not mean the iterator meets the stronger requirements of every standard algorithm. Coding task 4 builds it.</p>
 <div class="box"><h3 id="we-3">Worked example 3: where does end() point?</h3>
 <ol class="gq">
   <li>For the list head → 3 → 9, how many times does the body of <code>for (auto it = l.begin(); it != l.end(); ++it)</code> run, and which nodes does it.node visit?
@@ -661,7 +664,7 @@ p = &amp;b;         <span class="tk-c">// line 7</span>
   <li><strong>Tests.</strong>
   <details><summary>My answer</summary><div><p>The script's 1 to 4; a single wagon (the building loop doesn't run); numbers not in order (the train keeps input order); equal numbers; a longer train in descending order.</p></div></details></li>
   <li><strong>The memory of the wagons is never released. Is that a problem here?</strong>
-  <details><summary>My answer</summary><div><p>Not for this short program: the operating system takes everything back when it ends. In a long-running program it would be a memory leak. Lesson 13 adds <code>delete</code>.</p></div></details></li>
+  <details><summary>My answer</summary><div><p>Yes: this teaching version deliberately leaves its allocated nodes unreleased. A short process may hide the symptom, but it is still a leak in the program. Lesson 13 shows how the owner releases each node (pp. 199–201).</p></div></details></li>
 </ol>
 <p class="moves">Patterns used: <a class="mvl" href="inf-method.html#p-tail">keep a pointer to the last node</a> <a class="mvl" href="inf-method.html#p-nodewalk">walk the nodes</a></p>
 <div class="exam"><span class="label">How to write this under exam pressure</span>
@@ -674,7 +677,7 @@ p = &amp;b;         <span class="tk-c">// line 7</span>
 <div class="ladder"><span class="label">Your turn: the coding ladder</span>
 <ol>
   <li><p><strong>Rung 1 (1 min).</strong> With the train 1 → 2 → 3, what is <code style="white-space:nowrap">first-&gt;next-&gt;next-&gt;next</code>?</p>
-  <details><summary>Answer</summary><div><p>nullptr: wagon 3's hook hangs free. One more <code style="white-space:nowrap">-&gt;id</code> would crash.</p></div></details></li>
+  <details><summary>Answer</summary><div><p>nullptr: wagon 3's hook hangs free. One more <code style="white-space:nowrap">-&gt;id</code> would dereference a null pointer, which is undefined behaviour (p. 182).</p></div></details></li>
   <li><p><strong>Rung 2 (3 min).</strong> Print the train backwards? (Hint: build it differently.)</p>
   <details><summary>Answer</summary><div><p>Put each new wagon in front: <code>wagon* w = new wagon(id); w-&gt;next = first; first = w;</code>. Then the normal walk prints in reverse input order. That is push_front.</p></div></details></li>
   <li><p><strong>Rung 3 (4 min).</strong> With the answers closed, write both loops in the editor above and press Check.</p>

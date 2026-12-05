@@ -1,0 +1,1409 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Der Golem legt eine Reihe aus">
+<script defer src="../assets/tips.js?v=sa1201"></script>
+<script defer src="../assets/listen.js?v=427792c7"></script>
+<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p);var s=a&&a.style||(/^(storybook|sb-)/.test(p)?"storybook":"");if(/^[a-z]{1,20}$/.test(s))r.setAttribute("data-appearance-style",s)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Der Golem legt eine Reihe aus</title>
+<meta name="description" content="Informatik Lektion 14: Dynamische Arrays und Vektorimplementierung. Kostenlose Lernhilfe für das erste Studienjahr an der ETH Zürich.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="../assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Ausgabe"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="../assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="../assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="../assets/studyhub.css?v=dw1201">
+<script defer src="../assets/studyhub.js?v=deinfo1201"></script>
+<link rel="canonical" href="https://study-hub.ch/de/inf-14.html">
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-14.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-14.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-14.html">
+<link rel="stylesheet" href="../assets/lesson-reader-prototype.css?v=reader1202r4">
+<script defer src="../assets/lesson-reader-prototype.js?v=reader1202r4"></script>
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="de"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span><a class="study-nav-item" href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=de">Lernkarten</a><a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Bereiche im Fach"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lektionen</a><a href="inf-method.html" data-mode="practice">Aufgabenmethode</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">Informatik · Lektion 14 von 14</span>
+<h1>Der Golem legt eine Reihe aus</h1>
+<p class="lesson-chapter-subtitle"><strong>Dynamische Arrays und Vektorimplementierung</strong></p>
+<p class="lead">Dynamische Arrays: new T[n] und delete[]; Zeigerarithmetik, der Indexoperator und Zeigerbereiche; ein Array-basierter Vektor mit der Dreierregel; und wie dieser Lehrvektor durch Verdoppeln seiner Kapazität wächst.</p>
+</header>
+<details class="toc" open><summary>Inhalt</summary><ol>
+<ol>
+<li><a href="#recap">Rückblick auf Lektion 13 und Lektion 11 (5 Minuten)</a></li>
+</ol></li>
+<li><a href="#words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</a>
+</li>
+<li><a href="#s1-the-story">1. Die Geschichte: Der Golem legt eine Reihe aus</a>
+</li>
+<li><a href="#s2-arrays">2. Dynamische Arrays und Zeigerarithmetik (Skript 18.1.1)</a>
+<ol>
+<li><a href="#we-1">Durchgerechnetes Beispiel 1: Wohin zeigt es?</a></li>
+</ol></li>
+<li><a href="#s3-ranges">3. Arrays durchlaufen und Arrays in Funktionen (Skript 18.1.2–18.1.3)</a>
+<ol>
+<li><a href="#the-pointer-range-method">Zeigerbereiche in vier Fragen</a></li>
+</ol></li>
+<li><a href="#s4-our-vector">4. Ein Array-basierter Vektor (Skript 18.2)</a>
+</li>
+<li><a href="#s5-memory">5. Speicherverwaltung mit dynamischen Arrays (Skript 18.3)</a>
+</li>
+<li><a href="#s6-growing">6. Einfügen und Entfernen: Wie ein Vektor wächst (Skript 18.4)</a>
+<ol>
+<li><a href="#we-2">Durchgerechnetes Beispiel 2: Die Kopien zählen</a></li>
+</ol></li>
+<li><a href="#s7-coding-tasks">7. Mit Arrays arbeiten: Programmieraufgaben</a>
+<ol>
+<li><a href="#ct-1">Programmieraufgabe 1: Summe und Füllen eines Bereichs (Skript S. 219–221)</a></li>
+<li><a href="#ct-2">Programmieraufgabe 2: Zyklische Verschiebung (IFMP-Prüfung Januar 2017, Aufgabe 4, 8 Punkte)</a></li>
+<li><a href="#ct-3">Programmieraufgabe 3: our_vector kopieren (Skript S. 225–227)</a></li>
+<li><a href="#ct-4">Programmieraufgabe 4: Ein Vektor, der sich verdoppelt (Informatikprüfung Winter 2018/19, Aufgabe 6, 12 Punkte)</a></li>
+<li><a href="#why-it-s-cool">Was daran spannend ist</a></li>
+</ol></li>
+<li><a href="#worked-examples">Gemischte Beispiele vor den Übungen</a>
+<ol>
+<li><a href="#we-3">Durchgerechnetes Beispiel 3: Index oder Zeiger?</a></li>
+<li><a href="#we-4">Durchgerechnetes Beispiel 4: delete oder delete[]?</a></li>
+</ol></li>
+<li><a href="#exercises">Übungen</a>
+<ol>
+<li><a href="#ex-1">Übung 1 (Informatikprüfung Sommer 2019, Aufgabe 2, Teile (c) und (d), alte Prüfung) · 3 Punkte</a></li>
+<li><a href="#ex-2">Übung 2 (Informatikprüfung Winter 2018/19, Aufgabe 2, alte Prüfung) · 8 Punkte</a></li>
+<li><a href="#ex-3">Übung 3 (Informatikprüfung Winter 2018/19, Aufgabe 8, alte Prüfung) · 6 Punkte</a></li>
+<li><a href="#ex-4">Übung 4 (IFMP-Prüfung August 2016, Aufgabe 8 (a) und (b), alte Prüfung) · 6 Punkte</a></li>
+<li><a href="#ex-5">Übung 5 (Prüfungsaufgabe am Computer: Ein Array mit zwei Zeigern umkehren, Informatikprüfung Winter 2010/11, Aufgabe 6) · 8 Punkte</a></li>
+</ol></li>
+<li><a href="#exam-challenge">Prüfungsaufgaben (optional)</a><ol><li><a href="#exam-challenge-1">Aufgabe 1: Wachstum und Anzahl Kopien</a></li><li><a href="#exam-challenge-2">Aufgabe 2: Duplikate in einem Zeigerbereich entfernen</a></li><li><a href="#exam-challenge-3">Aufgabe 3: In ein wachsendes dynamisches Array einfügen</a></li></ol></li>
+<li><a href="#summary">Zusammenfassung: Was aus Lektion 14 bleiben soll</a>
+</li>
+<li><a href="#for-wonder">Zum Staunen: Warum gerade verdoppeln? <span class="small">(optional, 5 Min.)</span></a>
+</li>
+<li><a href="#what-we-skipped">Was wir ausgelassen haben</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Schlechter Tag?</strong> Mache nur Abschnitte 2 und 3: Lies, was <code>new int[n]</code> dir liefert und wie ein Zeiger mit der <a href="#ptr-method">Zeigerbereichsmethode</a> ein Array durchläuft, und bearbeite <a href="#we-1">durchgerechnetes Beispiel 1</a>. Das zählt. Morgen machst du einfach hier weiter: Ein verpasster oder leichter Tag ist kein Neustart.</div></aside>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<dl class="meta">
+  <div><dt>Du bist fertig, wenn du</dt><dd><ol>
+    <li>ein Array mit <code>new int[n]</code> erzeugen, es mit <code>a[i]</code> und <code>*(a + i)</code> verwenden und mit <code>delete[]</code> freigeben;</li>
+    <li>berechnen, wohin <code>p + i</code>, <code>p - i</code> und <code>p1 - p2</code> zeigen oder was sie sind;</li>
+    <li>eine Funktion auf einem Zeigerbereich <code>[begin, end)</code> schreiben und auf einem Teil eines Arrays aufrufen;</li>
+    <li>einem Array-basierten Vektor einen Destruktor, einen Kopierkonstruktor und einen Zuweisungsoperator geben;</li>
+    <li>erklären, warum unser Lehrvektor seine Kapazität verdoppelt, wenn er voll ist, und dieses push_back schreiben;</li>
+    <li><strong>25 von 31 Punkten</strong> in den Übungen erreichen, wobei Übung 5, die Prüfungsaufgabe am Computer, <strong>jeden Test bestehen muss</strong>.</li>
+  </ol></dd></div>
+  <div><dt>Zeit</dt><dd>Etwa 90 Minuten. Das letzte Kapitel schliesst den Kreis: <code>std::vector</code> aus Lektion 5, Iteratoren aus Lektion 11, Zeiger aus Lektion 12 und die Dreierregel aus Lektion 13 treffen in einer Klasse zusammen.</dd></div>
+  <div><dt>Skript (englisches Vorlesungsskript, gedruckte Seitenzahlen)</dt><dd>
+    <ul>
+      <li><strong>Kapitel 18, Dynamische Datenstrukturen II, S. 216–228:</strong> dynamische Arrays, Zeigerarithmetik, Arrays durchlaufen, Arrays in Funktionen (18.1); der Array-basierte Vektor our_vector (18.2); Speicherverwaltung mit dynamischen Arrays (18.3); Elemente einfügen und entfernen (18.4).</li>
+    </ul></dd></div>
+  <div><dt>In der Vorlesung</dt><dd>Die Vorlesung zu dynamischen Arrays, nach derjenigen zur Speicherverwaltung (Folien noch nicht in unserem Ordner). Code Expert: das Übungsblatt nach dieser Vorlesung.</dd></div>
+</dl>
+
+<div class="exam"><span class="label">Warum das für die Prüfung wichtig ist</span>
+<p>Zeigerarithmetik auf Arrays ist in jeder „Zeiger“-Aufgabe der alten Prüfungen (Sommer 2019, Aufgabe 2; Winter 2018/19, Aufgabe 2: Übungen 1 und 2). Bereichsfunktionen mit <code>int*</code> sind eine klassische Programmieraufgabe (IFMP Januar 2017, Aufgabe 4, 8 Punkte: Programmieraufgabe 2, mit der offiziellen Lösung). Und der sich verdoppelnde Vektor ist eine 12-Punkte-Aufgabe (Winter 2018/19, Aufgabe 6: Programmieraufgabe 4), mit einer verwandten Aufgabe in IFMP August 2016, Aufgabe 8 (Übung 4, offizielle Lösung).</p></div>
+
+<div class="box"><h3 id="recap">Rückblick auf <a class="xl" href="inf-13.html">Lektion 13</a> und <a class="xl" href="inf-11.html">Lektion 11</a> (5 Minuten)</h3>
+<p>Für jedes new genau ein delete; eine Klasse, die Heap-Speicher besitzt, braucht einen Destruktor, einen Kopierkonstruktor und einen Zuweisungsoperator. Prüfe dich selbst:</p>
+<ol class="gq">
+  <li>Warum macht <code>stack s2 = s1;</code> einen Stapel ohne eigenen Kopierkonstruktor kaputt?
+  <details><summary>Antwort</summary><div><p>Die erzeugte Kopie kopiert den Zeiger topn, also teilen beide Stapel die Knoten, und am Ende löschen beide Destruktoren sie: ein doppeltes delete. Abschnitt 5 hat dasselbe Problem mit einem Array.</p></div></details></li>
+  <li>Was ändert <code>neg(v.begin() + 1, v.begin() + 3)</code> bei einem Vektor v?
+  <details><summary>Antwort</summary><div><p>Die Elemente mit Index 1 und 2: Der Bereich [begin, end) schliesst begin ein und end aus. In dieser Lektion wird dasselbe mit gewöhnlichen Zeigern geschrieben: <code>neg(a + 1, a + 3)</code>.</p></div></details></li>
+</ol></div>
+
+<h2 id="words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Englisch</th><th>Deutsch</th></tr></thead>
+  <tbody>
+    <tr><td>array, dynamic array</td><td>Feld (Array), dynamisches Feld</td></tr>
+    <tr><td>contiguous memory</td><td>zusammenhängender Speicher</td></tr>
+    <tr><td>pointer arithmetic</td><td>Zeigerarithmetik</td></tr>
+    <tr><td>subscript operator</td><td>Subskript-Operator (Indexoperator)</td></tr>
+    <tr><td>pointer difference</td><td>Zeigerdifferenz</td></tr>
+    <tr><td>sequential access, random access</td><td>sequentieller Zugriff, wahlfreier Zugriff</td></tr>
+    <tr><td>range, subarray</td><td>Bereich, Teilfeld</td></tr>
+    <tr><td>to resize, to double</td><td>vergrössern, verdoppeln</td></tr>
+    <tr><td>capacity (allocated slots before growth)</td><td>Kapazität (allozierte Plätze bis zum nächsten Wachstum)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s1-the-story">1. Die Geschichte: Der Golem legt eine Reihe aus</h2>
+<div class="story">
+<p>Der Zug aus Lektion 12 war flexibel, aber langsam zu durchsuchen: Um Wagen 500 zu erreichen, ging der Golem an 499 Kupplungen vorbei. Für seine Krüge möchte der Golem das Gegenteil: eine Reihe nebeneinanderliegender Regalböden, alle gleich breit, sodass Krug 500 einfach 500 Regalbreiten vom ersten entfernt ist. Kein Laufen, nur Messen.</p>
+<p>Also bittet er das Lager nicht um einen Boden nach dem anderen, sondern um eine ganze Reihe auf einmal: „Sieben Regalböden, an einem Stück, bitte.“ Er erhält einen einzigen Zettel zurück: wo die Reihe beginnt. Alles Weitere folgt aus dem Zählen der Regalbreiten.</p>
+<p>Das Problem kommt, wenn die Reihe voll ist und ein achter Krug ankommt. Eine Reihe lässt sich nicht dehnen: Direkt dahinter könnten die Regalböden eines anderen stehen. Der Golem muss anderswo eine neue, längere Reihe anfordern, jeden Krug hinübertragen und die alte Reihe zurückgeben. Wenn er jedes Mal nur einen Boden mehr anfordert, wird er den ganzen Tag Krüge tragen. Also fordert er doppelt so viele an.</p>
+</div>
+<p>In C++: Die Reihe ist ein <strong>dynamisches Array</strong>, erzeugt mit <code>new int[7]</code>, das einen Zeiger auf das erste Element zurückgibt (S. 216–217). Das Messen ist <strong>Zeigerarithmetik</strong>: <code>p + 500</code>. Die Reihe zurückzugeben ist <code>delete[]</code>. Und doppelt so viele anzufordern ist die Art, wie <code>std::vector</code> wächst (S. 227–228).</p>
+
+<h2 id="s2-arrays">2. Dynamische Arrays und Zeigerarithmetik (Skript 18.1.1)</h2>
+<p>Ein <code>std::vector</code> kann eine erst zur Laufzeit bekannte Grösse haben, kann wachsen und speichert seine Elemente <strong>zusammenhängend</strong>, nebeneinander im Speicher, was den schnellen Indexzugriff ermöglicht (S. 216). Jedes Element mit einem eigenen new zu allozieren würde sie über den Heap verstreuen. Stattdessen allozieren wir einen ganzen Block:</p>
+<div class="box">
+<p><code>new T[n]</code> alloziert Speicher für n aufeinanderfolgende Objekte vom Typ T, ein <strong>Array</strong> der Länge n (n ist ein int-Ausdruck, möglicherweise aus der Eingabe). Die Arraylänge ist nach der Allokation fest; zum Wachsen eines Vektors braucht es einen neuen Block. Für n &gt; 0 ist der zurückgegebene Zeiger die Adresse des ersten Elements; für n = 0 gibt es kein Element zum Dereferenzieren. Sein Typ ist <code>T*</code> (S. 216–217). Eine Initialisierungsliste kann folgen: <code>new int[7]{1, 2, 3, 4, 5, 6, 7}</code>. Ohne eine solche sind die int nicht initialisiert.</p>
+<p><strong>Zeigerarithmetik</strong> (S. 217–219), für einen Zeiger p auf das erste Element eines Arrays der Länge n:</p>
+<ul>
+  <li><code>p + i</code> zeigt für 0 ≤ i &lt; n auf das Element mit Index i; <code>p + n</code> zeigt <strong>hinter</strong> das Array, wie end() (Abb. 18.3). Alles ausserhalb [0, n] ist undefiniertes Verhalten.</li>
+  <li><code>p[i]</code> ist Kurzschreibweise für <code>*(p + i)</code>, der <strong>Indexoperator</strong>.</li>
+  <li><code>q - i</code> bewegt rückwärts, solange du im Array (oder direkt dahinter) bleibst.</li>
+  <li><code>q1 - q2</code> ist für zwei Zeiger in dasselbe Array an den Indizes k1 und k2 die Zahl k1 − k2.</li>
+</ul>
+<p>Zeigerarithmetik zählt <em>Elemente</em>, nicht Bytes: Bei einem <code>int*</code> (4 Bytes pro int auf üblichen Maschinen) ist <code>p + 1</code> 4 Adressen weiter (S. 218). Und Zeiger und ganze Zahlen lassen sich nicht beliebig mischen: <code>int* ptr = 5;</code> und <code>int a = ptr;</code> sind Compilerfehler.</p>
+</div>
+<p>Das Beispiel des Skripts (Abb. 18.4):</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span>* p0 = <span class="tk-k">new</span> <span class="tk-k">int</span>[7]{1, 2, 3, 4, 5, 6, 7};   <span class="tk-c">// p0 zeigt auf das erste Element</span>
+  <span class="tk-k">int</span>* p3 = p0 + 3;                            <span class="tk-c">// p3 zeigt auf das vierte Element</span>
+  *(p3 + 2) = 600;                             <span class="tk-c">// Wert des sechsten Elements auf 600 setzen</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; *(p0 + 5) &lt;&lt; <span class="tk-s">"\n"</span>;              <span class="tk-c">// Wert des sechsten Elements ausgeben</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; p0[5] &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; p3[-1] &lt;&lt; <span class="tk-s">" "</span> &lt;&lt; (p3 - p0) &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">delete</span>[] p0;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>600
+600 3 3</code></pre>
+<p><code>p3[-1]</code> ist <code>*(p3 - 1)</code>, das Element direkt vor p3, was in Ordnung ist, weil es noch im Array liegt. Die letzte Zeile gibt das Array frei; Abschnitt 5 erklärt <code>delete[]</code>.</p>
+<div class="box"><h3 id="we-1">Durchgerechnetes Beispiel 1: Wohin zeigt es?</h3>
+<pre class="code"><code><span class="tk-k">int</span>* a = <span class="tk-k">new</span> <span class="tk-k">int</span>[5]{10, 20, 30, 40, 50};
+<span class="tk-k">int</span>* p = a + 1;
+<span class="tk-k">int</span>* q = a + 4;
+*p += 5;
+*(q - 1) = *p + *a;</code></pre>
+<ol class="gq">
+  <li>Fülle die Tabelle aus: das Array nach der letzten Zeile.
+  <details><summary>Antwort</summary><div>
+  <div class="table-wrap"><table class="trace" data-fill="1"><thead><tr><th>Index</th><th>Wert</th></tr></thead><tbody>
+  <tr><td>0</td><td>10</td></tr>
+  <tr><td>1</td><td>25</td></tr>
+  <tr><td>2</td><td>30</td></tr>
+  <tr><td>3</td><td>35</td></tr>
+  <tr><td>4</td><td>50</td></tr>
+  </tbody></table></div>
+  <p>p ist bei Index 1: 20 + 5 = 25. q − 1 ist Index 3, der 25 + 10 = 35 erhält.</p></div></details></li>
+  <li>Was sind <code>q - p</code>, <code>p[2]</code> und <code>*(a + 5)</code>?
+  <details><summary>Antwort</summary><div><p><code>q - p</code> ist 4 − 1 = 3. <code>p[2]</code> ist Index 1 + 2 = 3: 35. <code>*(a + 5)</code> ist undefiniertes Verhalten: a + 5 ist die Adresse hinter dem Array, die berechnet, aber nie dereferenziert werden darf.</p></div></details></li>
+</ol></div>
+
+<h2 id="s3-ranges">3. Arrays durchlaufen und Arrays in Funktionen (Skript 18.1.2–18.1.3)</h2>
+<p>Um jedes Element zu besuchen, lass einen Zeiger beim ersten beginnen und an der Adresse hinter dem letzten anhalten (S. 219):</p>
+<pre class="code"><code><span class="tk-k">char</span>* p = <span class="tk-k">new</span> <span class="tk-k">char</span>[3]{<span class="tk-s">'x'</span>, <span class="tk-s">'y'</span>, <span class="tk-s">'z'</span>};
+<span class="tk-k">for</span> (<span class="tk-k">char</span>* it = p; it != p + 3; ++it)
+  <span class="tk-k">std</span>::cout &lt;&lt; *it &lt;&lt; <span class="tk-s">" "</span>;        <span class="tk-c">// aktuelles Element ausgeben</span></code></pre>
+<p>Das ist die Iterator-Schleife aus Lektion 11 mit einem gewöhnlichen Zeiger als Iterator. Die Indexschleife <code>for (int i = 0; i &lt; 3; ++i) std::cout &lt;&lt; p[i];</code> tut dasselbe. Im Quellcode drückt <code>p[i]</code> einen Abstand von p aus, während <code>++it</code> einen Schritt ausdrückt. Das Bild des Skripts (S. 220): Ein Buch Seite für Seite lesen, gegenüber dem Schliessen nach jeder Seite und erneuten Öffnen bei der nächsten Seitenzahl. Optimierende Compiler können für beide Schleifen gleichwertigen Code erzeugen; es gibt keinen allgemeinen Geschwindigkeitsvorteil. Verwende hier die Zeigerform, um Bereiche zu üben.</p>
+<div class="box">
+<p><strong>Arrays in Funktionen</strong> (S. 220–221): Konventionsgemäss wird ein Array oder Teil davon als zwei Zeiger übergeben, <code>begin</code> auf das erste Element und <code>end</code> hinter das letzte. [begin, end) ist der Abschnitt; er ist leer, wenn begin == end.</p>
+<pre class="code"><code><span class="tk-c">// PRE:  [begin, end) ist ein gültiger Bereich</span>
+<span class="tk-c">// POST: Jedes Element in [begin, end) wurde auf value gesetzt</span>
+<span class="tk-k">void</span> fill(<span class="tk-k">int</span>* begin, <span class="tk-k">int</span>* end, <span class="tk-k">int</span> value) {
+  <span class="tk-k">for</span> (<span class="tk-k">int</span>* p = begin; p != end; ++p)
+    *p = value;
+}</code></pre>
+<p>Aufgerufen als <code>fill(p, p + 5, 1);</code> für das ganze Array aus 5 Elementen oder <code>fill(p + 1, p + 3, 0);</code> für Indizes 1 und 2. Eine Funktion, die nur liest, nimmt <code>const int*</code> (Lektion 12: Die int sind über den Zeiger nur lesbar).</p>
+</div>
+<div class="method" id="ptr-method">
+<h3 id="the-pointer-range-method">Zeigerbereiche in vier Fragen</h3>
+<ol>
+  <li><span class="q">Welcher Bereich?</span> Indizes i bis j − 1 sind <code>[a + i, a + j)</code>; das ganze Array aus n Elementen ist <code>[a, a + n)</code>.</li>
+  <li><span class="q">Lesen oder schreiben?</span> Nur lesen: <code>const int*</code>. Schreiben: <code>int*</code>.</li>
+  <li><span class="q">Die Schleife?</span> <code>for (int* p = begin; p != end; ++p)</code>, Element <code>*p</code>, nächstes Element <code>*(p + 1)</code>, letztes Element <code>*(end - 1)</code>.</li>
+  <li><span class="q">Der leere Bereich?</span> begin == end: Die Schleife läuft nicht; aber <code>*begin</code> und <code>*(end - 1)</code> sind verboten, also schütze sie mit <code>if (begin &lt; end)</code> oder <code>if (begin != end)</code>.</li>
+</ol></div>
+
+<h2 id="s4-our-vector">4. Ein Array-basierter Vektor (Skript 18.2)</h2>
+<p>Mit Arrays können wir unseren eigenen Vektor bauen (S. 221):</p>
+<pre class="code"><code><span class="tk-k">class</span> our_vector {
+  <span class="tk-k">int</span>* elements;   <span class="tk-c">// Zeiger auf erstes Element im Array</span>
+  <span class="tk-k">int</span> count;       <span class="tk-c">// Anzahl Elemente</span>
+<span class="tk-k">public</span>:
+  our_vector(<span class="tk-k">int</span> size) : elements(<span class="tk-k">new</span> <span class="tk-k">int</span>[size]), count(size) {}
+  <span class="tk-k">int</span> size() <span class="tk-k">const</span> { <span class="tk-k">return</span> count; }
+  <span class="tk-k">int</span>&amp; <span class="tk-k">operator</span>[](<span class="tk-k">int</span> i) { <span class="tk-k">return</span> elements[i]; }
+  <span class="tk-k">const</span> <span class="tk-k">int</span>&amp; <span class="tk-k">operator</span>[](<span class="tk-k">int</span> i) <span class="tk-k">const</span> { <span class="tk-k">return</span> elements[i]; }
+  <span class="tk-k">void</span> print(<span class="tk-k">std</span>::ostream&amp; sink) <span class="tk-k">const</span> {
+    <span class="tk-k">for</span> (<span class="tk-k">int</span>* p = elements; p != elements + count; ++p)
+      sink &lt;&lt; *p &lt;&lt; <span class="tk-s">" "</span>;
+  }
+  <span class="tk-k">using</span> iterator = <span class="tk-k">int</span>*;                            <span class="tk-c">// Zeiger sind Iteratoren!</span>
+  iterator begin() { <span class="tk-k">return</span> elements; }             <span class="tk-c">// erstes Element</span>
+  iterator end() { <span class="tk-k">return</span> elements + count; }       <span class="tk-c">// hinter dem letzten Element</span>
+};</code></pre>
+<p>(Der Konstruktor des Skripts listet <code>count(size)</code> vor <code>elements(…)</code>; wir listen sie in der Reihenfolge ihrer Deklaration, weil Member immer in Deklarationsreihenfolge initialisiert werden, egal was die Liste sagt.) Vier Dinge sind zu beachten (S. 222–224):</p>
+<ul>
+  <li><code>operator[]</code> gibt <code>int&amp;</code> zurück, sodass <code>v[0] = 123</code> funktioniert. Eine zweite, <strong>const</strong>-Version, die <code>const int&amp;</code> zurückgibt, lässt dich aus einem <code>const our_vector</code> lesen; der Compiler wählt die richtige. Eine geprüfte Variante <code>at(i)</code> würde zuerst <code>assert(0 &lt;= i &amp;&amp; i &lt; count)</code>.</li>
+  <li><code>print</code> durchläuft das Array mit einem Zeiger, und <code>operator&lt;&lt;</code> kann es aufrufen, wie in Lektion 9.</li>
+  <li>Der Iterator ist einfach <code>int*</code>: Ein Zeiger hat bereits <code>*</code>, <code>++</code> und <code>!=</code>. Also funktionieren <code>for (int&amp; i : v) i += 3;</code> und die Standardalgorithmen sofort.</li>
+  <li>Der Konstruktor lässt die Elemente uninitialisiert, wie <code>new int[size]</code> selbst.</li>
+</ul>
+
+<h2 id="s5-memory">5. Speicherverwaltung mit dynamischen Arrays (Skript 18.3)</h2>
+<p>Was passiert hier (S. 224–225)?</p>
+<pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; 1000000; ++i) {
+  our_vector v = our_vector(1000000);
+}</code></pre>
+<p>Jedes v stirbt am Ende des Durchlaufs, aber seine Million int bleiben: ein Leck von einer Million int pro Durchlauf. Jedes <code>new[]</code> braucht sein passendes <strong><code>delete[]</code></strong>: <code>delete[] a;</code> gibt das Array frei, auf das a zeigt (a muss von <code>new T[]</code> stammen; a wird nicht zurückgesetzt und hängt jetzt). Verwende <code>delete</code> für einzelne Objekte aus new, <code>delete[]</code> für Arrays aus new[]; sie zu verwechseln ist undefiniertes Verhalten.</p>
+<div class="box">
+<p>Das Array wird im Konstruktor erzeugt, also wird es im Destruktor freigegeben. Dann gilt die Dreierregel aus Lektion 13: <code>our_vector w = v;</code> würde nur den Zeiger kopieren, und beide Destruktoren würden dasselbe Array löschen (S. 225–226). Also (S. 226–227):</p>
+<pre class="code"><code>our_vector::~our_vector() {
+  <span class="tk-k">delete</span>[] elements;
+}
+
+our_vector::our_vector(<span class="tk-k">const</span> our_vector&amp; v)
+  : elements(<span class="tk-k">new</span> <span class="tk-k">int</span>[v.count]), count(v.count) {
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; count; ++i)
+    elements[i] = v.elements[i];
+}
+
+our_vector&amp; our_vector::<span class="tk-k">operator</span>=(<span class="tk-k">const</span> our_vector&amp; v) {
+  <span class="tk-k">if</span> (<span class="tk-k">this</span> != &amp;v) {                        <span class="tk-c">// keine Selbstzuweisung</span>
+    our_vector copy = v;                   <span class="tk-c">// Kopierkonstruktor</span>
+    <span class="tk-k">std</span>::swap(elements, copy.elements);    <span class="tk-c">// Zeiger tauschen</span>
+    <span class="tk-k">std</span>::swap(count, copy.count);          <span class="tk-c">// count tauschen</span>
+  }
+  <span class="tk-k">return</span> *<span class="tk-k">this</span>;                            <span class="tk-c">// Konvention</span>
+}</code></pre>
+<p>Copy-and-swap vertauscht nun beide Member, und der Destruktor von copy gibt das alte Array frei.</p>
+</div>
+
+<h2 id="s6-growing">6. Einfügen und Entfernen: Wie ein Vektor wächst (Skript 18.4)</h2>
+<p>Ein Vektor muss wachsen und schrumpfen: <code>push_back</code>, <code>push_front</code>, <code>remove(i)</code> (S. 227). Aber ein allozierter Block lässt sich nicht vergrössern. Eine Idee: Mehr allozieren als nötig und die Elemente in der Mitte halten, mit Zeigern auf das erste und letzte Element, sodass sie in beide Richtungen wachsen können (Abb. 18.8). Irgendwann ist der Block ohnehin voll, und dann führt kein Weg daran vorbei: Einen grösseren Block allozieren, jedes Element hinüberkopieren, alten Block freigeben (S. 228). Das ist teuer, also sollte es selten geschehen.</p>
+<p>Entfernen oder Einfügen in der Mitte ist ebenfalls teuer: Jedes Element hinter der Lücke muss um eins verschoben werden, damit das Array zusammenhängend bleibt (Abb. 18.10). Dort gewinnt eine verkettete Liste. Insgesamt (S. 228) sind Vektoren normalerweise schneller, ausser beim Einfügen und Entfernen vorne, und sie benötigen viel weniger Speicher: etwa n int für n Elemente, gegenüber etwa 3n für unsere Liste (jeder Knoten hält auch einen Zeiger von 8 Bytes).</p>
+<div class="box">
+<p><strong>Verdoppeln.</strong> Wie viel grösser sollte der neue Block sein? Jeweils um ein Element zu wachsen bedeutet, 1, dann 2, dann 3, … Elemente zu kopieren: Für n push_backs etwa n²/2 Kopien. Auf die <strong>doppelte</strong> Grösse zu wachsen bedeutet, dass nur bei Grössen 1, 2, 4, 8, … kopiert wird, und alle Kopien zusammen sind weniger als 2n. Eine Folge von n Anhängeoperationen kostet in diesem Modell O(n), also amortisiert O(1) pro Operation. Eine einzelne Neuallokation kostet weiterhin proportional zur aktuellen Grösse (S. 227–229). Die Winterprüfung 2018/19 (Aufgabe 6) verlangt genau dieses push_back: Programmieraufgabe 4.</p>
+</div>
+<div class="box"><h3 id="we-2">Durchgerechnetes Beispiel 2: Die Kopien zählen</h3>
+<p>Ein Vektor beginnt mit Platz für 1 Element. Wir fügen mit push_back 9 Elemente ein.</p>
+<ol class="gq">
+  <li>Jeweils um eins wachsen, wenn er voll ist: Wie viele Elementkopien insgesamt?
+  <details><summary>Antwort</summary><div><p>Vor jedem push ab dem zweiten ist er voll, mit 1, 2, …, 8 Elementen: 1 + 2 + … + 8 = 36 Kopien.</p></div></details></li>
+  <li>Jeweils verdoppeln, wenn er voll ist: Wann wächst er, und wie viele Kopien?
+  <details><summary>Antwort</summary><div><p>Er ist voll bei Grössen 1, 2, 4 und 8: Er wächst auf 2, 4, 8 und 16 und kopiert 1 + 2 + 4 + 8 = 15 Elemente. Für eine Million Elemente ist der Unterschied etwa 500 Milliarden Kopien gegenüber 2 Millionen.</p></div></details></li>
+</ol></div>
+
+<h2 id="s7-coding-tasks">7. Mit Arrays arbeiten: Programmieraufgaben</h2>
+<p>Jede Aufgabe gibt dir einen Vertrag; du schreibst den Rumpf mit den sechs Fragen der <a class="xl" href="inf-method.html">Aufgabenmethode</a> und der <a class="xl" href="#ptr-method">Zeigerbereichsmethode</a>. Neue Muster in dieser Lektion:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Muster</th><th>Form</th></tr></thead>
+<tbody>
+<tr><td>ein Zeiger durchläuft einen Arraybereich</td><td><code>for (int* p = begin; p != end; ++p) … *p …</code></td></tr>
+<tr><td>eines speichern, Rest verschieben</td><td><code>int first = *begin;</code> jedes <code>*(p + 1)</code> nach <code>*p</code> kopieren; erstes bei <code>*(end - 1)</code> ablegen</td></tr>
+<tr><td>tiefe Kopie eines Arrays</td><td><code>elements(new int[v.count])</code>, dann Element für Element kopieren</td></tr>
+<tr><td>durch Verdoppeln wachsen</td><td>voll? neues Array doppelter Grösse, kopieren, altes <code>delete[]</code>, Zeiger wechseln</td></tr>
+</tbody></table></div>
+
+<div class="task" id="task-1"><h3 id="ct-1">Programmieraufgabe 1: Summe und Füllen eines Bereichs (Skript S. 219–221)</h3>
+<p>Schreibe <code>sum(begin, end)</code>, das die Summe der Elemente in [begin, end) zurückgibt, und <code>fill(begin, end, value)</code>, das sie alle auf value setzt. Das Programm liest n Zahlen in ein dynamisches Array und zwei Indizes from und to, gibt die Summe der Elemente mit Indizes from bis to − 1 aus, setzt sie auf 0 und gibt das Array aus.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Der Zeigerdurchlauf (<a class="xl" href="#s3-ranges">Abschnitt 3</a>) und <code>const int*</code> für einen nur lesbaren Bereich (<a class="xl" href="inf-12.html#s2-pointers">Lektion 12</a>).</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> ein gültiger, möglicherweise leerer Bereich; die Funktionen sehen nie die Arraylänge.</li>
+  <li><strong>Muss am Ende gelten:</strong> sum: die Summe, Bereich unverändert. fill: genau die Elemente im Bereich geändert.</li>
+  <li><strong>Die Lücke:</strong> eine Schleife, die nichts als die zwei Zeiger braucht.</li>
+</ul></div>
+<p><strong>Versuche es selbst:</strong> Schreibe beide Rümpfe, drücke dann <em>Prüfen</em>. Eingabe: n, n Zahlen, from, to.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;5 1 2 3 4 5 1 4&quot;,&quot;out&quot;:&quot;9 | 1 0 0 0 5&quot;},{&quot;in&quot;:&quot;3 7 8 9 0 3&quot;,&quot;out&quot;:&quot;24 | 0 0 0&quot;},{&quot;in&quot;:&quot;4 1 1 1 1 2 2&quot;,&quot;out&quot;:&quot;0 | 1 1 1 1&quot;},{&quot;in&quot;:&quot;1 -5 0 1&quot;,&quot;out&quot;:&quot;-5 | 0&quot;},{&quot;in&quot;:&quot;6 10 20 30 40 50 60 5 6&quot;,&quot;out&quot;:&quot;60 | 10 20 30 40 50 0&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE:  [begin, end) ist ein gültiger Bereich</span>
+<span class="tk-c">// POST: Gibt die Summe der Elemente in [begin, end) zurück</span>
+<span class="tk-k">int</span> sum(<span class="tk-k">const</span> <span class="tk-k">int</span>* begin, <span class="tk-k">const</span> <span class="tk-k">int</span>* end) {
+  <span class="tk-c">// TODO</span>
+  <span class="tk-k">return</span> 0;
+}
+
+<span class="tk-c">// PRE:  [begin, end) ist ein gültiger Bereich</span>
+<span class="tk-c">// POST: Jedes Element in [begin, end) wurde auf value gesetzt</span>
+<span class="tk-k">void</span> fill(<span class="tk-k">int</span>* begin, <span class="tk-k">int</span>* end, <span class="tk-k">int</span> value) {
+  <span class="tk-c">// TODO</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">int</span>* a = <span class="tk-k">new</span> <span class="tk-k">int</span>[n];
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i)
+    <span class="tk-k">std</span>::cin &gt;&gt; a[i];
+  <span class="tk-k">int</span> from, to;
+  <span class="tk-k">std</span>::cin &gt;&gt; from &gt;&gt; to;
+  <span class="tk-k">std</span>::cout &lt;&lt; sum(a + from, a + to) &lt;&lt; <span class="tk-s">" | "</span>;
+  fill(a + from, a + to, 0);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span>* p = a; p != a + n; ++p)
+    <span class="tk-k">std</span>::cout &lt;&lt; *p &lt;&lt; <span class="tk-s">" "</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">delete</span>[] a;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Warum ist der Parameter von sum <code>const int*</code> und der von fill <code>int*</code>?</strong>
+  <details><summary>Meine Antwort</summary><div><p>sum liest nur; mit <code>const int*</code> würde ein versehentliches <code>*p = …</code> nicht kompilieren. fill schreibt über den Zeiger, braucht also <code>int*</code>.</p></div></details></li>
+  <li><strong>Wie übergibt main „Indizes from bis to − 1“?</strong>
+  <details><summary>Meine Antwort</summary><div><p><code>a + from</code> und <code>a + to</code>: der halboffene Bereich aus Lektion 11, mit Zeigern statt Iteratoren.</p></div></details></li>
+  <li><strong>Was würde ohne <code>delete[] a;</code> am Ende schiefgehen?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Nichts Sichtbares: Das Programm endet und das System holt den Speicher zurück. Aber es würde die Richtlinie verletzen, und in einer millionenfach aufgerufenen Funktion wäre es ein Leck. Und <code>delete a;</code> (ohne []) wäre undefiniertes Verhalten.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (nach Skript S. 221, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> zwei Zeigerdurchläufe: einer mit Akkumulator, einer, der schreibt.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Gehe vom ersten markierten Regal bis zur Stoppmarke und addiere, was auf jedem steht.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> s = 0;
+<span class="tk-k">for</span> (<span class="tk-k">const</span> <span class="tk-k">int</span>* p = begin; p != end; ++p)
+  s += *p;
+<span class="tk-k">return</span> s;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Gehe denselben Weg und setze value auf jedes Regal.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">int</span>* p = begin; p != end; ++p)
+  *p = value;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="5 1 2 3 4 5 1 4"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE:  [begin, end) ist ein gültiger Bereich</span>
+<span class="tk-c">// POST: Gibt die Summe der Elemente in [begin, end) zurück</span>
+<span class="tk-k">int</span> sum(<span class="tk-k">const</span> <span class="tk-k">int</span>* begin, <span class="tk-k">const</span> <span class="tk-k">int</span>* end) {
+  <span class="tk-k">int</span> s = 0;
+  <span class="tk-k">for</span> (<span class="tk-k">const</span> <span class="tk-k">int</span>* p = begin; p != end; ++p)
+    s += *p;
+  <span class="tk-k">return</span> s;
+}
+
+<span class="tk-c">// PRE:  [begin, end) ist ein gültiger Bereich</span>
+<span class="tk-c">// POST: Jedes Element in [begin, end) wurde auf value gesetzt</span>
+<span class="tk-k">void</span> fill(<span class="tk-k">int</span>* begin, <span class="tk-k">int</span>* end, <span class="tk-k">int</span> value) {
+  <span class="tk-k">for</span> (<span class="tk-k">int</span>* p = begin; p != end; ++p)
+    *p = value;
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">int</span>* a = <span class="tk-k">new</span> <span class="tk-k">int</span>[n];
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i)
+    <span class="tk-k">std</span>::cin &gt;&gt; a[i];
+  <span class="tk-k">int</span> from, to;
+  <span class="tk-k">std</span>::cin &gt;&gt; from &gt;&gt; to;
+  <span class="tk-k">std</span>::cout &lt;&lt; sum(a + from, a + to) &lt;&lt; <span class="tk-s">" | "</span>;
+  fill(a + from, a + to, 0);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span>* p = a; p != a + n; ++p)
+    <span class="tk-k">std</span>::cout &lt;&lt; *p &lt;&lt; <span class="tk-s">" "</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">delete</span>[] a;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>9 | 1 0 0 0 5</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Ein mittlerer Bereich; das ganze Array; ein leerer Bereich (2, 2: Summe 0, nichts geändert); ein einzelnes Element; nur das letzte Element (5, 6).</p></div></details></li>
+  <li><strong>Schreibe sum stattdessen mit einer Indexschleife. Was braucht die Funktion dann?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Eine Länge: <code>int sum(const int* a, int n)</code> mit <code>a[i]</code>. Das Zeigerpaar braucht nichts anderes und funktioniert für jeden Teil eines Arrays ohne Umrechnung von Indizes.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-ptrrange">ein Zeiger durchläuft einen Arraybereich</a> <a class="mvl" href="inf-method.html#p-acc">Akkumulator</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Zwei Zeiger hinein, nichts anderes.</strong></li>
+  <li><strong><code>p != end</code>,</strong> nie <code>*end</code>.</li>
+  <li><strong>Jedes <code>new[]</code> erhält ein <code>delete[]</code>,</strong> mit den Klammern.</li>
+</ol>
+<p>Kurz: „begin drin, end draussen, Klammern bei delete“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Welcher Aufruf füllt für <code>int* a = new int[6];</code> nur die letzten drei Elemente?</p>
+  <details><summary>Antwort</summary><div><p><code>fill(a + 3, a + 6, value);</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe <code>const int* find_max(const int* begin, const int* end)</code> für einen nicht-leeren Bereich, das einen Zeiger auf das grösste Element zurückgibt.</p>
+  <details><summary>Antwort</summary><div><p><code>const int* m = begin; for (const int* p = begin + 1; p != end; ++p) if (*p &gt; *m) m = p; return m;</code>. Der Index des Maximums ist dann <code>m - begin</code>.</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe sum und fill bei geschlossenen Antworten im Editor oben und drücke auf Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-2"><h3 id="ct-2">Programmieraufgabe 2: Zyklische Verschiebung (IFMP-Prüfung Januar 2017, Aufgabe 4, 8 Punkte)</h3>
+<p>Schreibe <code>cyclic_shift(begin, end)</code>: Jedes Element des Bereichs rückt eine Stelle nach links, und das erste Element rückt nach hinten. (1, 2, 3, 4, 5) wird (2, 3, 4, 5, 1). Ein leerer Bereich bleibt unverändert. Der Tipp der Prüfung: Speichere das erste Element; gehe vom ersten bis zum vorletzten Element und ersetze jedes durch seinen Nachfolger; setze schliesslich das gespeicherte Element an die letzte Stelle.</p>
+<div class="need"><span class="label">Das brauchst du</span><p><code>*(p + 1)</code> und <code>*(end - 1)</code> (<a class="xl" href="#s2-arrays">Abschnitt 2</a>) und die <a class="xl" href="#ptr-method">Zeigerbereichsmethode</a>, Frage 4.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> ein gültiger, möglicherweise leerer Bereich.</li>
+  <li><strong>Muss am Ende gelten:</strong> a_2, …, a_n, a_1 im Bereich; ausserhalb nichts geändert.</li>
+  <li><strong>Die Lücke:</strong> a_1 wird im ersten Schritt überschrieben, muss also gespeichert werden; und die Schleife muss eins früher anhalten, weil das letzte Element keinen Nachfolger hat.</li>
+</ul></div>
+<p><strong>Versuche es selbst:</strong> Schreibe den Rumpf, drücke dann <em>Prüfen</em>. Eingabe: n, n Zahlen, from, to; das Programm verschiebt die Elemente mit Indizes from bis to − 1.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;5 1 2 3 4 5 0 5&quot;,&quot;out&quot;:&quot;2 3 4 5 1&quot;},{&quot;in&quot;:&quot;5 1 2 3 4 5 1 4&quot;,&quot;out&quot;:&quot;1 3 4 2 5&quot;},{&quot;in&quot;:&quot;3 7 8 9 1 1&quot;,&quot;out&quot;:&quot;7 8 9&quot;},{&quot;in&quot;:&quot;1 9 0 1&quot;,&quot;out&quot;:&quot;9&quot;},{&quot;in&quot;:&quot;4 4 3 2 1 2 4&quot;,&quot;out&quot;:&quot;4 3 1 2&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE:  [begin, end) ist ein gültiger, möglicherweise leerer Bereich</span>
+<span class="tk-c">// POST: Die Folge a_1, a_2, ..., a_n der Zahlen im Bereich</span>
+<span class="tk-c">//       [begin, end) wird durch die Folge a_2, ..., a_n, a_1 ersetzt</span>
+<span class="tk-k">void</span> cyclic_shift(<span class="tk-k">int</span>* begin, <span class="tk-k">int</span>* end) {
+  <span class="tk-c">// TODO</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">int</span>* a = <span class="tk-k">new</span> <span class="tk-k">int</span>[n];
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i)
+    <span class="tk-k">std</span>::cin &gt;&gt; a[i];
+  <span class="tk-k">int</span> from, to;
+  <span class="tk-k">std</span>::cin &gt;&gt; from &gt;&gt; to;
+  cyclic_shift(a + from, a + to);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i)
+    <span class="tk-k">std</span>::cout &lt;&lt; a[i] &lt;&lt; <span class="tk-s">" "</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">delete</span>[] a;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Warum muss die Schleife bei <code>end - 1</code> anhalten?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Der Rumpf liest <code>*(p + 1)</code>. Für p = end − 1 wäre das *end, hinter dem Bereich. Das letzte Element erhält stattdessen a_1 nach der Schleife.</p></div></details></li>
+  <li><strong>Was schützt den leeren Bereich?</strong>
+  <details><summary>Meine Antwort</summary><div><p><code>if (begin &lt; end)</code>. Ohne das würden <code>*begin</code> und <code>*(end - 1)</code> ausserhalb des Bereichs lesen. (Die offizielle Lösung vergleicht mit &lt;; <code>begin != end</code> funktioniert ebenfalls.)</p></div></details></li>
+  <li><strong>Braucht ein Bereich mit einem Element einen Sonderfall?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Nein: Die Schleife läuft nicht (begin ist nicht &lt; end − 1), und a_1 wird an seine eigene Stelle zurückgeschrieben.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (offizielle Lösung, IFMP Januar 2017; durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> leeren Bereich abfangen; speichern, verschieben, zurücklegen.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Falls es mindestens einen Krug gibt: Nimm den ersten Krug von der Reihe und halte ihn.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (begin &lt; end) {
+  <span class="tk-k">int</span> a_1 = *begin;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Vom ersten bis zum vorletzten Regal: Verschiebe den Krug des Nachbarn auf dieses Regal.</p></div><div class="sp-formal">
+<pre class="code"><code>  <span class="tk-k">for</span> (<span class="tk-k">int</span>* p = begin; p &lt; end - 1; ++p)
+    *p = *(p + 1);</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Setze den gehaltenen Krug auf das letzte Regal.</p></div><div class="sp-formal">
+<pre class="code"><code>  *(end - 1) = a_1;
+}</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="5 1 2 3 4 5 0 5"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE:  [begin, end) ist ein gültiger, möglicherweise leerer Bereich</span>
+<span class="tk-c">// POST: Die Folge a_1, a_2, ..., a_n der Zahlen im Bereich</span>
+<span class="tk-c">//       [begin, end) wird durch die Folge a_2, ..., a_n, a_1 ersetzt</span>
+<span class="tk-k">void</span> cyclic_shift(<span class="tk-k">int</span>* begin, <span class="tk-k">int</span>* end) {
+  <span class="tk-k">if</span> (begin &lt; end) {
+    <span class="tk-k">int</span> a_1 = *begin;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span>* p = begin; p &lt; end - 1; ++p)
+      *p = *(p + 1);
+    *(end - 1) = a_1;
+  }
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">int</span>* a = <span class="tk-k">new</span> <span class="tk-k">int</span>[n];
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i)
+    <span class="tk-k">std</span>::cin &gt;&gt; a[i];
+  <span class="tk-k">int</span> from, to;
+  <span class="tk-k">std</span>::cin &gt;&gt; from &gt;&gt; to;
+  cyclic_shift(a + from, a + to);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i)
+    <span class="tk-k">std</span>::cout &lt;&lt; a[i] &lt;&lt; <span class="tk-s">" "</span>;
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">delete</span>[] a;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>2 3 4 5 1</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Die (1, 2, 3, 4, 5) der Prüfung; ein mittlerer Teil (Indizes 1 bis 3), sodass die Elemente ausserhalb bleiben müssen; ein leerer Bereich; ein einzelnes Element; die letzten zwei Elemente.</p></div></details></li>
+  <li><strong>Wie würdest du stattdessen nach rechts verschieben: (1, 2, 3) zu (3, 1, 2)?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Speichere das letzte, <code>int a_n = *(end - 1);</code>, gehe rückwärts <code>for (int* p = end - 1; p &gt; begin; --p) *p = *(p - 1);</code>, dann <code>*begin = a_n;</code>. Die Laufrichtung ist wichtig: Vorwärts würdest du Werte überschreiben, die du noch brauchst.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-shift">eines speichern, Rest verschieben</a> <a class="mvl" href="inf-method.html#p-ptrrange">ein Zeiger durchläuft einen Arraybereich</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Zuerst abfangen:</strong> <code>if (begin &lt; end)</code>.</li>
+  <li><strong>Speichere, was du überschreiben wirst.</strong></li>
+  <li><strong>Eine Schleife, die <code>*(p + 1)</code> liest, stoppt bei <code>end - 1</code>.</strong></li>
+</ol>
+<p>Kurz: „abfangen, speichern, verschieben, zurücklegen“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Wende cyclic_shift dreimal auf (1, 2, 3, 4, 5) an. Was ist das Resultat?</p>
+  <details><summary>Antwort</summary><div><p>(4, 5, 1, 2, 3). Nach 5-mal ist es wieder am Anfang.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe <code>void reverse(int* begin, int* end)</code> mit zwei Zeigern, die sich aufeinander zu bewegen.</p>
+  <details><summary>Antwort</summary><div><p><code>while (begin &lt; end) { --end; std::swap(*begin, *end); ++begin; }</code>. Verringere end zuerst, weil es hinter das letzte Element zeigt.</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe cyclic_shift bei geschlossenen Antworten im Editor oben und drücke auf Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-3"><h3 id="ct-3">Programmieraufgabe 3: our_vector kopieren (Skript S. 225–227)</h3>
+<p>our_vector hat einen Konstruktor und einen Destruktor mit <code>delete[]</code>. Vervollständige den Kopierkonstruktor, sodass <code>our_vector w = v;</code> w ein eigenes Array mit denselben Elementen gibt, und den Zuweisungsoperator, sodass <code>u = w;</code> u zu einer unabhängigen Kopie von w macht. Das Programm kopiert, ändert die Kopien und gibt alle drei Vektoren aus.</p>
+<div class="need"><span class="label">Das brauchst du</span><p>Abschnitt 5 und die Copy-and-swap-Zuweisung aus <a class="xl" href="inf-13.html#s5-assignment">Lektion 13</a>.</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> ein Vektor v beliebiger Grösse, möglicherweise 0.</li>
+  <li><strong>Muss am Ende gelten:</strong> Die Kopie hat ihr eigenes Array derselben Grösse und mit denselben Elementen; das Ändern eines Vektors ändert nie einen anderen; alte Arrays werden genau einmal freigegeben.</li>
+  <li><strong>Die Lücke:</strong> Die Initialisierungsliste alloziert bereits das neue Array; du kopierst die Elemente, und in operator= tauschst du den Inhalt mit einer Kopie aus.</li>
+</ul></div>
+<p><strong>Versuche es selbst:</strong> Schreibe beide Rümpfe, drücke dann <em>Prüfen</em>. Eingabe: n und n Zahlen.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3 1 2 3&quot;,&quot;out&quot;:&quot;1 2 3 | 100 2 3 | 100 200 3&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;| |&quot;},{&quot;in&quot;:&quot;1 7&quot;,&quot;out&quot;:&quot;7 | 100 | 100&quot;},{&quot;in&quot;:&quot;4 9 8 7 6&quot;,&quot;out&quot;:&quot;9 8 7 6 | 100 8 7 6 | 100 200 7 6&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;utility&gt;</span>
+
+<span class="tk-k">class</span> our_vector {
+  <span class="tk-k">int</span>* elements;   <span class="tk-c">// Zeiger auf erstes Element im Array</span>
+  <span class="tk-k">int</span> count;       <span class="tk-c">// Anzahl Elemente</span>
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: Ein Vektor mit size Elementen, alle 0</span>
+  our_vector(<span class="tk-k">int</span> size) : elements(<span class="tk-k">new</span> <span class="tk-k">int</span>[size]), count(size) {
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; count; ++i)
+      elements[i] = 0;
+  }
+
+  <span class="tk-c">// POST: *this wird mit einer Kopie von v initialisiert</span>
+  our_vector(<span class="tk-k">const</span> our_vector&amp; v) : elements(<span class="tk-k">new</span> <span class="tk-k">int</span>[v.count]), count(v.count) {
+    <span class="tk-c">// TODO: Elemente von v kopieren</span>
+  }
+
+  <span class="tk-c">// POST: Das Array von *this wird gelöscht</span>
+  ~our_vector() {
+    <span class="tk-k">delete</span>[] elements;
+  }
+
+  <span class="tk-c">// POST: *this wird eine Kopie von v</span>
+  our_vector&amp; <span class="tk-k">operator</span>=(<span class="tk-k">const</span> our_vector&amp; v) {
+    <span class="tk-c">// TODO</span>
+    <span class="tk-k">return</span> *<span class="tk-k">this</span>;                             <span class="tk-c">// Konvention</span>
+  }
+
+  <span class="tk-k">int</span> size() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> count;
+  }
+
+  <span class="tk-k">int</span>&amp; <span class="tk-k">operator</span>[](<span class="tk-k">int</span> i) {
+    <span class="tk-k">return</span> elements[i];
+  }
+
+  <span class="tk-c">// POST: Die Elemente wurden mit Leerzeichen getrennt in sink geschrieben</span>
+  <span class="tk-k">void</span> print(<span class="tk-k">std</span>::ostream&amp; sink) <span class="tk-k">const</span> {
+    <span class="tk-k">for</span> (<span class="tk-k">int</span>* p = elements; p != elements + count; ++p)
+      sink &lt;&lt; *p &lt;&lt; <span class="tk-s">" "</span>;
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  our_vector v(n);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i)
+    <span class="tk-k">std</span>::cin &gt;&gt; v[i];
+  our_vector w = v;            <span class="tk-c">// Kopierkonstruktor</span>
+  <span class="tk-k">if</span> (w.size() &gt; 0)
+    w[0] = 100;
+  our_vector u(1);
+  u = w;                       <span class="tk-c">// Zuweisung</span>
+  <span class="tk-k">if</span> (u.size() &gt; 1)
+    u[1] = 200;
+  v.print(<span class="tk-k">std</span>::cout);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"| "</span>;
+  w.print(<span class="tk-k">std</span>::cout);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"| "</span>;
+  u.print(<span class="tk-k">std</span>::cout);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Welche Zeile des Programms würde mit dem erzeugten Kopierkonstruktor schiefgehen?</strong>
+  <details><summary>Meine Antwort</summary><div><p><code>w[0] = 100;</code> würde auch v ändern (dasselbe Array), und am Ende von main würden die Destruktoren von v und w es beide mit <code>delete[]</code> freigeben: ein doppeltes delete.</p></div></details></li>
+  <li><strong>Warum muss Copy-and-swap auch count vertauschen?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Nach dem Tausch hat *this das Array der Kopie, das die Länge der Kopie hat. Bliebe count alt, würde u glauben, es habe 1 Element, während sein Array 4 hat, oder umgekehrt, und hinter seinem Array lesen.</p></div></details></li>
+  <li><strong>Wer gibt das alte Array von u der Länge 1 frei?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Die lokale copy, die es nach dem Tausch hält: Ihr Destruktor läuft an der schliessenden Klammer des if.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (nach Skript S. 226–227, durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Kopierkonstruktor: elementweise Kopie ins neue Array. Zuweisung: Copy-and-swap mit beiden Membern.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Die neue Reihe ist schon da; setze einen Zwilling jedes Krugs von v auf dieselbe Regalnummer.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; count; ++i)
+  elements[i] = v.elements[i];</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Nicht ich selbst? Mache eine vollständige Kopie von v, tausche Reihen und Längen damit und lass die Kopie meine alte Reihe wegtragen.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (<span class="tk-k">this</span> != &amp;v) {
+  our_vector copy = v;
+  <span class="tk-k">std</span>::swap(elements, copy.elements);
+  <span class="tk-k">std</span>::swap(count, copy.count);
+}</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="3 1 2 3"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-p">#include &lt;utility&gt;</span>
+
+<span class="tk-k">class</span> our_vector {
+  <span class="tk-k">int</span>* elements;   <span class="tk-c">// Zeiger auf erstes Element im Array</span>
+  <span class="tk-k">int</span> count;       <span class="tk-c">// Anzahl Elemente</span>
+<span class="tk-k">public</span>:
+  <span class="tk-c">// POST: Ein Vektor mit size Elementen, alle 0</span>
+  our_vector(<span class="tk-k">int</span> size) : elements(<span class="tk-k">new</span> <span class="tk-k">int</span>[size]), count(size) {
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; count; ++i)
+      elements[i] = 0;
+  }
+
+  <span class="tk-c">// POST: *this wird mit einer Kopie von v initialisiert</span>
+  our_vector(<span class="tk-k">const</span> our_vector&amp; v) : elements(<span class="tk-k">new</span> <span class="tk-k">int</span>[v.count]), count(v.count) {
+    <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; count; ++i)
+      elements[i] = v.elements[i];
+  }
+
+  <span class="tk-c">// POST: Das Array von *this wird gelöscht</span>
+  ~our_vector() {
+    <span class="tk-k">delete</span>[] elements;
+  }
+
+  <span class="tk-c">// POST: *this wird eine Kopie von v</span>
+  our_vector&amp; <span class="tk-k">operator</span>=(<span class="tk-k">const</span> our_vector&amp; v) {
+    <span class="tk-k">if</span> (<span class="tk-k">this</span> != &amp;v) {                         <span class="tk-c">// keine Selbstzuweisung</span>
+      our_vector copy = v;                    <span class="tk-c">// Kopierkonstruktor</span>
+      <span class="tk-k">std</span>::swap(elements, copy.elements);     <span class="tk-c">// Zeiger tauschen</span>
+      <span class="tk-k">std</span>::swap(count, copy.count);           <span class="tk-c">// count tauschen</span>
+    }
+    <span class="tk-k">return</span> *<span class="tk-k">this</span>;                             <span class="tk-c">// Konvention</span>
+  }
+
+  <span class="tk-k">int</span> size() <span class="tk-k">const</span> {
+    <span class="tk-k">return</span> count;
+  }
+
+  <span class="tk-k">int</span>&amp; <span class="tk-k">operator</span>[](<span class="tk-k">int</span> i) {
+    <span class="tk-k">return</span> elements[i];
+  }
+
+  <span class="tk-c">// POST: Die Elemente wurden mit Leerzeichen getrennt in sink geschrieben</span>
+  <span class="tk-k">void</span> print(<span class="tk-k">std</span>::ostream&amp; sink) <span class="tk-k">const</span> {
+    <span class="tk-k">for</span> (<span class="tk-k">int</span>* p = elements; p != elements + count; ++p)
+      sink &lt;&lt; *p &lt;&lt; <span class="tk-s">" "</span>;
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  our_vector v(n);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 0; i &lt; n; ++i)
+    <span class="tk-k">std</span>::cin &gt;&gt; v[i];
+  our_vector w = v;            <span class="tk-c">// Kopierkonstruktor</span>
+  <span class="tk-k">if</span> (w.size() &gt; 0)
+    w[0] = 100;
+  our_vector u(1);
+  u = w;                       <span class="tk-c">// Zuweisung</span>
+  <span class="tk-k">if</span> (u.size() &gt; 1)
+    u[1] = 200;
+  v.print(<span class="tk-k">std</span>::cout);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"| "</span>;
+  w.print(<span class="tk-k">std</span>::cout);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"| "</span>;
+  u.print(<span class="tk-k">std</span>::cout);
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1 2 3 | 100 2 3 | 100 200 3</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Drei Elemente (jeder Vektor zeigt nur seine eigene Änderung); Grösse 0 (Kopien von nichts, und u wird leer, obwohl es 1 Element hatte); Grösse 1; ein längerer Vektor.</p></div></details></li>
+  <li><strong>Der Kopierkonstruktor im Skript weist <code>elements = new int[count];</code> im Rumpf zu. Warum verwendet unserer die Initialisierungsliste?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Beides funktioniert. In der Liste muss elements vor count kommen, weil Member in der Reihenfolge ihrer Deklaration initialisiert werden, und wir verwenden <code>v.count</code> (nicht count) für die Grösse, um in jedem Fall sicher zu sein.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-arraycopy">tiefe Kopie eines Arrays</a> <a class="mvl" href="inf-method.html#p-assign">Zuweisungsoperator</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Dreierregel:</strong> delete[] im Destruktor bedeutet Kopierkonstruktor und Zuweisung.</li>
+  <li><strong>Kopieren: neues Array in der Grösse der Quelle, dann die Elemente.</strong></li>
+  <li><strong>Vertausche jeden Member.</strong></li>
+</ol>
+<p>Kurz: „eigene Reihe, eigene Krüge“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Wie viele Arrays existieren direkt vor dem Ende von main im ersten Test, und wie viele delete[] laufen am Ende?</p>
+  <details><summary>Antwort</summary><div><p>Drei Arrays (v, w, u; das alte Array von u mit 1 Element wurde bereits freigegeben) und drei delete[], eines pro Vektor.</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe die Zuweisung von Grund auf statt mit Copy-and-swap.</p>
+  <details><summary>Antwort</summary><div><p><code>if (this != &amp;v) { int* e = new int[v.count]; for (int i = 0; i &lt; v.count; ++i) e[i] = v.elements[i]; delete[] elements; elements = e; count = v.count; } return *this;</code>. Zuerst kopieren, danach freigeben: Falls new fehlschlägt, ist der alte Vektor noch intakt.</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe beide Rümpfe bei geschlossenen Antworten im Editor oben und drücke Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-4"><h3 id="ct-4">Programmieraufgabe 4: Ein Vektor, der sich verdoppelt (Informatikprüfung Winter 2018/19, Aufgabe 6, 12 Punkte)</h3>
+<p>Die Klasse <code>avec</code> speichert ihre Elemente in einem Array mit <code>max_size</code> Plätzen, von denen die ersten <code>size</code> benutzt werden. Vervollständige <code>push_back</code>: Ist das Array voll, verdopple seine Kapazität: Alloziere ein Array doppelter Grösse, kopiere die Elemente hinüber, gib das alte Array frei. Hänge dann an. Das Anhängen von 3 an den vollen Vektor 1, 2 (maximale Grösse 2) ergibt 1, 2, 3, _ (maximale Grösse 4). Der Vektor beginnt mit Platz für 32 Elemente. Das Programm hängt 1, …, n an und meldet Grösse, maximale Grösse und Summe.</p>
+<div class="need"><span class="label">Das brauchst du</span><p><code>new int[…]</code> und <code>delete[]</code> (<a class="xl" href="#s5-memory">Abschnitt 5</a>), ein Zeigerdurchlauf mit zwei Zeigern gleichzeitig und Verdoppeln (<a class="xl" href="#s6-growing">Abschnitt 6</a>).</p></div>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Idee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> 0 ≤ size ≤ max_size, wobei max_size positiv ist; die Elemente in elements[0 .. size − 1]. Die Aufgabe setzt voraus, dass die Allokationen gelingen und dass das Verdoppeln von max_size, das Erhöhen von size und die ausgegebene Summe als <code>int</code> darstellbar sind. In einer allgemeinen Version prüfst du diese Grenzen vor der Rechnung (Ganzzahlbereiche, S. 37–39; Array-Wachstum, S. 227–229).</li>
+  <li><strong>Muss am Ende gelten:</strong> Die alten Elemente in Reihenfolge, new_element danach, size um eins grösser; max_size genau dann verdoppelt, wenn es voll war; kein altes Array bleibt zurück.</li>
+  <li><strong>Die Lücke:</strong> Die Reihenfolge von Kopieren, Freigeben und Wechseln, damit kein Element und kein Array verloren geht.</li>
+</ul></div>
+<p><strong>Versuche es selbst:</strong> Vervollständige push_back, drücke dann <em>Prüfen</em>. Eingabe: n.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;size 0 max 32 sum 0&quot;},{&quot;in&quot;:&quot;5&quot;,&quot;out&quot;:&quot;size 5 max 32 sum 15&quot;},{&quot;in&quot;:&quot;32&quot;,&quot;out&quot;:&quot;size 32 max 32 sum 528&quot;},{&quot;in&quot;:&quot;33&quot;,&quot;out&quot;:&quot;size 33 max 64 sum 561&quot;},{&quot;in&quot;:&quot;70&quot;,&quot;out&quot;:&quot;size 70 max 128 sum 2485&quot;},{&quot;in&quot;:&quot;129&quot;,&quot;out&quot;:&quot;size 129 max 256 sum 8385&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">class</span> avec {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> size;       <span class="tk-c">// Aktuelle Grösse (Anzahl gespeicherter Elemente)</span>
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> max_size;   <span class="tk-c">// Aktuelle maximale Grösse</span>
+  <span class="tk-k">int</span>* elements;           <span class="tk-c">// Array der Elemente</span>
+
+<span class="tk-k">public</span>:
+  avec() : size(0), max_size(32), elements(<span class="tk-k">new</span> <span class="tk-k">int</span>[32]) {}
+
+  ~avec() {
+    <span class="tk-k">delete</span>[] elements;
+  }
+
+  <span class="tk-c">// POST: 'new_element' wurde an die Elementfolge angehängt</span>
+  <span class="tk-k">void</span> push_back(<span class="tk-k">int</span> new_element) {
+    <span class="tk-k">if</span> (size == max_size) {
+      <span class="tk-c">// TODO: maximale Grösse verdoppeln, Elemente in neues Array verschieben</span>
+    }
+    <span class="tk-c">// TODO: new_element speichern</span>
+    ++size;
+  }
+
+  <span class="tk-c">// POST: Grösse, maximale Grösse und Summe der Elemente wurden ausgegeben</span>
+  <span class="tk-k">void</span> report() <span class="tk-k">const</span> {
+    <span class="tk-k">int</span> s = 0;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span>* p = elements; p != elements + size; ++p)
+      s += *p;
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"size "</span> &lt;&lt; size &lt;&lt; <span class="tk-s">" max "</span> &lt;&lt; max_size &lt;&lt; <span class="tk-s">" sum "</span> &lt;&lt; s &lt;&lt; <span class="tk-s">"\n"</span>;
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  avec v;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 1; i &lt;= n; ++i)
+    v.push_back(i);
+  v.report();
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details class="hint"><summary>Hinweis</summary><div><p>Das Gerüst der Prüfung benennt die Teile: <code>int* new_elems = …;</code>, <code>int* itN = …;</code> und eine Schleife <code>for (int* itO = …; …; …) { …; ++itN; }</code>, dann <code>delete[] elements;</code>. itO durchläuft das alte Array, itN das neue, nebeneinander.</p></div></details>
+<ol class="gq">
+  <li><strong>Wann ist das Array voll?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Wenn <code>size == max_size</code>: Jeder Platz wird benutzt, und Platz size existiert nicht.</p></div></details></li>
+  <li><strong>In welcher Reihenfolge: kopieren, <code>delete[] elements</code>, <code>elements = new_elems</code>?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Genau in dieser Reihenfolge. Gibst du vor dem Kopieren frei, kopierst du aus freigegebenem Speicher; wechselst du den Zeiger vor dem Freigeben, verlierst du den einzigen Zeiger auf das alte Array (ein Leck) oder gibst das neue frei.</p></div></details></li>
+  <li><strong>Warum verdoppelt das 33. push_back, das 32. aber nicht?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Vor dem 32. gilt size = 31 &lt; 32: Es gibt noch einen freien Platz. Vor dem 33. gilt size = 32 == max_size.</p></div></details></li>
+  <li><strong>Schreibe die Funktion.</strong>
+  <details><summary>Antwort (von StudyHub erstellt; keine offizielle Lösung vorhanden; durch Kompilieren geprüft)</summary><div>
+<p><em>Rahmen:</em> Falls voll: neues Array, mit zwei Zeigern kopieren, freigeben, wechseln, verdoppeln. Dann speichern und zählen.</p>
+<div class="sp">
+<div class="sp-head"><span class="label">Die Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Reihe voll? Fordere im Lager eine doppelt so lange Reihe an und gehe beide Reihen nebeneinander entlang, wobei du jeden Krug hinüberträgst.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">if</span> (size == max_size) {
+  <span class="tk-k">int</span>* new_elems = <span class="tk-k">new</span> <span class="tk-k">int</span>[2 * max_size];
+  <span class="tk-k">int</span>* itN = new_elems;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span>* itO = elements; itO != elements + size; ++itO) {
+    *itN = *itO;
+    ++itN;
+  }</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Gib die alte Reihe zurück, verwende von jetzt an die neue und notiere ihre Länge.</p></div><div class="sp-formal">
+<pre class="code"><code>  <span class="tk-k">delete</span>[] elements;
+  elements = new_elems;
+  max_size = 2 * max_size;
+}</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Setze den neuen Krug auf das erste freie Regal.</p></div><div class="sp-formal">
+<pre class="code"><code>elements[size] = new_element;
+++size;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="33"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">class</span> avec {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> size;       <span class="tk-c">// Aktuelle Grösse (Anzahl gespeicherter Elemente)</span>
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> max_size;   <span class="tk-c">// Aktuelle maximale Grösse</span>
+  <span class="tk-k">int</span>* elements;           <span class="tk-c">// Array der Elemente</span>
+
+<span class="tk-k">public</span>:
+  avec() : size(0), max_size(32), elements(<span class="tk-k">new</span> <span class="tk-k">int</span>[32]) {}
+
+  ~avec() {
+    <span class="tk-k">delete</span>[] elements;
+  }
+
+  <span class="tk-c">// POST: 'new_element' wurde an die Elementfolge angehängt</span>
+  <span class="tk-k">void</span> push_back(<span class="tk-k">int</span> new_element) {
+    <span class="tk-k">if</span> (size == max_size) {
+      <span class="tk-k">int</span>* new_elems = <span class="tk-k">new</span> <span class="tk-k">int</span>[2 * max_size];
+      <span class="tk-k">int</span>* itN = new_elems;
+      <span class="tk-k">for</span> (<span class="tk-k">int</span>* itO = elements; itO != elements + size; ++itO) {
+        *itN = *itO;
+        ++itN;
+      }
+      <span class="tk-k">delete</span>[] elements;
+      elements = new_elems;
+      max_size = 2 * max_size;
+    }
+    elements[size] = new_element;
+    ++size;
+  }
+
+  <span class="tk-c">// POST: Grösse, maximale Grösse und Summe der Elemente wurden ausgegeben</span>
+  <span class="tk-k">void</span> report() <span class="tk-k">const</span> {
+    <span class="tk-k">int</span> s = 0;
+    <span class="tk-k">for</span> (<span class="tk-k">int</span>* p = elements; p != elements + size; ++p)
+      s += *p;
+    <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"size "</span> &lt;&lt; size &lt;&lt; <span class="tk-s">" max "</span> &lt;&lt; max_size &lt;&lt; <span class="tk-s">" sum "</span> &lt;&lt; s &lt;&lt; <span class="tk-s">"\n"</span>;
+  }
+};
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  avec v;
+  <span class="tk-k">for</span> (<span class="tk-k">int</span> i = 1; i &lt;= n; ++i)
+    v.push_back(i);
+  v.report();
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>size 33 max 64 sum 561</code></pre>
+</div></details></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>Kein push; einige; genau 32 (voll, aber noch keine Verdopplung); 33 (eine Verdopplung, alle 32 alten Elemente müssen erhalten bleiben: Die Summe prüft das); 70 (zwei Verdopplungen); 129 (drei).</p></div></details></li>
+  <li><strong>Die Prüfungslücken enthalten auch den Konstruktor: <code>avec() : size(…), max_size(32), elements(…) {}</code>. Was gehört hinein?</strong>
+  <details><summary>Meine Antwort</summary><div><p><code>size(0)</code> und <code>elements(new int[32])</code>. Und nach der Dreierregel braucht die Klasse einen Destruktor mit <code>delete[] elements;</code> (unserer hat einen), einen Kopierkonstruktor und eine Zuweisung, oder beide verboten.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-doubling">durch Verdoppeln wachsen</a> <a class="mvl" href="inf-method.html#p-ptrrange">ein Zeiger durchläuft einen Arraybereich</a></p>
+<div class="exam"><span class="label">So schreibst du es unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Voll bedeutet size == max_size.</strong></li>
+  <li><strong>New, kopieren, delete[], wechseln, verdoppeln:</strong> in dieser Reihenfolge.</li>
+  <li><strong>Dann das gewöhnliche Anhängen:</strong> <code>elements[size] = …; ++size;</code></li>
+</ol>
+<p>Kurz: „voll? verdoppeln, hinübertragen, zurückgeben“.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 Min.).</strong> Ausgehend von max_size 32: Was ist max_size nach 100 push_backs, und wie oft wurde der Vektor kopiert?</p>
+  <details><summary>Antwort</summary><div><p>128; zweimal kopiert (bei 32 → 64 und 64 → 128).</p></div></details></li>
+  <li><p><strong>Stufe 2 (3 Min.).</strong> Schreibe <code>void pop_back()</code> (PRE: nicht leer), ohne das Array je zu verkleinern.</p>
+  <details><summary>Antwort</summary><div><p><code>assert(size &gt; 0); --size;</code>. Der Platz bleibt alloziert und wird beim nächsten push_back einfach überschrieben.</p></div></details></li>
+  <li><p><strong>Stufe 3 (4 Min.).</strong> Schreibe push_back bei geschlossenen Antworten im Editor oben und drücke Prüfen.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<h3 id="why-it-s-cool">Was daran spannend ist</h3>
+<p>Warum schliesst <code>[begin, end)</code> den Anfang ein und das Ende aus? 1982 verglich Edsger Dijkstra die vier möglichen Konventionen in einer kurzen Notiz und argumentierte, dass diese die beste sei. Die Länge ist einfach <code>end - begin</code>. Ein leerer Bereich ist <code>begin == end</code>, ohne Sonderfall. Zwei aneinandergrenzende Bereiche teilen ihre Grenze, <code>[a, m)</code> und <code>[m, b)</code>, ohne Überlappung und ohne Lücke. Dieselbe Notiz argumentiert dafür, bei 0 zu zählen zu beginnen. C++, Python und die meisten modernen Sprachen folgen ihr, und jeder Zeigerbereich in dieser Lektion folgt Dijkstras Konvention.</p>
+
+<h2 id="worked-examples">Gemischte Beispiele vor den Übungen</h2>
+<div class="box"><h3 id="we-3">Durchgerechnetes Beispiel 3: Index oder Zeiger?</h3>
+<pre class="code"><code><span class="tk-k">int</span>* a = <span class="tk-k">new</span> <span class="tk-k">int</span>[4]{3, 1, 4, 1};
+<span class="tk-k">int</span> s = 0;
+<span class="tk-k">for</span> (<span class="tk-k">int</span>* p = a + 1; p != a + 4; ++p)
+  s += *p - *(p - 1);</code></pre>
+<ol class="gq">
+  <li>Was ist s?
+  <details><summary>Antwort</summary><div><p>(1 − 3) + (4 − 1) + (1 − 4) = −2 + 3 − 3 = −2. Das ist a[3] − a[0]: Die Differenzen bilden eine Teleskopsumme.</p></div></details></li>
+  <li>Schreibe dieselbe Schleife mit Indizes.
+  <details><summary>Antwort</summary><div><p><code>for (int i = 1; i &lt; 4; ++i) s += a[i] - a[i - 1];</code>. p = a + i, und <code>*(p - 1)</code> ist <code>a[i - 1]</code>.</p></div></details></li>
+</ol></div>
+
+<div class="box"><h3 id="we-4">Durchgerechnetes Beispiel 4: delete oder delete[]?</h3>
+<ol class="gq">
+  <li>Was ist jeweils richtig: <code>int* x = new int(5);</code>, <code>int* y = new int[5];</code>, <code>lnode* n = new lnode(1, nullptr);</code>?
+  <details><summary>Antwort</summary><div><p><code>delete x;</code>, <code>delete[] y;</code>, <code>delete n;</code>. Eckige Klammern genau dann, wenn das Objekt von <code>new T[…]</code> stammt. Beachte: <code>new int(5)</code> ist ein int mit Wert 5, <code>new int[5]</code> sind fünf int.</p></div></details></li>
+  <li>Und für <code>int* z = y + 2;</code>: Darfst du <code>delete[] z;</code> schreiben?
+  <details><summary>Antwort</summary><div><p>Nein: delete[] braucht den Zeiger, den new[] zurückgab, den Anfang des Arrays. Freigeben über z ist undefiniertes Verhalten.</p></div></details></li>
+</ol></div>
+
+<h2 id="exercises">Übungen</h2>
+<p>Antworten von StudyHub, falls keine offizielle Lösung vorliegt; aller Code durch Kompilieren geprüft.</p>
+<div class="check">
+  <p><strong>Selbstbewertung:</strong> Verwende die angegebenen Punkte; Übungen 1–5 ergeben 31 Punkte. <strong>25 von 31, wobei Übung 5 jeden Test bestehen muss, und du bist fertig</strong> mit Lektion 14 und dem Kurs. Übung 5 ist die Prüfungsaufgabe am Computer: Ohne sie reichen Multiple Choice und Ablaufverfolgung nie für „fertig“.</p>
+</div>
+
+<h3 id="ex-1">Übung 1 (Informatikprüfung Sommer 2019, Aufgabe 2, Teile (c) und (d), alte Prüfung) · 3 Punkte</h3>
+<p>Die übrigen Teile aus <a class="xl" href="inf-12.html#ex-1">Lektion 12, Übung 1</a>. Zu diesem Zeitpunkt ist <code>*j</code> gleich 3.</p>
+<pre class="code"><code><span class="tk-k">int</span>* p = <span class="tk-k">new</span> <span class="tk-k">int</span>[2]{1,0};
+<span class="tk-k">int</span>* o = p;
+*(++o) = *j;
+<span class="tk-k">std</span>::cout &lt;&lt; *p &lt;&lt; <span class="tk-k">std</span>::endl; <span class="tk-c">// Ausgabe (c)</span>
+<span class="tk-k">std</span>::cout &lt;&lt; *o &lt;&lt; <span class="tk-k">std</span>::endl; <span class="tk-c">// Ausgabe (d)</span></code></pre>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> <code>++o</code> verschiebt o vor der Zuweisung zu Index 1. (Je 1,5 Punkte wie in der Prüfung.)</p>
+<p>(c) <strong>1</strong>: p zeigt weiterhin auf Index 0, der unverändert blieb. (d) <strong>3</strong>: Index 1 erhielt *j.</p></div></details>
+
+<h3 id="ex-2">Übung 2 (Informatikprüfung Winter 2018/19, Aufgabe 2, alte Prüfung) · 8 Punkte</h3>
+<pre class="code"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+<span class="tk-k">int</span> main(){
+    <span class="tk-k">int</span>* j = <span class="tk-k">new</span> <span class="tk-k">int</span>[4]{1,2,0,1};
+    <span class="tk-k">int</span>* p = j;
+    p += 2;
+    <span class="tk-k">std</span>::cout &lt;&lt; *(j+1) &lt;&lt; <span class="tk-k">std</span>::endl; <span class="tk-c">// Ausgabe 1</span>
+    <span class="tk-k">std</span>::cout &lt;&lt; (p-j) &lt;&lt; <span class="tk-k">std</span>::endl; <span class="tk-c">// Ausgabe 2</span>
+
+    <span class="tk-k">int</span>&amp; k = *(j+2);
+    k++;
+    (*p)++;
+    <span class="tk-k">std</span>::cout &lt;&lt; k + *p &lt;&lt; <span class="tk-k">std</span>::endl; <span class="tk-c">// Ausgabe 3</span>
+
+    <span class="tk-k">int</span>* t = &amp;k;
+    ++t;
+    <span class="tk-k">std</span>::cout &lt;&lt; *t &lt;&lt; <span class="tk-k">std</span>::endl; <span class="tk-c">// Ausgabe 4</span>
+
+    <span class="tk-k">delete</span>[] j;
+    <span class="tk-k">return</span> 0;
+}</code></pre>
+<details class="hint"><summary>Hinweis</summary><div><p>Zeichne das Array und markiere, wo p, k und t sind. k und *p sind dasselbe Element.</p></div></details>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Zeigerarithmetik zählt Elemente; eine Referenz ist ein zweiter Name. (Je 2 Punkte.)</p>
+<p>Ausgabe 1: <strong>2</strong> (Index 1). Ausgabe 2: <strong>2</strong> (p ist bei Index 2). Ausgabe 3: <strong>4</strong>: k ist Index 2; k++ macht daraus 1, (*p)++ macht dasselbe Element zu 2; 2 + 2. Ausgabe 4: <strong>1</strong>: t beginnt bei Index 2 und geht zu Index 3.</p></div></details>
+
+<h3 id="ex-3">Übung 3 (Informatikprüfung Winter 2018/19, Aufgabe 8, alte Prüfung) · 6 Punkte</h3>
+<pre class="code"><code>1  <span class="tk-k">int</span>* func(<span class="tk-k">int</span>* p, <span class="tk-k">int</span>* j) {
+2    <span class="tk-k">int</span>* tmp = j;
+3    j = p;
+4    p = tmp;
+5    <span class="tk-k">return</span> p;
+6  }
+7
+8  <span class="tk-c">// ...</span>
+9  <span class="tk-k">int</span>* p = <span class="tk-k">new</span> <span class="tk-k">int</span>[2]{0,0};
+10 <span class="tk-k">int</span>* j = <span class="tk-k">new</span> <span class="tk-k">int</span>[2]{1,1};
+11 <span class="tk-k">int</span>* k = func(p,j);
+12 <span class="tk-k">delete</span>[] k;
+13 <span class="tk-k">delete</span>[] j;
+14 <span class="tk-c">// ...</span></code></pre>
+<p>(a) Der Code enthält zwei Fehler im Zusammenhang mit dynamisch alloziertem Speicher. Erkläre beide. (4 Punkte) (b) Welche einzelne Zeile muss wie geändert werden, um das Problem zu beheben? (2 Punkte)</p>
+<details class="hint"><summary>Hinweis</summary><div><p>func vertauscht seine eigenen Kopien der Zeiger (Wertübergabe). Was gibt es also zurück?</p></div></details>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> Verfolge jedes new[] bis zu seinem delete[]. Zeiger per Wert übergeben: Sie innerhalb von func zu vertauschen ändert aussen nichts.</p>
+<p>(a) func gibt sein lokales p zurück, das nach dem Tausch das ursprüngliche j ist. Also k == j. <strong>Fehler 1:</strong> Das Array aus Zeile 10 wird zweimal gelöscht (Zeilen 12 und 13): doppeltes delete, undefiniertes Verhalten. <strong>Fehler 2:</strong> Das Array aus Zeile 9 wird nie gelöscht: ein Speicherleck. (Je 2 Punkte.) (b) Ändere Zeile 13 zu <code>delete[] p;</code> (oder Zeile 12 zu <code>delete[] p;</code>); dann wird jedes Array genau einmal gelöscht. (2 Punkte.)</p></div></details>
+
+<h3 id="ex-4">Übung 4 (IFMP-Prüfung August 2016, Aufgabe 8 (a) und (b), alte Prüfung) · 6 Punkte</h3>
+<p>Ein <code>DoublingStack</code> hält seine Elemente in einer doppelt verketteten Liste von Arrays, jedes doppelt so gross wie das vorherige; neuer Speicher wird nur benötigt, wenn das oberste Array voll ist.</p>
+<pre class="code"><code><span class="tk-k">struct</span> Node { <span class="tk-c">// für ein Array in der Liste</span>
+  <span class="tk-k">int</span>* values; <span class="tk-k">int</span> size; Node* next; Node* prev; <span class="tk-c">// Datenmember</span>
+
+  Node (<span class="tk-k">int</span> s, Node* p)
+   : values (<span class="tk-k">new</span> <span class="tk-k">int</span>[s]), size (s), next (0), prev (p) <span class="tk-c">// Konstruktor</span>
+  {}
+  ~Node() { <span class="tk-k">delete</span>[] values; } <span class="tk-c">// Destruktor</span>
+};
+
+<span class="tk-k">class</span> DoublingStack {
+  Node* first; Node* top; <span class="tk-k">int</span> pos; <span class="tk-c">// Datenmember</span>
+<span class="tk-k">public</span>:
+  DoublingStack ()
+  : first (<span class="tk-k">new</span> Node (1, 0)), top (first), pos (0) <span class="tk-c">// Standardkonstruktor</span>
+  {}
+  <span class="tk-c">// POST: Legt value auf den Stapel</span>
+  <span class="tk-k">void</span> push (<span class="tk-k">int</span> value) {
+    <span class="tk-k">if</span> (pos == top-&gt;size) { <span class="tk-c">// oberstes Array voll</span>
+      top-&gt;next = <span class="tk-k">new</span> Node (2 * top-&gt;size, top);
+      top = top-&gt;next; pos = 0;
+    }
+    top-&gt;values[pos++] = value;
+  }
+  ...
+};</code></pre>
+<p>(a) Wie viele Arrays enthält ein anfangs leerer DoublingStack, nachdem push N-mal aufgerufen wurde, für N = 7 und N = 33? (2 Punkte) (b) Implementiere den Destruktor <code>~DoublingStack()</code>, sodass er allen allozierten Speicher freigibt. (4 Punkte)</p>
+<details><summary>Lösung</summary><div><p><em>Rahmen:</em> (a) Zähle Kapazitäten 1, 2, 4, …; (b) der Stapeldestruktor aus Lektion 13, ab first durchlaufen. (Offizielle Lösung, IFMP August 2016.)</p>
+<p>(a) <strong>N = 7: 3</strong> Arrays (1 + 2 + 4 = 7 Plätze, alle voll). <strong>N = 33: 6</strong> Arrays (1 + 2 + 4 + 8 + 16 = 31 &lt; 33, also ist ein sechstes Array der Grösse 32 nötig). (b)</p>
+<pre class="code"><code>~DoublingStack() {
+  Node* node = first;
+  <span class="tk-k">while</span> (node != 0) {
+    Node* tmp = node;
+    node = node-&gt;next;
+    <span class="tk-k">delete</span> tmp;
+  }
+}</code></pre>
+<p><code>delete tmp</code> ruft den Destruktor von Node auf, der <code>delete[] values</code> ausführt: Jeder Knoten gibt sein eigenes Array frei. Teil (c) der Prüfung, pop, löscht das oberste Array, wenn es leer ist: Probiere es als Herausforderung.</p></div></details>
+
+<h3 id="ex-5">Übung 5 (Prüfungsaufgabe am Computer: Ein Array mit zwei Zeigern umkehren, Informatikprüfung Winter 2010/11, Aufgabe 6) · 8 Punkte</h3>
+<p class="small"><strong>Prüfungsbedingungen:</strong> Keine Hinweise und keine Leitfragen. So ist die Aufgabe am Computer gestellt. Schreibe sie im Editor und drücke <em>Prüfen</em>. Sie zählt nur, wenn jeder Test besteht und du sie vor dem Öffnen der Lösung geschrieben hast. Die echte Prüfung bewertet auch mit Tests, die du nicht siehst. Probiere daher zuerst einen eigenen Randfall.</p>
+<p>Schreibe eine Funktion, die die Reihenfolge der Elemente eines Arrays umkehrt. Das Array ist durch zwei Zeiger <code>begin</code> und <code>end</code> gegeben. Enthält das Array vor dem Aufruf von <code>reverse</code> zum Beispiel {3, 2, 4, 5, 1}, enthält es danach {1, 5, 4, 2, 3}. <strong>Einschränkung (StudyHub):</strong> Arbeite nur mit den zwei Zeigern, ohne Index und ohne Bibliotheksfunktion (kein <code>std::reverse</code>, kein <code>std::swap</code>). Die Tests können diesen Teil nicht sehen: Bewerte ihn selbst.</p>
+<p class="small">Quelle: Informatikprüfung Winter 2010/11, Aufgabe 6 (20 von 120 Punkten). Die PRE und POST der Prüfung stehen unten, aus dem Deutschen übersetzt. Die Einschränkung sorgt dafür, dass du die Zeigerarithmetik dieser Lektion übst.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;5\n3 2 4 5 1&quot;,&quot;out&quot;:&quot;1 5 4 2 3&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;&quot;},{&quot;in&quot;:&quot;1\n7&quot;,&quot;out&quot;:&quot;7&quot;},{&quot;in&quot;:&quot;2\n1 2&quot;,&quot;out&quot;:&quot;2 1&quot;},{&quot;in&quot;:&quot;4\n1 2 3 4&quot;,&quot;out&quot;:&quot;4 3 2 1&quot;},{&quot;in&quot;:&quot;6\n-1 0 1 -1 0 1&quot;,&quot;out&quot;:&quot;1 0 -1 1 0 -1&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE: [begin, end) ist ein gültiger Bereich: begin zeigt auf das erste</span>
+<span class="tk-c">//      Element eines Arrays, end hinter das letzte Element</span>
+<span class="tk-c">// POST: Die Reihenfolge der Elemente in [begin, end) wird umgekehrt</span>
+<span class="tk-k">void</span> reverse(<span class="tk-k">int</span>* begin, <span class="tk-k">int</span>* end) {
+  <span class="tk-c">// dein Code: nur Zeiger</span>
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">int</span>* a = <span class="tk-k">new</span> <span class="tk-k">int</span>[n];
+  <span class="tk-k">for</span> (<span class="tk-k">int</span>* p = a; p != a + n; ++p) {
+    <span class="tk-k">std</span>::cin &gt;&gt; *p;
+  }
+  reverse(a, a + n);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span>* p = a; p != a + n; ++p) {
+    <span class="tk-k">std</span>::cout &lt;&lt; *p &lt;&lt; <span class="tk-s">" "</span>;
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">delete</span>[] a;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details><summary>Lösung (StudyHub, kompiliert und getestet)</summary><div>
+<p><em>Rahmen:</em> Vertausche das erste und letzte Element, bewege dann beide Zeiger einen Schritt nach innen und wiederhole, bis sie sich treffen. <code>end</code> zeigt <em>hinter</em> das letzte Element, bewege es also zuerst zurück: Das letzte Element ist <code>*(end - 1)</code> (<a class="xl" href="#s3-ranges">Abschnitt 3</a>). <em>Die Bedingung:</em> Mit <code>--end</code> vor jedem Tausch läuft die Schleife, solange <code>begin &lt; end</code>. Bei ungerader Länge bleibt das mittlere Element an seinem Platz. Bei Länge 0 oder 1 läuft die Schleife nie. Kontrolle von Hand mit {1, 2, 3, 4}: Vertausche 1 und 4, dann 2 und 3. Nun zeigen <code>begin</code> und <code>end</code> an dieselbe Stelle und die Schleife stoppt.</p>
+<pre class="code" data-run="1" data-stdin="5\n3 2 4 5 1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-c">// PRE: [begin, end) ist ein gültiger Bereich: begin zeigt auf das erste</span>
+<span class="tk-c">//      Element eines Arrays, end hinter das letzte Element</span>
+<span class="tk-c">// POST: Die Reihenfolge der Elemente in [begin, end) wird umgekehrt</span>
+<span class="tk-k">void</span> reverse(<span class="tk-k">int</span>* begin, <span class="tk-k">int</span>* end) {
+  <span class="tk-k">while</span> (begin != end &amp;&amp; begin != --end) {   <span class="tk-c">// end zeigt jetzt auf das letzte noch nicht vertauschte Element</span>
+    <span class="tk-k">const</span> <span class="tk-k">int</span> tmp = *begin;
+    *begin = *end;
+    *end = tmp;
+    ++begin;
+  }
+}
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> n;
+  <span class="tk-k">std</span>::cin &gt;&gt; n;
+  <span class="tk-k">int</span>* a = <span class="tk-k">new</span> <span class="tk-k">int</span>[n];
+  <span class="tk-k">for</span> (<span class="tk-k">int</span>* p = a; p != a + n; ++p) {
+    <span class="tk-k">std</span>::cin &gt;&gt; *p;
+  }
+  reverse(a, a + n);
+  <span class="tk-k">for</span> (<span class="tk-k">int</span>* p = a; p != a + n; ++p) {
+    <span class="tk-k">std</span>::cout &lt;&lt; *p &lt;&lt; <span class="tk-s">" "</span>;
+  }
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">delete</span>[] a;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1 5 4 2 3 </code></pre>
+<p><strong>Bewertung (8 Punkte):</strong> 3 für den Tausch von <code>*begin</code> und dem letzten Element, 2 für das Bewegen beider Zeiger nach innen, 3 für eine Stoppbedingung, die für gerade, ungerade und leere Arrays stimmt. Die obige Version stoppt nur mit <code>!=</code>. Zuerst prüft sie, dass der Bereich nicht leer ist, dann bewegt sie <code>end</code> zurück und prüft, dass sich die Zeiger noch nicht getroffen haben. <code>while (begin &lt; end - 1)</code> mit <code>--end</code> am Ende des Rumpfs funktioniert ebenfalls. Der häufige Fehler ist <code>*end</code> ohne vorheriges Zurückgehen: Es liest das Element hinter dem Array.</p>
+</div></details>
+
+<h2 id="exam-challenge">Prüfungsaufgaben (optional)</h2>
+<p>Selbstständige Übungen im Prüfungsstil, von StudyHub erstellt. Diese Punkte zählen nicht zur Punktzahl oder zum Abschluss der Lektion. Versuche jede Aufgabe ohne Hilfe und öffne dann ihre Lösung.</p>
+<h3 id="exam-challenge-1">Aufgabe 1: Wachstum und Anzahl Kopien · 6 Punkte</h3>
+<p>Ein dynamisches Array beginnt mit Grösse 0 und Kapazität 1. Vor dem Einfügen eines Elements in ein volles Array verdopple seine Kapazität und kopiere genau die vorhandenen Elemente in frischen Speicher. Zähle nur diese Kopien beim Umzug, nicht das Schreiben neuer Elemente. Gib nach 19 Einfügungen die endgültige Kapazität und die Gesamtzahl der Kopien an. Erkläre, warum n Einfügungen aus dem leeren Zustand für jedes n&gt;=1 weniger als 2n Kopien benötigen.</p>
+<details><summary>Lösung (6 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Wachstum erfolgt bei Zweierpotenzen; summiere die alten vollen Kapazitäten, nicht die neuen.</p>
+<p>Wachstum kopiert 1+2+4+8+16=31 Elemente; die endgültige Kapazität ist 32. Für n=1 gibt es keine Kopien. Sei sonst c die endgültige Kapazität; c/2&lt;n, und die geometrische Summe 1+2+...+c/2=c-1&lt;2n. (2 Punkte Kapazität; 2 Summe; 2 allgemeine Schranke.)</p>
+<p class="small">Von StudyHub erstellt.</p>
+</div></details>
+<h3 id="exam-challenge-2">Aufgabe 2: Duplikate in einem Zeigerbereich entfernen · 8 Punkte</h3>
+<p>Schreibe int* uniqueSorted(int* first, int* last). PRE: [first,last) ist ein gültiger, nicht absteigend sortierter Bereich in einem einzigen lebenden int-Array, möglicherweise leer. POST: Verdichte die verschiedenen Werte in aufsteigender Reihenfolge ins Präfix, gib das neue logische Ende zurück und lass den Rest unspezifiziert. Keine Allokation, Indizierung oder Bibliotheksalgorithmen; lineare Zeit. Erkläre, warum kein Lesen oder Schreiben über die Grenzen hinausgeht.</p>
+<details><summary>Lösung (8 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Das geschriebene Präfix enthält genau die verschiedenen Werte des verarbeiteten Präfixes; der Schreibzeiger überholt den Lesezeiger nie.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int* uniqueSorted(int* first, int* last) {
+  if (first == last) return first;
+  int* out = first + 1;
+  for (int* it = first + 1; it != last; ++it) {
+    if (*it != *(out - 1)) {
+      *out = *it;
+      ++out;
+    }
+  }
+  return out;
+}</code></pre>
+<p>Ein leerer Bereich kehrt sofort zurück. Der erste Wert bleibt. Vergleiche bei jedem späteren Element mit dem zuletzt behaltenen Wert; kopiere nur beim Wechsel. Sortierte Reihenfolge macht Duplikate benachbart. Bei jedem Schreiben gilt out&lt;=it&lt;last; out-1 bezeichnet einen bereits geschriebenen Wert, und last wird nie dereferenziert. Gib out zurück, möglicherweise gleich last. [1,1,3,3,4] wird zum Präfix [1,3,4] mit logischer Länge 3. (2 Punkte leer/Start; 3 Vergleich und Verdichtung; 2 Sicherheit/Invariante; 1 Rückgabe/Komplexität.)</p>
+<p class="small">Von StudyHub erstellt.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Aufgabe 3: In ein wachsendes dynamisches Array einfügen · 11 Punkte</h3>
+<p>Eine Klasse Buffer besitzt ein Array int* data, alloziert mit new int[cap], mit std::size_t len,cap und 0&lt;=len&lt;=cap, 1&lt;=cap&lt;=2000000. Implementiere ihre Memberfunktion void insert(std::size_t pos,int value). PRE: pos&lt;=len, len&lt;1000000. POST: Füge value bei pos ein, verschiebe das alte Suffix nach rechts, erhalte alle übrigen Werte, erhöhe len um eins. Falls voll, verdopple cap vor dem Einfügen; sonst alloziere nicht. Nimm an, Allokation gelingt. Verwende delete[] korrekt. Erkläre, wie das Einfügen das Überschreiben ungelesener Elemente vermeidet, und verfolge ausgehend von Kapazität 3 und Werten [2,4,6]: insert(1,9), dann insert(4,8).</p>
+<details><summary>Lösung (11 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Stelle zuerst einen freien Platz sicher; verschiebe das belegte Suffix von rechts nach links, bevor du den neuen Wert schreibst.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>void Buffer::insert(std::size_t pos,int value) {
+  if (len==cap) {
+    std::size_t nextCap=2*cap;
+    int* next=new int[nextCap];
+    for (std::size_t i=0;i&lt;len;++i)
+      next[i]=data[i];
+    delete[] data;
+    data=next;
+    cap=nextCap;
+  }
+  for (std::size_t i=len;i&gt;pos;--i)
+    data[i]=data[i-1];
+  data[pos]=value;
+  ++len;
+}</code></pre>
+<p>Falls voll, alloziere 2*cap Plätze, kopiere die len alten Elemente, gib das alte Array mit delete[] frei und aktualisiere data und cap. Da len&lt;1000000, ist Verdoppeln bei voller Kapazität für std::size_t auf üblichen 32- oder 64-Bit-Plattformen sicher. Beim Verschieben wird data[i-1] gelesen, bevor ein späterer Schritt es überschreiben kann; i beginnt bei len&lt;cap und stoppt oberhalb von pos. Bei pos=len findet kein Verschieben statt. Schreibe schliesslich value und erhöhe len. Das erste Einfügen ergibt [2,9,4,6], cap=6, len=4. Das zweite hängt 8 an, ergibt [2,9,4,6,8], cap=6, len=5. (3 Punkte Wachstum und Kopieren; 2 Besitz/Kapazität; 3 sicheres Verschieben; 1 Länge/Wert; 2 Begründung/Ablauf.)</p>
+<p class="small">StudyHub-Aufgabe, angelehnt an Informatik Winter 2018/19, Aufgabe 6.</p>
+</div></details>
+
+<h2 id="summary">Zusammenfassung: Was aus Lektion 14 bleiben soll</h2>
+<div class="box"><ul>
+  <li><strong>Arrays</strong>: <code>new T[n]</code> liefert einen <code>T*</code> auf das erste von n zusammenhängenden Elementen; freigeben mit <code>delete[]</code> (mit Klammern, über den Anfangszeiger).</li>
+  <li><strong>Zeigerarithmetik</strong>: <code>p + i</code> ist Index i, <code>p + n</code> ist hinter dem Ende (nie dereferenzieren); <code>p[i]</code> ist <code>*(p + i)</code>; <code>q - p</code> ist die Indexdistanz. Bleibe innerhalb [0, n].</li>
+  <li><strong>Bereiche</strong>: Funktionen nehmen <code>(begin, end)</code>; Schleife <code>for (int* p = begin; p != end; ++p)</code>; schütze <code>*begin</code> und <code>*(end - 1)</code> gegen den leeren Bereich. Zeiger sind Iteratoren.</li>
+  <li><strong>Array-basierter Vektor</strong>: Array plus count; <code>operator[]</code> in einer nicht-konstanten und konstanten Version; Dreierregel mit <code>delete[]</code> und tiefen Kopien.</li>
+  <li><strong>Wachstum</strong>: Ein Block lässt sich nicht vergrössern; alloziere einen grösseren, kopiere, gib den alten frei. Verdopple die Grösse, sodass Kopieren selten bleibt. Einfügen oder Entfernen in der Mitte verschiebt Elemente; dort sind Listen besser.</li>
+</ul></div>
+
+<h2 id="for-wonder">Zum Staunen: Warum gerade verdoppeln? <span class="small">(optional, 5 Min.)</span></h2>
+<p>Im Modell mit Verdopplung (S. 227–229) wächst der gesamte Aufwand vieler Anhängeoperationen linear. Nicht jede einzelne Operation kostet konstant viel: in „amortisiert konstanter Zeit“, wie die Algorithmenveranstaltung es nennen wird. Aber warum 2? Jeder Faktor grösser als 1 ergibt denselben Durchschnitt im asymptotischen Sinn; der Faktor tauscht nur Speicher gegen Kopieren. Beim Faktor 2 gibt es eine Besonderheit: Der neue Block ist immer grösser als alle alten Blöcke zusammen (1 + 2 + 4 = 7 &lt; 8), sodass der zuvor freigegebene Speicher nie für den nächsten Block wiederverwendet werden kann. Ein kleinerer fester Faktor kann die Wiederverwendung in diesem vereinfachten Modell ermöglichen, aber freie Blöcke können verstreut liegen, und Speicherverwaltungen verhalten sich unterschiedlich. Der C++-Standard legt für <code>std::vector</code> keinen Wachstumsfaktor fest. Die Verdopplung ist eine Wahl dieses Beispiels, keine Garantie. Beobachte deine eigene: Gib <code>v.capacity()</code> nach jedem <code>push_back</code> aus.</p>
+
+<h2 id="what-we-skipped">Was wir ausgelassen haben</h2>
+<p>Auch auf der <a class="xl" href="skipped.html#informatik">Auslassungsliste</a>.</p>
+<ul>
+  <li><strong>Das Code-Expert-Blatt zu dynamischen Arrays.</strong> Priorität: hoch. Versteckte Tests; zeichne zuerst das Array und die Zeiger.</li>
+  <li><strong>Kapitel 19, Objektorientierte Programmierung</strong> (ab S. 229). Priorität: niedrig. Im Skript mit * (optional) markiert: Vererbung, Subtyping und Polymorphie.</li>
+  <li><strong>Der Vektor in der Mitte eines grösseren Blocks</strong> (Abb. 18.8 und 18.9, S. 227–228). Priorität: niedrig. Eine Idee im Skript, ohne Code.</li>
+</ul>
+<p><strong>Weiter:</strong> Dies war die letzte Lektion: Du hast das ganze Skript durchgearbeitet. Übe von hier aus mit vollständigen alten Prüfungen unter Zeitdruck und gehe zu den Übungen jeder Lektion zurück, bei denen du unter der Punkteschwelle lagst. Die <a class="xl" href="informatik.html">Informatik-Übersicht</a> hat alle 14 Lektionen und die <a class="xl" href="inf-method.html">Aufgabenmethode</a>.</p>
+
+<link rel="stylesheet" href="../assets/inf-ide.css?v=inf1123f">
+<script src="../assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="../assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Lektionsnavigation">
+<a href="inf-13.html">← Lektion 13: Der Golem gibt Geliehenes zurück</a> <a href="informatik.html">Informatik-Übersicht</a> <span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="feedback.html">Feedback geben</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>

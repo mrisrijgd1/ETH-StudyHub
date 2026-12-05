@@ -50,6 +50,18 @@
  // The current location follows scrolling, not a fabricated completion percentage.
  let previous=null,queued=false;
  maps[0].forEach(item=>item.target.classList.add('reader-anchor'));
+ // Move only the desktop rail, after its active branch has expanded.
+ // Avoid scrollIntoView here: it can scroll the lesson itself or steal the
+ // reader's chosen position. Leave manual rail scrolling alone until the
+ // active section changes.
+ function revealRailLink(link){
+  if(!link||!rail.clientHeight||!link.getClientRects().length)return;
+  const rr=rail.getBoundingClientRect(), ar=link.getBoundingClientRect();
+  const top=rr.top+rail.clientTop, bottom=top+rail.clientHeight;
+  if(ar.top<top||ar.height>rail.clientHeight){
+   if(ar.top<top||ar.bottom>bottom)rail.scrollTop+=ar.top-top;
+  }else if(ar.bottom>bottom)rail.scrollTop+=ar.bottom-bottom;
+ }
  function mark(){queued=false;let active=null;
   const mobile=innerWidth<1200;
   const control=mobile?summary.getBoundingClientRect().height:0;
@@ -59,6 +71,7 @@
     const match=items.find(x=>x.id===active);if(!match)return;
     match.a.setAttribute('aria-current','location');for(let li=match.a.closest('li');li&&li.closest('ol');li=li.parentElement?.closest('li'))li.classList.add('reader-active-branch');
   });
+  if(!mobile)revealRailLink(maps[1].find(x=>x.id===active)?.a);
   const item=maps[0].find(x=>x.id===active);let top=item?.a.closest('li');while(top?.parentElement?.closest('li'))top=top.parentElement.closest('li');
   current.textContent=top?.querySelector(':scope > a')?.textContent?.trim()||L('Overview','Übersicht');
  }

@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#1865f2">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<meta property="og:site_name" content="StudyHub">
+<meta property="og:title" content="Schachteln in verschiedenen Formen">
+<script defer src="../assets/tips.js?v=sa1201"></script>
+<script defer src="../assets/listen.js?v=427792c7"></script>
+<script src="../assets/move.js"></script><script defer src="../assets/account.js?v=eid1201"></script>
+<script>(function(){var r=document.documentElement,t="light",p="",c;try{var a=JSON.parse(localStorage.getItem("sh-appearance")||"{}")||{};t=a.theme==="dark"||a.theme==="light"?a.theme:(localStorage.getItem("sh-theme")==="dark"?"dark":"light");p=a.palette||"";c=JSON.parse(localStorage.getItem("sh-appearance-css")||"null");if(c&&c.t===t&&c.p&&c.css)r.setAttribute("style",c.css)}catch(e){}r.setAttribute("data-theme",t);r.setAttribute("data-appearance-theme",t);if(p)r.setAttribute("data-appearance-palette",p);var s=a&&a.style||(/^(storybook|sb-)/.test(p)?"storybook":"");if(/^[a-z]{1,20}$/.test(s))r.setAttribute("data-appearance-style",s)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schachteln in verschiedenen Formen</title>
+<link rel="canonical" href="https://study-hub.ch/de/inf-02.html">
+<meta name="description" content="Informatik Lektion 2: Ausdrücke und fundamentale Datentypen. Kostenlose Lernhilfe für das erste Studienjahr an der ETH Zürich.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script>window.MathJax.startup={pageReady:function(){return MathJax.startup.defaultPageReady().then(function(){window.__siteMathDone&&window.__siteMathDone();});}};</script>
+<script src="../assets/mathjax/tex-svg-full.js?v=322" defer></script>
+<style>
+/* Layout: a single reading column like a well-set script, with story passages, exam notes and solutions as distinct marked blocks */
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 44rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.1rem; }
+header { display: flex; flex-direction: column; gap: .4rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-util); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.35rem; margin: 1.6rem 0 0; text-wrap: balance; color: var(--accent); }
+h3 { font-size: 1.05rem; margin: .8rem 0 0; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3rem; display: flex; flex-direction: column; gap: .35rem; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+.lead { font-size: 1.05rem; color: var(--muted); }
+.meta { display: grid; gap: .6rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; }
+.meta dt { font-family: var(--font-util); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 0; }
+.story { background: var(--story); border-left: 3px solid var(--story-edge); padding: 1rem 1.1rem; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: .8rem; }
+.exam { background: var(--exam); border-left: 3px solid var(--exam-edge); padding: .8rem 1.1rem; border-radius: 0 8px 8px 0; }
+.label { font-family: var(--font-util); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: .2rem; }
+.box { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.box h3 { margin: 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .5rem .8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--font-util); font-weight: 500; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+summary { cursor: pointer; padding: .8rem 1.1rem; font-weight: 600; list-style-position: inside; }
+summary:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details > div { padding: 0 1.1rem 1rem; display: flex; flex-direction: column; gap: .7rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.check { background: var(--accent-soft); border-radius: 8px; padding: .8rem 1.1rem; }
+.qed { float: right; color: var(--muted); }
+.cmap { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .92rem; }
+.cmap .node { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: .5rem .8rem; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.cmap .root { border-color: var(--story-edge); background: var(--story); }
+.cmap .arrow { color: var(--muted); line-height: 1.1; font-size: 1.2rem; }
+.cmap small { color: var(--muted); font-size: .8rem; }
+.cmap .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; width: 100%; }
+.k-x0 { color: var(--k-x0); fill: var(--k-x0); } .k-eps { color: var(--k-eps); fill: var(--k-eps); }
+.k-del { color: var(--k-del); fill: var(--k-del); } .k-c { color: var(--k-c); fill: var(--k-c); } .k-X { color: var(--k-X); fill: var(--k-X); }
+.need { background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px; padding: .8rem 1.1rem; }
+.legend { font-size: .95rem; }
+.explorer { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; }
+.ex-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.ex-nav button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .4rem .9rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.ex-nav button:disabled { opacity: .45; cursor: default; }
+.ex-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ex-count { font-family: var(--font-util); font-size: .85rem; color: var(--muted); min-width: 7.5em; text-align: center; }
+.ex-nav .ex-all { margin-left: auto; background: transparent; }
+.ex-steps { display: flex; flex-direction: column; gap: 1.2rem; }
+.ex-step { display: flex; flex-direction: column; gap: .7rem; }
+.ex-step h4 { margin: 0; font-size: 1rem; }
+.explorer.js:not(.all) .ex-step:not(.on) { display: none; }
+.explorer.all .ex-step + .ex-step { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.ex-row { padding: .5rem .8rem; border-radius: 6px; display: flex; flex-direction: column; gap: .3rem; }
+.r-num { background: var(--accent-soft); }
+.r-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+.r-words { background: var(--story); border-left: 3px solid var(--story-edge); }
+.two-col { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+.ex-row, .ex-step, .explorer { min-width: 0; }
+.frame { background: var(--surface); border: 1px dashed var(--exam-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.sp { display: flex; flex-direction: column; gap: .5rem; }
+.sp-head { display: none; }
+.sp-row { display: grid; grid-template-columns: minmax(0,1fr); gap: .35rem; }
+.sp-story, .sp-formal { padding: .55rem .85rem; border-radius: 0 6px 6px 0; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sp-story { background: var(--story); border-left: 3px solid var(--story-edge); font-size: .95rem; }
+.sp-formal { background: var(--exam); border-left: 3px solid var(--exam-edge); }
+@media (min-width: 620px) { .sp-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } .sp-row { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: .5rem; } }
+@media (max-width: 619px) { .sp-row + .sp-row { margin-top: .4rem; } }
+.moves { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; font-family: var(--font-util); font-size: .78rem; color: var(--muted); }
+.moves a { text-decoration: none; color: var(--ink); border: 1px solid var(--story-edge); border-radius: 999px; padding: .15rem .55rem; }
+.moves a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.movecards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .7rem; }
+.mcard { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: .8rem 1rem; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 1rem; }
+.mcard h3 { margin: 0; font-size: 1rem; }
+ol.gq { gap: .8rem; }
+ol.gq details { margin-top: .35rem; }
+ol.gq summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+@media (max-width: 480px) { .math-display mjx-container { font-size: 86% !important; } }
+@media (min-width: 620px) { .two-col { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+.tag { align-self: flex-start; font-family: var(--font-util); font-size: .74rem; line-height: 1.35; padding: .15rem .5rem; border-radius: 999px; border: 1px solid var(--story-edge); color: var(--ink); }
+mjx-container { color: inherit; }
+mjx-container[display="true"] { margin: .4rem 0 !important; }
+@media (max-width: 480px) { body { font-size: 16px; } }
+.ladder { background: var(--surface); border: 1px dashed var(--story-edge); border-radius: 8px; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .5rem; }
+.ladder ol { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .6rem; }
+.ladder details { margin-top: .35rem; }
+.ladder summary { padding: .45rem .8rem; font-weight: 500; font-size: .92rem; }
+/* Site: navigation, cross-links, back button, index */
+nav.site { display: flex; flex-wrap: wrap; gap: .4rem .9rem; font-family: var(--font-util); font-size: .8rem; padding-bottom: .6rem; border-bottom: 1px solid var(--rule); }
+nav.site a { text-decoration: none; padding: .35rem 0; }
+nav.site a:hover { text-decoration: underline; }
+nav.site.foot { border-bottom: 0; border-top: 1px solid var(--rule); padding-top: .8rem; margin-top: 1.4rem; justify-content: space-between; font-size: .82rem; }
+a.xl, a.pl { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a.pl { white-space: nowrap; }
+[id] { scroll-margin-top: 1.2rem; }
+.flash { animation: flash 2.4s ease-out 1; border-radius: 4px; }
+.mcard.flash { animation: flashcard 2.4s ease-out 1; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+@keyframes flashcard { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+ol.lessons { list-style: none; padding: 0; gap: .7rem; }
+.lcard { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--story-edge); border-radius: 0 8px 8px 0; padding: .8rem 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+.lcard > a { text-decoration: none; display: flex; flex-direction: column; gap: .1rem; }
+.lcard .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lcard .ltitle { font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); }
+.lcard > a:hover .ltitle { text-decoration: underline; }
+.lcard p { color: var(--muted); font-size: .93rem; }
+a.tool { text-decoration: none; color: var(--ink); gap: .3rem; }
+a.tool strong { color: var(--accent); }
+a.tool span { color: var(--muted); font-size: .93rem; }
+@media (prefers-reduced-motion: reduce) { .flash, .mcard.flash { animation: none; } }
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+.toc > summary { font-family: var(--font-util); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.toc ol { list-style: none; padding: 0 1.1rem 1rem 1.1rem; gap: .3rem; font-size: .95rem; }
+.toc ol ol { padding: .25rem 0 .2rem 1rem; list-style: none; font-size: .88rem; gap: .15rem; }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+details.sol { margin-top: .2rem; }
+details.sol > summary { padding: .55rem .9rem; font-weight: 500; font-size: .95rem; }
+.pdfbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 0; background: var(--bg); font-family: var(--font-util); font-size: .85rem; }
+.pdfbar button { min-height: 40px; min-width: 44px; padding: .3rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pdfbar button[aria-pressed="true"] { background: var(--accent-soft); }
+.pdfbar input { width: 5.5em; min-height: 40px; padding: .2rem .4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.muted { color: var(--muted); }
+.pdfpages { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.pdfpages.zoomed { overflow-x: auto; }
+.pdfpage { margin: 0; display: flex; flex-direction: column; gap: .3rem; }
+.pdfpage canvas { background: #fff; border: 1px solid var(--rule); border-radius: 4px; max-width: none; }
+.pdfpages:not(.zoomed) .pdfpage canvas { max-width: 100%; height: auto; }
+.pdfpage figcaption { font-family: var(--font-util); font-size: .75rem; color: var(--muted); }
+.hub h2 { margin-top: 1rem; }
+.hubgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .7rem; }
+.soon { color: var(--muted); font-size: .93rem; }
+.pdfbar input[type="search"] { width: 12em; }
+.pdfwrap { position: relative; height: calc(100dvh - 10rem); min-height: 420px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+#viewerContainer { position: absolute; inset: 0; overflow: auto; background: var(--surface); }
+#viewerContainer .pdfViewer .page { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.pdfoutline { max-height: 55vh; overflow: auto; border: 1px solid var(--rule); border-radius: 6px; padding: .4rem .8rem; margin-bottom: .6rem; font-family: var(--font-util); font-size: .85rem; background: var(--surface); }
+.pdfoutline ul { list-style: none; margin: 0; padding-left: 1rem; }
+.pdfoutline > ul { padding-left: 0; }
+.pdfoutline li { margin: .25rem 0; }
+.examsrc { font-family: var(--font-util); font-size: .82rem; color: var(--muted); margin: -.3rem 0 .6rem; }
+ul.doclist { padding-left: 1.2rem; }
+ul.doclist li { margin: .35rem 0; overflow-wrap: anywhere; }
+/* flashcards */
+.fc-controls { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; font-family: var(--font-util); font-size: .85rem; }
+.fc-controls select, .fc-controls button, .fc-btns button { font-family: var(--font-util); font-size: .85rem; min-height: 40px; padding: .35rem .8rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.fc-controls label { display: inline-flex; gap: .3rem; align-items: center; min-height: 40px; }
+.fc-controls button.primary, .fc-btns button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.fc-stage { background: var(--surface); border: 1px solid var(--rule); border-top: 3px solid var(--story-edge); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .8rem; min-height: 12rem; }
+.fc-meta { font-family: var(--font-util); font-size: .75rem; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.fc-stage .q { font-weight: 600; }
+.fc-stage .a { border-top: 1px solid var(--rule); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.fc-stage .a h3 { display: none; }
+.fc-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+#fc-pool { display: none; }
+.fc-btns[hidden], .fc-btns button[hidden], .fc-stage .a[hidden] { display: none; }
+.subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .9rem; }
+.subject { text-decoration: none; color: var(--ink); border-top: 3px solid var(--story-edge); gap: .4rem; }
+.subject strong { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+.subject span:last-child { color: var(--muted); font-size: .95rem; }
+.subject .lnum { font-family: var(--font-util); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+a.subject:hover strong { text-decoration: underline; }
+.soon-tile { opacity: .7; border-top-color: var(--rule); }
+
+
+/* Informatik: code blocks, program output, method and trace boxes */
+code, pre.code, pre.out { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+pre.code, pre.out { margin: 0; padding: .75rem .9rem; border-radius: 8px; overflow-x: auto; font-size: .84rem; line-height: 1.5; tab-size: 2; white-space: pre; }
+pre.code { background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent); }
+pre.code code, pre.out code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+pre.out { background: var(--exam); border: 1px solid var(--rule); border-left: 3px solid var(--exam-edge); }
+pre.out::before { content: "Ausgabe"; display: block; font-family: var(--font-util); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem; }
+.tk-c { color: var(--muted); font-style: italic; }
+.tk-k { color: var(--accent); font-weight: 600; }
+.tk-s { color: var(--exam-edge); }
+.tk-p { color: var(--story-edge); }
+.method { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; }
+.method h3, .method h4 { margin: 0; }
+.method ol { gap: .5rem; }
+.method .q { font-weight: 600; }
+.trace td, .trace th { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85rem; white-space: nowrap; }
+.trace td.note, .trace th.note { font-family: var(--font-body); white-space: normal; }
+.task { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .7rem; }
+.task h3 { margin: 0; }
+.pill { font-family: var(--font-util); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .5rem; color: var(--muted); }
+.small { font-size: .9rem; color: var(--muted); }
+details.hint > summary { color: var(--accent); }
+tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pat, a.mvl { display: inline-block; font-family: var(--font-util); font-size: .78rem; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: .05rem .55rem; margin: .1rem .2rem .1rem 0; text-decoration: none; }
+@media (max-width: 480px) { pre.code, pre.out { font-size: .74rem; padding: .6rem .65rem; } ol.gq { padding-left: 1.1rem; } details > div { padding-left: .7rem; padding-right: .7rem; } }
+</style>
+
+<link rel="stylesheet" href="../assets/learning-app.css?v=fe0ad35d">
+<link rel="stylesheet" href="../assets/appearance.css?v=prh1123">
+<link rel="stylesheet" href="../assets/studyhub.css?v=dw1201">
+<script defer src="../assets/studyhub.js?v=deinfo1201"></script>
+<link rel="alternate" hreflang="en" href="https://study-hub.ch/inf-02.html">
+<link rel="alternate" hreflang="de" href="https://study-hub.ch/de/inf-02.html">
+<link rel="alternate" hreflang="x-default" href="https://study-hub.ch/inf-02.html">
+<link rel="stylesheet" href="../assets/lesson-reader-prototype.css?v=reader1202r4">
+<script defer src="../assets/lesson-reader-prototype.js?v=reader1202r4"></script>
+</head>
+<body class="studyhub-app sh-unified" data-subject="informatik">
+<header class="study-shell" data-lang="de"><div class="study-upper"><a href="index.html" class="study-brand">StudyHub<span aria-hidden="true"> ✦</span></a><nav class="study-nav" aria-label="Hauptmenü"><span class="study-nav-item">Fächer</span><a class="study-nav-item" href="../FlashcardsAnalysis_designspace/Analysis_Lerplatform/index.html?lang=de">Lernkarten</a><a class="study-nav-item" href="practice.html">Üben</a><span class="study-nav-item">Über</span></nav><div class="study-utilities"></div></div><nav class="study-modes" aria-label="Bereiche im Fach"><a href="informatik.html#lessons" data-mode="lessons" aria-current="page">Lektionen</a><a href="inf-method.html" data-mode="practice">Aufgabenmethode</a></nav></header>
+
+<main>
+<header>
+<span class="eyebrow">Informatik · Lektion 2 von 14</span>
+<h1>Schachteln in verschiedenen Formen</h1>
+<p class="lesson-chapter-subtitle"><strong>Ausdrücke und fundamentale Datentypen</strong></p>
+<p class="lead">Wie C++ einen Ausdruck liest (Präzedenz, Assoziativität, Ausdrucksbäume), was Ganzzahldivision und % wirklich tun und die vier fundamentalen Typen int, unsigned int, double und bool. Dazu die typische Prüfungsaufgabe: Typ und Wert bestimmen.</p>
+</header>
+<details class="toc" open><summary>Inhalt</summary><ol>
+<ol>
+<li><a href="#recap">Rückblick auf Lektion 1 (5 Minuten)</a></li>
+</ol></li>
+<li><a href="#words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</a>
+</li>
+<li><a href="#s1-the-story">1. Die Geschichte: Schachteln in verschiedenen Formen</a>
+</li>
+<li><a href="#s2-precedence">2. Wie C++ einen Ausdruck liest: Präzedenz und Assoziativität</a>
+<ol>
+<li><a href="#expression-trees">Ausdrucksbäume</a></li>
+</ol></li>
+<li><a href="#s3-arithmetic-operators">3. Arithmetische Operatoren und ihre Überraschungen</a>
+<ol>
+<li><a href="#assignment-is-right-associative">Die Zuweisung ist rechtsassoziativ</a></li>
+<li><a href="#integer-division">Ganzzahldivision: der verlorene Rest</a></li>
+<li><a href="#modulo">Modulo und negative Zahlen</a></li>
+<li><a href="#we-1">Beispiel 1: <code>-7 / 2</code>, <code>-7 % 2</code>, <code>7 % -2</code></a></li>
+<li><a href="#increment-and-decrement">Inkrement und Dekrement</a></li>
+</ol></li>
+<li><a href="#s4-integers">4. Ganzzahlen: int und unsigned int</a>
+<ol>
+<li><a href="#range-of-int">Der Wertebereich von int</a></li>
+<li><a href="#unsigned-int">unsigned int: die Uhr</a></li>
+<li><a href="#mixed-expressions">Gemischte Ausdrücke: int trifft unsigned</a></li>
+<li><a href="#we-2">Beispiel 2: Warum das Skript von unsigned abrät (Beispiel 4.4, S. 39)</a></li>
+</ol></li>
+<li><a href="#s5-floating-point">5. Fliesskommazahlen: float und double</a>
+<ol>
+<li><a href="#literals">Literale: Welchen Typ hat eine Zahl?</a></li>
+<li><a href="#holes">Lücken im Wertebereich</a></li>
+</ol></li>
+<li><a href="#s6-bool">6. Wahrheitswerte: bool</a>
+<ol>
+<li><a href="#binding-of-operators">Die Rangfolgeleiter</a></li>
+<li><a href="#conversion-bool-int">bool und int ineinander umwandeln</a></li>
+<li><a href="#we-3">Beispiel 3: <code>8 &gt; 4 &gt; 2 &gt; 1</code> (Code Expert Exercise 2, Task 2)</a></li>
+<li><a href="#de-morgan">De Morgans Regeln</a></li>
+<li><a href="#short-circuit">Kurzschlussauswertung</a></li>
+<li><a href="#completeness">Vollständigkeit: Drei Operatoren genügen</a></li>
+</ol></li>
+<li><a href="#type-and-value-method">7. Die Prüfungsaufgabe: Typ und Wert in fünf Schritten</a>
+<ol>
+<li><a href="#the-five-steps">Typ und Wert in fünf Schritten</a></li>
+<li><a href="#we-4">Beispiel 4: IFMP Januar 2018, Aufgabe 1 (Originalprüfung, 9 Punkte)</a></li>
+<li><a href="#ct-1">Programmieraufgabe 1: Sekunden in Stunden, Minuten und Sekunden umrechnen</a></li>
+<li><a href="#ct-2">Programmieraufgabe 2: Ersatzwiderstand, gerundet (Code Expert Exercise 2, Task 3)</a></li>
+<li><a href="#why-it-s-cool">Warum das spannend ist</a></li>
+</ol></li>
+<li><a href="#worked-examples">Gemischte Beispiele vor den Übungen</a>
+<ol>
+<li><a href="#we-5">Beispiel 5: IFMP Januar 2016, Aufgabe 1 (Originalprüfung)</a></li>
+<li><a href="#we-6">Beispiel 6: IFMP Januar 2017, Aufgabe 1 (c) und (f) (Originalprüfung)</a></li>
+</ol></li>
+<li><a href="#exercises">Übungen</a>
+<ol>
+<li><a href="#ex-1">Übung 1 (IFMP Januar 2017, Aufgabe 1, ohne (b)) · 7,5 Punkte</a></li>
+<li><a href="#ex-2">Übung 2 (IFMP August 2017, Aufgabe 1, ohne (c)) · 7,5 Punkte</a></li>
+<li><a href="#ex-3">Übung 3 (IFMP Januar 2015, Aufgabe 1) · 6 Punkte</a></li>
+<li><a href="#ex-4">Übung 4 (IFMP August 2015, Aufgabe 1) · 6 Punkte</a></li>
+<li><a href="#ex-5">Übung 5 (IFMP August 2016, Aufgabe 2 b/d/e, angepasste Bewertung) · 6 Punkte</a></li>
+<li><a href="#ex-6">Übung 6 (wahr oder falsch, Code Expert Exercise 2, Task 2) · 4 Punkte</a></li>
+<li><a href="#ex-7">Übung 7 (Prüfungsaufgabe am Computer: Schaltjahre ohne if, von StudyHub) · 6 Punkte</a></li>
+</ol></li>
+<li><a href="#exam-challenge">Prüfungs-Challenge (optional)</a><ol><li><a href="#exam-challenge-1">Aufgabe 1: Typ, Wert und Nebeneffekte</a></li><li><a href="#exam-challenge-2">Aufgabe 2: Eine boolesche Zulassungsregel</a></li><li><a href="#exam-challenge-3">Aufgabe 3: Sechs Ausdrücke unter Prüfungsbedingungen</a></li></ol></li>
+<li><a href="#summary">Zusammenfassung: Das Wichtigste aus Lektion 2</a>
+</li>
+<li><a href="#for-wonder">Zum Staunen: unsigned int ist ein Ring <span class="small">(optional, 5 min)</span></a>
+</li>
+<li><a href="#what-we-skipped">Was wir ausgelassen haben</a>
+</li>
+</ol></details>
+<aside class="badday" role="note"><span class="bd-ico" aria-hidden="true">🌧</span><div><strong>Ein schwerer Tag?</strong> Mach nur die Abschnitte 3 und 7: <a href="#we-1">Beispiel 1</a> in Abschnitt 3, dann den Methodenkasten <a href="#type-and-value-method">„Typ und Wert in fünf Schritten“</a>. Das zählt. Mach morgen einfach hier weiter: Nach einem ausgelassenen oder ruhigen Tag musst du nicht neu anfangen.</div></aside>
+<style>.badday{display:flex;gap:.7rem;align-items:flex-start;margin:1rem 0;padding:.75rem 1rem;border-radius:12px;background:color-mix(in srgb,var(--accent,#5b5bd6) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent,#5b5bd6) 35%,transparent)}.badday .bd-ico{font-size:1.3rem;line-height:1.3}.badday strong{color:var(--accent,#5b5bd6)}</style>
+<dl class="meta">
+  <div><dt>Du bist fertig, wenn du Folgendes kannst</dt><dd><ol>
+    <li><strong>Klammern</strong> bei jedem Ausdruck mit arithmetischen, Vergleichs- und logischen Operatoren setzen und seinen Ausdrucksbaum zeichnen;</li>
+    <li> <code>/</code> und <code>%</code> für ganze, auch negative Zahlen berechnen und erklären, warum <code>9 / 5 * c</code> nicht dasselbe ist wie <code>9 * c / 5</code>;</li>
+    <li>die <strong>Wertebereiche</strong> von <code>int</code> und <code>unsigned int</code> angeben und erklären, was bei einem Überlauf jeweils geschieht;</li>
+    <li>den <strong>Typ</strong> eines gemischten Ausdrucks (<code>int</code> mit <code>unsigned int</code>, <code>float</code>, <code>double</code>, <code>bool</code>) vorhersagen;</li>
+    <li> <code>&amp;&amp;</code>, <code>||</code>, <code>!</code> mit Kurzschlussauswertung auswerten und De Morgan anwenden;</li>
+    <li>eine Prüfungsaufgabe zu Typ und Wert mit der Fünf-Schritte-Methode lösen, 9 von 9 Punkten;</li>
+    <li> <strong>33 von 43 Punkten</strong> in den Übungen erreichen, wobei Übung 7, die Prüfungsaufgabe am Computer, <strong>alle Tests bestehen muss</strong>.</li>
+  </ol></dd></div>
+  <div><dt>Zeit</dt><dd>Etwa 70 Minuten. Dies ist eine besonders dichte Lektion der ersten Wochen, die sich für die Prüfung sehr lohnt.</dd></div>
+  <div><dt>Skript (englische Vorlesungsnotizen, gedruckte Seiten)</dt><dd>
+    <ul>
+      <li><strong>Kapitel 3, Expressions, S. 30–36:</strong> arithmetische Ausdrücke, Präzedenz und Assoziativität (Regeln 1–4), Ausdrucksbäume und Auswertungsreihenfolge, arithmetische Operatoren (Division, Modulo, Inkrement, arithmetische Zuweisung).</li>
+      <li><strong>Kapitel 4, Fundamental Types, S. 37–48:</strong> Ganzzahlen (Wertebereich, unsigned, gemischte Ausdrücke, Empfehlung gegen unsigned), Fliesskommazahlen, Wahrheitswerte (Vergleichsoperatoren und logische Operatoren, Rangfolge, Vollständigkeit, Konversion, De Morgan, Kurzschlussauswertung).</li>
+    </ul></dd></div>
+  <div><dt>In der Vorlesung</dt><dd>Vorlesung 2, Folienkapitel 3 und 4. Code Expert <strong>Exercise 2</strong> (Expressions, Expression Evaluation, Equivalent Resistance) behandelt genau diese Themen.</dd></div>
+</dl>
+
+<div class="exam"><span class="label">Warum das für die Prüfung wichtig ist</span>
+<p>Die hier zitierten IFMP-Prüfungen von 2015 bis 2018 enthalten eine Aufgabe namens <strong>„Typen und Werte / Types and values“</strong>: Bestimme für jeden Ausdruck den C++-Typ und Wert. Die älteren Aufgaben mit drei Ausdrücken geben je zwei Punkte, die Aufgaben von 2017–18 je 0,5 für den Typ und 1 für den Wert. Die Beispiele und ausgewählten Teile auf dieser Seite haben vollständige Lösungen. Deine Prüfung findet am Computer statt, aber dasselbe Wissen entscheidet, ob dein Code tatsächlich das berechnet, was du meinst: <code>9 / 5</code> ergibt unbemerkt 1 – eine typische Fehlerquelle in ersten Programmen. Achte bei der Typangabe darauf, dass die Begriffe <em>integer</em> oder <em>boolean</em> keine C++-Typnamen sind. Schreibe <code>int</code>, <code>unsigned int</code>, <code>float</code>, <code>double</code>, <code>bool</code>.</p></div>
+
+<div class="box"><h3 id="recap">Rückblick auf <a class="xl" href="inf-01.html">Lektion 1</a> (5 Minuten)</h3>
+<p>Ein Programm läuft von oben nach unten innerhalb von <code>main</code>. Eine Variable ist eine Schachtel mit Typ, Name, Wert und Adresse; bei der Zuweisung wird die rechte Seite ausgewertet und dann links gespeichert. Ein Ausdruck besitzt einen Typ, einen Wert und möglicherweise einen Effekt. Prüfe dich:</p>
+<ol class="gq">
+  <li>Nach <code>int a = 4; int b = a; a = a + b;</code>, welche Werte haben a und b?
+  <details><summary>Antwort</summary><div><p>a: <s>4</s>, 8 und b: 4. <code>b = a</code> hat den Wert 4 kopiert. Eine spätere Änderung von a ändert b nicht.</p></div></details></li>
+  <li>Warum kompiliert <code>a + b = 3;</code> nicht?
+  <details><summary>Antwort</summary><div><p><code>a + b</code> ist ein R-Wert: Er bezeichnet hier kein Objekt, in dem etwas gespeichert werden kann. Die linke Seite von <code>=</code> muss hier ein veränderbarer L-Wert sein.</p></div></details></li>
+</ol></div>
+
+<h2 id="words-for-this-lesson-fachbegriffe">Fachbegriffe · Englisch/Deutsch</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>English</th><th>Deutsch</th></tr></thead>
+  <tbody>
+    <tr><td>precedence</td><td>Präzedenz</td></tr>
+    <tr><td>associativity (left / right)</td><td>Assoziativität (links- / rechtsassoziativ)</td></tr>
+    <tr><td>arity (unary, binary)</td><td>Stelligkeit (unär, binär)</td></tr>
+    <tr><td>expression tree</td><td>Ausdrucksbaum</td></tr>
+    <tr><td>evaluation order</td><td>Auswertungsreihenfolge</td></tr>
+    <tr><td>integer division, modulo</td><td>Ganzzahldivision, Modulo</td></tr>
+    <tr><td>increment, decrement (pre-, post-)</td><td>Inkrement, Dekrement (Prä-, Post-)</td></tr>
+    <tr><td>arithmetic assignment</td><td>arithmetische Zuweisung</td></tr>
+    <tr><td>fundamental type</td><td>Fundamentaltyp</td></tr>
+    <tr><td>value range, domain</td><td>Wertebereich</td></tr>
+    <tr><td>overflow, underflow</td><td>Überlauf, Unterlauf</td></tr>
+    <tr><td>mixed expression, conversion</td><td>gemischter Ausdruck, Konversion</td></tr>
+    <tr><td>floating point number</td><td>Fliesskommazahl</td></tr>
+    <tr><td>holes in the value range</td><td>Löcher im Wertebereich</td></tr>
+    <tr><td>logical value, truth table</td><td>Wahrheitswert, Wahrheitstabelle</td></tr>
+    <tr><td>relational operator, logical operator</td><td>Vergleichsoperator (relationaler Operator), logischer Operator</td></tr>
+    <tr><td>short circuit evaluation</td><td>Kurzschlussauswertung</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="s1-the-story">1. Die Geschichte: Schachteln in verschiedenen Formen</h2>
+<div class="story">
+<p>In der Werkstatt des Golems gibt es mehr Schachtelformen, als es am ersten Tag schien. <em>Ganzzahlschachteln</em> sind eng und exakt, aber sie haben eine Ober- und Untergrenze: Gib zu viel hinein und du kannst dem Ergebnis nicht mehr trauen. <em>Uhrenschachteln</em> enthalten nur Zahlen ab null und laufen wie die Zifferblätter der Zünfte der Freien Stadt um: Eins nach dem Maximum kommt wieder null. <em>Fliesskommaschachteln</em> enthalten Brüche und gewaltige Zahlen, bestehen aber aus einem Gitter: Einige Werte fallen durch die Lücken, und die Schachtel behält den nächstgelegenen darstellbaren Wert. Die kleinsten Schachteln enthalten nur ein Ja oder Nein.</p>
+<p>Wenn ein Befehl zwei Formen mischt (addiere diese Uhrenschachtel zu jener Ganzzahlschachtel), giesst der Golem beide zunächst in die nach den C++-Regeln gemeinsame Form und rechnet erst dann. Er fragt nie, ob du das so meintest.</p>
+<p>Der Golem liest jeden Befehl nach einer festen Rangfolgetabelle. Er sieht nicht die Klammern, die du im Kopf hattest, sondern nur die, die du geschrieben hast. Fehlen sie, entscheidet die Rangfolge, wie der Ausdruck gruppiert wird.</p>
+</div>
+<p>In C++ entsprechen die Formen den <strong>fundamentalen Typen</strong> <code>int</code>, <code>unsigned int</code>, <code>float</code>/<code>double</code> und <code>bool</code>. Das Umgiessen in eine gemeinsame Form ist die <strong>implizite Konversion</strong> bei gemischten Ausdrücken, der Umlauf der Uhr ist <strong>Arithmetik modulo $2^B$</strong> für vorzeichenlose Ganzzahlen, das Gitter entspricht den <strong>Lücken im Fliesskommawertebereich</strong> und die Rangfolgetabelle der <strong>Präzedenz und Assoziativität</strong>. Beherrschst du diese vier Dinge, wird die Aufgabe zu Typen und Werten zur Routine.</p>
+
+<h2 id="s2-precedence">2. Wie C++ einen Ausdruck liest: Präzedenz und Assoziativität</h2>
+<p>Das Beispiel im Skript (Code 3.1, S. 30) rechnet Celsius in Fahrenheit um mit <code>32 + 9 * celsius / 5</code>. Für 15 °C ergibt sich 59, also richtig ($32+27$). Aber wie weiss C++, dass es nicht wie ein alter Taschenrechner $((32+9)\cdot15)/5$ berechnen soll? Vier Regeln aus dem Skript (S. 31–32):</p>
+<div class="box">
+<p><strong>Regel 1, Präzedenz.</strong> Multiplikative Operatoren <code>*</code>, <code>/</code>, <code>%</code> binden stärker als additive Operatoren <code>+</code>, <code>-</code>.</p>
+<p><strong>Regel 2, Assoziativität.</strong> Die arithmetischen Operatoren <code>*</code>, <code>/</code>, <code>%</code>, <code>+</code>, <code>-</code> sind <em>linksassoziativ</em>: Operatoren derselben Präzedenz werden von links nach rechts gruppiert; die Gruppierung bestimmt nicht automatisch die Auswertungsreihenfolge der Operanden.</p>
+<p><strong>Regel 3, Stelligkeit.</strong> Unäre Operatoren <code>+</code>, <code>-</code> binden stärker als die binären Operatoren <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>. Also ist <code>-3 - 4</code> gleich <code>(-3) - 4</code>.</p>
+<p><strong>Regel 4, Klammern.</strong> Klammern haben Vorrang vor Präzedenz und Assoziativität.</p>
+</div>
+<p>Also bedeutet <code>32 + 9 * celsius / 5</code> dasselbe wie <code>32 + ((9 * celsius) / 5)</code>: Regel 1 gruppiert <code>9 * celsius / 5</code> zusammen, Regel 2 gruppiert dann <code>*</code> vor <code>/</code>. Nach diesen Regeln erhält jeder solche Ausdruck eine eindeutige Klammerung.</p>
+<div class="exam"><span class="label">Achtung (Skript S. 31)</span>
+<p>C++ verwendet bei der Gruppierung keine Kommutativ- oder Assoziativ<em>gesetze</em>. Es gruppiert <code>a * b / c</code> nicht automatisch als <code>a * (b / c)</code>, nur weil die Ausdrücke in der Mathematik gleichwertig wären. Bei der Ganzzahldivision (Abschnitt 3) unterscheiden sich die beiden tatsächlich.</p></div>
+
+<h3 id="expression-trees">Ausdrucksbäume</h3>
+<p>Die Klammern bestimmen einen Baum (S. 32–33): Jeder Operator ist ein Knoten, darunter hängen seine Operanden; die Blätter sind Literale und Variablen, die Wurzel ist die letzte Operation. In der Informatik zeichnet man Bäume mit der Wurzel oben:</p>
+<figure style="margin:0">
+<svg viewBox="0 0 300 170" role="img" aria-label="Expression tree of 32 + ((9 * celsius) / 5)" style="width:100%;max-width:340px;display:block;margin:0 auto">
+<g stroke="var(--rule)" stroke-width="1.5" fill="none"><line x1="150" y1="28" x2="70" y2="70"/><line x1="150" y1="28" x2="210" y2="70"/><line x1="210" y1="80" x2="160" y2="115"/><line x1="210" y1="80" x2="255" y2="115"/><line x1="160" y1="125" x2="115" y2="150"/><line x1="160" y1="125" x2="205" y2="150"/></g>
+<g font-family="ui-monospace,Menlo,monospace" font-size="15" text-anchor="middle" fill="var(--ink)">
+<circle cx="150" cy="22" r="13" fill="var(--surface)" stroke="var(--accent)"/><text x="150" y="27">+</text>
+<text x="66" y="84">32</text>
+<circle cx="210" cy="74" r="13" fill="var(--surface)" stroke="var(--accent)"/><text x="210" y="79">/</text>
+<circle cx="160" cy="120" r="13" fill="var(--surface)" stroke="var(--accent)"/><text x="160" y="125">*</text>
+<text x="258" y="129">5</text>
+<text x="112" y="164">9</text><text x="214" y="164">celsius</text></g>
+</svg>
+<figcaption class="small">Der Baum von <code>32 + ((9 * celsius) / 5)</code> (Skript Abb. 3.3). Werte von den Blättern nach oben aus: zuerst <code>9 * celsius</code>, dann <code>/ 5</code>, dann <code>32 +</code>.</figcaption>
+</figure>
+<p>Der Baum zeigt: Ein Knoten kann erst ausgewertet werden, <strong>wenn seine Kinder ausgewertet sind</strong>. Er sagt <em>nicht</em>, welcher von zwei benachbarten Teilbäumen zuerst ausgewertet wird. Bei <code>(a+b) * (a-b)</code> kann C++ auch zuerst <code>a+b</code> oder <code>a-b</code> berechnen; die Reihenfolge ist nicht festgelegt (S. 32–33). Normalerweise spielt das keine Rolle. Es wird wichtig, wenn ein Teilausdruck eine Variable <em>ändert</em>, die ein anderer liest:</p>
+<div class="box"><p><strong>„Gute“ und „schlechte“ Ausdrücke</strong> (S. 33). Ein Ausdruck ist <em>gut</em>, wenn jede zulässige Auswertungsreihenfolge dasselbe Ergebnis ergibt. <code>a * (a = 2)</code> mit <code>a</code> = 1 ist <em>problematisch</em>: Wenn man nur die beiden möglichen Rechenreihenfolgen betrachtet, ergibt das Lesen von <code>a</code> zuerst $1\cdot2=2$, die Zuweisung zuerst $2\cdot2=4$. In C++ ist dieser unsequenzierte Lese- und Schreibzugriff jedoch undefiniertes Verhalten; keines der Ergebnisse ist garantiert.</p>
+<p><strong>Leitlinie:</strong> Vermeide es, eine Variable zu ändern, die im selben Ausdruck mehrmals verwendet wird.</p></div>
+
+<h2 id="s3-arithmetic-operators">3. Arithmetische Operatoren und ihre Überraschungen</h2>
+<h3 id="assignment-is-right-associative">Die Zuweisung ist rechtsassoziativ</h3>
+<p>Anders als <code>-</code> ist die Zuweisung <strong>rechtsassoziativ</strong> (S. 34): <code>a = b = c</code> dasselbe wie <code>a = (b = c)</code>. Der Wert der inneren Zuweisung ist der neue Wert von <code>b</code>, der anschliessend in <code>a</code> gespeichert wird. Nützlich für <code>a = b = 0;</code>. Auch die unären Präfixoperatoren <code>-</code> und <code>+</code> sind rechtsassoziativ, da ihr Operand rechts steht.</p>
+
+<h3 id="integer-division">Ganzzahldivision: der verlorene Rest</h3>
+<p>Sind beide Operanden ganzzahlig, gilt <code>/</code> gleich <strong>Ganzzahldivision</strong>: Der Rest wird verworfen (Rundung in Richtung null). Also ist <code>5 / 2</code> gleich 2. Das durchbricht eine mathematische Identität (Skript Beispiel 3.1, S. 35):</p>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">const</span> <span class="tk-k">int</span> celsius = 15;
+  <span class="tk-c">// 9 * 15 = 135, then 135 / 5 = 27: exact</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; 32 + 9 * celsius / 5 &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-c">// 9 / 5 = 1 (remainder lost!), 1 * 15 = 15</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; 32 + 9 / 5 * celsius &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>59
+47</code></pre>
+<div class="box"><p><strong>Leitlinie</strong> (S. 35): Achte auf möglichen Genauigkeitsverlust und verschiebe entsprechende Operationen nach hinten, um eine Verstärkung des Fehlers zu vermeiden. Hier: erst multiplizieren, zuletzt dividieren, sofern kein Überlauf entsteht.</p></div>
+
+<h3 id="modulo">Modulo und negative Zahlen</h3>
+<p><code>a % b</code> ist der Rest der Ganzzahldivision: <code>5 % 2</code> ist 1. Zwei Regeln bestimmen auch die Fälle mit negativen Zahlen (S. 35):</p>
+<div class="box">
+<p><strong>Div-Mod-Identität:</strong> <code>(a / b) * b + a % b</code> entspricht <code>a</code>.</p>
+<p><strong>Vorzeichenregel:</strong> <code>(-a) / b</code> entspricht <code>-(a / b)</code>. Division rundet in Richtung null.</p>
+</div>
+<p>Also bedeutet <code>-3 / 5</code> ist 0 (weil <code>3 / 5</code> gleich 0 ist), und aus der Identität folgt <code>-3 % 5</code> = $-3 - 0\cdot5 = -3$. In der Mathematik gilt $-3 \bmod 5 = 2$. Die Korrektur aus dem Skript für $m&gt;0$: <code>(a % m + m) % m</code> ergibt den mathematischen Rest (hier $(-3+5)\bmod5=2$), sofern die Zwischenrechnung darstellbar ist.</p>
+<div class="box"><h3 id="we-1">Beispiel 1: <code>-7 / 2</code>, <code>-7 % 2</code>, <code>7 % -2</code></h3>
+<ol class="gq">
+  <li><code>-7 / 2</code>?
+  <details><summary>Antwort</summary><div><p><code>7 / 2</code> ist 3, also gilt nach der Vorzeichenregel: <code>-7 / 2</code> ist −3 (in Richtung null, nicht −4).</p></div></details></li>
+  <li><code>-7 % 2</code>? Verwende die Identität.
+  <details><summary>Antwort</summary><div><p>$-7 = (-3)\cdot2 + r$ ergibt $r=-1$. Also ist <code>-7 % 2</code> gleich −1. Eine praktische Folge: Die Prüfung<code>x % 2 == 1</code> für ungerade Zahlen funktioniert bei negativem ungeradem x nicht. Prüfe stattdessen <code>x % 2 != 0</code>.</p></div></details></li>
+  <li><code>7 % -2</code>?
+  <details><summary>Antwort</summary><div><p><code>7 / -2</code> ist −3 (in Richtung null), und $7 = (-3)(-2) + r$ ergibt $r = 1$. Der Rest hat, falls er nicht null ist, das Vorzeichen des linken Operanden.</p></div></details></li>
+</ol></div>
+
+<h3 id="increment-and-decrement">Inkrement und Dekrement</h3>
+<p><code>++x</code> und <code>x++</code> erhöhen beide <code>x</code> um 1 (der Operand muss ein veränderbarer L-Wert sein). Der Unterschied liegt im <strong>Wert</strong> des Ausdrucks (S. 35–36):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Ausdruck</th><th>Effekt</th><th>Wert</th><th>L-Wert?</th></tr></thead>
+<tbody>
+<tr><td><code>++x</code> (Präinkrement)</td><td>x steigt um 1</td><td>der <strong>neue</strong> Wert</td><td>ja (es ist x selbst)</td></tr>
+<tr><td><code>x++</code> (Postinkrement)</td><td>x steigt um 1</td><td>der <strong>alte</strong> Wert</td><td>nein</td></tr>
+</tbody></table></div>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">int</span> a = 7;
+  <span class="tk-k">std</span>::cout &lt;&lt; ++a &lt;&lt; <span class="tk-s">"\n"</span>; <span class="tk-c">// a becomes 8, prints 8</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; a++ &lt;&lt; <span class="tk-s">"\n"</span>; <span class="tk-c">// prints 8, then a is 9</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; a &lt;&lt; <span class="tk-s">"\n"</span>;   <span class="tk-c">// 9</span>
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>8
+8
+9</code></pre>
+<p><code>--x</code> und <code>x--</code> funktionieren analog in absteigender Richtung. Als alleinstehende Anweisungen <code>++a;</code> und <code>a++;</code> bewirken sie dasselbe, da der Ausdruckswert verworfen wird.</p>
+<p><strong>Arithmetische Zuweisungen</strong> (S. 36): <code>a += b</code> dasselbe wie <code>a = a + b</code> (wertet aber <code>a</code> nur einmal aus). Entsprechendes gibt es für <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>.</p>
+
+<h2 id="s4-integers">4. Ganzzahlen: int und unsigned int</h2>
+<h3 id="range-of-int">Der Wertebereich von int</h3>
+<p>Jede Variable belegt Speicher mit einer festen Anzahl Bits. Ihr Typ kann daher nur endlich viele Werte aufnehmen (S. 37). Mit $B$ Bits <code>int</code> umfasst die $2^B$ Ganzzahlen</p>
+<span class="math-display" style="display:block">$$\{-2^{B-1},\ -2^{B-1}+1,\ \dots,\ -1,\ 0,\ 1,\ \dots,\ 2^{B-1}-1\}.$$</span>
+<p>Auf vielen Maschinen (und in Code Expert) gilt $B=32$: von $-2147483648$ bis $2147483647$, also etwa $\pm 2.1$ Milliarden. C++ garantiert nur $B\ge16$.</p>
+<div class="exam"><span class="label">Überlauf (S. 38)</span>
+<p>Wenn eine <code>int</code> Berechnung den Wertebereich verlässt, ist das <strong>undefiniertes Verhalten</strong>: keine Garantie, keine erforderliche Fehlermeldung. Das Skript zeigt für power8 beispielhaft die Ausgabe $15^8 = -1732076671$; sie ist nicht garantiert. Merke dir die Grössenordnung: $10^9$ passt, $10^{10}$ nicht.</p></div>
+
+<h3 id="unsigned-int">unsigned int: die Uhr</h3>
+<p><code>unsigned int</code> umfasst die $2^B$ Zahlen $\{0, 1, \dots, 2^B-1\}$ (S. 38). Literale erhalten das Suffix <code>u</code>: <code>17u</code>. Alle arithmetischen Operatoren funktionieren. Der entscheidende Unterschied: Über- und Unterlauf bei unsigned sind <strong>definiert</strong>; das Ergebnis wird berechnet <strong>modulo $2^B$</strong>. Also gilt mit $B=32$: <code>0u - 1u</code> entspricht $2^{32}-1 = 4294967295$. Das ist die Uhrenarithmetik $\mathbb Z/2^{32}$ aus <a class="xl" href="../linalg-01.html">Lineare Algebra, Lektion 1 (EN)</a>.</p>
+
+<h3 id="mixed-expressions">Gemischte Ausdrücke: int trifft unsigned</h3>
+<p>Ist ein Operand <code>int</code> und der andere <code>unsigned int</code>, ist der gemeinsame Typ <code>unsigned int</code>, und der <code>int</code>-Operand wird konvertiert, <strong>bevor</strong> gerechnet wird (S. 38–39):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>int-Wert x</th><th>wird zum unsigned-Wert</th></tr></thead>
+<tbody><tr><td>$x\ge0$</td><td>$x$</td></tr><tr><td>$x&lt;0$</td><td>$x+2^B$</td></tr></tbody></table></div>
+<p>Beispielsweise wird −1 zu $2^{32}-1$. Umgekehrt <code>int a = 3u;</code> konvertiert zurück und erhält den Wert, sofern er darstellbar ist.</p>
+<div class="box"><h3 id="we-2">Beispiel 2: Warum das Skript von unsigned abrät (Beispiel 4.4, S. 39)</h3>
+<pre class="code" data-run="1"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-k">unsigned</span> <span class="tk-k">int</span> a = 10;
+  <span class="tk-k">int</span> b = -110;
+  <span class="tk-k">int</span> c = (a + b) / 10;  <span class="tk-c">// what is c?</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; <span class="tk-s">"c="</span> &lt;&lt; c &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li>Welchen Typ hat <code>a + b</code>, und was passiert mit <code>b</code>?
+  <details><summary>Antwort</summary><div><p><code>unsigned int</code>. <code>b</code> = −110 wird in $2^{32}-110 = 4294967186$ umgewandelt.</p></div></details></li>
+  <li>Führe die Berechnung zu Ende.
+  <details><summary>Antwort</summary><div><p><code>a + b</code> $= 4294967196$ (das ist $-100 + 2^{32}$ als unsigned-Wert). <code>/ 10</code> ist vorzeichenlose Ganzzahldivision: $429496719$. Das passt in einen <code>int</code>, also</p>
+<pre class="out"><code>c=429496719</code></pre>
+  <p>anstelle der erwarteten −10. Eine unsigned-Variable hat die gesamte Berechnung unbemerkt in Uhrenarithmetik verwandelt.</p></div></details></li>
+</ol>
+<p><strong>Leitlinie</strong> (S. 39): Vermeide vorzeichenlose Ganzzahlen, wenn du keinen konkreten Grund dafür hast. Die C++ Core Guidelines (Sutter, Stroustrup) empfehlen dasselbe. Verwende <code>int</code>.</p></div>
+
+<h2 id="s5-floating-point">5. Fliesskommazahlen: float und double</h2>
+<p>Mit <code>int</code> allein <code>9 * celsius / 5 + 32</code> wird unbemerkt gerundet. Für 16 °C erwartest du 60,8, erhältst aber 60 (S. 40; das Skript nutzt hier 15, was zufällig genau 59 ergibt). Für Brüche brauchen wir <code>float</code> oder <code>double</code> (S. 40–42):</p>
+<ul>
+  <li><code>float</code>: etwa <strong>7</strong> signifikante Stellen, Exponent bis etwa ±38.</li>
+  <li><code>double</code> („doppelte Genauigkeit“): etwa <strong>15</strong> Stellen, Exponent bis etwa ±308. Verwende normalerweise <code>double</code>.</li>
+  <li>Die Division <code>/</code> ist Fliesskommadivision. Es gibt kein <strong>nein <code>%</code></strong> für Fliesskommazahlen (es kompiliert nicht).</li>
+</ul>
+<h3 id="literals">Literale: Welchen Typ hat eine Zahl?</h3>
+<p>Ein Literal ist ein Fliesskommaliteral, wenn es einen Dezimalpunkt oder einen Exponenten besitzt. Standardmässig hat es den Typ <code>double</code>; das Suffix <code>f</code> macht daraus ein <code>float</code> (S. 41):</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Literal</th><th>Typ</th><th>Wert</th></tr></thead>
+<tbody>
+<tr><td><code>2</code></td><td><code>int</code></td><td>2</td></tr>
+<tr><td><code>2u</code></td><td><code>unsigned int</code></td><td>2</td></tr>
+<tr><td><code>1.0</code></td><td><code>double</code></td><td>1</td></tr>
+<tr><td><code>1.27f</code></td><td><code>float</code></td><td>1.27</td></tr>
+<tr><td><code>1e3</code></td><td><code>double</code></td><td>1000</td></tr>
+<tr><td><code>1.23e-7</code></td><td><code>double</code></td><td>$1.23\cdot10^{-7}$</td></tr>
+<tr><td><code>1.23e-7f</code></td><td><code>float</code></td><td>$1.23\cdot10^{-7}$</td></tr>
+<tr><td><code>true</code>, <code>false</code></td><td><code>bool</code></td><td></td></tr>
+</tbody></table></div>
+<p><strong>Gemischte Ausdrücke</strong> (S. 42): Bei gemischten arithmetischen Ausdrücken wird hier der Ganzzahloperand in den Fliesskommatyp umgewandelt. Deshalb gilt in <code>9 * celsius / 5 + 32</code> mit <code>celsius</code> a <code>float</code>: Die Ganzzahlliterale werden zunächst umgewandelt in <code>float</code> und das Ergebnis hat den Typ <code>float</code>. Und <code>float</code> mit <code>double</code> ergibt <code>double</code>.</p>
+<h3 id="holes">Lücken im Wertebereich</h3>
+<p>Die Überraschung im Skript (S. 42): Lies 1.1, 1.0 und 0.1 in <code>float</code>-Werte ein und gib Folgendes aus: <code>n1 - n2 - d</code>. Mathematisch 0; das Programm gibt <code>2.23517e-08</code> aus. Nicht jede Dezimalzahl lässt sich exakt speichern: Fliesskommazahlen haben einen grossen Wertebereich, aber <strong>Lücken</strong>. 0.1 fällt durch das Gitter. Die Folgerung für jetzt: <strong>Prüfe Fliesskommazahlen nicht einfach mit <code>==</code></strong>, sofern du nicht weisst, dass die betreffenden Werte exakt sind (wie 0.25 oder 2000). Warum das so ist, lernst du in <a class="xl" href="../inf-08.html#s7-dec-to-bin">Lektion 8</a> (Zahlendarstellungen).</p>
+
+<h2 id="s6-bool">6. Wahrheitswerte: bool</h2>
+<p>Der Typ <code>bool</code> hat zwei Werte, die Literale <code>false</code> und <code>true</code> (S. 43). Sie entstehen durch <strong>Vergleichsoperatoren</strong>, die zwei arithmetische Werte vergleichen und einen <code>bool</code> (R-Wert) ergeben: <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>==</code> (gleich), <code>!=</code> (ungleich). Beispielsweise <code>a % 3 == 1</code> gleich <code>true</code> für <code>a</code> = 4 (S. 44).</p>
+<p>Die <strong>logischen Operatoren</strong> verknüpfen <code>bool</code>-Werte (S. 44):</p>
+<div class="table-wrap"><table class="trace">
+<thead><tr><th>x</th><th>y</th><th>x &amp;&amp; y (UND)</th><th>x || y (ODER)</th><th>!x (NICHT)</th></tr></thead>
+<tbody>
+<tr><td>false</td><td>false</td><td>false</td><td>false</td><td>true</td></tr>
+<tr><td>false</td><td>true</td><td>false</td><td>true</td><td>true</td></tr>
+<tr><td>true</td><td>false</td><td>false</td><td>true</td><td>false</td></tr>
+<tr><td>true</td><td>true</td><td>true</td><td>true</td><td>false</td></tr>
+</tbody></table></div>
+<h3 id="binding-of-operators">Die Rangfolgeleiter</h3>
+<p>Zum Klammern eines gemischten Ausdrucks brauchst du die Rangfolge. Die Kurzfassung des Skripts (S. 45–46), von der stärksten zur schwächsten Bindung:</p>
+<div class="method">
+<ol>
+  <li>unäre Operatoren: <code>!</code>, unäres <code>-</code>, <code>++</code>, <code>--</code></li>
+  <li>binäre arithmetische Operatoren: <code>*</code> <code>/</code> <code>%</code>, dann <code>+</code> <code>-</code></li>
+  <li>Vergleichsoperatoren: <code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code>, dann <code>==</code> <code>!=</code></li>
+  <li>logische Operatoren: <code>&amp;&amp;</code>, dann <code>||</code></li>
+  <li>Zuweisung <code>=</code>, <code>+=</code>, … (rechtsassoziativ)</li>
+</ol>
+<p class="small">Innerhalb einer Stufe wird von links nach rechts gruppiert (ausser Präfixoperatoren und Zuweisung). Das Skript fasst die Vergleichsoperatoren zusammen; die vollständige Tabelle auf cppreference setzt <code>==</code>/<code>!=</code> eine Stufe unter <code>&lt;</code>/<code>&gt;</code>, wie hier angegeben. Dieses Detail brauchst du selten.</p>
+</div>
+<p>Skript Beispiel 4.8: <code>7 + x &lt; y &amp;&amp; y != 3 * z || ! b</code> gleich <code>((7 + x) &lt; y) &amp;&amp; (y != (3 * z)) || (!b)</code>, und da <code>&amp;&amp;</code> stärker bindet als <code>||</code>: <code>(((7 + x) &lt; y) &amp;&amp; (y != (3 * z))) || (!b)</code>. Lass dich nicht von der Anordnung täuschen: <code>a || b &amp;&amp; c || d</code> gleich <code>a || (b &amp;&amp; c) || d</code>.</p>
+
+<h3 id="conversion-bool-int">bool und int ineinander umwandeln</h3>
+<p>Aus C übernommen (S. 47–48): <code>true</code> wird zu 1 und <code>false</code> wird zu 0; jedes int ≠ 0 wird zu <code>true</code> und 0 wird zu <code>false</code>. Also ist <code>int a = true;</code> ergibt 1 und <code>bool b = 3;</code> ergibt <code>true</code>. Deshalb kompiliert sogar <code>3 &gt; (1 &lt; true)</code>: <code>1 &lt; true</code> gleich <code>1 &lt; 1</code>, false, wird zu 0 in <code>3 &gt; 0</code>, true. Die Schreibweise <code>int</code> anstelle von <code>bool</code> ist erlaubt, aber schlechter Stil.</p>
+<div class="box"><h3 id="we-3">Beispiel 3: <code>8 &gt; 4 &gt; 2 &gt; 1</code> (Code Expert Exercise 2, Task 2)</h3>
+<ol class="gq">
+  <li>Setze die Klammern.
+  <details><summary>Antwort</summary><div><p>Vergleichsoperatoren sind linksassoziativ: <code>((8 &gt; 4) &gt; 2) &gt; 1</code>. Das ist nicht die mathematische Kette $8&gt;4&gt;2&gt;1$.</p></div></details></li>
+  <li>Werte aus.
+  <details><summary>Antwort</summary><div><p><code>8 &gt; 4</code> ist true und wird beim Vergleich mit 2 zu 1: <code>1 &gt; 2</code> ist false und wird zu 0: <code>0 &gt; 1</code> gleich <strong>false</strong>. Typ <code>bool</code>. Um in C++ auszudrücken, dass a zwischen 2 und 4 liegt, schreibe <code>2 &lt; a &amp;&amp; a &lt; 4</code>.</p></div></details></li>
+</ol></div>
+
+<h3 id="de-morgan">De Morgans Regeln</h3>
+<p>Für alle <code>a</code>, <code>b</code> (S. 48):</p>
+<div class="box"><p><code>!(a &amp;&amp; b) == (!a || !b)</code> &nbsp;und&nbsp; <code>!(a || b) == (!a &amp;&amp; !b)</code>.</p>
+<p>Nicht (sonnig und heiss) bedeutet (nicht sonnig oder nicht heiss). Nicht (sonnig oder heiss) bedeutet (nicht sonnig und nicht heiss). Zum Negieren negierst du beide Teile und vertauschst UND mit ODER.</p></div>
+<p>Du brauchst das jedes Mal, wenn du eine Schleifenbedingung negierst (Lektion 3). Prüfe die Regeln mit der Wahrheitstabelle oben: je vier Zeilen.</p>
+
+<h3 id="short-circuit">Kurzschlussauswertung</h3>
+<div class="box"><p><strong>Kurzschlussauswertung</strong> (S. 48): <code>&amp;&amp;</code> und <code>||</code> werten zuerst ihren <strong>linken</strong> Operanden aus. Bestimmt dieser bereits das Ergebnis (false bei <code>&amp;&amp;</code>, true bei <code>||</code>), wird der rechte Operand <strong>überhaupt nicht ausgewertet</strong>.</p></div>
+<p>Darauf kannst du dich verlassen (Beispiel 4.11): <code>x != 0 &amp;&amp; z / x &gt; y</code> dividiert nie durch null, da bei <code>x</code> gleich 0 die rechte Seite übersprungen wird. Das bedeutet auch, dass Nebeneffekte auf der rechten Seite ausbleiben können: In <code>true || ++k &gt; 0</code>, <code>k</code> wird nicht inkrementiert.</p>
+
+<h3 id="completeness">Vollständigkeit: Drei Operatoren genügen</h3>
+<p>Genügen UND, ODER und NICHT, um <em>jede</em> logische Funktion zweier Eingaben zu bilden, beispielsweise XOR (eines von beiden, aber nicht beide)? Ja (S. 46–47):</p>
+<div class="box">
+<p><strong>Satz (Vollständigkeit, Skript Satz 4.1, S. 46).</strong> Jeder binäre logische Operator lässt sich mit den drei Operatoren $\wedge$, $\vee$ und $\neg$ ausdrücken.</p>
+<p><strong>Die Idee.</strong> Eine Funktion zweier bool-Werte ist durch ihre Wahrheitstabelle bestimmt: vier Zeilen, vier Ausgabebits. Baue für jede Zeile eine kleine Formel, die <em>nur</em> in dieser Zeile wahr ist. Verknüpfe dann die Formeln der Zeilen, in denen die Funktion wahr ist, mit ODER.</p>
+<div class="frame"><span class="label">Was die Definitionen vorgeben</span>
+<p><strong>Erste Zeile:</strong> Sei $f$ eine beliebige Funktion $\{0,1\}^2\to\{0,1\}$, gegeben durch ihre Spalte $v$ der Wahrheitstabelle (Zeilen $(x,y)=(0,0),(0,1),(1,0),(1,1)$). <strong>Letzte Zeile:</strong> eine Formel in $x,y$ nur mit $\wedge,\vee,\neg$, die dieselbe Spalte besitzt. <strong>Die Lücke:</strong> eine Formel pro Zeile und eine Methode, sie zu kombinieren.</p></div>
+<p><strong>Beweis.</strong> Die vier Zeilenformeln $\neg x\wedge\neg y$, $\neg x\wedge y$, $x\wedge\neg y$, $x\wedge y$ sind jeweils genau in einer Zeile wahr: $(0,0)$, $(0,1)$, $(1,0)$ bzw. $(1,1)$. Wenn die Spalte $v$ von $f$ mindestens eine 1 enthält, sei $F$ die ODER-Verknüpfung der Zeilenformeln für alle Zeilen mit einer 1 in $v$. In jeder Zeile ist $F$ genau dann wahr, wenn einer seiner Teile wahr ist, also genau dann, wenn in dieser Zeile $v$ gleich 1 ist. Somit besitzt $F$ die Spalte $v$. Falls $v=0000$, wähle $x\wedge\neg x$, was stets falsch ist. <span class="qed">∎</span></p>
+<p><strong>Beispiel.</strong> XOR hat die Spalte $0110$: wahr in den Zeilen $(0,1)$ und $(1,0)$. Also gilt $x\oplus y = (\neg x\wedge y)\vee(x\wedge\neg y)$. Das Skript nennt auch $(x\vee y)\wedge\neg(x\wedge y)$; überprüfe, dass dies dieselbe Spalte ergibt.</p>
+</div>
+<div class="exam"><span class="label">So reproduzierst du den Beweis unter Prüfungsdruck</span>
+<ol><li>Schreibe die Wahrheitstabelle der Funktion (4 Zeilen).</li><li>Schreibe für jede Zeile mit Ausgabe 1 die UND-Verknüpfung aus $x$ oder $\neg x$ und $y$ oder $\neg y$, die zu dieser Zeile passt.</li><li>Verknüpfe sie mit ODER. (Nur Nullen: $x\wedge\neg x$.)</li></ol>
+<p><strong>Kurz:</strong> ein UND pro wahrer Zeile, dann alle mit ODER verknüpfen. In C++: <code>(!x &amp;&amp; y) || (x &amp;&amp; !y)</code>.</p></div>
+<p>Bemerkung 4.1 ergänzt: Nach De Morgan gilt $x\vee y = \neg(\neg x\wedge\neg y)$, sodass bereits UND und NICHT ausreichen.</p>
+
+<h2 id="type-and-value-method">7. Die Prüfungsaufgabe: Typ und Wert in fünf Schritten</h2>
+<p>Hier ist alles von oben in einer Routine zusammengefasst. Verwende sie bei jeder Aufgabe zu C++-Typ und -Wert und immer dann, wenn du dir nicht sicher bist, was eine eigene Codezeile berechnet.</p>
+<div class="method">
+<h3 id="the-five-steps">Typ und Wert in fünf Schritten</h3>
+<ol>
+  <li><span class="q">Wo stehen die Klammern?</span> Verwende die Rangfolgeleiter: unär, dann <code>* / %</code>, dann <code>+ -</code>, danach Vergleiche, dann <code>&amp;&amp;</code>, dann <code>||</code>, dann <code>=</code>. Gleiche Stufe: von links nach rechts gruppieren (ausser Präfixoperatoren und Zuweisung).</li>
+  <li><span class="q">Welchen Typ hat jedes Blatt?</span> Literale nach der Tabelle in Abschnitt 5 (<code>5</code> int, <code>5u</code> unsigned int, <code>5.0</code> und <code>1e3</code> double, <code>5.0f</code> float); Variablen wie deklariert.</li>
+  <li><span class="q">An jedem Operator von unten nach oben: welcher Typ, dann welcher Wert?</span> Arithmetik: Unterscheiden sich die Operandentypen, konvertiere zuerst zum gemeinsamen Typ: <code>bool</code> → <code>int</code> → <code>unsigned int</code> → <code>float</code> → <code>double</code>. Bei arithmetischen Operationen auf diesen Typen wird bool auch bei zwei bool-Operanden zu int konvertiert. Zwei ganzzahlige Operanden: <code>/</code> ist Ganzzahldivision. Division und Rest erfordern einen von null verschiedenen Divisor und einen darstellbaren Quotienten. Vergleichs- und logische Operatoren ergeben immer <code>bool</code>.</li>
+  <li><span class="q">Gibt es Nebeneffekte?</span> <code>++x</code> verwendet den neuen Wert, <code>x++</code> den alten. In Prüfungen beginnt jeder Ausdruck mit den angegebenen Anfangswerten. Unsequenzierte Änderungen und Zugriffe auf dieselbe Variable sind undefiniert.</li>
+  <li><span class="q">Bricht <code>&amp;&amp;</code> oder <code>||</code> vorzeitig ab?</span> Zuerst die linke Seite; entscheidet sie das Ergebnis, wird die rechte nie ausgewertet (sogar eine Division durch null dort bleibt dann ohne Wirkung).</li>
+</ol>
+<p class="small">Schreibe dann den Typ genau hin: <code>int</code>, <code>unsigned int</code>, <code>float</code>, <code>double</code>, <code>bool</code>. Ein <code>bool</code>-Wert ist <code>true</code> oder <code>false</code>; ein <code>double</code>-Wert wie 4.0 darf als 4 geschrieben werden.</p>
+</div>
+
+<div class="box"><h3 id="we-4">Beispiel 4: IFMP Januar 2018, Aufgabe 1 (Originalprüfung, 9 Punkte)</h3>
+<p>Bestimme C++-Typ und Wert von: (a) <code>8 + 5 / 3</code> (b) <code>1.0 * 0.1 == 0.1 * 1.0</code> (c) <code>1e1 * 2e2</code> (d) <code>5 / 2.0f + 5 / 2.0</code> (e) <code>!false || true &amp;&amp; false</code> (f) <code>17 % 5u</code>. Versuche zunächst alle sechs.</p>
+<ol class="gq">
+  <li>(a) und (c): Welche Division, welche Literaltypen?
+  <details><summary>Antwort</summary><div><p>(a) <code>8 + (5 / 3)</code>; <code>5 / 3</code> ist Ganzzahldivision, 1. <strong>int, 9.</strong> (c) Beide Literale besitzen einen Exponenten, also sind beide <code>double</code>: $10\cdot200$. <strong>double, 2000.</strong></p></div></details></li>
+  <li>(d): Was sind die beiden Hälften?
+  <details><summary>Antwort</summary><div><p><code>(5 / 2.0f) + (5 / 2.0)</code>. Links: int mit float ergibt float, 2.5f. Rechts: int mit double ergibt double, 2.5. float plus double ergibt double. <strong>double, 5.</strong></p></div></details></li>
+  <li>(b): dieselben Zahlen, andere Reihenfolge. Ist <code>==</code> hier sicher?
+  <details><summary>Antwort</summary><div><p>$1.0$ ist exakt, und Multiplikation mit 1 ändert nichts. Beide Seiten ergeben denselben gespeicherten Wert von 0.1. <strong>bool, true.</strong> (Die Gefahr bei <code>==</code> ist Rundung; hier kommt keine neue Rundung hinzu.)</p></div></details></li>
+  <li>(e) und (f).
+  <details><summary>Antwort</summary><div><p>(e) <code>(!false) || (true &amp;&amp; false)</code>: Die linke Seite ist bereits <code>true</code>, daher beendet die Kurzschlussauswertung den Ausdruck. <strong>bool, true.</strong> (f) int mit unsigned int: <strong>unsigned int</strong>, $17 \bmod 5 = $ <strong>2</strong>.</p></div></details></li>
+</ol>
+<p class="small">Alle sechs Antworten stimmen mit der autorisierten Lösung IFMP Januar 2018, Aufgabe 1, PDF-Seite 3, überein und wurden durch Kompilieren überprüft.</p></div>
+
+<div class="task" id="task-1"><h3 id="ct-1">Programmieraufgabe 1: Sekunden in Stunden, Minuten und Sekunden umrechnen</h3>
+<p>Die Umkehrung von <a class="xl" href="inf-01.html#ct-2">Programmieraufgabe 2 aus Lektion 1</a>. Lies eine Anzahl Sekunden <code>t</code> (0 ≤ t &lt; 86400) ein und gib sie aus als <code>h:m:s</code>, zum Beispiel 3725 als <code>1:2:5</code>.</p>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> ein <code>int</code> t mit $0\le t&lt;86400$.</li>
+  <li><strong>Am Ende muss gelten:</strong> die Zeile <code>h:m:s</code> mit $t=3600h+60m+s$, $0\le m,s\le59$.</li>
+  <li><strong>Die Lücke:</strong> zerlege eine Zahl in volle Stunden, volle Minuten und die restlichen Sekunden.</li>
+</ul></div>
+<p><strong>Versuch es selbst</strong> im Editor, dann drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;3725&quot;,&quot;out&quot;:&quot;1:2:5&quot;},{&quot;in&quot;:&quot;59&quot;,&quot;out&quot;:&quot;0:0:59&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;0:0:0&quot;},{&quot;in&quot;:&quot;3600&quot;,&quot;out&quot;:&quot;1:0:0&quot;},{&quot;in&quot;:&quot;86399&quot;,&quot;out&quot;:&quot;23:59:59&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-c">// input: seconds since midnight</span>
+  <span class="tk-k">int</span> t;
+  <span class="tk-k">std</span>::cin &gt;&gt; t;
+
+  <span class="tk-c">// computation</span>
+  <span class="tk-k">int</span> h = 0;   <span class="tk-c">// replace these three lines</span>
+  <span class="tk-k">int</span> m = 0;
+  <span class="tk-k">int</span> s = 0;
+
+  <span class="tk-c">// output</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; h &lt;&lt; <span class="tk-s">":"</span> &lt;&lt; m &lt;&lt; <span class="tk-s">":"</span> &lt;&lt; s &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was geht hinein, was kommt heraus?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Eingabe: ein <code>int</code> t in [0, 86400). Ausgabe: drei durch Doppelpunkte getrennte Zahlen (keine führenden Nullen nötig).</p></div></details></li>
+  <li><strong>Beispiele von Hand.</strong> 3725? 59? 86399?
+  <details><summary>Meine Antwort</summary><div><p>3725: 3600 passt einmal hinein, 125 bleiben; 60 passt zweimal hinein, 5 bleiben: <code>1:2:5</code>. 59: <code>0:0:59</code>. 86399: <code>23:59:59</code>.</p></div></details></li>
+  <li><strong>Schritte in Worten.</strong> Wie hast du die Anzahl voller Einheiten und den Rest berechnet?
+  <details><summary>Meine Antwort</summary><div><p>Wie oft 3600 hineinpasst, ergibt die Ganzzahldivision <code>t / 3600</code>; der verbleibende Rest ist <code>t % 3600</code>. Dasselbe dann mit 60. Kein Zauberschritt bleibt übrig.</p></div></details></li>
+  <li><strong>Randfall.</strong>
+  <details><summary>Meine Antwort</summary><div><p>t = 0 ergibt <code>0:0:0</code>. Negative t sind laut Vertrag ausgeschlossen (die Teilwerte könnten negativ werden, da <code>%</code> das Vorzeichen beibehält).</p></div></details></li>
+  <li><strong>Code.</strong>
+  <details><summary>Meine Antwort (von StudyHub, kompiliert und getestet)</summary><div>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Lies die Sekunden in Schachtel <code>t</code>.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> t;
+<span class="tk-k">std</span>::cin &gt;&gt; t;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Wie oft passt 3600 in t? Das sind die vollen Stunden. Behalte den Rest.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">const</span> <span class="tk-k">int</span> h = t / 3600;
+<span class="tk-k">const</span> <span class="tk-k">int</span> rest = t % 3600;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Dasselbe mit 60 auf dem Rest: volle Minuten und die verbleibenden Sekunden.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">const</span> <span class="tk-k">int</span> m = rest / 60;
+<span class="tk-k">const</span> <span class="tk-k">int</span> s = rest % 60;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Gib die drei Zahlen mit Doppelpunkten dazwischen aus.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">std</span>::cout &lt;&lt; h &lt;&lt; <span class="tk-s">":"</span> &lt;&lt; m &lt;&lt; <span class="tk-s">":"</span>
+          &lt;&lt; s &lt;&lt; <span class="tk-s">"\n"</span>;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="3725"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-c">// input: seconds since midnight</span>
+  <span class="tk-k">int</span> t;
+  <span class="tk-k">std</span>::cin &gt;&gt; t;
+
+  <span class="tk-c">// computation: / gives "how often", % "what's left"</span>
+  <span class="tk-k">const</span> <span class="tk-k">int</span> h = t / 3600;     <span class="tk-c">// full hours</span>
+  <span class="tk-k">const</span> <span class="tk-k">int</span> rest = t % 3600;  <span class="tk-c">// seconds left after them</span>
+  <span class="tk-k">const</span> <span class="tk-k">int</span> m = rest / 60;    <span class="tk-c">// full minutes</span>
+  <span class="tk-k">const</span> <span class="tk-k">int</span> s = rest % 60;    <span class="tk-c">// seconds left</span>
+
+  <span class="tk-c">// output</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; h &lt;&lt; <span class="tk-s">":"</span> &lt;&lt; m &lt;&lt; <span class="tk-s">":"</span> &lt;&lt; s &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>1:2:5</code></pre>
+</div></details>
+  <p>Prüfe mit der Div-Mod-Identität: $1\cdot3600 + 125 = 3725$ und $2\cdot60+5=125$. ✓</p></div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>3725, 59, 0, 3600 (<code>1:0:0</code>), 86399. Das Programm aus Lektion 1 sollte aus der Ausgabe wieder die ursprüngliche Eingabe berechnen.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-frame">Eingabe · Berechnung · Ausgabe</a> <a class="mvl" href="inf-method.html#p-divmod">/ für die Anzahl voller Einheiten, % für den Rest</a> <a class="mvl" href="inf-method.html#p-const">eine benannte Konstante pro Schritt</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Grösste Einheit zuerst:</strong> <code>h = t / 3600</code>, <code>rest = t % 3600</code>.</li>
+  <li><strong>Dann die nächste Einheit auf dem Rest:</strong> <code>m = rest / 60</code>, <code>s = rest % 60</code>.</li>
+  <li><strong>Prüfe mit der Identität</strong> $3600h+60m+s=t$ anhand eines Beispiels.</li>
+</ol>
+<p>Kurz: Division für die Anzahl, Modulo für den Rest, Einheit für Einheit.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 min).</strong> Welche beiden Zeilen ergeben die vollen Minuten und die verbleibenden Sekunden aus <code>rest</code>?</p>
+  <details><summary>Antwort</summary><div><p><code>const int m = rest / 60;</code> und <code>const int s = rest % 60;</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 min).</strong> Ändere das Programm für t bis zu einer Woche, mit Ausgabe <code>d:h:m:s</code>. Was kommt zuerst?</p>
+  <details><summary>Antwort</summary><div><p>Zuerst <code>d = t / 86400</code> und <code>rest = t % 86400</code>; danach Stunden, Minuten und Sekunden genau wie vorher, angewendet auf <code>rest</code>.</p></div></details></li>
+  <li><p><strong>Stufe 3 (5 min).</strong> Schliesse die Antworten, ergänze die Berechnung im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<div class="task" id="task-2"><h3 id="ct-2">Programmieraufgabe 2: Ersatzwiderstand, gerundet (Code Expert Exercise 2, Task 3)</h3>
+<p>Die Widerstände R1 und R2 sind in Reihe geschaltet, ebenso R3 und R4. Beide Paare sind parallel geschaltet. Lies vier positive <code>int</code>-Werte ein und gib den Ersatzwiderstand aus, <strong>auf die nächste ganze Zahl gerundet</strong>. Nur <code>int</code> ist erlaubt, keine if-Anweisungen. Physik: Reihenschaltung $R=R_a+R_b$; Parallelschaltung $R=\frac{R_aR_b}{R_a+R_b}$.</p>
+<div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
+<ul>
+  <li><strong>Gegeben:</strong> vier positive <code>int</code>-Werte $R_1,\dots,R_4$.</li>
+  <li><strong>Am Ende muss gelten:</strong> eine Zahl, $\frac{R_{12}R_{34}}{R_{12}+R_{34}}$ auf die nächste ganze Zahl gerundet.</li>
+  <li><strong>Erlaubt:</strong> <code>int</code> ausschliesslich, kein <code>if</code>.</li>
+  <li><strong>Die Lücke:</strong> auf die nächste ganze Zahl runden, obwohl die Ganzzahldivision bei positiven Zahlen abrundet.</li>
+</ul></div>
+<p><strong>Versuch es selbst</strong> im Editor, dann drücke <em>Check</em>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;1 1 1 1&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;1 2 3 4&quot;,&quot;out&quot;:&quot;2&quot;},{&quot;in&quot;:&quot;1 2 1 2&quot;,&quot;out&quot;:&quot;2&quot;},{&quot;in&quot;:&quot;3 4 1 1&quot;,&quot;out&quot;:&quot;2&quot;},{&quot;in&quot;:&quot;10 20 30 40&quot;,&quot;out&quot;:&quot;21&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-c">// input</span>
+  <span class="tk-k">int</span> r1, r2, r3, r4;
+  <span class="tk-k">std</span>::cin &gt;&gt; r1 &gt;&gt; r2 &gt;&gt; r3 &gt;&gt; r4;
+
+  <span class="tk-c">// computation (int only, no if)</span>
+  <span class="tk-k">int</span> r = 0;   <span class="tk-c">// replace this line</span>
+
+  <span class="tk-c">// output</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; r &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<ol class="gq">
+  <li><strong>Was geht hinein, was kommt heraus?</strong>
+  <details><summary>Meine Antwort</summary><div><p>Eingabe: vier positive <code>int</code>-Werte. Ausgabe: $\frac{R_{12}R_{34}}{R_{12}+R_{34}}$ auf die nächste ganze Zahl gerundet, wobei $R_{12}=R_1+R_2$, $R_{34}=R_3+R_4$.</p></div></details></li>
+  <li><strong>Beispiele von Hand.</strong> R = 1, 1, 1, 1? Und 1, 2, 3, 4?
+  <details><summary>Meine Antwort</summary><div><p>$R_{12}=R_{34}=2$: $\frac{4}{4}=1$. Und $R_{12}=3$, $R_{34}=7$: $\frac{21}{10}=2.1$, gerundet 2. Ein Fall, der aufgerundet werden muss: $R_{12}=3$, $R_{34}=3$ (z. B. 1, 2, 1, 2): $\frac{9}{6}=1.5$, gerundet 2.</p></div></details></li>
+  <li><strong>Schritte in Worten.</strong> Der Zauberschritt ist das Runden auf die nächste ganze Zahl. Wie erreichst du das mit Ganzzahldivision, die bei positiven Zahlen immer abrundet?
+  <details class="hint"><summary>Hinweis 1</summary><div><p>Auf die nächste ganze Zahl runden entspricht dem Addieren einer Hälfte und anschliessendem Abrunden.</p></div></details>
+  <details class="hint"><summary>Hinweis 2</summary><div><p>Schreibe $\frac pq+\frac12$ als einen Bruch mit Nenner $q$.</p></div></details>
+  <details><summary>Meine Antwort</summary><div><p>Runden von $p/q$ auf die nächste ganze Zahl bedeutet, $p/q + \tfrac12$ abzurunden. Und $\frac pq+\frac12=\frac{p+q/2}{q}$. Berechne also <code>(p + q / 2) / q</code>. Für ungerades $q$ verliert <code>q / 2</code> eine Hälfte, was hier unproblematisch ist: $p/q$ kann dann nie genau in der Mitte liegen.</p></div></details></li>
+  <li><strong>Prüfe den Plan anhand der Beispiele.</strong>
+  <details><summary>Meine Antwort</summary><div><p>$p=21, q=10$: $(21+5)/10 = 2$ ✓. $p=9,q=6$: $(9+3)/6=2$ ✓. $p=4,q=4$: $(4+2)/4=1$ ✓.</p></div></details></li>
+  <li><strong>Code.</strong>
+  <details><summary>Meine Antwort (von StudyHub, kompiliert und getestet)</summary><div>
+<div class="sp">
+<div class="sp-head"><span class="label">Schritte des Golems</span><span class="label">Was du schreibst</span></div>
+<div class="sp-row"><div class="sp-story"><p>Lies die vier Widerstände ein.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">int</span> r1, r2, r3, r4;
+<span class="tk-k">std</span>::cin &gt;&gt; r1 &gt;&gt; r2 &gt;&gt; r3 &gt;&gt; r4;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Jedes Paar in Reihe: einfach addieren.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">const</span> <span class="tk-k">int</span> r12 = r1 + r2;
+<span class="tk-k">const</span> <span class="tk-k">int</span> r34 = r3 + r4;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Die Formel für die Parallelschaltung als Bruch p durch q, gespeichert als zwei ganze Zahlen.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">const</span> <span class="tk-k">int</span> p = r12 * r34;
+<span class="tk-k">const</span> <span class="tk-k">int</span> q = r12 + r34;</code></pre>
+</div></div>
+<div class="sp-row"><div class="sp-story"><p>Addiere die Hälfte von q vor der Division. Dadurch wird aus Abrunden das Runden auf die nächste ganze Zahl.</p></div><div class="sp-formal">
+<pre class="code"><code><span class="tk-k">const</span> <span class="tk-k">int</span> r = (p + q / 2) / q;
+<span class="tk-k">std</span>::cout &lt;&lt; r &lt;&lt; <span class="tk-s">"\n"</span>;</code></pre>
+</div></div>
+</div>
+<details><summary>Das Programm am Stück</summary><div>
+<pre class="code" data-run="1" data-stdin="1 2 1 2"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-c">// input</span>
+  <span class="tk-k">int</span> r1, r2, r3, r4;
+  <span class="tk-k">std</span>::cin &gt;&gt; r1 &gt;&gt; r2 &gt;&gt; r3 &gt;&gt; r4;
+
+  <span class="tk-c">// computation</span>
+  <span class="tk-k">const</span> <span class="tk-k">int</span> r12 = r1 + r2;      <span class="tk-c">// series</span>
+  <span class="tk-k">const</span> <span class="tk-k">int</span> r34 = r3 + r4;      <span class="tk-c">// series</span>
+  <span class="tk-k">const</span> <span class="tk-k">int</span> p = r12 * r34;      <span class="tk-c">// numerator</span>
+  <span class="tk-k">const</span> <span class="tk-k">int</span> q = r12 + r34;      <span class="tk-c">// denominator</span>
+  <span class="tk-c">// round p / q to nearest: add half of q first</span>
+  <span class="tk-k">const</span> <span class="tk-k">int</span> r = (p + q / 2) / q;
+
+  <span class="tk-c">// output</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; r &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>2</code></pre>
+</div></details>
+  </div></details></li>
+  <li><strong>Tests.</strong>
+  <details><summary>Meine Antwort</summary><div><p>1 1 1 1 → 1; 1 2 3 4 → 2; 1 2 1 2 → 2. Grosse Werte: $R_{12}R_{34}$ muss unter $2^{31}$ bleiben, und auch die Addition der Hälfte des Nenners muss darstellbar sein. Bei Widerständen bis 20000 je Einzelwiderstand sind diese Bedingungen auf einer Maschine mit 32-Bit-int erfüllt. Hier wird die Überlauffrage aus Abschnitt 4 praktisch relevant.</p></div></details></li>
+</ol>
+<p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-frame">Eingabe · Berechnung · Ausgabe</a> <a class="mvl" href="inf-method.html#p-round">Runden auf die nächste ganze Zahl: (p + q/2) / q</a> <a class="mvl" href="inf-method.html#p-const">eine benannte Konstante pro Schritt</a></p>
+<div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
+<ol>
+  <li><strong>Behalte den Bruch als zwei int-Werte</strong> p und q; dividiere nicht zu früh.</li>
+  <li><strong>Runde auf die nächste ganze Zahl:</strong> <code>(p + q / 2) / q</code> (nur positive Zahlen).</li>
+  <li><strong>Teste einen Fall, der aufgerundet werden muss</strong> (1,5 → 2), und einen, der abgerundet werden muss (2,1 → 2).</li>
+  <li><strong>Überlauf:</strong> sage in einem Satz, wie gross die Eingaben sein dürfen.</li>
+</ol>
+<p>Kurz: Zähler, Nenner, Hälfte addieren, zuletzt dividieren.</p></div>
+<div class="ladder"><span class="label">Du bist dran: die Programmierleiter</span>
+<ol>
+  <li><p><strong>Stufe 1 (1 min).</strong> Schreibe die Zeile, die Folgendes rundet: <code>p / q</code> auf die nächste ganze Zahl.</p>
+  <details><summary>Antwort</summary><div><p><code>const int r = (p + q / 2) / q;</code></p></div></details></li>
+  <li><p><strong>Stufe 2 (3 min).</strong> Nun sind R1, R2 und R3 in Reihe geschaltet, und R4 ist parallel zu dieser ganzen Reihe geschaltet. Welche Zeilen ändern sich?</p>
+  <details><summary>Antwort</summary><div><p>Nur p und q: Mit $R_{123}=R_1+R_2+R_3$, <code>p = r123 * r4</code> und <code>q = r123 + r4</code>. Die Rundungszeile bleibt gleich.</p></div></details></li>
+  <li><p><strong>Stufe 3 (5 min).</strong> Schliesse die Antworten, ergänze die Berechnung im Editor oben und drücke Check.</p>
+  <details><summary>Antwort</summary><div><p>Das Programm am Stück steht oben.</p></div></details></li>
+</ol></div>
+</div>
+
+<h3 id="why-it-s-cool">Warum das spannend ist</h3>
+<p>Die Regeln aus Abschnitt 2, Präzedenz und Assoziativität, bilden eine kleine Grammatik. Der Compiler liest jeden Ausdruck danach, genau wie den Baum, den du von Hand zeichnest. Diese Idee, dass eine feste Grammatik Text in einen Baum verwandelt, liegt auch Programmiersprachen, Taschenrechnern und Tabellenkalkulationen zugrunde. Stimmen dein Baum und der des Compilers überein, kannst du die Struktur jedes solchen Ausdrucks bestimmen, ohne ihn auszuführen. Darauf beruht die Aufgabe zu Typ und Wert.</p>
+
+<h2 id="worked-examples">Gemischte Beispiele vor den Übungen</h2>
+<div class="box"><h3 id="we-5">Beispiel 5: IFMP Januar 2016, Aufgabe 1 (Originalprüfung)</h3>
+<p>Mit <code>unsigned int u = 5; int i = -10; double d = 0.25;</code> Bestimme Typ und Wert von (a) <code>u == 4 * ++d</code> (b) <code>u / 3 * 2.0 + i</code> (c) <code>u - (--i)--</code>.</p>
+<ol class="gq">
+  <li>(a)
+  <details><summary>Antwort</summary><div><p><code>++d</code> setzt d auf 1,25 und besitzt diesen Wert; <code>4 * 1.25</code> ist ein double mit Wert 5. Danach <code>u == 5.0</code>: u wird nach double konvertiert. <strong>bool, true.</strong></p></div></details></li>
+  <li>(b) Achte auf die erste Division.
+  <details><summary>Antwort</summary><div><p><code>((u / 3) * 2.0) + i</code>. <code>u / 3</code> ist vorzeichenlose Ganzzahldivision: 1. Danach <code>1 * 2.0</code> = 2.0 (double), und <code>2.0 + (-10)</code>: i wird nach double konvertiert. <strong>double, −8.</strong> (Hinweis: i wird umgewandelt in <code>double</code>, nicht in unsigned, da double hier der gemeinsame Typ ist.)</p></div></details></li>
+  <li>(c) Der schwierigste Fall: Was ist <code>(--i)--</code>?
+  <details><summary>Antwort</summary><div><p><code>--i</code> setzt i auf −11 und <em>gleich</em> i (ein L-Wert), also ist <code>--</code> dahinter zulässig: Postdekrement, Wert −11 (alter Wert), i wird −12. Danach <code>u - (-11)</code>: unsigned minus int ergibt <strong>unsigned int</strong>. −11 wird zu $2^{32}-11$, und $5-(2^{32}-11) = 16 - 2^{32}$ ergibt modulo $2^{32}$ <strong>16</strong>. Die Uhrenarithmetik liefert hier das mathematisch richtige Ergebnis, weil das tatsächliche Ergebnis 16 im Wertebereich liegt.</p></div></details></li>
+</ol></div>
+
+<div class="box"><h3 id="we-6">Beispiel 6: IFMP Januar 2017, Aufgabe 1 (c) und (f) (Originalprüfung)</h3>
+<p>(c) <code>0 / 1 == 0 || 1 / 0 == 1</code> (f) <code>0.1f == 0.1</code></p>
+<ol class="gq">
+  <li>(c) Wird durch null dividiert?
+  <details><summary>Antwort</summary><div><p><code>((0 / 1) == 0) || ((1 / 0) == 1)</code>. Die linke Seite ist <code>0 == 0</code>, also true. Die Kurzschlussauswertung überspringt die rechte Seite: Es findet keine Division durch null statt. <strong>bool, true.</strong></p></div></details></li>
+  <li>(f) Beide sind 0.1. Warum kann die Antwort false sein?
+  <details><summary>Antwort</summary><div><p>0.1 fällt durch eine Lücke. Als <code>float</code> wird der Wert auf etwa 7 Stellen gerundet, als <code>double</code> auf etwa 15 Stellen, und die gerundeten Werte unterscheiden sich. Für den Vergleich wird der float in double umgewandelt, aber die verlorene Genauigkeit kommt nicht zurück. <strong>bool, false.</strong></p></div></details></li>
+</ol></div>
+
+<h2 id="exercises">Übungen</h2>
+<p>Übungen 1–5 verwenden ausgewählte Ausdrücke alter IFMP-Aufgaben (anhand der autorisierten offiziellen Lösungen überprüft, Erklärungen von StudyHub); Übungen 6–7 verwenden Code-Expert-Stil und eigene StudyHub-Aufgaben. Jede Lösung folgt den fünf Schritten aus <a class="xl" href="#type-and-value-method">Abschnitt 7</a>.</p>
+<div class="check">
+  <p><strong>Deine Punktzahl</strong> Übungen 1–2: 0,5 für den Typ, 1 für den Wert. Übungen 3–5: je 1 für Typ und Wert (Übung 5 mit angepasster Bewertung). Übung 6: 1 pro Antwort. Übung 7: 6 Punkte nach ihrer Bewertungsliste. Die Übungen 1–7 ergeben 43 Punkte. <strong>33 von 43 Punkten (drei Viertel, aufgerundet), wobei Übung 7 alle Tests bestehen muss, und du bist fertig</strong> mit Lektion 2. Das ist das angestrebte Prüfungsniveau für diesen Aufgabentyp. Übung 7 ist die Prüfungsaufgabe am Computer: Ohne sie reichen Multiple Choice und Ablauftabellen allein nicht.</p>
+</div>
+
+<h3 id="ex-1">Übung 1 (IFMP Januar 2017, Aufgabe 1, ohne (b)) · 7,5 Punkte</h3>
+<p>(a) <code>5 / 2 * 2.0</code> (c) <code>0 / 1 == 0 || 1 / 0 == 1</code> (d) <code>1.0e4f / 1.0e2f</code> (e) <code>3 + 17 % 4</code> (f) <code>0.1f == 0.1</code>. (Teil (b) verwendet Hexadezimalliterale: <a class="xl" href="../inf-08.html#we-2">Lektion 8</a>.) (c) und (f) wurden oben behandelt, löse sie also zügig.</p>
+<details><summary>Lösung</summary><div>
+<p><em>Rahmen:</em> die fünf Schritte aus Abschnitt 7: Klammern nach der Rangfolgeleiter, dann für jeden Operator zuerst den Typ und anschliessend den Wert bestimmen.</p>
+<p>(a) <code>(5 / 2) * 2.0</code>: zuerst Ganzzahldivision, 2, dann <code>2 * 2.0</code>: <strong>double, 4</strong>. Die Falle ist, 2,5 · 2 = 5 zu berechnen.</p>
+<p>(c) <strong>bool, true</strong> (Kurzschlussauswertung). (d) Beide <code>float</code>: <strong>float, 100</strong>. (e) <code>3 + (17 % 4)</code> = 3 + 1: <strong>int, 4</strong>. (f) <strong>bool, false</strong>.</p></div></details>
+
+<h3 id="ex-2">Übung 2 (IFMP August 2017, Aufgabe 1, ohne (c)) · 7,5 Punkte</h3>
+<p>(a) <code>(1 || 1) &amp;&amp; !(1 &amp;&amp; 1)</code> (b) <code>1.0e2f / 2.0e3f</code> (d) <code>1.0f == 1</code> (e) <code>10 % 4 * 5</code> (f) <code>15 / 2 / 5 * 2</code></p>
+<details><summary>Lösung</summary><div>
+<p><em>Rahmen:</em> die fünf Schritte aus Abschnitt 7: Klammern nach der Rangfolgeleiter, dann für jeden Operator zuerst den Typ und anschliessend den Wert bestimmen.</p>
+<p>(a) Die int-Werte 1 werden konvertiert in <code>true</code>: <code>true &amp;&amp; !true</code> = <code>true &amp;&amp; false</code>: <strong>bool, false</strong>. (Das ist XOR von 1 und 1, aus dem Abschnitt zur Vollständigkeit.)</p>
+<p>(b) float / float: $100/2000$: <strong>float, 0.05</strong>. (d) 1 wird nach float konvertiert, 1.0f == 1.0f, exakt: <strong>bool, true</strong>.</p>
+<p>(e) <code>%</code> und <code>*</code> haben denselben Rang, also von links nach rechts gruppieren: <code>(10 % 4) * 5</code> = 2 · 5: <strong>int, 10</strong>. (f) <code>((15 / 2) / 5) * 2</code> = (7 / 5) · 2 = 1 · 2: <strong>int, 2</strong>.</p></div></details>
+
+<h3 id="ex-3">Übung 3 (IFMP Januar 2015, Aufgabe 1) · 6 Punkte</h3>
+<p>Mit <code>int x = 5; int y = 2; double z = 1.5;</code> (jeder Ausdruck beginnt mit diesen Werten): (a) <code>x / y + z</code> (b) <code>++y % --x / z</code> (c) <code>x++ * 6 &gt; y * z * 10</code></p>
+<details><summary>Lösung</summary><div>
+<p><em>Rahmen:</em> die fünf Schritte; jeder Teil beginnt erneut mit den vorgegebenen Werten. Frage bei <code>++</code> und <code>--</code>: alter oder neuer Wert?</p>
+<p>(a) <code>(x / y) + z</code> = 2 + 1.5: <strong>double, 3.5</strong>.</p>
+<p>(b) <code>((++y) % (--x)) / z</code> = (3 % 4) / 1.5 = 3 / 1.5: <strong>double, 2</strong>.</p>
+<p>(c) <code>(x++ * 6) &gt; ((y * z) * 10)</code>. <code>x++</code> hat den alten Wert 5, also steht links 30; rechts steht 2 · 1,5 · 10 = 30. 30 &gt; 30 ist false: <strong>bool, false</strong>.</p></div></details>
+
+<h3 id="ex-4">Übung 4 (IFMP August 2015, Aufgabe 1) · 6 Punkte</h3>
+<p>Mit <code>unsigned int u = 5; int i = -10; float f = 0.25f;</code>: (a) <code>f * 0.5 * 0.32e2 == u / 2 * 2</code> (b) <code>u * -i * f</code> (c) <code>++u - ++i + 10</code></p>
+<details class="hint"><summary>Hinweis 1</summary><div><p>Suche in (b) und (c) den ersten Operator, bei dem ein <code>int</code> auf den <code>unsigned int</code> trifft. In diesen Ausdrücken wird ab dort modulo $2^{32}$ gerechnet.</p></div></details>
+<details class="hint"><summary>Hinweis 2</summary><div><p>Für (c): $6 - (-9) = 15$ gilt auch modulo $2^{32}$, sodass du die grosse Zahl nicht brauchst, um den Endwert zu bestimmen.</p></div></details>
+<details><summary>Lösung</summary><div>
+<p><em>Rahmen:</em> die fünf Schritte, mit einer zusätzlichen Frage bei jedem Operator: Trifft ein <code>int</code> auf ein <code>unsigned int</code>?</p>
+<p>(a) Links: 0,25 · 0,5 · 32 = 4 (double, da 0.5 ein double ist). Rechts: <code>(u / 2) * 2</code> = 2 · 2 = 4 (unsigned int). 4.0 == 4: <strong>bool, true</strong>.</p>
+<p>(b) <code>(u * (-i)) * f</code>: <code>-i</code> ist der int-Wert 10; <code>u * 10</code> ist der unsigned-int-Wert 50; <code>50 * f</code> ist der float-Wert 12,5. <strong>float, 12.5</strong>.</p>
+<p>(c) <code>((++u) - (++i)) + 10</code> = (6u − (−9)) + 10. Unsigned: −9 wird zu $2^{32}-9$, und $6-(2^{32}-9) \equiv 15$, dann +10: <strong>unsigned int, 25</strong>.</p></div></details>
+
+<h3 id="ex-5">Übung 5 (IFMP August 2016, Aufgabe 2 b/d/e, angepasste Bewertung) · 6 Punkte</h3>
+<p>Mit <code>int n = 9; int f = 5; unsigned int u = 8; bool a = false; bool b = true;</code>: (a) <code>-n - ++f</code> (b) <code>u-7 == -1</code> (c) <code>a || !b &amp;&amp; !a || b</code></p>
+<details class="hint"><summary>Hinweis 1</summary><div><p>Welchen Typ hat in (b) <code>u-7</code>? Was geschieht mit −1 beim Vergleich mit diesem Typ?</p></div></details>
+<details><summary>Lösung</summary><div>
+<p><em>Rahmen:</em> die fünf Schritte aus Abschnitt 7: Klammern nach der Rangfolgeleiter, dann für jeden Operator zuerst den Typ und anschliessend den Wert bestimmen.</p>
+<p>(a) <code>(-n) - (++f)</code> = −9 − 6: <strong>int, −15</strong>.</p>
+<p>(b) <code>(u - 7) == (-1)</code>. Links: unsigned 1. Rechts: −1 wird für den Vergleich nach unsigned konvertiert: $2^{32}-1$. 1 == 4294967295 ist false: <strong>bool, false</strong>. Der Vergleich ganzer Zahlen in der Mathematik ist ebenfalls falsch, aber aus einem anderen Grund: C++ konvertiert −1 vor dem Vergleich in einen unsigned-Wert.</p>
+<p>(c) <code>a || (!b &amp;&amp; !a) || b</code> = false || (false &amp;&amp; true) || true: <strong>bool, true</strong>.</p></div></details>
+
+<h3 id="ex-6">Übung 6 (wahr oder falsch, Code Expert Exercise 2, Task 2) · 4 Punkte</h3>
+<p>Mit <code>int a = 3;</code>: (1) <code>true || false &amp;&amp; false</code> (2) <code>(true || false) &amp;&amp; false</code> (3) <code>3 &gt; (1 &lt; true)</code> (4) <code>2 &lt; a &lt; 4</code></p>
+<details><summary>Lösung</summary><div>
+<p><em>Rahmen:</em> zuerst klammern (<code>&amp;&amp;</code> bevor <code>||</code>, Vergleiche von links nach rechts gruppieren), dann auswerten.</p>
+<p>(1) <strong>true</strong>: <code>true || (false &amp;&amp; false)</code>, und die Kurzschlussauswertung endet bei <code>true</code>. (2) <strong>false</strong>: Die Klammern erzwingen <code>true &amp;&amp; false</code>. (3) <strong>true</strong>: <code>1 &lt; 1</code> ist false = 0, und 3 &gt; 0. (4) <strong>true</strong>, aber aus dem falschen Grund: <code>(2 &lt; a) &lt; 4</code> gleich <code>1 &lt; 4</code>. Es wäre für jedes a wahr, selbst für a = 100. Schreibe <code>2 &lt; a &amp;&amp; a &lt; 4</code>.</p></div></details>
+
+<h3 id="ex-7">Übung 7 (Prüfungsaufgabe am Computer: Schaltjahre ohne if, von StudyHub) · 6 Punkte</h3>
+<p class="small"><strong>Prüfungsbedingungen:</strong> keine Hinweise und keine geführten Fragen. So sieht eine Aufgabe am Computer in der Prüfung aus. Schreibe sie im Editor und drücke <em>Check</em>. Sie zählt nur, wenn alle Tests bestehen und du sie vor dem Öffnen der Lösung geschrieben hast. Die echte Prüfung bewertet auch mit Tests, die du nicht siehst. Prüfe daher zuerst einen eigenen Randfall.</p>
+<p>Lies ein Jahr <code>y</code> (ein <code>int</code>, $y \ge 1$) ein. Gib zwei Zeilen aus: zuerst <code>1</code> falls <code>y</code> ein Schaltjahr im gregorianischen Kalender ist, und <code>0</code> sonst; danach die Anzahl Tage des Jahres. Ein Jahr ist ein Schaltjahr, wenn es durch 4 teilbar ist, ausser bei Jahren, die durch 100 teilbar sind: Diese sind nur Schaltjahre, wenn sie auch durch 400 teilbar sind. <strong>Einschränkung:</strong> nein <code>if</code> und kein <code>?:</code> (beides kommt in Lektion 3). Die Tests können dies nicht prüfen; überprüfe es selbst.</p>
+<p class="small">Quelle: von StudyHub geschrieben. Die Aufgaben aus alten Prüfungen zu Typ und Wert stehen bereits auf dieser Seite. Diese Aufgabe verlangt dieselben Fertigkeiten beim Programmieren: <code>%</code>, <code>&amp;&amp;</code> und <code>||</code> mit Klammern und ein <code>bool</code>, das in ein <code>int</code>.</p>
+<pre class="code" data-tests="[{&quot;in&quot;:&quot;2024&quot;,&quot;out&quot;:&quot;1\n366&quot;},{&quot;in&quot;:&quot;1900&quot;,&quot;out&quot;:&quot;0\n365&quot;},{&quot;in&quot;:&quot;2000&quot;,&quot;out&quot;:&quot;1\n366&quot;},{&quot;in&quot;:&quot;2023&quot;,&quot;out&quot;:&quot;0\n365&quot;},{&quot;in&quot;:&quot;2100&quot;,&quot;out&quot;:&quot;0\n365&quot;},{&quot;in&quot;:&quot;2400&quot;,&quot;out&quot;:&quot;1\n366&quot;},{&quot;in&quot;:&quot;4&quot;,&quot;out&quot;:&quot;1\n366&quot;},{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;0\n365&quot;},{&quot;in&quot;:&quot;100&quot;,&quot;out&quot;:&quot;0\n365&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-c">// input</span>
+
+  <span class="tk-c">// computation: one bool expression, no if</span>
+
+  <span class="tk-c">// output: two lines</span>
+
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<details><summary>Lösung (StudyHub, kompiliert und getestet)</summary><div>
+<p><em>Rahmen:</em> Durch 4 teilbar und (nicht durch 100 teilbar oder durch 400 teilbar). Die Klammern sind wichtig. Ohne sie <code>&amp;&amp;</code> stärker bindet als <code>||</code> (<a class="xl" href="#s6-bool">Abschnitt 6</a>), und der Ausdruck würde lauten: (durch 4 teilbar und nicht durch 100 teilbar) oder durch 400 teilbar. Das liefert hier dieselben Antworten, weil jedes durch 400 teilbare Jahr auch durch 4 teilbar ist. Schreibe die Klammern, die deine Absicht ausdrücken. Für die Tage <code>365 + leap</code> konvertiert <code>true</code> zu 1 und <code>false</code> zu 0 (<a class="xl" href="#conversion-bool-int">Abschnitt 6</a>).</p>
+<pre class="code" data-run="1" data-stdin="1900"><code><span class="tk-p">#include &lt;iostream&gt;</span>
+
+<span class="tk-k">int</span> main() {
+  <span class="tk-c">// input</span>
+  <span class="tk-k">int</span> y;
+  <span class="tk-k">std</span>::cin &gt;&gt; y;
+  <span class="tk-c">// computation</span>
+  <span class="tk-k">const</span> <span class="tk-k">bool</span> leap = y % 4 == 0 &amp;&amp; (y % 100 != 0 || y % 400 == 0);
+  <span class="tk-k">const</span> <span class="tk-k">int</span> days = 365 + leap;   <span class="tk-c">// true -&gt; 1, false -&gt; 0</span>
+  <span class="tk-c">// output</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; leap &lt;&lt; <span class="tk-s">"\n"</span>;     <span class="tk-c">// a bool prints as 1 or 0</span>
+  <span class="tk-k">std</span>::cout &lt;&lt; days &lt;&lt; <span class="tk-s">"\n"</span>;
+  <span class="tk-k">return</span> 0;
+}</code></pre>
+<pre class="out"><code>0
+365</code></pre>
+<p><strong>Bewertung (6 Punkte):</strong> 3 für den Schaltjahrausdruck (je 1 für jede der drei Regeln), 1 für die Ausgabe als 1 oder 0, 2 für die Anzahl Tage aus dem <code>bool</code> ohne <code>if</code>. Die Tests 1900 und 2000 unterscheiden die Regeln. Jeder Ausdruck, der alle neun Tests besteht und kein <code>if</code> verwendet, erhält die volle Punktzahl.</p>
+</div></details>
+
+<h2 id="exam-challenge">Prüfungs-Challenge (optional)</h2>
+<p>Selbstständige Aufgaben im Prüfungsstil, von StudyHub geschrieben. Diese Punkte zählen nicht zur Punktzahl oder zum Abschluss der Lektion. Versuche jede Aufgabe ohne Hilfe und öffne danach die Lösung.</p>
+<h3 id="exam-challenge-1">Aufgabe 1: Typ, Wert und Nebeneffekte · 6 Punkte</h3>
+<p>Beginne für jeden Ausdruck unabhängig mit int a=5, b=-8. Gib Typ, Wert und Endwert von a an. Nimm die üblichen 32-Bit-int an; keine Auswertung ist undefiniert.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>(b % 3) + 0.5
+a &gt; 3 &amp;&amp; ++a == 6
+a &lt; 3 &amp;&amp; ++a == 6
+(b / 3) == -2</code></pre>
+<details><summary>Lösung (6 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Präzedenz, Ganzzahlarithmetik, Konversionen und Kurzschlussauswertung anwenden.</p>
+<p>(1) double, -1.5, a=5: -8%3=-2. (2) bool, true, a=6: Rechte Seite wird ausgeführt. (3) bool, false, a=5: Rechte Seite wird nicht ausgeführt. (4) bool, true, a=5: Division rundet in Richtung null. (1,5 Punkte pro vollständiger Zeile.)</p>
+<p class="small">Von StudyHub geschrieben.</p>
+</div></details>
+<h3 id="exam-challenge-2">Aufgabe 2: Eine boolesche Zulassungsregel · 6 Punkte</h3>
+<p>Die Ganzzahlen age, tickets und ban beschreiben einen Besucher; ban ist 0 oder 1. Gewähre genau dann Zutritt, wenn ban gleich 0 ist und entweder age mindestens 18 und tickets mindestens 1 ist oder age mindestens 12 und tickets mindestens 2 ist. Schreibe einen einzigen bool-Ausdruck ohne if oder Bedingungsoperator. Erkläre, ob eine 17-jährige Person mit zwei Tickets und ban=1 Zutritt erhält.</p>
+<details><summary>Lösung (6 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Formuliere das exakte boolesche Prädikat; die ban-Bedingung gilt für beide Alternativen.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>bool admit = ban == 0 &amp;&amp;
+    ((age &gt;= 18 &amp;&amp; tickets &gt;= 1) ||
+     (age &gt;= 12 &amp;&amp; tickets &gt;= 2));</code></pre>
+<p>Die Person erhält keinen Zutritt: Der linke Operand von &amp;&amp; ist false. Alter 12/Tickets 2/ban 0 und Alter 18/Tickets 1/ban 0 erhalten Zutritt. (Je 2 Punkte für die beiden Alternativen und die übergeordnete ban-Bedingung.)</p>
+<p class="small">Von StudyHub geschrieben.</p>
+</div></details>
+
+<h3 id="exam-challenge-3">Aufgabe 3: Sechs Ausdrücke unter Prüfungsbedingungen · 9 Punkte</h3>
+<p>Nimm für jeden Ausdruck unabhängig int a=-9, b=4; unsigned int u=6; double d=2.5; bool t=false an. Gib den exakten C++-Typ und Wert an. Nimm 32-Bit-int und -unsigned int sowie IEEE-754-double an. Kein Ausdruck hat undefiniertes Verhalten.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>(a / b) * b + a % b
+u + a
+d + b / 3
+!t &amp;&amp; a &lt; -b
+(a &lt; b) + (d &gt; b)
+u - 8u</code></pre>
+<details><summary>Lösung (9 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Bestimme die Operandentypen und Typumwandlungen, bevor du jeden Ausdruck auswertest.</p>
+<p>(a) int, -9: Division rundet in Richtung null zu -2, Rest -1. (b) unsigned int, 4294967293: -9 wird modulo 2^32 konvertiert, dann wird 6 modulo 2^32 addiert. (c) double, 3.5: b/3 ist die Ganzzahl 1. (d) bool, true: !t und -9&lt;-4. (e) int, 1: Beide bool-Werte werden zu int (1+0). (f) unsigned int, 4294967294: Subtraktion modulo 2^32. (Je 0,5 Punkte für den Typ, 1 Punkt für den Wert.)</p>
+<p class="small">StudyHub-Aufgabe mit Bezug zu IFMP Januar 2017, Aufgabe 1.</p>
+</div></details>
+
+<h2 id="summary">Zusammenfassung: Das Wichtigste aus Lektion 2</h2>
+<div class="box"><ul>
+  <li><strong>Klammern</strong> nach der Rangfolgeleiter setzen; gleicher Rang von links nach rechts, Zuweisung von rechts nach links. Nur Klammern haben Vorrang.</li>
+  <li>Zwei Ganzzahlen: <code>/</code> verwirft den Rest (in Richtung 0); <code>%</code> folgt aus <code>(a/b)*b + a%b == a</code>. Dividiere zuletzt, sofern die Zwischenergebnisse darstellbar sind.</li>
+  <li><code>int</code>: $[-2^{31}, 2^{31}-1]$, Überlauf ist undefiniert. <code>unsigned int</code>: $[0, 2^{32}-1]$, Berechnung modulo $2^{32}$. Gemischt: int wird zu unsigned ($x+2^{32}$ falls negativ). Vermeide unsigned ohne konkreten Grund.</li>
+  <li><code>double</code> (15 Stellen) &gt; <code>float</code> (7 Stellen) &gt; Ganzzahlen. Literaltypen: <code>2</code>, <code>2u</code>, <code>2.0</code>, <code>2e0</code>, <code>2.0f</code>. Lücken: Vergleiche Fliesskommazahlen nicht unbedacht mit <code>==</code>.</li>
+  <li><code>bool</code>: Vergleichsoperatoren und logische Operatoren; <code>&amp;&amp;</code> bevor <code>||</code>; De Morgan; Kurzschlussauswertung; bool ↔ int (true wird 1, ungleich null wird true).</li>
+  <li><strong>Methode:</strong> Typ und Wert in fünf Schritten (Abschnitt 7).</li>
+</ul></div>
+
+<h2 id="for-wonder">Zum Staunen: unsigned int ist ein Ring <span class="small">(optional, 5 min)</span></h2>
+<p>Die Uhrenschachteln sind kein Defekt, sondern ein Stück Algebra. <code>unsigned int</code> mit <code>+</code> und <code>*</code> ist genau der Ring $\mathbb Z/2^{32}$ aus <a class="xl" href="../linalg-01.html">Lineare Algebra, Lektion 1 (EN)</a>: Jedes dort bewiesene Ringgesetz gilt für jedes Wertepaar ohne Ausnahme. Es ist kein Körper, denn 2 hat kein Inverses (es gibt kein $x$ mit $2x\equiv1$). Aber jede <em>ungerade</em> Zahl besitzt eines. Zum Beispiel gilt $3\cdot2863311531 \equiv 1 \pmod{2^{32}}$, also in C++ <code>3u * 2863311531u</code> gleich <code>1u</code>. Verwandte Techniken mit sorgfältig gewählten Faktoren und weiteren Operationen erlauben Compilern, Divisionen durch Konstanten effizient zu implementieren.</p>
+
+<h2 id="what-we-skipped">Was wir ausgelassen haben</h2>
+<p>Auch auf der <a class="xl" href="skipped.html#informatik">Liste der ausgelassenen Themen</a>.</p>
+<ul>
+  <li><strong>Die vollständige Rangfolgetabelle</strong> (cppreference). Priorität: niedrig. Die Rangfolgeleiter deckt die in diesem Kurs verwendeten Operatoren ab.</li>
+</ul>
+<p><strong>Als Nächstes:</strong> <a href="inf-03.html">Lektion 3</a>, Kontrollanweisungen: <code>if</code>, <code>while</code>, <code>for</code>, <code>do</code>, <code>break</code> und <code>continue</code>, Gültigkeitsbereiche und die zweite typische Prüfungsaufgabe: Was gibt diese Schleife aus?</p>
+
+<link rel="stylesheet" href="../assets/inf-ide.css?v=inf1123f">
+<script src="../assets/codemirror/cm5-cpp.min.js?v=5.65.16" defer></script>
+<script src="../assets/inf-run.js?v=inf1123f" defer></script>
+
+<nav class="site foot" aria-label="Navigation der Lektion">
+<a href="inf-01.html">← Lektion 1: Die Werkstatt des Golems, der alles wörtlich nimmt</a>
+<a href="informatik.html">Informatik-Übersicht</a>
+<a href="inf-03.html">Lektion 3: Der Golem kehrt zurück →</a>
+<span class="fb-row" style="flex-basis:100%;display:flex;justify-content:center;gap:.3rem 1.6rem;flex-wrap:wrap;margin-top:.2rem"><a class="fb-link" href="feedback.html">Feedback geben</a></span>
+</nav>
+</main>
+<script>
+(function () {
+  // Jump to the target after the formulas are typeset (they change the page height),
+  // opening any folded block that contains it, and flash it briefly.
+  function go() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  }
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+  // Coming back with the browser's back button: let the browser restore the reading position.
+  // shrink display formulas that are slightly too wide for a phone, instead of making them scroll
+  function fitMath(root) {
+    (root || document).querySelectorAll('.math-display').forEach(function (d) {
+      var c = d.querySelector('mjx-container'), svg = c && c.querySelector('svg');
+      if (!svg || !d.clientWidth) return;
+      svg.style.maxWidth = ''; svg.style.height = ''; c.style.minWidth = '';
+      var over = d.scrollWidth / d.clientWidth;
+      if (over > 1.01 && over <= 1.45) { c.style.minWidth = '0'; svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    });
+  }
+  window.addEventListener('resize', function () { fitMath(); });
+  document.addEventListener('toggle', function (e) { if (e.target.open) fitMath(e.target); }, true);
+  window.__siteMathDone = function () { fitMath(); if (location.hash && !window.__siteJumped && nav.type !== 'back_forward') { window.__siteJumped = true; go(); } };
+  window.addEventListener('hashchange', go);
+})();
+
+</script>
+</body>
+</html>
