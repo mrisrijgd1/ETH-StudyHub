@@ -12,6 +12,7 @@
     t = t || {}; var o = {};
     if (['light', 'dark', 'auto'].indexOf(t.theme) >= 0) o.theme = t.theme;
     if (/^[a-z0-9-]{1,40}$/.test(t.palette || '')) o.palette = t.palette;   // the Design picker's palette (studyhub.js checks the name)
+    if (['standard', 'script', 'storybook', 'easy'].indexOf(t.style) >= 0) o.style = t.style;   // the Design picker's style (Dec 2026)
     ['accent', 'background', 'text', 'box'].forEach(function (k) { if (HEX.test(t[k] || '')) o[k] = t[k]; });
     if (t.font === 'default' || FONTS[t.font]) o.font = t.font;
     var s = Number(t.size); if (s >= 80 && s <= 150) o.size = Math.round(s);
@@ -90,7 +91,7 @@
         apply(c);
         // The palette and light/dark of the Design picker follow the account too (without saving back).
         if (c.palette && (c.theme === 'light' || c.theme === 'dark')) {
-          try { localStorage.setItem('sh-appearance', JSON.stringify({ theme: c.theme, palette: c.palette })); } catch (e) {}
+          try { localStorage.setItem('sh-appearance', JSON.stringify(c.style ? { theme: c.theme, palette: c.palette, style: c.style } : { theme: c.theme, palette: c.palette })); } catch (e) {}
           if (window.SHAppearance && window.SHAppearance.reload) window.SHAppearance.reload();
         }
       }
@@ -190,14 +191,17 @@
     }
     var pill = document.createElement('button'); pill.type = 'button'; pill.className = 'sh-low-pill';
     var note = document.createElement('p'); note.className = 'sh-low-note'; note.setAttribute('role', 'status');
-    actions.appendChild(pill); actions.insertAdjacentElement('afterend', note);
+    // The switch lives inside the "Bad day?" box it belongs to (one bad-day entry, not a link plus a box: design check, Dec 2026).
+    var bdText = document.querySelector('main .badday > div');
+    if (bdText) { var bdRow = document.createElement('p'); bdRow.className = 'sh-low-row'; bdRow.appendChild(pill); bdText.appendChild(bdRow); bdText.closest('.badday').insertAdjacentElement('afterend', note); }
+    else { actions.appendChild(pill); actions.insertAdjacentElement('afterend', note); }
     var opened = {};
     function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
     function stored() { try { return localStorage.getItem('sh-low') === today(); } catch (e) { return false; } }
     function paint(on) {
       document.documentElement.classList.toggle('sh-low', on);
       pill.setAttribute('aria-pressed', on ? 'true' : 'false');
-      pill.innerHTML = ICO.leaf + '<span>' + (on ? T('Low-energy view: on', 'Wenig-Energie-Ansicht: an') : T('Low-energy today?', 'Wenig Energie heute?')) + '</span>';
+      pill.innerHTML = ICO.leaf + '<span>' + (on ? T('Low-energy view: on', 'Wenig-Energie-Ansicht: an') : bdText ? T('Show only this today', 'Heute nur das zeigen') : T('Low-energy today?', 'Wenig Energie heute?')) + '</span>';
       note.innerHTML = on ? T('Only the bad-day minimum is open. Everything else is still here, folded under its heading. ', 'Nur das Minimum für schlechte Tage ist offen. Alles andere ist noch da, eingeklappt unter seiner Überschrift. ') +
         '<button type="button" class="btn-link sh-low-all">' + T('Show everything', 'Alles zeigen') + '</button>' : '';
       var all = note.querySelector('.sh-low-all'); if (all) all.onclick = function () { set(false); pill.focus(); };
