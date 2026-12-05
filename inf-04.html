@@ -856,7 +856,7 @@ overlap!</code></pre>
 }</code></pre>
 <div class="frame"><span class="label">What the contract forces (before any idea)</span>
 <ul>
-  <li><strong>Given:</strong> an <code>unsigned int</code> n (so n ≥ 0 holds by its type), and the frame: an accumulator <code>s</code> and a power <code>c</code>.</li>
+  <li><strong>Given:</strong> an <code>unsigned int</code> n (so n ≥ 0 holds by its type), and the frame: an accumulator <code>s</code> and a power <code>c</code>. For the shown implementation, assume 32-bit <code>unsigned int</code> and n ≤ 31 so every divisor used is nonzero (integer ranges, pp. 37–39; contracts, pp. 80–82).</li>
   <li><strong>Must hold at the end:</strong> <code>s</code> is $\sum_{i=0}^{n} 2^{-i}$ and is returned.</li>
   <li><strong>The gap to fill:</strong> the loop header, and what one round does to <code>s</code> and to <code>c</code>.</li>
 </ul></div>
@@ -864,10 +864,10 @@ overlap!</code></pre>
 <pre class="code" data-tests="[{&quot;in&quot;:&quot;3&quot;,&quot;out&quot;:&quot;1.875&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;1.5&quot;},{&quot;in&quot;:&quot;10&quot;,&quot;out&quot;:&quot;1.99902&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
 <span class="tk-p">#include &lt;cassert&gt;</span>
 
-<span class="tk-c">// PRE:  n &gt;= 0</span>
+<span class="tk-c">// Local PRE: n &lt;= 31 on 32-bit unsigned int</span>
 <span class="tk-c">// POST: returns the sum 1/(2^0) + ... + 1/(2^n)</span>
 <span class="tk-k">double</span> sum (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n) {
-  assert(n &gt;= 0);
+  assert(n &lt;= 31);
   <span class="tk-k">double</span> s = 0;
   <span class="tk-k">unsigned</span> <span class="tk-k">int</span> c = 1;
   <span class="tk-k">for</span> ( <span class="tk-c">/* (1) replace this whole header */</span> ; <span class="tk-k">false</span> ; ) {
@@ -910,10 +910,10 @@ overlap!</code></pre>
 <pre class="code" data-run="1" data-stdin="3"><code><span class="tk-p">#include &lt;iostream&gt;</span>
 <span class="tk-p">#include &lt;cassert&gt;</span>
 
-<span class="tk-c">// PRE:  n &gt;= 0</span>
+<span class="tk-c">// Local PRE: n &lt;= 31 on 32-bit unsigned int</span>
 <span class="tk-c">// POST: returns the sum 1/(2^0) + ... + 1/(2^n)</span>
 <span class="tk-k">double</span> sum (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n) {
-  assert(n &gt;= 0);              <span class="tk-c">// always true for unsigned; harmless</span>
+  assert(n &lt;= 31);              <span class="tk-c">// check the upper bound when assertions are enabled</span>
   <span class="tk-k">double</span> s = 0;                <span class="tk-c">// accumulator</span>
   <span class="tk-k">unsigned</span> <span class="tk-k">int</span> c = 1;          <span class="tk-c">// c = 2^i in round i</span>
   <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt;= n; ++i) {
@@ -931,9 +931,9 @@ overlap!</code></pre>
 }</code></pre>
 <pre class="out"><code>1.875</code></pre>
 </div></details>
-  <p class="small">We wrote <code>unsigned int i</code> where the official solution has <code>int i</code>: both are accepted, but comparing an <code>int</code> with an <code>unsigned int</code> makes the compiler warn (sign compare, lesson 2). Note also <code>assert(n &gt;= 0)</code> is always true for an <code>unsigned int</code>: the type already guarantees the PRE.</p></div></details></li>
+  <p class="small">We wrote <code>unsigned int i</code> where the official solution has <code>int i</code>: both are accepted, but comparing an <code>int</code> with an <code>unsigned int</code> makes the compiler warn (sign compare, lesson 2). The original <code>assert(n &gt;= 0)</code> is always true for this type. The StudyHub version checks the upper bound with <code>assert(n &lt;= 31)</code> when assertions are enabled.</p></div></details></li>
   <li><strong>Tests.</strong>
-  <details><summary>My answer</summary><div><p>n = 0 → 1 (one round); n = 1 → 1.5; n = 3 → 1.875. For large n the sum approaches 2, and from n = 32 on, <code>c</code> overflows: <code>unsigned int</code> wraps around to 0 and <code>1.0 / c</code> becomes infinity. The PRE ignores that, as the script allows (p. 81); a <code>double c</code> would avoid it.</p></div></details></li>
+  <details><summary>My answer</summary><div><p>n = 0 → 1 (one round); n = 1 → 1.5; n = 3 → 1.875. The mathematical sum tends to 2. With a 32-bit <code>unsigned int</code>, <code>c</code> wraps to 0 after the n = 31 term; at n = 32 the program would use that zero as a divisor. The contract above excludes it (pp. 37–39, 80–82).</p></div></details></li>
 </ol>
 <p class="moves">Patterns used: <a class="mvl" href="inf-method.html#p-acc">accumulator</a> <a class="mvl" href="inf-method.html#p-contract">contract first</a></p>
 <div class="exam"><span class="label">How to write this under exam pressure</span>

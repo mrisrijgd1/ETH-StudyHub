@@ -856,7 +856,7 @@ overlap!</code></pre>
 }</code></pre>
 <div class="frame"><span class="label">Was der Vertrag vorgibt (vor jeder Lösungsidee)</span>
 <ul>
-  <li><strong>Gegeben:</strong> ein <code>unsigned int</code> n (der Typ garantiert also n ≥ 0), und das Gerüst: ein Akkumulator <code>s</code> und eine Potenz <code>c</code>.</li>
+  <li><strong>Gegeben:</strong> ein <code>unsigned int</code> n (der Typ garantiert also n ≥ 0), und das Gerüst: ein Akkumulator <code>s</code> und eine Potenz <code>c</code>. Für diese Implementierung nehmen wir 32-Bit-<code>unsigned int</code> und n ≤ 31 an, damit jeder verwendete Divisor ungleich null ist (Ganzzahlbereiche, S. 37–39; Verträge, S. 80–82).</li>
   <li><strong>Am Ende muss gelten:</strong> <code>s</code> ist $\sum_{i=0}^{n} 2^{-i}$ und wird zurückgegeben.</li>
   <li><strong>Die Lücke:</strong> der Schleifenkopf und was ein Durchlauf mit <code>s</code> und <code>c</code>.</li>
 </ul></div>
@@ -864,10 +864,10 @@ overlap!</code></pre>
 <pre class="code" data-tests="[{&quot;in&quot;:&quot;3&quot;,&quot;out&quot;:&quot;1.875&quot;},{&quot;in&quot;:&quot;0&quot;,&quot;out&quot;:&quot;1&quot;},{&quot;in&quot;:&quot;1&quot;,&quot;out&quot;:&quot;1.5&quot;},{&quot;in&quot;:&quot;10&quot;,&quot;out&quot;:&quot;1.99902&quot;}]"><code><span class="tk-p">#include &lt;iostream&gt;</span>
 <span class="tk-p">#include &lt;cassert&gt;</span>
 
-<span class="tk-c">// PRE:  n &gt;= 0</span>
+<span class="tk-c">// Local PRE: n &lt;= 31 on 32-bit unsigned int</span>
 <span class="tk-c">// POST: returns the sum 1/(2^0) + ... + 1/(2^n)</span>
 <span class="tk-k">double</span> sum (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n) {
-  assert(n &gt;= 0);
+  assert(n &lt;= 31);
   <span class="tk-k">double</span> s = 0;
   <span class="tk-k">unsigned</span> <span class="tk-k">int</span> c = 1;
   <span class="tk-k">for</span> ( <span class="tk-c">/* (1) replace this whole header */</span> ; <span class="tk-k">false</span> ; ) {
@@ -910,10 +910,10 @@ overlap!</code></pre>
 <pre class="code" data-run="1" data-stdin="3"><code><span class="tk-p">#include &lt;iostream&gt;</span>
 <span class="tk-p">#include &lt;cassert&gt;</span>
 
-<span class="tk-c">// PRE:  n &gt;= 0</span>
+<span class="tk-c">// Local PRE: n &lt;= 31 on 32-bit unsigned int</span>
 <span class="tk-c">// POST: returns the sum 1/(2^0) + ... + 1/(2^n)</span>
 <span class="tk-k">double</span> sum (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> n) {
-  assert(n &gt;= 0);              <span class="tk-c">// always true for unsigned; harmless</span>
+  assert(n &lt;= 31);              <span class="tk-c">// check the upper bound when assertions are enabled</span>
   <span class="tk-k">double</span> s = 0;                <span class="tk-c">// accumulator</span>
   <span class="tk-k">unsigned</span> <span class="tk-k">int</span> c = 1;          <span class="tk-c">// c = 2^i in round i</span>
   <span class="tk-k">for</span> (<span class="tk-k">unsigned</span> <span class="tk-k">int</span> i = 0; i &lt;= n; ++i) {
@@ -931,9 +931,9 @@ overlap!</code></pre>
 }</code></pre>
 <pre class="out"><code>1.875</code></pre>
 </div></details>
-  <p class="small">Wir haben <code>unsigned int i</code> geschrieben, wo die offizielle Lösung <code>int i</code> verwendet: Beides wird akzeptiert, aber der Vergleich eines <code>int</code> mit einem <code>unsigned int</code> erzeugt möglicherweise eine Compilerwarnung (sign compare, Lektion 2). Beachte auch: <code>assert(n &gt;= 0)</code> ist für einen <code>unsigned int</code> immer wahr: Der Typ garantiert die PRE-Bedingung bereits.</p></div></details></li>
+  <p class="small">Wir haben <code>unsigned int i</code> geschrieben, wo die offizielle Lösung <code>int i</code> verwendet: Beides wird akzeptiert, aber der Vergleich eines <code>int</code> mit einem <code>unsigned int</code> erzeugt möglicherweise eine Compilerwarnung (sign compare, Lektion 2). Das ursprüngliche <code>assert(n &gt;= 0)</code> ist für diesen Typ immer wahr. Die StudyHub-Version prüft die obere Grenze mit <code>assert(n &lt;= 31)</code>, sofern Assertions eingeschaltet sind.</p></div></details></li>
   <li><strong>Tests.</strong>
-  <details><summary>Meine Antwort</summary><div><p>n = 0 → 1 (ein Durchlauf); n = 1 → 1.5; n = 3 → 1.875. Für grosse n nähert sich die Summe 2; ab n = 32 läuft <code>c</code> bei 32 Bit über: <code>unsigned int</code> springt auf 0 zurück, und <code>1.0 / c</code> wird bei IEEE-754-Arithmetik zu unendlich. Diese Grenze des vorhandenen Beispiels muss in der englischen Fachprüfung behandelt werden; ein <code>double c</code> würde den Bereich erweitern.</p></div></details></li>
+  <details><summary>Meine Antwort</summary><div><p>n = 0 → 1 (ein Durchlauf); n = 1 → 1.5; n = 3 → 1.875. Die mathematische Summe nähert sich 2. Bei einem 32-Bit-<code>unsigned int</code> springt <code>c</code> nach dem Term für n = 31 auf 0 zurück; bei n = 32 würde das Programm diese Null als Divisor verwenden. Der obige Vertrag schliesst das aus (S. 37–39, 80–82).</p></div></details></li>
 </ol>
 <p class="moves">Verwendete Muster: <a class="mvl" href="inf-method.html#p-acc">Akkumulator</a> <a class="mvl" href="inf-method.html#p-contract">zuerst der Vertrag</a></p>
 <div class="exam"><span class="label">So schreibst du das unter Prüfungsdruck</span>
