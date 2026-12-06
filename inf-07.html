@@ -288,7 +288,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <ol>
 <li><a href="#ex-5">Exercise 5 (true or false) · 3 points</a></li>
 </ol></li>
-<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Recursive result and call count</a></li><li><a href="#exam-challenge-2">Problem 2: Recursive digit ordering</a></li><li><a href="#exam-challenge-3">Problem 3: Infer recursive contracts and call counts</a></li></ol></li>
+<li><a href="#exam-challenge">Exam challenge (optional)</a><ol><li><a href="#exam-challenge-1">Problem 1: Recursive result and call count</a></li><li><a href="#exam-challenge-2">Problem 2: Recursive digit ordering</a></li><li><a href="#exam-challenge-3">Problem 3: Recursion with two subcalls</a></li></ol></li>
 <li><a href="#summary">Summary: what to keep from lesson 7</a>
 </li>
 <li><a href="#for-wonder">For wonder: the towers of Hanoi <span class="small">(optional, 5 min)</span></a>
@@ -306,7 +306,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
     <li>write the <strong>postcondition</strong> of a given recursive function (a classic exam task, 8 points);</li>
     <li>write a recursive function that builds all bit strings, or works on part of a vector, with <strong>decrease and conquer</strong> or <strong>divide and conquer</strong>, and give its <strong>recursion depth</strong>;</li>
     <li>explain why <code>fib(50)</code> takes forever and how a loop fixes it;</li>
-    <li>score <strong>30 of 38</strong> in the exercises, with Exercise 6, the exam task at the computer, <strong>passing every test</strong>.</li>
+    <li>Solve the remaining exercise without hints and justify at least one step in writing.</li>
   </ol></dd></div>
   <div><dt>Time</dt><dd>About 90 minutes. Recursion takes a while to get used to; trace slowly, with a new table per call, and it becomes routine.</dd></div>
   <div><dt>Script (English lecture notes, printed pages)</dt><dd>
@@ -316,8 +316,9 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
   <div><dt>In the lecture</dt><dd>Lecture 7, second part (slide chapter 12 "Recursion I"), and lecture 9 (slide chapter 14 "Recursion II"). Code Expert <strong>Exercise 7</strong> (recursive function analysis, bit strings, trapezoids, Pascal's triangle, palindromes) and <strong>Exercise 8</strong> (recursion II).</dd></div>
 </dl>
 
-<div class="exam"><span class="label">Why it matters for the exam</span>
-<p>Every paper exam from 2015 to 2018 had a recursion task, and they all ask the same two things: "What does this print?" and "Give a postcondition that completely describes the function". January 2017, task 6, and August 2017, task 5, are exactly that (8 points each); January 2016, task 3 counts the calls of a recursive function (8 points); January 2018, task 4 asks for a PRE and POST (6 points). At the computer, the exams ask for recursive functions directly: Pascal's triangle (August 2023) and the recursive palindrome test (August 2020) are coding tasks on this page.</p></div>
+<div class="exam"><span class="label">Why this matters</span>
+<p>State the base case and show how each call moves closer to it. Trace one small recursive call.</p>
+</div>
 
 <div class="box"><h3 id="recap">Recap of <a class="xl" href="inf-06.html">lesson 6</a> (5 minutes)</h3>
 <p>A <code>char</code> is a small integer (ASCII); a <code>std::string</code> is a row of them. And from <a class="xl" href="inf-04.html#s3-calls">lesson 4</a>: every call gets a new table, its own copies of the parameters, and its frame on the call stack. That last point is the key to this lesson. Check yourself:</p>
@@ -840,7 +841,7 @@ and translates one to one:</p>
 <h2 id="exercises">Exercises</h2>
 <p>Answers from the official solutions where marked, otherwise by StudyHub; all checked by compiling.</p>
 <div class="check">
-  <p><strong>Scoring yourself:</strong> use the points given; exercises 1–6 make 38 points. <strong>30 of 38, with Exercise 6 passing every test, and you're done</strong> with lesson 7. Exercise 6 is the exam task at the computer: without it, multiple choice and tracing alone never make "done".</p>
+  <p><strong>Check your work:</strong> Solve the remaining exercise without hints and justify at least one step in writing. Use any points shown for that exercise only.</p>
 </div>
 
 <!-- removed: old exam item (VMP, Dec 2026) --><!-- removed: old exam item (VMP, Dec 2026) --><!-- removed: old exam item (VMP, Dec 2026) --><!-- removed: old exam item (VMP, Dec 2026) --><h3 id="ex-5">Exercise 5 (true or false) · 3 points</h3>
@@ -878,20 +879,17 @@ and translates one to one:</p>
 <p class="small">Written by StudyHub.</p>
 </div></details>
 
-<h3 id="exam-challenge-3">Problem 3: Infer recursive contracts and call counts · 10 points</h3>
-<p>For nonnegative n&lt;=1000, compute f(13), g(5), and the number of calls made by each evaluation, including base cases. State a precise postcondition for each function for all permitted n and prove it by induction. For g also give a formula for the total number of calls for n&gt;=1.</p>
-<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int f(int n) {
-  if (n==0) return 0;
-  return n%2 + f(n/2);
-}
-int g(int n) {
+<h3 id="exam-challenge-3">Problem 3: Recursion with two subcalls · 6 points</h3>
+<p>For integers $0\le n\le1000$, evaluate <code>g(5)</code> and count every call, including base cases. State and prove the postcondition by strong induction, then derive the number of calls for $n\ge1$.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int g(int n) {
   if (n&lt;2) return n;
   return g(n/2) + g(n-n/2);
 }</code></pre>
-<details><summary>Solution (10 points)</summary><div style="min-width:0">
-<p><em>Frame:</em> For f the binary least significant bit is removed; for g both positive subarguments are smaller and sum to n.</p>
-<p>f(13)=3 (binary 1101); the arguments 13,6,3,1,0 give 5 calls. POST f counts the set bits of n; the base case is 0, and n%2 contributes the removed bit. g(5)=5; g(n)=n by strong induction because both smaller arguments sum to n, with bases 0 and 1. For n&gt;=1 the call count T(n)=2n-1: T(1)=1; T(n)=1+2floor(n/2)-1+2(n-floor(n/2))-1=2n-1. Thus g(5) takes 9 calls. Decreasing arguments prove termination. (2 points outputs/call counts; 3 f contract/proof; 3 g contract/proof; 2 formula/termination.)</p>
-<p class="small">StudyHub problem, related to IFMP January 2017, task 6.</p>
+<details><summary>Solution (6 points)</summary><div style="min-width:0">
+<p><em>Frame:</em> For $n\ge2$, both subarguments are positive, smaller than $n$, and sum to $n$.</p>
+<p>$g(5)=5$ with nine calls. In general $g(n)=n$: the first line covers $n=0,1$. For $n\ge2$, the induction hypothesis gives $g(\lfloor n/2\rfloor)+g(n-\lfloor n/2\rfloor)=n$. For $n\ge1$, $T(n)=2n-1$: $T(1)=1$; for $n\ge2$, set $k=\lfloor n/2\rfloor$ and get $1+(2k-1)+(2(n-k)-1)=2n-1$. The subarguments decrease, so the recursion terminates.</p>
+<p>Scoring: 1 point for value and call count, 3 for the postcondition and proof, 2 for the general call count and termination.</p>
+<p class="small">Written by StudyHub.</p>
 </div></details>
 
 <h2 id="summary">Summary: what to keep from lesson 7</h2>
@@ -912,7 +910,7 @@ int g(int n) {
 <p>Also on the <a class="xl" href="skipped.html#informatik">skip list</a>.</p>
 <ul>
   <li><strong>Bit strings up to length n</strong> (Code Expert Exercise 7, Task 2). Priority: medium. A recursion that returns a vector of strings; good practice after coding task 4.</li>
-  <li><strong>The BNF and EBNF tasks of the old exams</strong> (every IFMP exam 2015–2018). Priority: low. Grammars and their recursive parsers are not part of this year's script; skip these tasks when you practise with old exams.</li>
+  <li><strong>The BNF and EBNF</strong> (every IFMP exam 2015–2018). Priority: low. Grammars and their recursive parsers are not part of this year's script; skip these tasks when you practise with old exams.</li>
   <li><strong>Dynamic programming</strong> (named on p. 132–133). Priority: low. "Not further discussed here"; a topic of the algorithms course.</li>
 </ul>
 <p><strong>Next:</strong> <a class="xl" href="inf-08.html">lesson 8</a>, number representations: how the golem stores integers in binary, negative numbers, and what floating point numbers really are.</p>

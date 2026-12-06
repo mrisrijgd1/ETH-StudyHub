@@ -318,8 +318,9 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
   <div><dt>In der Vorlesung</dt><dd>Vorlesung 7, zweiter Teil (Folienkapitel 12 „Recursion I“), und Vorlesung 9 (Folienkapitel 14 „Recursion II“). Code Expert <strong>Übung 7</strong> (Analyse rekursiver Funktionen, Bitfolgen, Trapeze, Pascalsches Dreieck, Palindrome) und <strong>Übung 8</strong> (Rekursion II).</dd></div>
 </dl>
 
-<div class="exam"><span class="label">Warum das für die Prüfung wichtig ist</span>
-<p>Jede hier betrachtete schriftliche Prüfung von 2015 bis 2018 hatte eine Rekursionsaufgabe, oft mit zwei Fragen: Was gibt dies aus? Und: Gib eine Nachbedingung an, welche die Funktion vollständig beschreibt. Januar 2017, Aufgabe 6, und August 2017, Aufgabe 5, sind solche Aufgaben (je 8 Punkte); Januar 2016, Aufgabe 3, zählt die Aufrufe einer rekursiven Funktion (8 Punkte); Januar 2018, Aufgabe 4, verlangt PRE und POST (6 Punkte). Am Computer werden rekursive Funktionen direkt verlangt: Das Pascalsche Dreieck (August 2023) und der rekursive Palindromtest (August 2020) sind Programmieraufgaben auf dieser Seite.</p></div>
+<div class="exam"><span class="label">Warum das wichtig ist</span>
+<p>Nenne den Basisfall und zeige, wie jeder Aufruf ihm näherkommt. Verfolge einen kleinen rekursiven Aufruf.</p>
+</div>
 
 <div class="box"><h3 id="recap">Rückblick auf <a class="xl" href="inf-06.html">Lektion 6</a> (5 Minuten)</h3>
 <p>Ein <code>char</code> ist eine kleine ganze Zahl (ASCII); ein <code>std::string</code> ist eine Reihe davon. Und aus <a class="xl" href="inf-04.html#s3-calls">Lektion 4</a>: Jeder Aufruf erhält eine neue Tabelle, eigene Kopien der Wertparameter und seinen Frame auf dem Aufrufstapel. Der letzte Punkt ist der Schlüssel zu dieser Lektion. Prüfe dich:</p>
@@ -880,20 +881,17 @@ und lässt sich eins zu eins übersetzen:</p>
 <p class="small">Von StudyHub erstellt.</p>
 </div></details>
 
-<h3 id="exam-challenge-3">Aufgabe 3: Rekursive Verträge und Aufrufzahlen herleiten · 10 Punkte</h3>
-<p>Berechne für nichtnegative n&lt;=1000 die Werte f(13), g(5) und die Anzahl der Aufrufe jeder Auswertung einschliesslich Basisfällen. Gib für jede Funktion eine präzise Nachbedingung für alle erlaubten n an und beweise sie durch Induktion. Gib für g auch eine Formel für die Gesamtzahl der Aufrufe für n&gt;=1 an.</p>
-<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int f(int n) {
-  if (n==0) return 0;
-  return n%2 + f(n/2);
-}
-int g(int n) {
+<h3 id="exam-challenge-3">Aufgabe 3: Rekursion mit zwei Teilaufrufen · 6 Punkte</h3>
+<p>Berechne für ganzzahlige $0\le n\le1000$ den Wert von <code>g(5)</code> und zähle alle Aufrufe, auch die Basisfälle. Formuliere die Nachbedingung, beweise sie durch starke Induktion und bestimme die Aufrufzahl für $n\ge1$.</p>
+<pre class="code" style="min-width:0;max-width:100%;overflow-x:auto"><code>int g(int n) {
   if (n&lt;2) return n;
   return g(n/2) + g(n-n/2);
 }</code></pre>
-<details><summary>Lösung (10 Punkte)</summary><div style="min-width:0">
-<p><em>Rahmen:</em> Bei f wird das niederwertigste Binärbit entfernt; bei g sind beide positiven Teilargumente kleiner und ergeben zusammen n.</p>
-<p>f(13)=3 (binär 1101); die Argumente 13,6,3,1,0 ergeben 5 Aufrufe. POST: f zählt die gesetzten Bits von n; der Basisfall ist 0 und n%2 trägt das entfernte Bit bei. g(5)=5; g(n)=n durch starke Induktion, da beide kleineren Argumente zusammen n ergeben, mit Basisfällen 0 und 1. Für n&gt;=1 gilt die Aufrufzahl T(n)=2n-1: T(1)=1; T(n)=1+2floor(n/2)-1+2(n-floor(n/2))-1=2n-1. Somit benötigt g(5) 9 Aufrufe. Sinkende Argumente beweisen die Terminierung. (2 Punkte Ausgaben/Aufrufzahlen; 3 Vertrag/Beweis f; 3 Vertrag/Beweis g; 2 Formel/Terminierung.)</p>
-<p class="small">StudyHub-Aufgabe, angelehnt an IFMP Januar 2017, Aufgabe 6.</p>
+<details><summary>Lösung (6 Punkte)</summary><div style="min-width:0">
+<p><em>Rahmen:</em> Für $n\ge2$ sind beide Teilargumente positiv, kleiner als $n$ und ergeben zusammen $n$.</p>
+<p>$g(5)=5$ und es gibt neun Aufrufe. Allgemein liefert $g(n)=n$: Für $n=0,1$ folgt das aus der ersten Zeile. Für $n\ge2$ ergibt die Induktionsannahme $g(\lfloor n/2\rfloor)+g(n-\lfloor n/2\rfloor)=n$. Für $n\ge1$ gilt $T(n)=2n-1$: $T(1)=1$; für $n\ge2$ setzt du $k=\lfloor n/2\rfloor$ und erhältst $1+(2k-1)+(2(n-k)-1)=2n-1$. Die Teilargumente werden kleiner, also terminiert die Rekursion.</p>
+<p>Wertung: 1 Punkt für Wert und Aufrufzahl, 3 für Nachbedingung und Beweis, 2 für die allgemeine Aufrufzahl und die Terminierung.</p>
+<p class="small">Von StudyHub erstellt.</p>
 </div></details>
 
 <h2 id="summary">Zusammenfassung: Das Wichtigste aus Lektion 7</h2>
