@@ -22,10 +22,14 @@ if (location.protocol === 'https:' && location.hostname !== 'study-hub.ch') wind
 <script defer src="assets/account.js?v=dc1205"></script>
 </body>
 </html>
-<script src="planner/engine.js?v=yt1129"></script>
+<script src="planner/review-schedule.js?v=calendar3"></script>
+<script src="planner/engine.js?v=calendar3"></script>
+<script src="planner/activities.js?v=1"></script>
+<script src="planner/sources.js?v=2"></script>
 </body>
 </html>
 <style>
+.ordered-plan .day .sess time{display:none}.ordered-plan .day .sess{grid-template-columns:1fr}
 /* Layout: one centred working column (max 760px), sticky module rail on top, calendar as a full-screen sheet. */
 :root{
   --bg:#f7f8fa; --surface:#ffffff; --ink:#21242c; --muted:#5b616e; --line:#e1e5ec; --soft:#eef3fd;
@@ -218,6 +222,18 @@ table.res td.n{text-align:right;font-family:var(--f-mono)}
 .sess ul{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
 .sess .links{font-size:13px;margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
 .sess .links a{color:var(--accent)}
+.source-editor,.source-form,.source-rows,.source-row,.source-field{display:grid;gap:8px;min-width:0}
+.source-editor .mat,.source-summary,.source-part,.source-review{overflow-wrap:anywhere}
+.source-editor .mat>.btn{justify-self:start}
+.source-row{border:1px solid var(--line);border-radius:8px;padding:8px;margin:0}
+.source-field input:not([type=checkbox]),.source-field select{width:100%;min-width:0;box-sizing:border-box}
+.source-field:has(input[type=checkbox]){display:flex;align-items:start}
+.source-part .source-field{display:block}
+.source-part input[type=file]{max-width:100%}
+.source-review{padding:8px 0}
+.source-viewer{width:min(54rem,calc(100% - 24px));max-height:calc(100% - 24px);box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.source-viewer::backdrop{background:#0008}
+.source-viewer canvas{max-width:100%;height:auto;display:block}
 @media (max-width:520px){.sess{grid-template-columns:1fr;gap:2px}}
 .weeks{display:grid;gap:4px;margin-top:8px}
 .wk{display:grid;grid-template-columns:110px 1fr 56px;gap:10px;align-items:center;font-size:13px}
@@ -332,9 +348,8 @@ html body #app.questionnaire{max-width:760px}
 "use strict";
 /* ---------- data ---------- */
 let PROG=null,SUBJ=[],CH={};
-const PROG_URL="planner/data/hs26-mathphys-bsc-1.json?v=src1129";
+const PROG_URL="planner/data/hs26-mathphys-bsc-1.json?v=calendar3";
 let PREFILL={ana:{},phy:{},inf:{}}; // chapters marked done on StudyHub start at 3; the student changes them
-const PAST={ana:["HS 2025","FS 2025","HS 2024","FS 2024","HS 2023","FS 2023","HS 2022"],phy:["HS 2025","HS 2024","HS 2023","HS 2022","HS 2021","HS 2020","HS 2019"],inf:["HS 2025","HS 2024","HS 2023","HS 2022"]};
 const STRUG={ana:["epsilon-delta proofs","supremum arguments","sequences and limits","series and convergence tests","Taylor","integration techniques","differential equations"],
  phy:["setting up equations","free-body diagrams","energy and momentum","rotation and moment of inertia","oscillations","thermodynamics","units and estimates"],
  inf:["writing code by hand","tracing code","recursion","pointers and memory","number representation","choosing containers","exam time pressure"]};
@@ -343,15 +358,15 @@ const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const START_H=7, END_H=23, ROWS=(END_H-START_H)*2;
 const TODAY=(()=>{const d=new Date();d.setHours(0,0,0,0);return new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7));})(); // Monday of this week
 let LAST=new Date(2027,1,19),LECT_END=new Date(2026,11,18);
-const TODAY_ISO=(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");})();
+const TODAY_ISO=PlannerActivities.clock.format(Date.now()).slice(0,10);
 
 /* ---------- state ---------- */
 const S={a:{},why:{},visits:{},cur:"intro",cal:{boxes:[],skips:{},events:{},rest:{},opened:0,done:false},imported:0,plan:null,user:null,saved:null,status:""};
 let boxId=1;
-const MODS=["A","B","C","D","E","F","G","H","I","J"];
-const TITLES={A:"Welcome and consent",B:"Programme and exams",C:"Goals and motivation",D:"Where you stand",E:"Your calendar",F:"Your biorhythm",G:"How you study now",H:"How you want the plan",I:"Ways of working that help",J:"Anything else, and review",K:"Calibration after the trial days"};
-const WHY={A:"We only store what you agree to here, on StudyHub's own server in Switzerland. Without consent nothing is saved.",
- B:"Your exams set the hard deadlines. Weights and bonuses decide where extra time pays off most.",
+const MODS=["A","B","C","D","R","E","F","G","H","I","J"];
+const TITLES={R:"Movement and recovery",A:"Welcome and consent",B:"Programme and exams",C:"Goals and motivation",D:"Where you stand",E:"Your calendar",F:"Your biorhythm",G:"How you study now",H:"How you want the plan",I:"Ways of working that help",J:"Anything else, and review",K:"Calibration after the trial days"};
+const WHY={R:"Choose optional activities. The calendar checks the time before you accept.",A:"We only store what you agree to here, on StudyHub's own server in Switzerland. Without consent nothing is saved.",
+ B:"Confirmed exams set deadlines. Your priority order helps choose between subjects.",
  C:"Your goals decide how deep the plan goes, and they let the planner check each week whether you are on track.",
  D:"Your ratings decide where your time goes: weaker chapters get more. Nothing here is a test or graded.",
  E:"The plan only uses time you leave free. You never have to say what a blocked slot is for.",
@@ -396,12 +411,13 @@ function rail(){
 }
 
 function head(m){
+ const title=m==="R"?sl("Movement and recovery","Bewegung und Erholung"):TITLES[m];
  const id="why_"+m;
  const btn=el("button",{type:"button",class:"why-btn","aria-expanded":"false","aria-controls":id,"aria-label":"Why we ask"},"?");
- const why=el("p",{class:"why",id:id,hidden:true},WHY[m]);
+ const why=el("p",{class:"why",id:id,hidden:true},m==="R"?sl(WHY.R,"Wähle freiwillig Aktivitäten. Der Kalender prüft die verfügbare Zeit vor der Annahme."):WHY[m]);
  btn.onclick=()=>{why.hidden=!why.hidden;btn.setAttribute("aria-expanded",String(!why.hidden));if(!why.hidden)S.why[m]=(S.why[m]||0)+1;};
  return el("header",{class:"questionnaire-head"},
-  el("div",{class:"questionnaire-title"},el("h1",null,TITLES[m]),btn),
+  el("div",{class:"questionnaire-title"},el("h1",null,title),btn),
   el("p",{class:"questionnaire-step"},"Step "+(MODS.indexOf(m)+1)+" of "+MODS.length),
   why);
 }
@@ -423,7 +439,7 @@ const SC={};
 SC.intro=()=>{const signed=!!S.user;return [
  el("h1",null,"Your study plan for the Basisprüfung"),
  el("div",{class:"row",style:"margin:12px 0 20px"},el("button",{type:"button",class:"btn",onclick:()=>go(S.visits.A?"J":"A")},S.visits.A?"Continue the questionnaire":"Start")),
- el("p",{class:"lead"},"Ten short modules, about 20 minutes, then StudyHub makes a day-by-day plan up to your last exam: which chapter, which kind of task, mock exams, rest days. You can pause after any module. You're done when you see your plan for today."),
+ el("p",{class:"lead"},"Eleven short modules, about 20 minutes, then StudyHub makes a day-by-day plan up to your last exam: which chapter, which kind of task, mock exams, rest days. You can pause after any module. You're done when you see your plan for today."),
  el("p",{class:"note"},"Your plan is made by fixed rules from your answers, your calendar and the exam topics. No AI is used to create it."),
  plannerTools("pl-intro-tools"),
  el("div",{class:"q"},el("div",{class:"t"},signed?"Signed in":"Not signed in"),
@@ -439,7 +455,7 @@ SC.A=()=>{const warn=el("p",{class:"note",hidden:true,tabindex:"-1",style:"color
  q("A1","Storing your planner data",cb("A1","I agree that StudyHub stores my planner data on its own server in Switzerland, so it can make and adjust my plan.","You can export or delete everything at any time."),null),
  q("A2","Optional parts (all off by default)",el("div",null,cb("A2_sleep","Sleep and energy questions"),cb("A2_ways","Ways of working that help (for example shorter blocks, or ADHD or dyslexia if you want to mention it)"),cb("A2_text","Free-text answers")),"Without a tick, the matching questions are hidden."),
  q("A3","Educational research (optional, off by default)",cb("A3","Yes, my planner data may be used anonymised for future educational research.",RESEARCH_HINT),null),
- q("A4","Language",chipsSingle("A4",["English","Deutsch"]),"The test version is in English only. German follows."),
+ q("A4","Language",chipsSingle("A4",["English","Deutsch"]),"Movement, recovery, source selection and card controls are available in German. The original questionnaire is in English."),
  warn, nav(null,"B","Next",()=>{if(!get("A1")){warn.hidden=false;warn.focus();return false;}return true;})];};
 
 SC.B=()=>{const rep=el("div");const showRep=()=>{rep.textContent="";if(SUBJ.some(s=>get("B3_"+s.k)==="Repeat"))rep.append(q("B4","What went wrong last time?",chipsMulti("B4",["ran out of time","proofs","computations","exam nerves","didn't study enough","other"])));};
@@ -447,20 +463,20 @@ SC.B=()=>{const rep=el("div");const showRep=()=>{rep.textContent="";if(SUBJ.some
  q("B1","Programme and semester",chipsSingle("B1",["Mathematik BSc, 1st semester","Physik BSc, 1st semester"])),
  q("B2","Subjects examined this session",el("div",null,el("div",{class:"chips"},SUBJ.map(s=>el("span",{class:"chip","aria-pressed":"true"},s.n))),el("p",{class:"note"},"First Basisprüfung, the same for Mathematics and Physics. Filled in from the programme; tell us in the chat if this is wrong."))),
  q("B3","First attempt or repeat?",perSubj(s=>chipsSingle("B3_"+s.k,["First attempt","Repeat"],showRep))),rep,
- q("B5","Exam dates, if you know them",perSubj(s=>{const d=el("input",{type:"date",min:"2027-01-25",max:"2027-02-19",oninput:e=>set("B5_"+s.k,e.target.value)});d.value=get("B5_"+s.k,"");return el("div",{class:"row"},d,el("span",{class:"note"},"or leave empty if not known yet"));}),"The session runs from 25 Jan to 19 Feb 2027. Until you know your dates, the plan aims for the start of the session."),
+ q("B5","Exam dates, if you know them",perSubj(s=>{const d=el("input",{type:"date",min:PROG.exam_session.from,max:PROG.exam_session.to,oninput:e=>set("B5_"+s.k,e.target.value)});d.value=get("B5_"+s.k,"");return el("div",{class:"row"},d,el("span",{class:"note"},"or leave empty if not known yet"));}),"The session runs from 25 Jan to 19 Feb 2027. Until you know your dates, the plan aims for the start of the session."),
  q("B6","Exam mode (please check)",el("div",null,...SUBJ.map(s=>el("p",{style:"margin:4px 0"},el("b",null,s.n+": "),"written, "+s.min+" min, "+s.aids)),chipsSingle("B6",["Looks right","Something is wrong"])),"Filled in from the exam map."),
- q("B7","Semester bonus already earned",perSubj(s=>s.k==="inf"?el("span",{class:"note"},"no bonus in this course"):chipsSingle("B7_"+s.k,["none","some","full +0.25","don't know"])),"Each subject counts once. The block passes with an average of at least 4.0, and a weak grade can be balanced within the block."),
+ q("B7","Semester bonus already earned",perSubj(s=>s.k==="inf"?el("span",{class:"note"},"no bonus in this course"):chipsSingle("B7_"+s.k,["none","some","full +0.25","don't know"])),"This field is for reference. Each subject counts once. The block passes with an average of at least 4.0, and a weak grade can be balanced within the block."),
  q("B8","Which subject do you want to secure most? Put them in order",rankList()),
- q("B9","Will you attend a PVK (exam preparation course)?",perSubj(s=>chipsSingle("B9_"+s.k,["yes","no","not sure"])),"PVK days become fixed blocks in your calendar."),
+ q("B9","Will you attend a PVK (exam preparation course)?",perSubj(s=>chipsSingle("B9_"+s.k,["yes","no","not sure"])),"Add actual course times in the calendar. After a course, check in with the chapters you covered."),
  nav("A","C")];showRep();return out;};
 
-function rankList(){const id="B8";if(!get(id))set(id,SUBJ.map(s=>s.n));const ol=el("ol");const draw=()=>{ol.textContent="";get(id).forEach((n,i)=>{ol.append(el("li",null,el("span",{style:"flex:1"},n),el("button",{type:"button",class:"btn small ghost","aria-label":"Move "+n+" up",disabled:i===0,onclick:()=>{const v=get(id).slice();[v[i-1],v[i]]=[v[i],v[i-1]];set(id,v);draw();}},"Up"),el("button",{type:"button",class:"btn small ghost","aria-label":"Move "+n+" down",disabled:i===2,onclick:()=>{const v=get(id).slice();[v[i+1],v[i]]=[v[i],v[i+1]];set(id,v);draw();}},"Down")));});};draw();return el("div",{class:"rank"},ol);}
+function rankList(){const id="B8";if(!get(id))set(id,SUBJ.map(s=>s.n));const ol=el("ol");const draw=()=>{ol.textContent="";get(id).forEach((n,i)=>{ol.append(el("li",null,el("span",{style:"flex:1"},n),el("button",{type:"button",class:"btn small ghost","aria-label":"Move "+n+" up",disabled:i===0,onclick:()=>{const v=get(id).slice();[v[i-1],v[i]]=[v[i],v[i-1]];set(id,v);set("B8_explicit",true);draw();}},"Up"),el("button",{type:"button",class:"btn small ghost","aria-label":"Move "+n+" down",disabled:i===2,onclick:()=>{const v=get(id).slice();[v[i+1],v[i]]=[v[i],v[i+1]];set(id,v);set("B8_explicit",true);draw();}},"Down")));});};draw();return el("div",{class:"rank"},ol);}
 
 SC.C=()=>{const grades=["4.0","4.25","4.5","4.75","5.0","5.25","5.5","5.75","6.0"];
  return [head("C"),
  q("C1","Your overall goal for this exam session",chipsSingle("C1",["pass safely","a good grade","a top grade"])),
  q("C2","Target grade per subject",perSubj(s=>{const sel=el("select",{"aria-label":"Target grade "+s.n,onchange:e=>set("C2_"+s.k,e.target.value)},el("option",{value:""},"choose"),grades.map(g=>el("option",{value:g},g)));sel.value=get("C2_"+s.k,"");return sel;})),
- q("C3","Your goal per subject, in one sentence",perSubj(s=>text("C3_"+s.k,s.k==="ana"?"e.g. I can do every computation without notes":s.k==="phy"?"e.g. I can set up the equations for any mechanics problem":"e.g. I can write a recursive function by hand")),"Optional, but it helps the weekly check."),
+ opt("text")?q("C3","Your goal per subject, in one sentence",perSubj(s=>text("C3_"+s.k,s.k==="ana"?"e.g. I can do every computation without notes":s.k==="phy"?"e.g. I can set up the equations for any mechanics problem":"e.g. I can write a recursive function by hand")),"Optional private note."):null,
  q("C4","How confident are you right now?",perSubj(s=>scale("C4_"+s.k,"very unsure","very confident"))),
  opt("text")?q("C5","Why does this exam session matter to you?",text("C5","optional",true)):null,
  q("C6","A good Lernphase, looking back on 1 February, means …",chipsMulti("C6",["all material seen twice","did all past exams","kept my sport","slept well","stayed calm","other"])),
@@ -480,10 +496,191 @@ SC.D=()=>{const tabs=el("div",{class:"tabs",role:"tablist"});const pane=el("div"
  q("D2","Which aspects do you struggle with and want to focus on?",el("div",null,...SUBJ.map(s=>el("div",{style:"margin-top:8px"},el("div",{style:"font-weight:500;font-size:14px;margin-bottom:4px"},s.n),chipsMulti("D2_"+s.k,STRUG[s.k])))),"Weaker chapters and these aspects get more time."),
  q("D3","How do you handle proofs right now? (Analysis I)",chipsSingle("D3",["I can't follow them yet","I learn them line by line","I understand the idea and can rebuild them","I can write my own"])),
  q("D4","How many Serien have you solved this semester?",perSubj(s=>chipsSingle("D4_"+s.k,["almost all","about half","few"]))),
- q("D5","Which past exams have you already done?",el("div",null,...SUBJ.map(s=>el("div",{style:"margin-top:8px"},el("div",{style:"font-weight:500;font-size:14px;margin-bottom:4px"},s.n),chipsMulti("D5_"+s.k,PAST[s.k])))),"These will not come back as full mock exams."),
+ q("D5","Which past exams have you already done?",el("div",null,...SUBJ.map(s=>el("div",{style:"margin-top:8px"},el("div",{style:"font-weight:500;font-size:14px;margin-bottom:4px"},s.n),chipsMulti("D5_"+s.k,(PROG.subjects.find(x=>x.k===s.k).mocks.papers||[]))))),"These will not come back as full mock exams."),
  q("D6","How do you want to split your study time?",sliders,"Starts from a suggestion based on exam weight and your ratings."),
- q("D7","Any doubts or questions about a subject, however small?",perSubj(s=>text("D7_"+s.k,"optional")),"Writing down doubts helps us plan. Nothing here is graded."),
- nav("C","E")];};
+ opt("text")?q("D7","Any doubts or questions about a subject, however small?",perSubj(s=>text("D7_"+s.k,"optional")),"A private note. The planner does not interpret what you write."):null,
+ nav("C","R")];};
+
+function movementPreferences(){
+ const p=get("movement",{}), box=el("div");
+ function write(key,value){set("movement",{...get("movement",{}),[key]:value});}
+ function checks(key,values){
+  const group=el("div",{class:"chips"});
+  for(const value of values){
+   const b=el("button",{type:"button",class:"chip","aria-pressed":String((p[key]||[]).includes(value)),onclick:()=>{
+    const list=get("movement",{})[key]||[];const next=list.includes(value)?list.filter(v=>v!==value):[...list,value];
+    write(key,next);b.setAttribute("aria-pressed",String(next.includes(value)));
+   }},value);group.append(b);
+  }
+  return group;
+ }
+ function input(title,node){return el("label",{class:"check"},title,node);}
+ function toggle(key,title,def){
+  const cb=el("input",{type:"checkbox",onchange:()=>write(key,cb.checked)});cb.checked=p[key]??def;
+  return input(title,cb);
+ }
+ const travel=el("input",{type:"number",min:0,max:120,step:1,value:p.travel??15,onchange:()=>{if(travel.checkValidity()&&travel.value!=="")write("travel",travel.valueAsNumber);}});
+ const name=el("input",{maxlength:60,placeholder:sl("e.g. winter walking","z. B. Winterwandern")});
+ const minutes=el("input",{type:"number",min:5,max:240,value:30});
+ const journey=el("input",{type:"number",min:0,max:120,value:0});
+ const hard=el("input",{type:"checkbox",checked:true});
+ const own=el("div"), status=el("p",{role:"status"});
+ function ownList(){
+  own.replaceChildren(...(get("movement",{}).own||[]).map((x,i)=>el("div",{class:"row"},x.name+" · "+x.minutes+" min",
+   el("button",{type:"button",class:"btn ghost small",onclick:()=>{write("own",get("movement").own.filter((_,j)=>j!==i));ownList();}},sl("Remove","Entfernen")))));
+ }
+ ownList();
+ box.append(q("R1",sl("Sports you like","Sportarten, die du magst"),checks("sports",PlannerActivities.sports)),
+  q("R2",sl("Preferred sports centres","Bevorzugte Sportanlagen"),checks("centres",PlannerActivities.centres)),
+  q("R3",sl("Travel to an ASVZ session","Anreise zum ASVZ-Angebot"),input(sl("Minutes each way","Minuten pro Weg"),travel)),
+  q("R4",sl("Your own activities","Eigene Aktivitäten"),el("div",null,own,input(sl("Activity name","Name der Aktivität"),name),
+   input(sl("Duration in minutes","Dauer in Minuten"),minutes),input(sl("Travel minutes each way","Wegzeit in Minuten pro Richtung"),journey),
+   input(sl("Strenuous activity","Anstrengende Aktivität"),hard),
+   el("button",{type:"button",class:"btn small",onclick:()=>{
+    if(!name.value.trim()||!minutes.checkValidity()||!journey.checkValidity()||!Number.isInteger(minutes.valueAsNumber)||!Number.isInteger(journey.valueAsNumber)){status.textContent=sl("Enter a name, duration and travel time.","Gib einen Namen, eine Dauer und eine Wegzeit ein.");return;}
+    write("own",[...(get("movement",{}).own||[]),{name:name.value.trim(),minutes:+minutes.value,travel:+journey.value,strenuous:hard.checked}]);
+    name.value="";status.textContent="";ownList();
+   }},sl("Add preference","Vorliebe hinzufügen")),status)),
+  q("R5",sl("Recovery suggestions","Vorschläge für die Erholung"),el("div",null,toggle("walk",sl("Short walks","Kurze Spaziergänge"),(get("F6",[]).includes("short walk")||get("F8",[]).includes("time outside"))),toggle("quiet",sl("Quiet breaks","Ruhige Pausen"),true))),
+  manualAsvzEditor(p,write));
+ return box;
+}
+function manualAsvzEditor(p,write){
+ const x=p.session||{};
+ const field=(en,de,i)=>{const label=sl(en,de);i.setAttribute("aria-label",label);return el("label",{class:"check"},label,i);};
+ const select=(values,val)=>{const n=el("select",null,values.map(v=>el("option",{value:v},v)));n.value=val||values[0];return n;};
+ const sport=select(PlannerActivities.sports,x.sport),centre=select(PlannerActivities.centres,x.centre);
+ const name=el("input",{maxlength:90,value:x.name||""}),url=el("input",{type:"url",value:x.url||""});
+ const date=el("input",{type:"date",value:x.date||"",min:TODAY_ISO,max:iso(LAST)});
+ const time=v=>el("input",{type:"time",value:Number.isInteger(v)?PlannerEngine._.hm(v):""});
+ const start=time(x.from),end=time(x.to),status=el("input",{maxlength:140,value:x.status||""});
+ const lotteryFrom=el("input",{type:"datetime-local",value:x.lotteryFrom||""}),lotteryTo=el("input",{type:"datetime-local",value:x.lotteryTo||""});
+ const checked=el("input",{type:"checkbox"}),msg=el("p",{role:"status"});
+ return el("details",{class:"q"},el("summary",null,sl("Copy a session from the ASVZ timetable","Angebot aus dem ASVZ-Sportfahrplan übernehmen")),
+  el("p",null,sl("Check eligibility, times, registration and any lottery on the official session page. StudyHub has no live availability feed.","Prüfe Teilnahmeberechtigung, Zeit, Einschreibung und eine allfällige Lotterie auf der offiziellen Angebotsseite. StudyHub hat keine Live-Auskunft zu freien Plätzen.")," ",
+   el("a",{href:"https://asvz.ch/426-sportfahrplan",target:"_blank",rel:"noreferrer"},sl("Official timetable","Offizieller Sportfahrplan"))),
+  field("Sport","Sportart",sport),field("Centre","Sportanlage",centre),field("Official session name","Offizieller Angebotsname",name),
+  field("Official session or signup link","Offizieller Angebots- oder Einschreibelink",url),field("Date","Datum",date),
+  field("Starts (Zurich)","Beginn (Zürich)",start),field("Ends (Zurich)","Ende (Zürich)",end),
+  field("Signup status or lottery window shown (optional)","Angezeigter Einschreibestatus oder Lotteriezeitraum (optional)",status),
+  field("Official lottery opens (optional, Zurich)","Offizieller Lotteriebeginn (freiwillig, Zürich)",lotteryFrom),
+  field("Official lottery closes (optional, Zurich)","Offizielles Lotterieende (freiwillig, Zürich)",lotteryTo),
+  field("I checked this session on ASVZ","Ich habe dieses Angebot beim ASVZ geprüft",checked),msg,
+  el("button",{type:"button",class:"btn small",onclick:()=>{
+   const session={checked:checked.checked,checkedAt:new Date().toISOString(),sport:sport.value,centre:centre.value,name:name.value,url:url.value,date:date.value,from:PlannerEngine._.toMin(start.value),to:PlannerEngine._.toMin(end.value),status:status.value,lotteryFrom:lotteryFrom.value,lotteryTo:lotteryTo.value};
+   if(!date.checkValidity()||!PlannerActivities.manualSession(session)){msg.textContent=sl("Check the official link, date, name and times, then confirm.","Prüfe offiziellen Link, Datum, Name und Zeiten und bestätige die Angaben.");return;}
+   write("session",session);msg.textContent=sl("Saved for the calendar to check. Choose Accept there if it fits.","Zur Prüfung im Kalender gespeichert. Wähle dort «Annehmen», wenn es passt.");
+  }},sl("Save verified session","Geprüftes Angebot speichern")));
+}
+SC.R=()=>[head("R"),movementPreferences(),nav("D","E")];
+function activityContext(){
+ const options=replanOptions();
+ const plan=PlannerEngine.makePlan(PROG,S.a,S.cal,options);
+ return {programme:PROG,answers:S.a,calendar:S.cal,previous:S.plan,plan,now:Date.now()};
+}
+function activityTitle(x){const de={"Walk":"Spaziergang","Quiet break":"Ruhige Pause","Fresh air":"Frische Luft","Snack break":"Verpflegungspause","Conversation break":"Gesprächspause","Stretching":"Dehnen","Music break":"Musikpause","Rest":"Ausruhen","Phone break":"Handypause","Time with friends":"Zeit mit Freunden","Hobby break":"Hobbypause","Cooking break":"Kochpause"};
+ return ["quiet","walk","recovery"].includes(x.kind)?sl(x.name,de[x.name]||x.name):x.name;}
+function activityParts(x){
+ const label=activityTitle(x),parts=[[x.from,x.to,label]];
+ if(x.travel)parts.unshift([x.from-x.travel,x.from,sl("Travel to ","Hinweg zu ")+label]);
+ if(x.travel)parts.push([x.to,x.to+x.travel,sl("Return from ","Rückweg von ")+label]);
+ return parts;
+}
+function activityPanel(initial){
+ const panel=el("div",{class:"q"}), picker=el("input",{type:"date",min:TODAY_ISO,max:iso(LAST),value:initial||get("movement",{}).session?.date||TODAY_ISO});
+ const body=el("div"),status=el("p",{role:"status"});
+ function refresh(){
+  body.replaceChildren();if(!picker.value||!picker.checkValidity())return;
+  const ctx=activityContext(), day=picker.value;
+  const options=PlannerActivities.suggestions(ctx,day);
+  for(const x of (S.cal.activities||[]).filter(x=>x.date===day)){
+   const card=el("div",{class:"tip"},el("strong",null,activityTitle(x)),el("p",null,activityParts(x).map(([a,b,n])=>PlannerEngine._.hm(a)+"–"+PlannerEngine._.hm(b)+" "+n).join(" · ")));
+   if(x.kind==="asvz"){
+    const cb=el("input",{type:"checkbox",onchange:()=>{x.remind=cb.checked;x.optedAt=Date.now();persist();refresh();}});
+    cb.checked=!!x.remind;cb.disabled=PlannerActivities.zurichInstant(x.date,x.from)<=Date.now();
+    card.append(el("p",null,el("a",{href:x.url,target:"_blank",rel:"noreferrer"},sl("Official signup","Offizielle Einschreibung"))," · ",x.status?sl("Manually checked","Manuell geprüft")+(x.checkedAt?" ("+PlannerActivities.clock.format(new Date(x.checkedAt))+")":"")+": "+x.status:sl("Signup status unknown","Einschreibestatus unbekannt")),
+     x.lottery?el("p",{class:"note"},sl("Copied lottery window: ","Übernommener Lotteriezeitraum: ")+PlannerActivities.clock.format(x.lottery.from)+" – "+PlannerActivities.clock.format(x.lottery.to)+" (Europe/Zurich)"):null,
+     el("label",{class:"check"},cb,sl("In-app reminder 24 hours before the start","Erinnerung im Planer 24 Stunden vor Beginn")),reminderLine(x));
+    if(x.lottery && x.lottery.from<PlannerActivities.zurichInstant(x.date,x.from)-86400000 && Date.now()<x.lottery.to){
+     const early=el("input",{type:"checkbox",onchange:()=>{x.lotteryOpt=early.checked;persist();refresh();}});early.checked=!!x.lotteryOpt;
+     card.append(el("label",{class:"check"},early,sl("Also remind me when the earlier lottery opens (in app)","Auch beim früheren Lotteriebeginn im Planer erinnern")));
+    }
+   }
+   const undo=el("button",{type:"button",class:"btn small ghost",disabled:PlannerActivities.zurichInstant(day,x.from-x.travel)<=Date.now(),onclick:()=>{S.cal.activities=S.cal.activities.filter(y=>y.id!==x.id);persist();calDayK=day;setView("day",day);}},sl("Undo acceptance","Annahme rückgängig machen"));
+   card.append(undo);body.append(card);
+  }
+  if(!options.length)body.append(el("p",{class:"note"},sl("No other activity fits these hours and preferences.","Für diese Zeiten und Vorlieben passt keine weitere Aktivität.")));
+  options.forEach(x=>body.append(el("div",{class:"tip"},el("strong",null,activityTitle(x)),el("p",null,day+" · "+activityParts(x).map(([a,b,n])=>PlannerEngine._.hm(a)+"–"+PlannerEngine._.hm(b)+" "+n).join(" · ")),
+   el("button",{type:"button",class:"btn small",onclick:()=>{
+    if(!PlannerActivities.accept(activityContext(),x)){status.textContent=sl("This gap is no longer available.","Diese Lücke ist nicht mehr frei.");refresh();return;}
+    persist();calDayK=day;if(calMode!=="setup")setView("day",day);else {calMode="day";drawCal();}
+   }},x.replaces?sl("Accept reschedule","Verschiebung annehmen"):sl("Accept","Annehmen")))));
+ }
+ picker.onchange=refresh;panel.append(el("h3",null,sl("Movement and recovery","Bewegung und Erholung")),el("label",null,sl("Suggestion date ","Datum für Vorschläge "),picker),body,status);
+ refresh();return panel;
+}
+function reminderLine(x){
+ const r=PlannerActivities.reminder(x,Date.now());if(!r)return el("span");
+ const when=PlannerActivities.clock.format(r.due);
+ return el("p",{class:"note"},r.late?sl("The 24-hour point has passed. ","Der Zeitpunkt 24 Stunden vor Beginn ist vorbei. "):"",
+  sl("Session reminder: ","Angebotserinnerung: ")+when+" (Europe/Zurich). ",
+  sl("Shown while the plan is open. Check ASVZ for the signup or lottery window.","Im geöffneten Planer sichtbar. Prüfe die Einschreibe- oder Lotteriefrist beim ASVZ."));
+}
+function placeSuggestion(day){
+ if (!day?.sessions.length) return null;
+ const prefs=new Set(get("G4",[])), ways=opt("ways")?get("I1",[]):[];
+ if(ways.includes("quiet rooms"))prefs.add("quiet");
+ if(get("G5")==="mostly in a group")prefs.add("group work allowed");
+ const first=day.sessions[0], declared=S.cal.half?.[day.date+":"+halfOf(S.plan,first)]?.place;
+ if(declared)return el("p",{class:"note"},sl("Your study place: ","Dein Lernort: ")+declared);
+ if(!prefs.size)return null;
+ if(prefs.has("I study best at home"))return el("p",{class:"note"},sl("Suggested place for the first block: at home.","Vorschlag für den ersten Block: zu Hause."));
+ const weekday=["mon","tue","wed","thu","fri","sat","sun"][PlannerEngine._.dow(day.date)];
+ function score(p,opening){
+  const features={"quiet":p.noise?.includes("quiet"),"group work allowed":p.group_rooms,
+   "power and WiFi":p.wifi && p.wifi!=="none" && p.power && p.power!=="none","long opening hours":opening[1]>="20:00",
+   "coffee and food nearby":p.food?.length,"free of charge":p.cost==="free","seat I can reserve":p.booking?.url};
+  return [...prefs].reduce((sum,key)=>sum+(features[key]?1:0),0);
+ }
+ const candidates=PLACES.flatMap(p=>{
+  if(p.verification?.status!=="verified"||!["public","students","eth"].includes(p.access?.who))return [];
+  const opening=p.hours?.[weekday]?.find(([a,b])=>a<=first.from&&b>=first.to);
+  return opening?[{p,value:score(p,opening)}]:[];
+ }).filter(x=>x.value>0).sort((x,y)=>y.value-x.value||x.p.id.localeCompare(y.p.id));
+ if(!candidates.length)return null;
+ const pick=candidates[0].p;
+ return el("p",{class:"note"},sl("Suggested place for the first block: ","Vorschlag für den ersten Block: ")+pick.name+" · ",
+  el("button",{type:"button",class:"btn small ghost",onclick:()=>openMap(null,pick.name)},sl("Check the map","Auf der Karte prüfen")));
+}
+function studyPrompt(){
+ const box=el("div",{id:"study-prompt","aria-live":"polite"}), dateTime=PlannerActivities.clock.format(Date.now());
+ const now=dateTime.slice(-5),day=S.plan?.days.find(d=>d.date===dateTime.slice(0,10));
+ if(!day?.sessions.length || !get("H8") || get("H8")==="none")return box;
+ const current=day.sessions.find(s=>s.from<=now&&now<s.to);
+ if(get("H8")==="at the start of each block"&&current)box.append(el("p",{class:"banner"},current.from+" · "+current.title));
+ if(get("H8")==="once a day"&&now>=(get("H5")||"19:00")){
+  const tone=get("H7"),words=tone==="encouraging"?sl("One finished step counts. Choose what to keep for tomorrow.","Ein abgeschlossener Schritt zählt. Wähle, was du morgen beibehalten möchtest."):
+   tone==="direct, push me"?sl("Review today's work and choose tomorrow's first task.","Prüfe die heutige Arbeit und wähle die erste Aufgabe für morgen."):
+   sl("Review today's plan.","Prüfe den heutigen Plan.");
+  box.append(el("p",{class:"banner"},words," ",el("button",{type:"button",class:"btn small",onclick:()=>go("J")},sl("Review my answers","Antworten prüfen"))));
+ }
+ return box;
+}
+
+function activityReminders(){
+ const box=el("div",{id:"activity-reminders","aria-live":"polite"});
+ for(const x of S.cal.activities||[]){
+  const lottery=PlannerActivities.lotteryReminder(x,Date.now());
+  if(lottery?.phase==="due")box.append(el("div",{class:"banner"},activityTitle(x)," · ",sl("Copied lottery window is open until ","Übernommene Lotteriefrist läuft bis ")+PlannerActivities.clock.format(x.lottery.to)," ",el("a",{href:lottery.url,target:"_blank",rel:"noreferrer"},sl("Check ASVZ","Beim ASVZ prüfen"))));
+  const r=PlannerActivities.reminder(x,Date.now());
+  if(r?.phase==="due")box.append(el("div",{class:"banner"},activityTitle(x)," · ",x.date," ",PlannerEngine._.hm(x.from),reminderLine(x),
+   el("a",{href:r.url,target:"_blank",rel:"noreferrer"},sl("Open official signup","Offizielle Einschreibung öffnen"))));
+ }
+ return box;
+}
+function refreshActivityReminders(){const box=document.getElementById("activity-reminders");if(box)box.replaceWith(activityReminders());const prompt=document.getElementById("study-prompt");if(prompt)prompt.replaceWith(studyPrompt());}
+window.addEventListener("focus",refreshActivityReminders);
+setInterval(refreshActivityReminders,60000);
 
 SC.E=()=>{const st=el("p",{class:"note"},S.cal.done?"Calendar saved. You can open it again to change anything.":"Not filled in yet.");
  return [head("E"),
@@ -491,7 +688,7 @@ SC.E=()=>{const st=el("p",{class:"note"},S.cal.done?"Calendar saved. You can ope
  el("div",{class:"q"},el("div",{class:"t"},"Calendar"),st,el("div",{class:"row"},el("button",{type:"button",class:"btn",id:"questionnaire-calendar",onclick:e=>openCal(e.currentTarget)},S.cal.done?"Open calendar again":"Open calendar"))),
  q("E3","How do you follow each course?",perSubj(s=>chipsSingle("E3_"+s.k,["attend","recording","script only","StudyHub only"])),"If you don't attend, the lecture slot becomes study time."),
  q("E6","Most hours you can study in one day without losing quality",chipsSingle("E6",["4 h","6 h","8 h"]),"8 hours is the maximum the planner will ever plan."),
- nav("D","F")];};
+ nav("R","F")];};
 
 SC.F=()=>{const sleep=opt("sleep");const tp=(id,def)=>{const i=el("input",{type:"time",step:"900","aria-label":id,oninput:e=>{set(id,e.target.value);bar();}});i.value=get(id,def);if(get(id)===undefined)set(id,def);return i;};
  const barBox=el("div");const bar=()=>{const s=toMin(get("F5_s","08:30")),e=toMin(get("F5_e","18:00")),blk=+get("F5_b","50"),brk=blk>=90?20:blk>=50?10:5,lunch=toMin(get("F5_l","12:30")),lunchEnd=Math.max(lunch,toMin(get("F5_pm","13:30")));barBox.textContent="";if(e<=s+60){barBox.append(el("p",{class:"note"},"End must be after start."));return;}
@@ -506,7 +703,7 @@ SC.F=()=>{const sleep=opt("sleep");const tp=(id,def)=>{const i=el("input",{type:
  q("F4","When is your energy usually lowest?",chipsSingle("F4",["early morning","late morning","early afternoon","late afternoon","evening"])),
  q("F5","Your optimal study day",el("div",null,el("div",{class:"row"},"Morning from",tp("F5_s","08:30"),"to",tp("F5_l","12:30"),"Afternoon from",tp("F5_pm","13:30"),"to",tp("F5_e","18:00"),"Blocks",blk),barBox),"Your usual half-days. This becomes the template for every Lernphase day; you can change it later in the week view."),
  q("F6","What is a good break for you?",el("div",null,chipsMulti("F6",["short walk","fresh air","snack or coffee","talk to someone","stretching","music","lying down","phone or social media"]),el("div",{style:"margin-top:8px"},chipsSingle("F6_len",["5 min","10 min","15 min","30 min"])))),
- sleep?q("F7","How rested do you usually feel?",scale("F7","exhausted","well rested")):null,
+ sleep?q("F7","How rested do you usually feel?",scale("F7","exhausted","well rested"),sl("Optional reflection. Use sleep times or calendar rest days to reserve time.","Freiwillige Selbsteinschätzung. Trage Schlafenszeiten oder Ruhetage im Kalender ein, um Zeit zu reservieren.")):null,
  q("F8","How do you recharge best during the Lernphase?",chipsMulti("F8",["sport","time outside","friends","music or hobby","cooking","sleeping in","other"])),
  nav("E","G")];bar();return out;};
 function toMin(t){const [h,m]=(t||"0:0").split(":").map(Number);return h*60+(m||0);}
@@ -517,7 +714,8 @@ function ytBox(m,i,list,draw){const isYT=u=>/^https?:\/\/(www\.|m\.)?(youtube\.c
  const fill=(r,url)=>{const a=list().slice();const lines=r.items.map(v=>v.t.replace(/\s+/g," ")+" "+v.href+(v.min?" ("+v.min+" min)":""));
   a[i]=Object.assign({},a[i],{kind:"videos",name:a[i].name||r.title,url:url,list:lines.join("\n"),per:""});set("MAT",a);draw();};
  const look=async url=>{msg.textContent="Asking YouTube…";pls.textContent="";
-  try{const res=await fetch("api/youtube.php?url="+encodeURIComponent(url));const r=await res.json().catch(()=>({}));
+  const owner=sourceOwner();try{const res=await fetch("api/youtube.php?url="+encodeURIComponent(url));const r=await res.json().catch(()=>({}));
+   if(!sameSourceOwner(owner)||!msg.isConnected)return;
    if(!res.ok||r.error){msg.textContent=r.error||"YouTube could not be reached. Paste the list instead.";return;}
    if(r.kind==="channel"){if(!r.playlists.length){msg.textContent="This channel has no public playlists. Paste the links of the videos you want instead.";return;}
     msg.textContent=r.title+": which series do you want?";r.playlists.forEach(pl=>pls.append(el("button",{type:"button",class:"chip",onclick:()=>look(pl.href)},pl.title+" ("+pl.count+")")));return;}
@@ -547,13 +745,421 @@ function matEditor(){const box=el("div");const KINDS=[["exercises","Exercises"],
     el("button",{type:"button",class:"btn small ghost",style:"margin-left:auto",onclick:()=>{const a=list().slice();a.splice(i,1);set("MAT",a);draw();}},"Remove"))));});
   box.append(el("button",{type:"button",class:"btn small",onclick:()=>{set("MAT",list().concat([{k:SUBJ[0].k,kind:"exercises",name:"",url:"",list:"",per:""}]));draw();box.querySelector(".mat:last-of-type input")?.focus();}},"+ Add material"));};
  draw();return box;}
+/* ---------- selected PDF and website materials ---------- */
+const Sources=window.PlannerSources;
+const sourceGerman=new URLSearchParams(location.search).get("lang")==="de" || document.documentElement.lang.startsWith("de");
+function sl(en,de){return (get("A4") ? get("A4")==="Deutsch" : sourceGerman) ? de : en;}
+const sourceList=()=>get("SRC",[]);
+const sourceOwner=()=>S.user?.id||null;
+const sameSourceOwner=owner=>owner===sourceOwner()&&owner===(window.SH?.user?.id||null);
+let sourceSession=new AbortController();
+function pdfAccount(owner){
+ return sameSourceOwner(owner)?{id:owner,auth:window.SH?.sb?.auth,signal:sourceSession.signal}:null;
+}
+const topicName=(subject,chapter)=>PROG.subjects.find(item=>item.k===subject)?.chapters.find(item=>item.href===chapter)?.n||"";
+function pdfError(error){
+ const messages={
+  "pdf-auth":sl("Sign in again to use this PDF.","Melde dich erneut an, um dieses PDF zu verwenden."),
+  "pdf-missing":sl("This PDF is no longer in your private Focus files. Its page selections are still in the plan.","Dieses PDF ist nicht mehr in deinen privaten Focus-Dateien. Die Seitenauswahl bleibt im Lernplan."),
+  "pdf-official":sl("StudyHub already has this official PDF. Use the official material in the Planner.","Dieses offizielle PDF ist bereits auf StudyHub. Verwende im Lernplan das offizielle Material."),
+  "pdf-size":sl("Private uploads are limited to 20 MB per PDF.","Private Uploads sind auf 20 MB pro PDF begrenzt."),
+  "pdf-upload":sl("StudyHub could not save the PDF. Check your private Focus storage and try again.","StudyHub konnte das PDF nicht speichern. Prüfe deinen privaten Focus-Speicher und versuche es erneut.")
+ };
+ return messages[error.message]||sl("The PDF could not be opened. Try again.","Das PDF konnte nicht geöffnet werden. Versuche es erneut.");
+}
+const sourceButton=(text,onclick,style="btn small ghost")=>el("button",{class:style,type:"button",onclick},text);
+const pageLabel=(from,to)=>sl("PDF pp. ","PDF-S. ")+(from===to?from:from+"–"+to);
+const newSourceId=()=>crypto.randomUUID();
+const digestFile=async file=>new Uint8Array(await crypto.subtle.digest("SHA-256",await file.arrayBuffer())).join(",");
+
+function sourceEditor(){
+ const box=el("div",{class:"source-editor"});
+ function draw(){
+  box.replaceChildren();
+  for(const source of sourceList()){
+   const summary=el("ul",{class:"source-summary"},source.items.map(item=>el("li",null,
+    [source.type==="pdf"?pageLabel(item.from,item.to):"",item.label,item.min+" min"].filter(Boolean).join(" · "))));
+   box.append(el("div",{class:"mat"},el("strong",null,source.name),summary,
+    sourceButton(sl("Edit selection","Auswahl bearbeiten"),()=>form(source.type,source)),
+    sourceButton(sl("Remove selection","Auswahl entfernen"),e=>{
+     const button=e.currentTarget;
+     if(source.fileId)button.after(el("p",{class:"note"},sl("Removing this selection keeps the private file in Focus. Deleting it in Focus removes it from all devices and makes it unavailable here.","Wenn du die Auswahl entfernst, bleibt die private Datei in Focus. Löschen in Focus entfernt sie auf allen Geräten und macht sie hier nicht mehr verfügbar.")));
+     button.replaceWith(sourceButton(S.plan?sl("Remove and update upcoming blocks","Entfernen und kommende Blöcke aktualisieren"):sl("Confirm removal","Entfernen bestätigen"),async ()=>{
+      const owner=sourceOwner();
+      if(!sameSourceOwner(owner))return;
+      try{
+       await Sources.attachment(owner,source.id,null);
+       if(sameSourceOwner(owner))applySourceSelection(sourceList().filter(item=>item.id!==source.id));
+      }catch(_){
+       if(sameSourceOwner(owner)){notice.textContent=sl("The selection could not be removed. Try again.","Die Auswahl konnte nicht entfernt werden. Versuche es erneut.");return;}
+      }
+      if(sameSourceOwner(owner)&&box.isConnected)draw();
+     }));
+    })));
+  }
+  box.append(el("div",{class:"row"},sourceButton(sl("Choose a PDF","PDF auswählen"),()=>form("pdf"),"btn small"),
+   sourceButton(sl("Add a website","Website hinzufügen"),()=>form("web"))),notice);
+ }
+ const notice=el("p",{class:"note",role:"status"});
+ async function form(type,existing){
+  const owner=sourceOwner();
+  const pdf=type==="pdf",account=pdfAccount(owner);
+  const status=el("p",{class:"note",role:"status"});
+  const review=el("div",{class:"source-review"});
+  const rows=el("div",{class:"source-rows"});
+  const draft=el("div",{class:"mat source-form"});
+  const fields=[];
+  let file=null,pages=existing?.pages||0,reading=0,inspection=0,savedLocal=null;
+  const name=el("input",{type:"text",maxlength:"80",placeholder:pdf?sl("PDF reading","PDF-Lektüre"):sl("Website reading","Website-Lektüre")});
+  name.value=existing?.name||"";
+  const subjects=el("select",null,SUBJ.map(s=>el("option",{value:s.k},s.n)));
+  subjects.value=existing?.k||SUBJ[0].k;
+  const url=el("input",{type:"url",inputmode:"url",maxlength:"1000",placeholder:"https://example.org/notes#chain-rule"});
+  const sync=el("input",{type:"checkbox"});
+  const upload=el("input",{type:"checkbox"});
+  const picker=el("input",{type:"file",accept:"application/pdf,.pdf",disabled:!!existing?.fileId});
+  const preview=sourceButton(sl("Preview pages","Seiten ansehen"),()=>{
+   if(file)viewSourcePage(file,{name:name.value.trim()||"PDF",from:1,to:pages},owner);
+  });
+  preview.disabled=true;
+  const fileStatus=el("p",{class:"note",role:"status"},pages?sl("Choose the original PDF to verify this selection.","Wähle das ursprüngliche PDF, um die Auswahl zu prüfen."):"");
+  const field=(caption,input)=>el("label",{class:"source-field"},caption,input);
+  const chapters=()=>PROG.subjects.find(s=>s.k===subjects.value).chapters;
+  const freeTopic=()=>sl("No syllabus match","Ohne Zuordnung zum Lehrplan");
+  function addRow(item={},privateAnchor="",suggestion=null){
+   const range=el("input",{type:"text",placeholder:"4–6",maxlength:"15"});
+   range.value=item.from?(item.from===item.to?String(item.from):item.from+"–"+item.to):"";
+   const anchor=el("input",{type:"text",placeholder:"#chain-rule",maxlength:"81",autocapitalize:"none"});
+   anchor.value=item.anchor||privateAnchor;
+   const label=el("input",{type:"text",maxlength:"100"});
+   label.value=item.label||"";
+   const min=el("input",{type:"number",min:"1",max:"240",step:"1",inputmode:"numeric",placeholder:pdf?sl("5 min per page","5 Min. pro Seite"):"30"});
+   min.value=item.min||"";
+   const row=el("fieldset",{class:"source-row"},el("legend",null,pdf?sl("Page selection","Seitenauswahl"):sl("Website section","Website-Abschnitt")),
+    field(pdf?sl("PDF page or range","PDF-Seite oder Bereich"):sl("Anchor (optional)","Anker (optional)"),pdf?range:anchor),
+    field(pdf?sl("Label (optional)","Titel (optional)"):sl("Heading or section label","Überschrift oder Abschnittstitel"),label),
+    field(sl("Estimated minutes","Geschätzte Minuten"),min));
+   const topic=el("select",{"aria-label":sl("Syllabus chapter","Kapitel im Lehrplan")},el("option",{value:""},freeTopic()));
+   const evidence=el("p",{class:"note",hidden:!suggestion});
+   function setTopics(selected){
+    topic.replaceChildren(el("option",{value:""},freeTopic()),...chapters().map(ch=>el("option",{value:ch.href},ch.n)));
+    topic.value=chapters().some(ch=>ch.href===selected)?selected:"";
+   }
+   if(pdf){
+    setTopics(item.chapter);
+    row.append(field(sl("Syllabus chapter","Kapitel im Lehrplan"),topic),evidence);
+    if(suggestion){
+     const hint=suggestion.chapter?sl("Suggested from this PDF","Vorschlag auf Grundlage dieses PDFs"):
+      suggestion.basis==="none"?sl("No readable text here. Choose a chapter manually if you know it.","Hier wurde kein lesbarer Text gefunden. Wähle bei Bedarf ein Kapitel von Hand."):
+      sl("No clear match. Choose a chapter manually if you know it.","Keine eindeutige Zuordnung. Wähle bei Bedarf ein Kapitel von Hand.");
+     evidence.textContent=[hint,suggestion.heading,suggestion.excerpt].filter(Boolean).join(" · ");
+    }
+    range.addEventListener("input",()=>{evidence.hidden=true;topic.value="";});
+   }
+   const entry={item,range,anchor,label,min,topic,evidence,setTopics};
+   fields.push(entry);
+   if(pdf)row.append(sourceButton(sl("Move earlier","Nach vorne verschieben"),()=>{
+    const i=fields.indexOf(entry);
+    if(i>0){revision++;fields.splice(i,1);fields.splice(i-1,0,entry);rows.insertBefore(row,row.previousElementSibling);review.replaceChildren();}
+   }));
+   row.append(sourceButton(sl("Remove row","Zeile entfernen"),()=>{revision++;fields.splice(fields.indexOf(entry),1);row.remove();review.replaceChildren();}));
+   rows.append(row);
+   return pdf?range:label;
+  }
+  box.replaceChildren(draft);
+  let revision=0;
+  draft.addEventListener("input",()=>{revision++;review.replaceChildren();});
+  subjects.addEventListener("change",()=>{
+   if(pdf)fields.forEach(entry=>{entry.setTopics("");entry.evidence.hidden=true;});
+  });
+  picker.addEventListener("change",async ()=>{
+   const current=++inspection;
+   const candidate=picker.files[0];
+   file=null;pages=0;preview.disabled=true;
+   if(!candidate){fileStatus.textContent="";reading=0;return;}
+   reading=current;
+   fileStatus.textContent=sl("Checking PDF pages…","PDF-Seiten werden geprüft …");
+   try{
+    if(candidate.size>Sources.uploadLimit&&(!existing||!!existing.fileId||upload.checked))throw new Error("pdf-size");
+    const count=await Sources.pageCount(candidate);
+    if(savedLocal?.file&&await digestFile(savedLocal.file)!==await digestFile(candidate))throw new Error("different-pdf");
+    if(current!==inspection||!sameSourceOwner(owner)||!draft.isConnected)return;
+    if(existing&&existing.pages!==count)throw new Error("different-pdf");
+    file=candidate;pages=count;preview.disabled=false;
+    fileStatus.textContent=count+sl(" PDF pages. Use the position in the file, starting at 1."," PDF-Seiten. Zähle ab der ersten Seite der Datei.");
+   }catch(error){
+    if(current!==inspection)return;
+    fileStatus.textContent=error.message==="different-pdf"?sl("Choose the original PDF with the same page count.","Wähle das ursprüngliche PDF mit derselben Seitenzahl."):
+     error.message==="pdf-size"?pdfError(error):sl("Choose a readable PDF without a password.","Wähle ein lesbares PDF ohne Passwortschutz.");
+   }finally{if(current===inspection)reading=0;}
+  });
+  async function suggestSections(button){
+   const ranges=fields.map(entry=>Sources.pageRange(entry.range.value,pages));
+   if(!file||!ranges.length||ranges.some((range,i)=>!range||ranges.slice(0,i).some(other=>Sources.overlaps(range,other)))){
+    status.textContent=sl("Choose a PDF and enter distinct page ranges first.","Wähle zuerst ein PDF und gib unterschiedliche Seitenbereiche ein.");return;
+   }
+   const current=revision;
+   const signal=account?.signal||sourceSession.signal;
+   const contents=file;
+   button.disabled=true;review.replaceChildren();
+   status.textContent=sl("Reading headings and short passages in the selected pages…","Überschriften und kurze Textstellen auf den ausgewählten Seiten werden gelesen …");
+   try{
+    const suggested=await Sources.inspectPDF(contents,ranges,chapters(),signal);
+    if(!draft.isConnected||signal.aborted||current!==revision||file!==contents)return;
+    if(suggested.length>30){
+     status.textContent=sl("Too many sections. Try a smaller set of pages or choose the chapters manually.","Zu viele Abschnitte. Wähle weniger Seiten oder ordne die Kapitel von Hand zu.");return;
+    }
+    const original=fields.slice();
+    fields.length=0;rows.replaceChildren();
+    for(const section of suggested){
+     const index=ranges.findIndex(range=>range.from<=section.from&&range.to>=section.to);
+     const range=ranges[index],previous=original[index];
+     const total=Number(previous.min.value);
+     let minutes="";
+     if(previous.min.value&&Number.isInteger(total)&&total>=1&&total<=240){
+      const count=range.to-range.from+1;
+      minutes=Math.max(1,Math.round((section.to-range.from+1)*total/count)-Math.round((section.from-range.from)*total/count));
+     }
+     const same=section.from===range.from&&section.to===range.to&&previous.item.from===section.from&&previous.item.to===section.to;
+     addRow({id:same?previous.item.id:undefined,from:section.from,to:section.to,chapter:section.chapter,label:previous.label.value,min:minutes},"",section);
+    }
+    status.textContent=sl("Review the proposed sections below. You can change the match, ranges, order and time.","Prüfe die vorgeschlagenen Abschnitte unten. Du kannst Zuordnung, Seitenbereiche, Reihenfolge und Zeit ändern.");
+   }catch(error){
+    if(draft.isConnected&&!signal.aborted)status.textContent=sl("These pages could not be read for matching. You can still choose ranges and chapters by hand.","Diese Seiten konnten für die Zuordnung nicht gelesen werden. Du kannst Seiten und Kapitel von Hand auswählen.");
+   }finally{button.disabled=false;}
+  }
+  async function showReview(){
+   review.replaceChildren();status.textContent="";
+   if(!sameSourceOwner(owner))return;
+   const fail=message=>{status.textContent=message;};
+   if(pdf&&(!file||reading))return fail(sl("Choose a readable PDF first.","Wähle zuerst ein lesbares PDF."));
+   const needsUpload=pdf&&!existing?.fileId&&(!existing||upload.checked);
+   const site=!pdf&&url.value.trim()?Sources.website(url.value):null;
+   if(!pdf&&url.value.trim()&&!site)return fail(sl("Use an HTTP(S) address without credentials, or leave the link blank.","Verwende eine HTTP(S)-Adresse ohne Zugangsdaten oder lass den Link leer."));
+   if(site?.restricted)return fail(sl("This link looks private or contains extra parameters. Use a public link without them, or leave it blank and keep the section labels.","Dieser Link wirkt privat oder enthält zusätzliche Parameter. Verwende einen öffentlichen Link ohne diese Angaben oder speichere nur die Abschnittstitel."));
+   if(sync.checked&&site&&!site.canSync)return fail(sl("Use a public HTTPS link for sync, or turn off link sync.","Verwende einen öffentlichen HTTPS-Link für die Synchronisierung oder schalte sie für den Link aus."));
+   if(!fields.length)return fail(sl("Choose at least one part to study.","Wähle mindestens einen Teil zum Lernen."));
+   const items=[],anchors={};
+   for(const f of fields){
+    const label=f.label.value.trim();
+    const range=pdf?Sources.pageRange(f.range.value,pages):null;
+    const anchor=pdf?"":(f.anchor.value.trim()|| (site?decodeURIComponent(new URL(site.href).hash):""));
+    if(pdf&&!range)return fail(sl("Enter a valid PDF page or range from 1 to ","Gib eine gültige PDF-Seite oder einen Bereich von 1 bis ")+pages+".");
+    if(anchor&&!/^#[\p{L}\p{N}_][\p{L}\p{N}_.-]{0,79}$/u.test(anchor))return fail(sl("Use a named anchor such as #chain-rule.","Verwende einen benannten Anker wie #chain-rule."));
+    if(!pdf&&!label&&!anchor)return fail(sl("Enter a heading, section label or anchor for each row.","Gib pro Zeile eine Überschrift, einen Abschnittstitel oder einen Anker ein."));
+    const min=f.min.value===""?(pdf?5*(range.to-range.from+1):30):Number(f.min.value);
+    if(f.min.validity.badInput||!Number.isInteger(min)||min<1||min>240)return fail(sl("Enter 1–240 minutes. Split longer selections into smaller parts.","Gib 1–240 Minuten ein. Teile längere Auswahlen in kleinere Abschnitte auf."));
+    const normal=value=>value.trim().replace(/\s+/g," ").toLowerCase();
+    if(items.some(item=>pdf?Sources.overlaps(item,range):(anchor?anchors[item.id]===anchor:normal(item.label)===normal(label))))
+     return fail(sl("Each selection must be distinct. Check for repeats or overlapping pages.","Jeder Teil darf nur einmal vorkommen. Prüfe Wiederholungen und überlappende Seiten."));
+    const planLabel=label||(pdf?"":sync.checked&&site?anchor:sl("Website section ","Website-Abschnitt ")+(items.length+1));
+    const same=pdf?f.item.from===range.from&&f.item.to===range.to:normal(f.item.label||"")===normal(planLabel)&&
+     (f.item.anchor||savedLocal?.anchors?.[f.item.id]||"")===anchor;
+    const id=same&&f.item.id?f.item.id:newSourceId();
+    const chapter=pdf&&chapters().some(ch=>ch.href===f.topic.value)?f.topic.value:"";
+    items.push({id,label:planLabel,min,...range,...(chapter?{chapter}:{}),...(!pdf&&sync.checked&&site?{anchor}:{})});
+    if(anchor)anchors[id]=anchor;
+   }
+   const descriptor={id:existing?.id||newSourceId(),type,k:subjects.value,
+    name:name.value.trim()|| (pdf?sl("PDF reading","PDF-Lektüre"):sl("Website reading","Website-Lektüre")),items};
+   if(pdf)descriptor.pages=pages;
+   if(site&&sync.checked){
+    const base=new URL(site.href);base.hash="";
+    descriptor.url=base.href;
+   }
+   if(pdf&&existing?.fileId)descriptor.fileId=existing.fileId;
+   const local=pdf?{file}:site?{url:site.href,anchors}:null;
+   const confirm=sourceButton(S.plan?sl("Confirm and update upcoming blocks","Bestätigen und kommende Blöcke aktualisieren"):
+    sl("Add selected parts","Ausgewählte Teile hinzufügen"),async ()=>{
+    if(!sameSourceOwner(owner)||!confirm.isConnected)return;
+    if(needsUpload&&(!owner||!get("A1")))return fail(sl("Sign in and allow Planner storage to upload this PDF.","Melde dich an und erlaube die Speicherung im Lernplan, um dieses PDF hochzuladen."));
+    if(needsUpload&&!upload.checked)return fail(sl("Confirm private upload before saving this PDF selection.","Bestätige den privaten Upload, bevor du diese PDF-Auswahl speicherst."));
+    confirm.disabled=true;
+    try{
+     if(needsUpload){
+      status.textContent=sl("Saving PDF to your private StudyHub files…","Das PDF wird in deinen privaten StudyHub-Dateien gespeichert …");
+      descriptor.fileId=await Sources.uploadPDF(account,file,descriptor.name,descriptor.k);
+     }else if(!descriptor.fileId)await Sources.attachment(owner,descriptor.id,local);
+     if(!sameSourceOwner(owner)||!confirm.isConnected){
+      if(!existing&&!descriptor.fileId)await Sources.attachment(owner,descriptor.id,null);
+      return;
+     }
+     const next=existing?sourceList().map(s=>s.id===existing.id?descriptor:s):sourceList().concat(descriptor);
+     applySourceSelection(next);
+     if(needsUpload&&existing)Sources.attachment(owner,descriptor.id,null).catch(()=>{});
+     if(box.isConnected){draw();notice.textContent=sl("Selection saved.","Auswahl gespeichert.");}
+    }catch(error){
+     confirm.disabled=false;
+     if(!sameSourceOwner(owner)||!confirm.isConnected)return;
+     if(needsUpload)fail(pdfError(error));
+     else fail(sl("This browser could not save the selection. Free some space and try again.","Die Auswahl konnte in diesem Browser nicht gespeichert werden. Gib Speicher frei und versuche es erneut."));
+    }
+   },"btn small");
+   review.append(el("strong",null,sl("Review selected parts","Ausgewählte Teile prüfen")),
+    el("ul",null,items.map(item=>el("li",null,[pdf?pageLabel(item.from,item.to):anchors[item.id],item.label,pdf?(topicName(descriptor.k,item.chapter)||freeTopic()):"",item.min+" min"].filter(Boolean).join(" · ")))),
+    el("p",{class:"note"},items.reduce((sum,item)=>sum+item.min,0)+sl(" min total before the planning allowance."," Min. insgesamt vor dem Planungszuschlag.")),needsUpload?el("p",{class:"note"},sl("Confirming saves this PDF to your private StudyHub files as well as adding the selected parts to your plan.","Mit der Bestätigung wird das PDF in deinen privaten StudyHub-Dateien gespeichert. Die ausgewählten Teile werden zum Lernplan hinzugefügt.")):null,confirm);
+   confirm.focus();
+  }
+  draft.append(el("strong",null,pdf?sl("PDF selection","PDF-Auswahl"):sl("Website selection","Website-Auswahl")),
+   field(sl("Subject","Fach"),subjects),field(sl("Name in your plan (optional)","Name im Lernplan (optional)"),name));
+  if(pdf)draft.append(existing?.fileId?null:field(sl("Local PDF","Lokales PDF"),picker),fileStatus,preview,
+   !existing?.fileId?field(sl("Upload to my private StudyHub files","In meine privaten StudyHub-Dateien hochladen"),upload):null,
+   el("p",{class:"note"},sl("Private PDFs are shared with your own Focus library across your devices. The file stays there until you delete it in Focus or delete your account. Removing a plan selection keeps the file. The combined limit is 50 files and 200 MB, with up to 20 MB per upload.","Private PDFs sind auf deinen Geräten in deiner eigenen Focus-Bibliothek verfügbar. Die Datei bleibt dort, bis du sie in Focus oder mit deinem Konto löschst. Wenn du die Auswahl aus dem Lernplan entfernst, bleibt die Datei gespeichert. Insgesamt stehen 50 Dateien und 200 MB zur Verfügung, höchstens 20 MB pro Upload.")),
+   el("p",{class:"note"},sl("Suggestions are read in this browser. Review the evidence or choose a chapter manually. Scanned pages may need manual matching.","Vorschläge werden in diesem Browser erstellt. Prüfe die Hinweise oder wähle ein Kapitel von Hand. Bei gescannten Seiten kann eine manuelle Zuordnung nötig sein.")));
+  else draft.append(field(sl("Website link (optional)","Website-Link (optional)"),url),
+   field(sl("Sync this public link with my plan","Diesen öffentlichen Link mit meinem Lernplan synchronisieren"),sync));
+  draft.append(el("p",{class:"note"},sl("Names and section labels can appear in your saved plan. Use labels you’re comfortable saving.","Namen und Abschnittstitel können im gespeicherten Lernplan erscheinen. Verwende nur Bezeichnungen, die du speichern möchtest.")),
+   rows,el("div",{class:"row"},pdf?sourceButton(sl("Suggest syllabus chapters","Lehrplan-Kapitel vorschlagen"),event=>suggestSections(event.currentTarget)):null,sourceButton(pdf?sl("Add page range","Seitenbereich hinzufügen"):sl("Add section","Abschnitt hinzufügen"),()=>{
+    if(fields.length<30){revision++;addRow().focus();}
+    else status.textContent=sl("Use up to 30 selections per source.","Verwende höchstens 30 Auswahlen pro Quelle.");
+   }),sourceButton(sl("Review selections","Auswahl prüfen"),showReview,"btn small"),sourceButton(sl("Cancel","Abbrechen"),draw)),status,review);
+  name.focus();
+  if(existing){
+   const local=await Sources.attachment(owner,existing.id).catch(()=>null);
+   savedLocal=local;
+   if(!sameSourceOwner(owner)||!draft.isConnected)return;
+   if(!pdf){url.value=local?.url||existing.url||"";sync.checked=!!existing.url;}
+   existing.items.forEach(item=>addRow(item,local?.anchors?.[item.id]));
+   if(pdf&&existing.fileId){
+    try{
+     fileStatus.textContent=sl("Opening your private PDF…","Dein privates PDF wird geöffnet …");
+     file=await Sources.readPDF(account,existing.fileId);
+     if(!draft.isConnected||account.signal.aborted)return;
+     pages=await Sources.pageCount(file);
+     if(!draft.isConnected||account.signal.aborted)return;
+     preview.disabled=false;
+     fileStatus.textContent=pages+sl(" PDF pages in your private StudyHub files."," PDF-Seiten in deinen privaten StudyHub-Dateien.");
+    }catch(error){file=null;if(draft.isConnected&&!account?.signal.aborted)fileStatus.textContent=pdfError(error);}
+   }else if(pdf&&local?.file){
+    file=local.file;preview.disabled=false;
+    fileStatus.textContent=pages+sl(" PDF pages available on this device. You can upload this copy."," PDF-Seiten sind auf diesem Gerät verfügbar. Du kannst diese Kopie hochladen.");
+   }
+  }else addRow();
+ }
+ draw();
+ return box;
+}
+
+function applySourceSelection(next){
+ const previous=sourceList();
+ set("SRC",next);
+ try{
+  if(S.plan)S.plan=PlannerEngine.makePlan(PROG,S.a,S.cal,planOptions(S.plan));
+ }catch(error){set("SRC",previous);throw error;}
+ if(S.user&&get("A1"))S.status=sl("Saving selection on StudyHub…","Die Auswahl wird auf StudyHub gespeichert …");
+ persist();
+ if(S.cur==="sources"&&S.plan)go("plan");
+}
+SC.sources=()=>[el("h1",null,sl("PDFs and websites","PDFs und Websites")),sourceEditor(),
+ sourceButton(sl("Back to my plan","Zurück zu meinem Lernplan"),()=>go("plan"))];
+
+let sourceViewer=null;
+function closeSourceViewer(){if(sourceViewer?.open)sourceViewer.close();}
+async function viewSourcePage(file,part,owner){
+ if(!sameSourceOwner(owner))return;
+ closeSourceViewer();
+ const title=el("h2",null,part.name);
+ const dialog=el("dialog",{class:"source-viewer","aria-label":part.name},title);
+ const status=el("p",{class:"note",role:"status"},sl("Opening PDF…","PDF wird geöffnet …"));
+ const canvas=el("canvas",{role:"img"});
+ const controls=el("div",{class:"row"});
+ const close=sourceButton(sl("Close PDF","PDF schliessen"),()=>dialog.close());
+ const previous=sourceButton(sl("Previous page","Vorherige Seite"),()=>paint(page-1));
+ const next=sourceButton(sl("Next page","Nächste Seite"),()=>paint(page+1));
+ controls.append(close,previous,next);
+ dialog.append(controls,status,canvas);
+ document.body.append(dialog);sourceViewer=dialog;dialog.showModal();close.focus();
+ let task,rendering,page=part.from;
+ previous.disabled=true;next.disabled=true;
+ dialog.addEventListener("close",()=>{
+  if(sourceViewer===dialog)sourceViewer=null;
+  if(rendering)rendering.cancel();
+  if(task)task.destroy().catch(()=>{});
+  dialog.remove();
+ },{once:true});
+ let pdf;
+ async function paint(number){
+  previous.disabled=true;next.disabled=true;
+  try{
+   const info=await pdf.getPage(number);
+   if(!dialog.open||!sameSourceOwner(owner))return;
+   const size=info.getViewport({scale:1});
+   const viewport=info.getViewport({scale:Math.min(2,900/size.width,1350/size.height)});
+   canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+   canvas.setAttribute("aria-label",pageLabel(number,number));
+   rendering=info.render({canvasContext:canvas.getContext("2d"),viewport});
+   await rendering.promise;page=number;status.textContent=pageLabel(page,page);
+  }catch(_){if(dialog.open)status.textContent=sl("This page could not be displayed.","Diese Seite konnte nicht angezeigt werden.");}
+  finally{
+   rendering=null;
+   previous.disabled=page<=part.from;next.disabled=page>=part.to;
+  }
+ }
+ try{
+  const bytes=await file;
+  if(!dialog.open||!sameSourceOwner(owner))return;
+  const loading=await Sources.pdfTask(bytes);
+  if(!dialog.open||!sameSourceOwner(owner)){await loading.destroy();return;}
+  task=loading;
+  pdf=await task.promise;
+  if(dialog.open&&sameSourceOwner(owner))await paint(page);
+ }catch(error){if(dialog.open)status.textContent=pdfError(error);}
+}
+
+function sourcePart(part){
+ const item=el("li",{class:"source-part"});
+ const pdf=part.type==="pdf";
+ const scope=pdf?pageLabel(part.from,part.to):"";
+ item.append([scope,part.label,part.topic&&topicName(part.subject,part.topic),part.min+" min",part.offset?sl("continued","Fortsetzung"):"",part.more?sl("continues in another block","wird in einem weiteren Block fortgesetzt"):""].filter(Boolean).join(" · "));
+ const owner=sourceOwner();
+ const descriptor=sourceList().find(source=>source.id===part.id);
+ const ref=descriptor?.items.find(entry=>entry.id===part.item);
+ if(!descriptor||!ref)return item;
+ if(pdf&&descriptor.fileId){
+  item.append(" ",sourceButton(sl("Open PDF","PDF öffnen"),()=>{
+   const account=pdfAccount(owner);
+   if(account)viewSourcePage(Sources.readPDF(account,descriptor.fileId),part,owner);
+  }));
+  return item;
+ }
+ Sources.attachment(owner,part.id).catch(()=>null).then(local=>{
+  if(!sameSourceOwner(owner)||!item.isConnected)return;
+  if(pdf&&local?.file){
+   item.append(" ",sourceButton(sl("Open PDF","PDF öffnen"),()=>viewSourcePage(local.file,part,owner)));
+  }else if(pdf){
+   const picker=el("input",{type:"file",accept:"application/pdf,.pdf","aria-label":sl("Attach original PDF again","Ursprüngliches PDF erneut auswählen")});
+   const status=el("span",{class:"note",role:"status"});
+   picker.onchange=async ()=>{
+    if(!picker.files.length||!sameSourceOwner(owner))return;
+    const file=picker.files[0];picker.disabled=true;
+    try{
+     if(await Sources.pageCount(file)!==descriptor.pages)throw new Error("different size");
+     if(!sameSourceOwner(owner)||!item.isConnected)return;
+     await Sources.attachment(owner,part.id,{file});
+     if(sameSourceOwner(owner)&&item.isConnected){render();await viewSourcePage(file,part,owner);}
+    }catch(_){
+     status.textContent=sl("Choose the original readable PDF with the same page count.","Wähle das ursprüngliche lesbare PDF mit derselben Seitenzahl.");
+    }finally{picker.disabled=false;}
+   };
+   item.append(el("label",{class:"source-field"},sl("Attach original PDF again","Ursprüngliches PDF erneut auswählen"),picker),status);
+  }else{
+   const url=Sources.website(local?.url||descriptor.url||"");
+   const anchor=local?.anchors?.[part.item]||ref?.anchor||"";
+   if(url&&!url.restricted)item.append(" ",el("a",{href:Sources.destination(url.href,anchor),target:"_blank",rel:"noopener noreferrer"},sl("Open website","Website öffnen")));
+   else if(anchor&&part.label!==anchor)item.append(" "+anchor);
+  }
+ });
+ return item;
+}
+
 SC.G=()=>[head("G"),
  q("G1","What do you usually do when you study?",chipsMulti("G1",["reread notes","write summaries","flashcards","solve Serien","past exams","explain to others","watch videos","other"])),
+ q("G12",newCopy("Daily flashcard review","Tägliche Lernkarten-Wiederholung"),reviewOptionPanel()),
  q("G10","What is your main material for the theory?",el("div",null,...SUBJ.filter(s=>s.k!=="inf").map(s=>el("div",{style:"margin-top:8px"},el("div",{style:"font-weight:500;font-size:14px;margin-bottom:4px"},s.n),chipsSingle("M1_"+s.k,["StudyHub lessons","official script"])))),"With the official script, each study block names the chapter and its pages and links straight to them. Informatik uses the StudyHub lessons."),
- q("G11","Your own materials (optional)",matEditor(),"For example a video series, an exercise collection on Moodle, or a book. Paste the list of videos or exercises, one per line, or just write how many there are. The plan spreads them evenly up to each exam and names the exact items in each block."),
+ q("G11","Your own materials (optional)",el("div",null,sourceEditor(),matEditor()),"For example a video series, an exercise collection on Moodle, or a book. Paste the list of videos or exercises, one per line, or just write how many there are. The plan spreads them evenly up to each exam and names the exact items in each block."),
  q("G2","Share of your study time spent solving problems",(()=>{const o=el("output",null,get("G2",40)+" % problems");const r=el("input",{type:"range",min:"0",max:"100",step:"10",value:String(get("G2",40)),"aria-label":"Share solving problems",oninput:e=>{set("G2",+e.target.value);o.textContent=e.target.value+" % problems";}});return el("div",{class:"slider",style:"grid-template-columns:1fr 110px"},r,o);})(),"The rest is reading or watching."),
  q("G3","How long can you focus before you need a break?",chipsSingle("G3",["25 min","50 min","90 min","it varies"])),
- q("G4","What matters most to you in a study space? Pick up to 3",el("div",null,chipsMulti("G4",["quiet","group work allowed","power and WiFi","long opening hours","close to where I live","daylight","coffee and food nearby","free of charge","seat I can reserve","I study best at home"],3),el("label",{for:"f_G4_town",class:"note",style:"display:block;margin-top:10px"},"Where do you live during the Lernphase? Town or district only"),text("G4_town","e.g. Zürich Kreis 6, Winterthur")),"Each morning the planner suggests a place that fits, today's mood and how full it usually is."),
+ q("G4","What matters most to you in a study space? Pick up to 3",el("div",null,chipsMulti("G4",["quiet","group work allowed","power and WiFi","long opening hours","close to where I live","daylight","coffee and food nearby","free of charge","seat I can reserve","I study best at home"],3),el("label",{for:"f_G4_town",class:"note",style:"display:block;margin-top:10px"},"Where do you live during the Lernphase? Town or district only"),text("G4_town","e.g. Zürich Kreis 6, Winterthur")),"Today can suggest a listed space with matching facilities and opening hours. Check current access on the map."),
  el("p",{class:"note",style:"margin:-4px 0 14px"},"Want to see your options? ",el("a",{href:"#places",onclick:e=>{e.preventDefault();openMap();}},"Open the map of study places in Zürich"),", with live occupancy for ETH rooms."),
  q("G5","Alone or with others?",chipsSingle("G5",["alone","sometimes in a group","mostly in a group"])),
  q("G6","How often do you start later than you planned?",scale("G6","rarely","almost always")),
@@ -567,14 +1173,14 @@ SC.H=()=>[head("H"),
  q("H2","One subject per day, or mixed?",chipsSingle("H2",["one per day","two per day","mixed"]),"Mixing subjects in the Lernphase usually helps you remember more."),
  q("H3","Start the day easy or with the hardest task?",chipsSingle("H3",["something easy","the hardest task"])),
  q("H4","Mock exams: one sitting, or split into two halves on busy days?",chipsSingle("H4",["always one sitting","split when needed"]),"The plan includes 5 to 7 full mocks each for Analysis I and Physik I and 3 to 4 for Informatik, at most 1 to 2 a day."),
- q("H5","When should the evening check-in happen?",(()=>{const i=el("input",{type:"time","aria-label":"Check-in time",oninput:e=>set("H5",e.target.value)});i.value=get("H5","19:00");return el("div",{class:"row"},i,el("span",{class:"note"},"A short morning check-in comes with the day's study-space tip."));})()),
+ q("H5","When should the evening check-in happen?",(()=>{const i=el("input",{type:"time","aria-label":"Check-in time",oninput:e=>set("H5",e.target.value)});i.value=get("H5","19:00");return el("div",{class:"row"},i,el("span",{class:"note"},"Used for the once-a-day prompt while your plan is open."));})()),
  q("H6","When you fall behind, should the planner …",chipsSingle("H6",["reschedule automatically","propose a change first"])),
  q("H7","How should the companion talk to you?",chipsSingle("H7",["short and factual","encouraging","direct, push me"])),
  q("H8","Reminders",chipsSingle("H8",["none","at the start of each block","once a day"])),
  nav("G","I")];
 
 SC.I=()=>[head("I"),
- opt("ways")?q("I1","Ways of working that help you",el("div",null,chipsMulti("I1",["shorter blocks","more variety","fixed routines","a study partner","fewer choices per day","extra buffer days","quiet rooms","visual timer"]),el("p",{class:"note",style:"margin-top:10px"},"If you want, you can mention ADHD, dyslexia, autism, anxiety or a chronic illness. The planner only uses it as a preference."),text("I1_txt","optional",true))):el("div",{class:"q"},el("p",{class:"note",style:"margin:0"},"You didn't turn on this optional part in module A, so it is skipped. You can go back to A to turn it on.")),
+ opt("ways")?q("I1","Ways of working that help you",el("div",null,chipsMulti("I1",["shorter blocks","more variety","fixed routines","a study partner","fewer choices per day","extra buffer days","quiet rooms","visual timer"]),el("p",{class:"note",style:"margin-top:10px"},"If you want, you can mention ADHD, dyslexia, autism, anxiety or a chronic illness. This optional note is stored with your answers. Scheduling uses only the options you choose above."),text("I1_txt","optional",true))):el("div",{class:"q"},el("p",{class:"note",style:"margin:0"},"You didn't turn on this optional part in module A, so it is skipped. You can go back to A to turn it on.")),
  nav("H","J")];
 
 SC.J=()=>{const sum=el("ul",{style:"margin:0;padding-left:18px"});const add=(m,t)=>sum.append(el("li",null,t+" ",el("button",{type:"button",class:"btn small ghost",onclick:()=>go(m)},"Change")));
@@ -590,17 +1196,144 @@ SC.J=()=>{const sum=el("ul",{style:"margin:0;padding-left:18px"});const add=(m,t
  q("J3","Here is what we understood",sum,"Correct anything before the first plan is made."),
  nav("I","make",S.plan?"Make my plan again":"Make my plan")];};
 
+/* ---------- review preferences and preparation-course check-ins ---------- */
+let reviewData=null, reviewOwner=null;
+const newCopy=sl;
+const chapterChoices=(allow=()=>true)=>PROG.subjects.filter(allow).flatMap(s=>s.chapters.map((c,i)=>({id:s.k+":"+i, label:s.name+" · "+c.n})));
+function choiceList(options, selected){
+ const wrap=el("div"), picked=new Set(Array.isArray(selected)?selected:[]);
+ for(const op of options){const check=el("input",{type:"checkbox",onchange:()=>{if(check.checked)picked.add(op.id);else picked.delete(op.id);}});check.checked=picked.has(op.id);wrap.append(el("label",{class:"check"},check,op.label));}
+ return {wrap, values:()=>options.map(o=>o.id).filter(id=>picked.has(id))};
+}
+function reviewOptionPanel(){
+ const choices=choiceList((reviewInputs()?.decks||[]).map(d=>({id:d.key,label:d.subject+" · "+d.title})),get("FC_EXCLUDE",[]));
+ return el("details",null,el("summary",null,newCopy("Exclude chapters from card review","Kapitel von der Lernkarten-Wiederholung ausschliessen")),choices.wrap,
+  !reviewInputs()?el("p",{class:"hint"},newCopy("Card chapters appear when the catalogue is available.","Die Lernkarten-Kapitel erscheinen, sobald der Katalog geladen ist.")):null,
+  el("p",{class:"hint"},newCopy("Excluded chapters stay in the rest of your study plan.","Ausgeschlossene Kapitel bleiben im übrigen Lernplan.")),
+  el("button",{type:"button",class:"btn small",disabled:!reviewInputs(),onclick:()=>{set("FC_EXCLUDE",choices.values());if(S.cur==="plan")remake();else persist();}},newCopy("Save review choices","Auswahl speichern")));
+}
+function prepCoursePanel(){
+ const entries=Array.isArray(get("PREP_CHECKINS"))?get("PREP_CHECKINS"):[];
+ const field=el("input",{type:"date",value:TODAY_ISO,max:TODAY_ISO});
+ const list=el("div"), message=el("p",{role:"status",class:"note"});
+ const subjects=PROG.subjects.filter(s=>get("B9_"+s.k)==="yes");
+ const topics=chapterChoices().sort((a,b)=>Number(subjects.some(s=>b.id.startsWith(s.k+":")))-Number(subjects.some(s=>a.id.startsWith(s.k+":"))));
+ let choices;
+ function refresh(){
+  const entry=entries.find(x=>x&&x.date===field.value);
+  choices=choiceList(topics,entry&&entry.topics);
+  list.replaceChildren(choices.wrap);message.textContent="";
+ }
+ field.addEventListener("change",refresh);refresh();
+ const submit=el("button",{type:"button",class:"btn small",onclick:()=>{
+   if(!field.value||!field.checkValidity()||field.value>TODAY_ISO){message.textContent=newCopy("Choose today or an earlier date.","Wähle heute oder ein früheres Datum.");return;}
+   const picked=choices.values();
+   const next=entries.filter(x=>x&&x.date!==field.value);
+   if(picked.length)next.push({date:field.value,topics:picked,confidence:"covered"});
+   set("PREP_CHECKINS",next.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,90));
+   remake();const feedback=document.getElementById("planner-prep-result");
+   if(feedback)feedback.textContent=newCopy("Check-in saved; independent-study priorities updated.","Check-in gespeichert; die Prioritäten im Selbststudium wurden angepasst.");
+ }} ,newCopy("Save check-in and update plan","Check-in speichern und Plan aktualisieren"));
+ return el("div",{class:"q"},el("p",{id:"planner-prep-result",role:"status",class:"note"}),
+  el("details",null,el("summary",null,newCopy("Exam-preparation course check-in","Prüfungsvorbereitungskurs: Check-in")),
+   el("p",{class:"hint"},newCopy("Choose the chapters you covered. They receive less independent-study time, but are not marked mastered. Clear the selections and save to remove that day's check-in.","Wähle die behandelten Kapitel. Sie erhalten weniger Zeit im Selbststudium, gelten aber nicht als beherrscht. Um den Check-in dieses Tages zu entfernen, speichere ihn ohne ausgewählte Kapitel.")),
+   el("label",{class:"check"},newCopy("Course date","Kursdatum"),field),list,message,submit));
+}
+function reviewStatus(p){
+ const live=reviewInputs(),d=live?PlannerReview.allocate(live,get("FC_EXCLUDE",[]),[],p.flashcardReview?.goal||PROG.exam_session.from,Object.fromEntries(p.exams.map(e=>[e.k,e.date]))):null;
+ const links=d?d.dueNow.slice(0,12).map(c=>el("li",null,el("a",{href:c.href},c.label))):[];
+ return el("div",{id:"planner-review-status","aria-live":"polite"},
+  d?el("p",{class:"note"},d.reviewedToday+newCopy(" reviewed today · "," heute wiederholt · ")+d.dueNow.length+newCopy(" due today"," heute fällig")):null,
+  d?el("p",{class:"note"},d.readiness+" / "+d.total+newCopy(" included cards recalled successfully on at least two separate days."," ausgewählte Karten wurden an mindestens zwei verschiedenen Tagen erfolgreich abgerufen.")):el("p",{class:"note"},newCopy("Flashcard ratings are not available in this browser yet.","In diesem Browser sind noch keine Lernkarten-Bewertungen verfügbar.")),
+  links.length?el("ul",null,links):null,
+  d?.unsupported?.length?el("p",{class:"note"},newCopy("No connected deck: ","Kein verknüpfter Kartensatz: ")+d.unsupported.join(", ")):null,
+  el("p",{class:"note"},newCopy("Ratings in Flashcards update this plan automatically. Coverage before the exam phase is a goal, not a guarantee of mastery.","Bewertungen in den Lernkarten aktualisieren diesen Plan automatisch. Die vollständige Abdeckung bis zur Prüfungsphase ist ein Ziel, keine Garantie.")));
+}
+function reviewPanel(p){
+ return el("div",{class:"q"},reviewStatus(p),reviewOptionPanel());
+}
+function reviewInputs(){return reviewOwner&&S.user&&reviewOwner===S.user.id?reviewData:null;}
+let reviewIndex;
+async function refreshReview(userId){
+ if(!userId||!window.PlannerReview)return;
+ try{
+  if(!reviewIndex)reviewIndex=await fetch("planner/data/flashcard-review-index.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("catalogue");return r.json();});
+  if(!S.user||S.user.id!==userId||window.SH?.user?.id!==userId)return;
+  reviewOwner=userId;reviewData=PlannerReview.snapshot(reviewIndex,PROG,userId,key=>localStorage.getItem(key),PlannerReview.day(Date.now()),newCopy("en","de"));
+ }catch(e){if(S.user?.id===userId){reviewOwner=userId;reviewData=null;}}
+}
+function reviewPlanForDisplay(plan){
+ const live=reviewInputs();
+ return live?PlannerReview.refreshPlan(plan,live,get("FC_EXCLUDE",[]),live.today,newCopy("en","de")):plan;
+}
+function reviewReminder(p){
+ const live=reviewInputs(),exams=Object.fromEntries(p.exams.map(e=>[e.k,e.date])),excluded=get("FC_EXCLUDE",[]);
+ const due=live?live.cards.filter(c=>c.due&&c.due<=live.today&&!c.reviewedToday&&!excluded.includes(c.deck)&&live.today<exams[c.k]).length:0;
+ return el("p",{id:"planner-review-reminder",class:"note",hidden:!due},el("a",{href:"#psec-flashcards"},due+newCopy(" flashcards due today"," Lernkarten heute fällig")));
+}
+let reviewWake=null;
+function syncReviewUI(){
+ clearTimeout(reviewWake);
+ reviewWake=setTimeout(async()=>{
+  const id=S.user?.id;
+  if(!id||window.SH?.user?.id!==id)return;
+  await refreshReview(id);
+  if(S.cur!=="plan"||!S.plan||S.user?.id!==id||window.SH?.user?.id!==id)return;
+  const view=reviewPlanForDisplay(S.plan);
+  const status=document.getElementById("planner-review-status");
+  if(status)status.replaceWith(reviewStatus(view));
+  const reminder=document.getElementById("planner-review-reminder");
+  if(reminder)reminder.replaceWith(reviewReminder(view));
+  const future=new Map(view.days.map(d=>[d.date,d.sessions.find(s=>s.kind==="flashcards")]));
+  document.querySelectorAll("[data-review-day]").forEach(row=>{
+   const date=row.dataset.reviewDay,session=future.get(date);
+   if(session&&date>=reviewInputs()?.today)row.replaceWith(sessionRow(session,date));
+  });
+ },60);
+}
+window.addEventListener("focus",syncReviewUI);
+window.addEventListener("pageshow",syncReviewUI);
+window.addEventListener("storage",e=>{if(e.storageArea===localStorage&&(e.key===null||window.PlannerReview?.isStorageKey(e.key)))syncReviewUI();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncReviewUI();});
 /* ---------- making the plan ---------- */
-function progressMap(){const out={};try{const p=JSON.parse(localStorage.getItem("sh-progress")||"{}")||{};Object.keys(p).forEach(k=>{if(p[k]&&p[k].done)out[k]=true;});}catch(e){}return out;}
-SC.make=()=>{let plan;try{plan=PlannerEngine.makePlan(PROG,S.a,S.cal,{today:TODAY_ISO,progress:progressMap()});}catch(e){return [el("h1",null,"The plan could not be made"),el("p",{class:"lead"},"Something went wrong: "+(e&&e.message||e)+". Please tell us in the feedback form."),el("div",{class:"nav"},el("button",{type:"button",class:"btn ghost",onclick:()=>go("J")},"Back"),el("span"))];}
- const errs=PlannerEngine.check(plan,PROG,S.a,S.cal);if(errs.length){console.warn("planner check",errs);plan.warnings.push("Internal check: "+errs.length+" rule problems. Please tell us in the feedback form.");}
- S.plan=plan;S.cur="plan";persist();return SC.plan();};
+let ownedProgress={};
+function progressMap(){return ownedProgress;}
+async function loadProgress(owner){
+ try {
+  const r=await window.SH.sb.from("progress").select("page,done");
+  if(sameSourceOwner(owner)&&Array.isArray(r.data)){
+   ownedProgress=Object.fromEntries(r.data.filter(x=>x.done).map(x=>[x.page,true]));
+   PROG.subjects.forEach(s=>{PREFILL[s.k]=Object.fromEntries(s.chapters.flatMap((c,i)=>ownedProgress[c.href]?[[i,3]]:[]));});
+  }
+ }catch{} // Manual chapter ratings remain available offline.
+}
+function planOptions(previous){
+ const now=new Date();
+ const local=PlannerActivities.clock.format(now);
+ const options={today:local.slice(0,10),progress:progressMap(),flashcardReview:reviewInputs(),now:toMin(local.slice(-5))};
+ if(previous){
+  options.previousPlan=previous;
+ }
+ return options;
+}
+function replanOptions(){
+ return planOptions(S.plan);
+}
+SC.make=()=>{let plan;try{plan=PlannerEngine.makePlan(PROG,S.a,S.cal,replanOptions());}catch(e){return [el("h1",null,"The plan could not be made"),el("p",{class:"lead"},"Something went wrong: "+(e&&e.message||e)+". Please tell us in the feedback form."),el("div",{class:"nav"},el("button",{type:"button",class:"btn ghost",onclick:()=>go("J")},"Back"),el("span"))];}
+ const errs=PlannerEngine.check({...plan,days:plan.days.filter(day=>day.date>=TODAY_ISO)},PROG,S.a,S.cal);if(errs.length){console.warn("planner check",errs);plan.warnings.push("Internal check: "+errs.length+" rule problems. Please tell us in the feedback form.");}
+ S.plan=plan;delete S.cal.pendingFrom;S.cur="plan";persist();return SC.plan();};
 
-const KIND={material:"Own material",theory:"Theory","worked-examples":"Worked examples",proof:"Proofs","exam-questions":"Past exam questions",review:"Review",mock:"Mock exam"};
+const KIND={material:"Own material",theory:"Theory","worked-examples":"Worked examples",proof:"Proofs","exam-questions":"Past exam questions",review:"Review","concept-review":newCopy("Concept review","Konzepte wiederholen"),"targeted-learning":newCopy("Weak-topic refresher","Kurze Wiederholung eines Schwachpunkts"),flashcards:newCopy("Flashcard review","Lernkarten wiederholen"),mock:"Mock exam"};
 const WD=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 function dIso(s){const p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2]);}
 function dayTitle(s){const d=dIso(s);return WD[(d.getDay()+6)%7]+", "+short(d);}
 function hrs(m){const h=Math.floor(m/60),mm=m%60;return h?h+" h"+(mm?" "+mm+" min":""):mm+" min";}
+function sessionRow(s,date){
+ return el("div",{class:"sess","data-review-day":s.kind==="flashcards"?date:null},el("time",null,s.from+"–"+s.to),el("div",null,
+   el("div",null,el("span",{class:"k"+(s.kind==="mock"?" mock":"")},KIND[s.kind]||s.kind),el("b",null,s.title)),
+   el("ul",null,(s.sources||[]).map(sourcePart),s.tasks.map(t=>el("li",null,t))),
+   el("div",{class:"links"},s.links.filter(l=>l.href).map(l=>el("a",{href:l.href},l.t)))));
+}
 function dayCard(d,isToday){const box=el("div",{class:"day"+(isToday?" today":"")});
  const hasBody=d.sessions.length||d.kind==="rest"||d.kind==="exam";
  const fb=hasBody?el("button",{type:"button",class:"fold-b","aria-expanded":"true",onclick:()=>{const f=box.classList.toggle("fold");fb.textContent=f?"Show":"Hide";fb.setAttribute("aria-expanded",f?"false":"true");}},"Hide"):null;
@@ -608,10 +1341,8 @@ function dayCard(d,isToday){const box=el("div",{class:"day"+(isToday?" today":""
  box.append(el("h3",null,(isToday?"Today · ":"")+dayTitle(d.date),el("small",null,sub),fb));
  if(d.kind==="rest")box.append(el("p",{class:"note",style:"margin:0"},"No study today. Sleep in, move, see people: rest is part of the plan."));
  if(d.kind==="exam")box.append(el("p",{class:"note",style:"margin:0"},"Good luck! Nothing else is planned today."));
- d.sessions.forEach(s=>box.append(el("div",{class:"sess"},el("time",null,s.from+"–"+s.to),el("div",null,
-  el("div",null,el("span",{class:"k"+(s.kind==="mock"?" mock":"")},KIND[s.kind]||s.kind),el("b",null,s.title)),
-  el("ul",null,s.tasks.map(t=>el("li",null,t))),
-  el("div",{class:"links"},s.links.filter(l=>l.href).map(l=>el("a",{href:l.href},l.t)))))));
+ (S.cal.activities||[]).filter(x=>x.date===d.date).forEach(x=>activityParts(x).forEach(([a,b,n])=>box.append(el("div",{class:"sess"},el("time",null,PlannerEngine._.hm(a)+"–"+PlannerEngine._.hm(b)),n))));
+ d.sessions.forEach(s=>box.append(sessionRow(s,d.date)));
  return box;}
 function weekRows(plan){const W={};plan.days.forEach(d=>{const dt=dIso(d.date);const mon=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()-((dt.getDay()+6)%7));const k=iso(mon);W[k]=W[k]||{ana:0,phy:0,inf:0,t:0};d.sessions.forEach(s=>{W[k][s.k]=(W[k][s.k]||0)+s.min;W[k].t+=s.min;});});
  const max=Math.max(...Object.values(W).map(w=>w.t),60);
@@ -620,10 +1351,10 @@ function weekRows(plan){const W={};plan.days.forEach(d=>{const dt=dIso(d.date);c
 let wkStart=null,halfOpen=null,halfTimes=false,PLACES=[];
 function mondayOf(isoS){const d=dIso(isoS);return iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)));}
 function addD(isoS,n){const d=dIso(isoS);return iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n));}
-function remake(){try{const p=PlannerEngine.makePlan(PROG,S.a,S.cal,{today:TODAY_ISO,progress:progressMap()});S.plan=p;}catch(e){console.warn(e);}persist();render();}
+function remake(affectedFrom){try{const p=PlannerEngine.makePlan(PROG,S.a,S.cal,{...replanOptions(),affectedFrom});S.plan=p;delete S.cal.pendingFrom;}catch(e){console.warn(e);}persist();render();}
 function halfOf(p,s){return s.half||(PlannerEngine._.toMin(s.from)<PlannerEngine._.toMin(p.settings.half.pm[0])?"am":"pm");}
 function subjName(k){const s=SUBJ.find(x=>x.k===k);return s?s.n:k;}
-function weekView(p){if(!wkStart)wkStart=mondayOf(TODAY_ISO);
+function weekView(p){if(!p.days.length)return [];if(!wkStart)wkStart=mondayOf(TODAY_ISO);
  const H=p.settings.half;const byDate=Object.fromEntries(p.days.map(d=>[d.date,d]));S.cal.half=S.cal.half||{};
  const first=mondayOf(p.days[0].date),last=mondayOf(p.days[p.days.length-1].date);
  const nav=el("div",{class:"row"},el("button",{type:"button",class:"btn small ghost",disabled:wkStart<=first,onclick:()=>{wkStart=addD(wkStart,-7);halfOpen=null;render();}},"‹ Previous week"),
@@ -647,6 +1378,7 @@ function weekView(p){if(!wkStart)wkStart=mondayOf(TODAY_ISO);
     el("span",{class:"hl"},h==="am"?"Morning":"Afternoon"),
     el("span",{class:"tags"},subs.map(k=>el("i",{class:"c-"+k},subjName(k).split(" ")[0]))),
     el("span",{class:"hm"},mins?hrs(mins):"no blocks"),
+    (S.cal.activities||[]).filter(x=>x.date===date&&(x.from<toMin(H.pm[0])?"am":"pm")===h).map(x=>el("span",{class:"pl"},activityTitle(x)+" · "+PlannerEngine._.hm(x.from))),
     mine.place?el("span",{class:"pl"},icon("pin"),mine.place):null,
     (mine.points||[]).length||mine.own?el("span",{class:"pl"},"✓ "+((mine.points||[]).length+(mine.own?mine.own.split("\n").filter(Boolean).length:0))+" points"):null));});
   grid.append(col);}
@@ -670,31 +1402,32 @@ function halfEditor(p,key,d){const h=key.slice(11);const H=p.settings.half[h];co
  box.append(el("div",{class:"row",style:"margin-top:12px"},
   el("button",{type:"button",class:"btn small",onclick:()=>{cur.place=pl.value.trim().slice(0,80);cur.own=own.value.slice(0,1000);const before=JSON.stringify((S.cal.half[key]||{}).subj||[]);
    if(!cur.subj.length&&!cur.place&&!cur.points.length&&!cur.own.trim())delete S.cal.half[key];else S.cal.half[key]=cur;
-   halfOpen=null;if(before!==JSON.stringify(cur.subj))remake();else{persist();render();}}},"Save"),
-  el("button",{type:"button",class:"btn small ghost",onclick:()=>{const had=(S.cal.half[key]||{}).subj;delete S.cal.half[key];halfOpen=null;if(had&&had.length)remake();else{persist();render();}}},"Clear"),
+   halfOpen=null;if(before!==JSON.stringify(cur.subj))remake(d.date);else{persist();render();}}},"Save"),
+  el("button",{type:"button",class:"btn small ghost",onclick:()=>{const had=(S.cal.half[key]||{}).subj;delete S.cal.half[key];halfOpen=null;if(had&&had.length)remake(d.date);else{persist();render();}}},"Clear"),
   el("button",{type:"button",class:"btn small ghost",onclick:()=>{halfOpen=null;render();}},"Cancel")));
  return box;}
 
 let showAll=false;
 /* which parts of the plan page are folded: kept in this browser only */
-const UIKEY="sh-planner:ui";
-function uiGet(){try{return JSON.parse(localStorage.getItem(UIKEY)||"{}")||{};}catch(e){return {};}}
-function uiSet(k,v){const u=uiGet();u[k]=v;try{localStorage.setItem(UIKEY,JSON.stringify(u));}catch(e){}}
-function applyTasks(){const a=$("#app");if(a)a.classList.toggle("no-tasks",!!uiGet().noTasks);}
-function sec(id,title,body){const closed=!!(uiGet().closed||{})[id];
+const uiKey=()=>"sh-planner:ui:"+(S.user?.id||"guest");
+function uiGet(){try{return JSON.parse(localStorage.getItem(uiKey())||"{}")||{};}catch(e){return {};}}
+function uiSet(k,v){const u=uiGet();u[k]=v;try{localStorage.setItem(uiKey(),JSON.stringify(u));}catch(e){}}
+function applyTasks(){const a=$("#app");a?.classList.toggle("ordered-plan",get("H1")==="ordered task list");if(a)a.classList.toggle("no-tasks",!!uiGet().noTasks);}
+function sec(id,title,body){const closed=(uiGet().closed||{})[id]??(get("H1")==="weekly goals only"&&["today","next"].includes(id));
  const w=el("section",{class:"psec"+(closed?" closed":""),"data-sec":id});
  const hint=el("span",{class:"hint"},closed?"show":"hide");
  const b=el("button",{type:"button",class:"psec-t","aria-expanded":closed?"false":"true","aria-controls":"psec-"+id},el("span",{class:"chev","aria-hidden":"true"},"▾"),el("span",null,title),hint);
- b.onclick=()=>{const c=w.classList.toggle("closed");b.setAttribute("aria-expanded",c?"false":"true");hint.textContent=c?"show":"hide";const u=uiGet();u.closed=u.closed||{};if(c)u.closed[id]=1;else delete u.closed[id];uiSet("closed",u.closed);};
+ b.onclick=()=>{const c=w.classList.toggle("closed");b.setAttribute("aria-expanded",c?"false":"true");hint.textContent=c?"show":"hide";const u=uiGet();u.closed=u.closed||{};u.closed[id]=c;uiSet("closed",u.closed);};
  w.append(el("h2",null,b),el("div",{class:"psec-b",id:"psec-"+id},...body.filter(Boolean)));return w;}
-const SECS=["exams","notes","today","week","next","hours","change","data"];
-function foldAll(c){const m={};if(c)SECS.forEach(k=>m[k]=1);uiSet("closed",m);render();}
-SC.plan=()=>{const p=S.plan;if(!p)return SC.intro();
+const SECS=["exams","notes","today","flashcards","prep-checkin","week","next","hours","change","data"];
+function foldAll(c){const m={};SECS.forEach(k=>m[k]=c);uiSet("closed",m);render();}
+SC.plan=()=>{const p=reviewPlanForDisplay(S.plan);if(!p)return SC.intro();
  const today=p.days.find(d=>d.date>=TODAY_ISO&&d.kind!=="off")||p.days[0];
  const idx=p.days.indexOf(today);
  const next=p.days.slice(idx+1,showAll?p.days.length:idx+14);
  const exCards=el("div",{class:"exams"},p.exams.map(e=>{const n=Math.round((dIso(e.date)-dIso(TODAY_ISO))/864e5);return el("div",null,el("span",{class:"note"},e.name),el("b",null,n>0?n+" days":n===0?"today":"done"),el("span",{class:"note"},e.known?short(dIso(e.date)):"date not set yet: the plan aims for "+short(dIso(e.date))));}));
  const tgt={};SUBJ.forEach(s=>{const m=PROG.subjects.find(x=>x.k===s.k).mocks;tgt[s.k]=m.min+" to "+m.max;});
+ const reminder=reviewReminder(p);
  const del=el("button",{type:"button",class:"btn small ghost",onclick:()=>{if(del.dataset.sure){wipe();}else{del.dataset.sure="1";del.textContent="Click again to delete everything";}}},"Delete all my planner data");
  setTimeout(applyTasks,0);
  const noTasks=!!uiGet().noTasks;
@@ -705,18 +1438,23 @@ SC.plan=()=>{const p=S.plan;if(!p)return SC.intro();
   sec("exams","Days until your exams",[exCards]),
   sec("notes","Notes",[
    el("div",{class:"banner ok"},el("b",null,"Trial: "),"the first three study days ("+short(dIso(p.trial.from))+" to "+short(dIso(p.trial.to))+") are a trial. Afterwards a short check-in adjusts the plan to how it went. (The check-in comes in the next version.)"),
-   p.warnings.length?el("div",{class:"banner"},el("b",null,"Please note"),el("ul",{style:"margin:6px 0 0;padding-left:18px"},p.warnings.map(w=>el("li",null,w)))):null,
-   el("p",{class:"note"},"A bad day? Do just the first block: that still counts. A missed or light day is never a restart; the plan moves the rest for you.")]),
-  sec("today","Today",[today?dayCard(today,today.date===TODAY_ISO):el("p",null,"Nothing planned.")]),
+   p.sourceShortfalls?.length?el("div",{class:"banner",role:"status"},el("ul",null,p.sourceShortfalls.map(source=>
+     el("li",null,source.name+" · "+source.min+sl(" min did not fit before the study deadline."," Min. passten vor dem Lerntermin nicht mehr in den Plan."))))):null,
+    p.warnings.length?el("div",{class:"banner"},el("b",null,"Please note"),el("ul",{style:"margin:6px 0 0;padding-left:18px"},p.warnings.map(w=>el("li",null,w)))):null,
+   el("p",{class:"note"},"A bad day? Do just the first block: that still counts. A missed or light day is never a restart; review your calendar when you are ready.")]),
+  sec("today","Today",[activityReminders(),studyPrompt(),placeSuggestion(today),opt("ways")&&get("I1",[]).includes("visual timer")?el("a",{href:"#focus-hike"},sl("Open the focus timer","Fokustimer öffnen")):null,reminder,today?dayCard(today,today.date===TODAY_ISO):el("p",null,"Nothing planned.")]),
+  sec("flashcards",newCopy("Flashcard review","Lernkarten wiederholen"),[reviewPanel(p)]),
+  sec("prep-checkin",newCopy("Exam-preparation courses","Prüfungsvorbereitungskurse"),[prepCoursePanel()]),
   sec("week","Your week",[el("p",{class:"note"},"Click a morning or afternoon to choose where you study, which subjects, and what you want to cover."),...weekView(p)]),
   sec("next",showAll?"All following days":"The next two weeks",[...next.map(d=>dayCard(d,false)),
    el("div",{class:"row",style:"margin-top:10px"},el("button",{type:"button",class:"btn small ghost",onclick:()=>{showAll=!showAll;render();}},showAll?"Show only two weeks":"Show all days to the exams"))]),
   sec("hours","Hours per week",[el("div",{class:"legend"},SUBJ.map(s=>el("span",null,el("i",{class:"c-"+s.k}),s.n))),
    weekRows(p),
    el("p",{class:"note"},"Mock exams planned: "+SUBJ.map(s=>s.n+" "+(p.totals.mocks[s.k]||0)+" (target "+tgt[s.k]+")").join(", ")+". Daily maximum "+hrs(p.settings.cap)+"; blocks of "+p.settings.block+" min with "+p.settings.brk+" min breaks.")]),
-  sec("change","Change your plan",[el("div",{class:"row"},el("button",{type:"button",class:"btn",id:"plan-calendar",onclick:e=>openCal(e.currentTarget)},"Edit my calendar"),el("button",{type:"button",class:"btn ghost",onclick:()=>go("J")},"Change my answers"),el("button",{type:"button",class:"btn ghost",onclick:()=>go("make")},"Make the plan again")),
+  sec("change","Change your plan",[el("div",{class:"row"},el("button",{type:"button",class:"btn",id:"plan-calendar",onclick:e=>openCal(e.currentTarget)},"Edit my calendar"),el("button",{type:"button",class:"btn ghost",onclick:()=>go("J")},"Change my answers"),sourceButton(sl("Edit PDFs and websites","PDFs und Websites bearbeiten"),()=>go("sources"),"btn ghost"),el("button",{type:"button",class:"btn ghost",onclick:()=>S.cal.pendingFrom?remake(S.cal.pendingFrom):go("make")},"Make the plan again")),
    el("p",{class:"note"},"After editing your calendar or answers, press \"Make the plan again\".")]),
-  sec("data","Your data",[el("div",{class:"q"},el("p",{class:"note"},S.user?"Saved on StudyHub's server in Switzerland, readable only by you.":"Saved only in this browser. Sign in to keep it on all your devices."),researchBox(),del)])];};
+  sec("data","Your data",[el("div",{class:"q"},el("p",{class:"note"},S.user?"Saved on StudyHub's server in Switzerland, readable only by you.":"Saved only in this browser. Sign in to keep it on all your devices."),
+    sourceList().some(source=>source.fileId)?el("p",{class:"note"},sl("Deleting the plan keeps your private PDFs in Focus.","Wenn du den Lernplan löschst, bleiben deine privaten PDFs in Focus.")):null,researchBox(),del)])];};
 function researchBox(){const msg=el("span",{class:"note",role:"status"});
  const i=el("input",{type:"checkbox",id:"f_A3_later",onchange:e=>{set("A3",e.target.checked);persist();msg.textContent=e.target.checked?" Saved: yes.":" Saved: no.";}});i.checked=!!get("A3");
  return el("label",{class:"check",for:"f_A3_later",style:"margin:10px 0"},i,el("span",null,"My planner data may be used anonymised for future educational research.",msg,el("span",{class:"note",style:"display:block"},RESEARCH_HINT.replace(/ You can change it.*$/,""))));}
@@ -726,28 +1464,63 @@ const LOCAL="sh-planner:v1:";
 function localKey(){return LOCAL+(S.user?S.user.id:"guest");}
 function snapshot(){return {a:S.a,cal:S.cal,visits:S.visits,plan:S.plan,boxId:boxId};}
 function restore(o){if(!o)return;S.a=o.a||{};S.cal=Object.assign({boxes:[],skips:{},events:{},rest:{},opened:0,done:false},o.cal||{});S.visits=o.visits||{};S.plan=o.plan||null;boxId=Math.max(o.boxId||1,1+Math.max(0,...S.cal.boxes.map(b=>b.id||0)));}
-let saveTimer=null;
+let saveTimer=null,saveFlight=Promise.resolve();
 function persist(){if(get("A1")&&!get("_A1_at"))set("_A1_at",new Date().toISOString());try{localStorage.setItem(localKey(),JSON.stringify(snapshot()));}catch(e){}
- if(S.user&&get("A1")){clearTimeout(saveTimer);saveTimer=setTimeout(saveServer,400);}}
-function row(key,content){return {user_id:S.user.id,key:key,content:content,source:"site",updated_at:new Date().toISOString()};}
-async function saveServer(){const sb=window.SH&&window.SH.sb;if(!sb||!S.user||!get("A1"))return;
- try{let r=await sb.from("my_items").upsert(row("planner_profile",{consent:{storage:true,version:"2026-11-27",at:get("_A1_at")||new Date().toISOString()},answers:S.a,visits:S.visits}));if(r.error)throw r.error;
-  r=await sb.from("my_items").upsert(row("planner_calendar",S.cal));if(r.error)throw r.error;
-  r=await sb.from("my_items").upsert(row("planner_research_consent",{research:!!get("A3"),at:new Date().toISOString()}));if(r.error)throw r.error;
-  if(S.plan){r=await sb.from("my_items").upsert(row("planner_plan",S.plan));if(r.error)throw r.error;}
-  S.status="Saved on StudyHub.";}
- catch(e){S.status="Could not save on StudyHub ("+(e&&e.message||"error")+"). It is kept in this browser.";}
- if(S.cur==="plan")render();}
-async function loadServer(){const sb=window.SH&&window.SH.sb;if(!sb)return;
+ if(S.user&&get("A1")){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveFlight=saveFlight.then(saveServer);},400);}}
+function row(userId,key,content){return {user_id:userId,key:key,content:content,source:"site",updated_at:new Date().toISOString()};}
+async function saveServer(){
+ const sb=window.SH?.sb,owner=sourceOwner();
+ if(!sb||!owner||!sameSourceOwner(owner)||!get("A1"))return;
+ const answers={...S.a};
+ if(!S.plan)delete answers.SRC;
+ const rows=[
+  row(owner,"planner_profile",{consent:{storage:true,version:"2026-11-27",at:get("_A1_at")||new Date().toISOString()},answers,visits:S.visits}),
+  row(owner,"planner_calendar",S.cal),
+  row(owner,"planner_research_consent",{research:!!get("A3"),at:new Date().toISOString()})
+ ];
+ if(S.plan)rows.push(row(owner,"planner_plan",S.plan));
+ try{
+  for(const entry of rows){
+   if(!sameSourceOwner(owner))return;
+   const r=await sb.from("my_items").upsert(entry);
+   if(r.error)throw r.error;
+  }
+  if(sameSourceOwner(owner))S.status="Saved on StudyHub.";
+ }catch(e){if(sameSourceOwner(owner))S.status="Could not save on StudyHub ("+(e&&e.message||"error")+"). It is kept in this browser.";}
+ if(sameSourceOwner(owner)&&S.cur==="plan"&&!sourceViewer?.open)render();
+}
+async function loadServer(owner){const sb=window.SH?.sb;if(!sb)return;
  const r=await sb.from("my_items").select("key,content").in("key",["planner_profile","planner_calendar","planner_plan"]);
+ if(!sameSourceOwner(owner))return;
  if(r.error){S.status="Could not load your saved plan ("+r.error.message+").";return;}
  const m={};(r.data||[]).forEach(x=>m[x.key]=x.content);
- if(m.planner_profile){restore({a:m.planner_profile.answers,cal:m.planner_calendar,visits:m.planner_profile.visits,plan:m.planner_plan});S.status="Loaded from StudyHub.";if(S.plan&&S.cur==="intro")S.cur="plan";}
- else{let g=null;try{g=JSON.parse(localStorage.getItem(LOCAL+"guest"));}catch(e){}if(g&&!Object.keys(S.a).length)restore(g);}}
-async function wipe(){try{localStorage.removeItem(localKey());localStorage.removeItem(LOCAL+"guest");}catch(e){}
- const sb=window.SH&&window.SH.sb;
- if(sb&&S.user){const r=await sb.from("my_items").delete().eq("key","planner_profile");if(r.error){S.status="Could not delete on StudyHub: "+r.error.message;render();return;}}
- restore({});S.status="";S.cur="intro";render();}
+ if(m.planner_profile){
+  const a={...m.planner_profile.answers};
+  if(!m.planner_plan&&!S.plan&&sourceList().length)a.SRC=sourceList();
+  restore({a,cal:m.planner_calendar,visits:m.planner_profile.visits,plan:m.planner_plan||S.plan});
+  S.status="Loaded from StudyHub.";
+  if(S.plan&&S.cur==="intro")S.cur="plan";
+ }
+}
+async function wipe(){
+ const owner=sourceOwner(),sb=window.SH?.sb;
+ if(!sameSourceOwner(owner))return;
+ clearTimeout(saveTimer);
+ try{
+  await saveFlight;
+  if(!sameSourceOwner(owner))return;
+  await Sources.clearOwner(owner);
+  if(!sameSourceOwner(owner))return;
+  if(sb&&owner){const r=await sb.from("my_items").delete().eq("key","planner_profile");if(r.error)throw r.error;}
+  if(!sameSourceOwner(owner))return;
+  localStorage.removeItem(localKey());
+  if(!owner)Sources.clearGuest();
+ }catch(error){
+  if(sameSourceOwner(owner)){S.status=sl("Could not finish deleting the plan. Try again.","Der Lernplan konnte nicht vollständig gelöscht werden. Versuche es erneut.");render();}
+  return;
+ }
+ restore({});S.status="";S.cur="intro";render();
+}
 
 /* ---------- start ---------- */
 async function boot(){$("#app").append(el("p",{class:"lead",style:"margin-top:28px"},"Loading …"));
@@ -755,16 +1528,36 @@ async function boot(){$("#app").append(el("p",{class:"lead",style:"margin-top:28
  SUBJ=PROG.subjects.map(s=>({k:s.k,n:s.name,min:s.exam_min,aids:s.aids}));
  PROG.subjects.forEach(s=>{CH[s.k]=s.chapters.map(c=>c.n);PREFILL[s.k]={};});
  const pr=progressMap();PROG.subjects.forEach(s=>s.chapters.forEach((c,i)=>{if(pr[c.href])PREFILL[s.k][i]=3;}));
- LAST=dIso(PROG.exam_session.to);fetch("planner/places/study-spaces.json").then(r=>r.json()).then(j=>{PLACES=(j.places||[]).map(x=>({id:x.id,name:x.name,area:x.area||""}));}).catch(()=>{});LECT_END=dIso(PROG.lecture_period.end);
+ LAST=dIso(PROG.exam_session.to);fetch("planner/places/study-spaces.json").then(r=>r.json()).then(j=>{PLACES=j.places||[];if(S.cur==="plan")render();}).catch(()=>{});LECT_END=dIso(PROG.lecture_period.end);
  let g=null;try{g=JSON.parse(localStorage.getItem(LOCAL+"guest"));}catch(e){}restore(g);
  if(S.plan)S.cur="plan";
  render();
- const onAuth=async()=>{const u=window.SH&&window.SH.user;if(!u||(S.user&&S.user.id===u.id))return;S.user=u;S.status="";
-  let mine=null;try{mine=JSON.parse(localStorage.getItem(localKey()));}catch(e){}if(mine)restore(mine);
-  await loadServer();if(S.plan&&S.cur==="intro")S.cur="plan";render();};
+ const onAuth=async()=>{
+  const u=window.SH?.user||null;
+  if((u?.id||null)===sourceOwner())return;
+  reviewData=null;reviewOwner=null;ownedProgress={};PREFILL={ana:{},phy:{},inf:{}};
+
+  clearTimeout(saveTimer);
+  closeSourceViewer();
+  sourceSession.abort();
+  sourceSession=new AbortController();
+  Sources.clearGuest();
+  $("#sheet").hidden=true;$("#sheet").replaceChildren();$("#pmap").hidden=true;$("#pmap").replaceChildren();
+  mapPick=null;halfOpen=null;wkStart=null;calMode=null;calInitial=null;document.body.style.overflow="";
+  S.imports=[];S.imported=0;S.user=u;S.status="";S.cur="intro";
+  let mine=null;
+  try{mine=JSON.parse(localStorage.getItem(localKey()));}catch(_){}
+  restore(mine||{});
+  if(S.plan)S.cur="plan";
+  render();
+  if(u)await Promise.all([loadServer(u.id),refreshReview(u.id),loadProgress(u.id)]);
+  if(sameSourceOwner(u?.id||null)&&S.plan&&S.cur==="intro")S.cur="plan";
+  if(sameSourceOwner(u?.id||null))render();
+ };
  document.addEventListener("sh-auth",onAuth);onAuth();}
 
 /* ---------- calendar sheet ---------- */
+let calInitial=null;
 let calStep="import",calWeek="template",calMode=null,calDayK=null;
 /* ---------- study places map and place picker ---------- */
 const ICONS={map:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2-6-2Z"/><path d="M9 4.5v13M15 6.5v13"/></svg>',pin:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>',cal:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'};
@@ -785,11 +1578,20 @@ addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.ty
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#pmap").hidden)closeMap();});
 /* After the set-up, the Calendar button opens the calendar itself, with day, week and month views (Rachel, 27 Nov) */
 let calBackId=null;
-function openCal(trigger){calBackId=trigger?.id;S.cal.opened++;if(S.cal.done){if(!calMode||calMode==="setup")calMode="week";if(calWeek==="template")calWeek=mondayOf(TODAY_ISO);}else calMode="setup";
+function dayConstraints(day,cal){
+ const st=PlannerEngine._.settings(PROG,S.a);
+ return JSON.stringify([!!cal.rest?.[day],PlannerEngine._.freeTime(day,st,{...cal,activities:[]},PROG,1),cal.half?.[day+":am"]?.subj,cal.half?.[day+":pm"]?.subj]);
+}
+function calendarRules(){return S.plan?structuredClone(S.cal):null;}
+function openCal(trigger){calInitial=calendarRules();calBackId=trigger?.id;S.cal.opened++;if(S.cal.done){if(!calMode||calMode==="setup")calMode="week";if(calWeek==="template")calWeek=mondayOf(TODAY_ISO);}else calMode="setup";
  $("#sheet").hidden=false;document.body.style.overflow="hidden";drawCal();$("#sheet .top button:last-child").focus();}
 function setView(m,k){calMode=m;evDay=null;if(k)calDayK=k;if(m==="week"&&calWeek==="template")calWeek=mondayOf(calDayK||TODAY_ISO);if(m==="week"&&k)calWeek=mondayOf(k);drawCal();}
 function closeCal(){
- evDay=null;$("#sheet").hidden=true;document.body.style.overflow="";persist();render();
+ evDay=null;$("#sheet").hidden=true;document.body.style.overflow="";
+ const changed=calInitial&&S.plan?.days.find(d=>d.date>=TODAY_ISO&&dayConstraints(d.date,calInitial)!==dayConstraints(d.date,S.cal));
+ if(changed&&get("H6")==="reschedule automatically")remake(changed.date);
+ else {if(changed)S.cal.pendingFrom=[S.cal.pendingFrom||changed.date,changed.date].sort()[0];persist();render();}
+ calInitial=null;
  if(calBackId)document.getElementById(calBackId)?.focus();
  calBackId=null;
 }
@@ -801,7 +1603,7 @@ function drawCal(keep){const sh=$("#sheet");const old=sh.querySelector(".body");
   sh.append(el("div",{class:"top"},el("h3",null,"Your calendar"),el("div",{class:"vtabs",role:"group","aria-label":"View"},tabs.map(([k,l])=>el("button",{type:"button",class:"chip","aria-pressed":String(calMode===k),onclick:()=>setView(k)},l))),
    el("button",{type:"button",class:"btn small ghost",onclick:()=>{calMode="setup";calStep="import";calWeek="template";evDay=null;drawCal();}},"Set-up steps"),el("button",{type:"button",class:"btn small ghost",onclick:closeCal},"Close")));
   const body=el("div",{class:"body"});sh.append(body);
-  if(calMode==="day")body.append(calDay());
+  if(calMode==="day")body.append(calDay(),activityPanel(calDayK));
   if(calMode==="week")body.append(calWeekly());
   if(calMode==="month")body.append(calMonth("events"));
   body.scrollTop=y;return;}
@@ -812,13 +1614,13 @@ function drawCal(keep){const sh=$("#sheet");const old=sh.querySelector(".body");
  if(calStep==="weekly")body.append(calWeekly());
  if(calStep==="events")body.append(calMonth("events"));
  if(calStep==="rest")body.append(calMonth("rest"));
- if(calStep==="advice")body.append(calAdvice());
+ if(calStep==="advice")body.append(calAdvice(),activityPanel());
  body.scrollTop=y;}
 function stepNav(prev,next,label){return el("div",{class:"nav"},prev?el("button",{type:"button",class:"btn ghost",onclick:()=>{calStep=prev;drawCal();}},"Back"):el("span"),el("button",{type:"button",class:"btn",onclick:()=>{calStep=next;drawCal();}},label||"Next"));}
 function calImport(){const log=S.imports||[];const last=log[log.length-1];
  const st=el("div",{"aria-live":"polite"});
- const f=el("input",{type:"file",accept:".ics,text/calendar","aria-label":"Calendar file",onchange:e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();
-  r.onload=()=>{const res=parseIcs(String(r.result));res.file=file.name.slice(0,60);res.at=new Date().toISOString();(S.imports=S.imports||[]).push(res);S.imported+=res.weekly+res.once+res.allday;persist();drawCal(true);};
+ const f=el("input",{type:"file",accept:".ics,text/calendar","aria-label":"Calendar file",onchange:e=>{const file=e.target.files[0];if(!file)return;const owner=sourceOwner();const r=new FileReader();
+  r.onload=()=>{if(!sameSourceOwner(owner)||!f.isConnected)return;const res=parseIcs(String(r.result));res.file=file.name.slice(0,60);res.at=new Date().toISOString();(S.imports=S.imports||[]).push(res);S.imported+=res.weekly+res.once+res.allday;persist();drawCal(true);};
   r.onerror=()=>{st.textContent="The file could not be read. Please try again.";};r.readAsText(file);}});
  const body=[el("h2",null,"Import your calendar (optional)"),el("p",{class:"lead"},"Upload a calendar file (.ics) from myStudies, Google, Apple or Outlook. We only keep start and end times; titles, places and notes are dropped, and the file is not kept."),
   el("p",{class:"note"},"Your lectures and exercise classes (HS26 timetable, Mathematics and Physics, 1st semester) are already in the calendar, so you only need a file for your other appointments.")];
@@ -879,7 +1681,7 @@ function calWeekly(){const wk=weeks();const tpl=calWeek==="template";const sel=e
  return out;}
 function cellRect(grid,d,r){const c=grid.querySelector('.cell[data-d="'+d+'"][data-r="'+r+'"]');return c?{x:c.offsetLeft,y:c.offsetTop,w:c.offsetWidth,h:c.offsetHeight}:null;}
 function hit(grid,e,clamp){const a=grid.querySelector('.cell[data-d="0"][data-r="0"]');if(!a)return null;const g=grid.getBoundingClientRect();const x=e.clientX-g.left-a.offsetLeft,y=e.clientY-g.top-a.offsetTop;let d=Math.floor(x/a.offsetWidth),r=Math.floor(y/a.offsetHeight);if(!clamp&&(d<0||d>6||r<0||r>=ROWS))return null;return {d:Math.max(0,Math.min(6,d)),r:Math.max(0,Math.min(ROWS-1,r))};}
-function boxShown(b){if(calWeek==="template")return !b.week;if(b.week&&b.week!==calWeek)return false;if((b.fixed||b.lab==="lecture")&&new Date(calWeek)>LECT_END)return false;return true;}
+function boxShown(b){if(!PlannerEngine._.attending(b,S.a,PROG))return false;if(calWeek==="template")return !b.week;if(b.week&&b.week!==calWeek)return false;if((b.fixed||b.lab==="lecture")&&new Date(calWeek)>LECT_END)return false;return true;}
 function editable(b){return calWeek==="template"?!b.week:!!b.week;}
 function layoutBoxes(grid){grid.querySelectorAll(".box:not(.ghost)").forEach(b=>b.remove());const wk=calWeek==="template"?null:calWeek;
  S.cal.boxes.forEach(b=>{if(!boxShown(b))return;const a=cellRect(grid,b.d,b.s),z=cellRect(grid,b.d,b.e-1);if(!a||!z)return;const skip=wk&&!b.week&&S.cal.skips[b.id+"@"+wk];
@@ -892,6 +1694,10 @@ function layoutExtras(grid){grid.querySelectorAll(".evbox,.studybox").forEach(b=
  for(let i=0;i<7;i++){const k=addD(calWeek,i);
   (S.cal.events[k]||[]).forEach(v=>{if(v.all)return;const a=cellRect(grid,i,Math.max(0,v.s)),z=cellRect(grid,i,Math.min(ROWS,v.e)-1);if(!a||!z)return;
    grid.append(el("div",{class:"box evbox",role:"button",tabindex:"0","aria-label":(v.t||"Event")+" "+short(dIso(k))+" "+hm(v.s)+" to "+hm(v.e),style:"left:"+(a.x+2)+"px;top:"+a.y+"px;width:"+(a.w-4)+"px;height:"+(z.y+z.h-a.y-1)+"px",onclick:e=>{e.stopPropagation();setView("day",k);},onpointerdown:e=>e.stopPropagation()},(v.t||"Event")+" · "+hm(v.s)+"–"+hm(v.e)));});
+  (S.cal.activities||[]).filter(x=>x.date===k).forEach(x=>activityParts(x).forEach(([start,end,title])=>{
+   const a=cellRect(grid,i,0);if(!a)return;
+   grid.append(el("button",{type:"button",class:"box evbox",style:"left:"+(a.x+2)+"px;top:"+(a.y+(start/30-14)*a.h)+"px;width:"+(a.w-4)+"px;height:"+((end-start)/30*a.h)+"px",onclick:()=>setView("day",k)},title+" "+PlannerEngine._.hm(start)+"–"+PlannerEngine._.hm(end)));
+  }));
   const pd=S.plan&&S.plan.days.find(d=>d.date===k);
   (pd?pd.sessions:[]).forEach(se=>{const r0=Math.round((PlannerEngine._.toMin(se.from)-START_H*60)/30),r1=Math.round((PlannerEngine._.toMin(se.to)-START_H*60)/30);if(r1<=0||r0>=ROWS)return;const a=cellRect(grid,i,Math.max(0,r0)),z=cellRect(grid,i,Math.min(ROWS,r1)-1);if(!a||!z)return;
    grid.append(el("div",{class:"box studybox","aria-hidden":"true",style:"left:"+(a.x+2)+"px;top:"+a.y+"px;width:"+(a.w-4)+"px;height:"+(z.y+z.h-a.y-1)+"px",onpointerdown:e=>e.stopPropagation()},"Study: "+subjName(se.k)));});}}
@@ -941,13 +1747,13 @@ function enableDrag(grid){let st=null,ghost=null;
  grid.addEventListener("pointerup",end);
  grid.addEventListener("pointercancel",()=>{if(ghost){ghost.remove();ghost=null;}if(st&&st.b){st.b.s=st.s0;st.b.e=st.e0;st.b.d=st.d0;layoutBoxes(grid);}st=null;});
  function place(){const s=Math.min(st.r0,st.r1),en=Math.max(st.r0,st.r1);const a=cellRect(grid,st.d,s),z=cellRect(grid,st.d,en);ghost.style.cssText="left:"+(a.x+2)+"px;top:"+a.y+"px;width:"+(a.w-4)+"px;height:"+(z.y+z.h-a.y-1)+"px";ghost.textContent=hm(s)+"–"+hm(en+1);}}
-function examDays(){const o={};SUBJ.forEach(s=>{const v=get("B5_"+s.k);if(v)o[v]=s.n;});return o;}
+function examDays(){const o={};SUBJ.forEach(s=>{const v=get("B5_"+s.k);if(PlannerEngine._.confirmed(PROG,v))o[v]=[o[v],s.n].filter(Boolean).join(", ");});return o;}
 function recRest(){const o={};const ex=examDays();let d=new Date(TODAY);while(d<=LAST){const k=iso(d);if(d.getDay()===0)o[k]=1;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);}(PROG.recommended_rest||[]).forEach(k=>o[k]=1);Object.keys(ex).forEach(k=>{const d=new Date(k);const n=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);o[iso(n)]=1;});return o;}
 function addEv(k,o){(S.cal.events[k]=S.cal.events[k]||[]).push(Object.assign({t:"",all:true,s:4,e:28},o));}
 function evLabel(v){return v.all?"all day":hm(v.s)+"–"+hm(v.e);}
 let evDay=null;
 function dayBoxes(k){const d=new Date(k);const dw=(d.getDay()+6)%7;const mon=iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()-dw));
- return S.cal.boxes.filter(b=>{if(b.week)return b.week===mon&&b.d===dw;if(b.d!==dw)return false;if(S.cal.skips[b.id+"@"+mon])return false;if((b.fixed||b.lab==="lecture")&&d>LECT_END)return false;return true;}).sort((a,b)=>a.s-b.s);}
+ return S.cal.boxes.filter(b=>{if(!PlannerEngine._.attending(b,S.a,PROG))return false;if(b.week)return b.week===mon&&b.d===dw;if(b.d!==dw)return false;if(S.cal.skips[b.id+"@"+mon])return false;if((b.fixed||b.lab==="lecture")&&d>LECT_END)return false;return true;}).sort((a,b)=>a.s-b.s);}
 function evBubble(k){const list=S.cal.events[k]||[];const d=new Date(k);const box=el("div",{class:"bubble",id:"evedit",role:"dialog","aria-label":"Day details"});
  box.addEventListener("pointerdown",e=>e.stopPropagation());
  box.append(el("h4",null,DAYS[(d.getDay()+6)%7]+" "+short(d)+(S.cal.rest[k]?" · rest day":"")));
@@ -985,7 +1791,7 @@ function calMonth(mode){const ex=examDays(),rec=recRest();const out=el("div");
   const days=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();let editHere=null;
   for(let i=startDay;i<=days;i++){const d=new Date(m.getFullYear(),m.getMonth(),i);const k=iso(d);const inR=d>=TODAY&&d<=LAST;const ev=S.cal.events[k],rs=S.cal.rest[k];
    const cls="mday"+(!inR?" out":"")+(mode==="rest"&&rec[k]&&!rs?" rec":"")+(rs?" rest":"")+(ev?" ev":"")+(ex[k]?" exam":"");
-   const lines=[];if(ex[k])lines.push(ex[k]);(ev||[]).forEach(v=>lines.push(v.t||(v.all?"Event (all day)":"Event "+hm(v.s))));if(rs&&mode==="events")lines.push("rest");
+   const lines=[];if(ex[k])lines.push(ex[k]);(S.cal.activities||[]).filter(x=>x.date===k).forEach(x=>lines.push(activityTitle(x)+" "+PlannerEngine._.hm(x.from)));(ev||[]).forEach(v=>lines.push(v.t||(v.all?"Event (all day)":"Event "+hm(v.s))));if(rs&&mode==="events")lines.push("rest");
    const b=el("button",{type:"button",class:cls+(mode==="events"&&evDay===k?" open":""),"aria-pressed":String(mode==="events"?evDay===k:!!rs),"aria-label":short(d)+(lines.length?": "+lines.join(", "):""),"aria-haspopup":mode==="events"?"dialog":null},String(i),lines.slice(0,1).map(t=>el("small",null,t)),lines.length>1?el("small",null,"+"+(lines.length-1)+" more"):null);
    if(mode==="events"&&evDay===k)editHere=b;
    if(inR)b.onclick=e=>{e.stopPropagation();if(mode==="events"){evDay=evDay===k?null:k;}else{if(S.cal.rest[k])delete S.cal.rest[k];else S.cal.rest[k]=true;}drawCal(true);};
@@ -998,7 +1804,7 @@ function calDay(){const k=calDayK&&calDayK>=iso(TODAY)&&calDayK<=iso(LAST)?calDa
  const out=el("div",{class:"dayv"},el("div",{class:"calnav"},el("button",{type:"button",class:"btn small ghost","aria-label":"Previous day",onclick:()=>go2(-1)},"‹"),el("b",null,WD[dw]+", "+short(d)),el("button",{type:"button",class:"btn small ghost","aria-label":"Next day",onclick:()=>go2(1)},"›"),di,k!==TODAY_ISO?el("button",{type:"button",class:"btn small ghost",onclick:()=>{calDayK=TODAY_ISO;drawCal();}},"Today"):null));
  const ex=examDays()[k];if(ex)out.append(el("div",{class:"banner"},el("b",null,"Exam: "),ex));
  // regular activities: skip this day only, or open the week to change them
- const all=S.cal.boxes.filter(b=>b.d===dw&&(b.week?b.week===mon:true)&&!((b.fixed||b.lab==="lecture")&&d>LECT_END)).sort((a,b)=>a.s-b.s);
+ const all=S.cal.boxes.filter(b=>PlannerEngine._.attending(b,S.a,PROG)&&b.d===dw&&(b.week?b.week===mon:true)&&!((b.fixed||b.lab==="lecture")&&d>LECT_END)).sort((a,b)=>a.s-b.s);
  const acts=el("div",{class:"blk"},el("h4",null,"Activities"));
  if(!all.length)acts.append(el("p",{class:"note",style:"margin:0"},"Nothing blocked on this day."));
  all.forEach(b=>{const sk=!b.week&&S.cal.skips[b.id+"@"+mon];
@@ -1021,8 +1827,7 @@ function calDay(){const k=calDayK&&calDayK>=iso(TODAY)&&calDayK<=iso(LAST)?calDa
   el("p",{class:"note",style:"margin:0"},"After changing your calendar, press \"Make the plan again\" on your plan page.")));
  return out;}
 function blockedHoursWeek(){let rows=0;S.cal.boxes.forEach(b=>{if(b.lab!=="lecture"&&!b.week)rows+=b.e-b.s;});return rows/2;}
-function calAdvice(){S.cal.done=true;const tips=[];const hasMove=S.cal.boxes.some(b=>b.lab==="move");
- if(!hasMove)tips.push(["No Movement in your weeks yet. Short exercise sessions help concentration and sleep.","Add 3 × 45 min (Mon, Wed, Fri 18:00)",()=>{[0,2,4].forEach(d=>S.cal.boxes.push({id:boxId++,d,s:22,e:24,lab:"move",t:null}));}]);
+function calAdvice(){S.cal.done=true;const tips=[];
  const wk=weeks().filter(w=>new Date(w.getFullYear(),w.getMonth(),w.getDate()+6)<=LAST);const weeksNoRest=wk.filter(w=>{for(let i=0;i<7;i++){const d=new Date(w.getFullYear(),w.getMonth(),w.getDate()+i);if(S.cal.rest[iso(d)])return false;}return true;});
  if(weeksNoRest.length)tips.push([weeksNoRest.length+" week"+(weeksNoRest.length>1?"s have":" has")+" no rest day. One free day a week keeps you going through the Lernphase.","Accept the suggested rest days",()=>{const rec=recRest();Object.keys(rec).forEach(k=>S.cal.rest[k]=true);}]);
  const rk=Object.keys(S.cal.rest).sort();let run=1,bunch=false;for(let i=1;i<rk.length;i++){const a=new Date(rk[i-1]),b=new Date(rk[i]);const xmas=(PROG.breaks||[]).some(b=>rk[i]>=b.from&&rk[i]<=b.to);if((b-a)/864e5===1&&!xmas){run++;if(run>=3)bunch=true;}else run=1;}
